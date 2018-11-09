@@ -7,9 +7,9 @@ This wiki is being built by students and faculty from the University of Illinois
 This book is an introduction to programming in C, and system programming (processes, threads, synchronization, networking and more!). We assume you've already had some programming experience, in an earlier computer science course.
 
 
-## 1. [Introduction](/Introduction.md)
+## 1. [Introduction](./Introduction)
 
-## 2. [C Programming Language](/Introc.md)
+## 2. [C Programming Language](./Introc)
 * History of C
 * Features
 * Crash course intro to C
@@ -25,7 +25,7 @@ This book is an introduction to programming in C, and system programming (proces
 * Topics
 * Questions/Exercises
 
-## 3. [Processes](/Processes.md)
+## 3. [Processes](./Processes)
 * Processes
 * Process Contents
 * Intro to Fork
@@ -35,7 +35,7 @@ This book is an introduction to programming in C, and system programming (proces
 * Further Reading
 * Questions/Exercises
 
-## 4. [Memory Allocators](/Malloc.md)
+## 4. [Memory Allocators](./Malloc)
 * Introduction
 * C Memory Allocation Functions
 * Intro to Allocating
@@ -45,7 +45,7 @@ This book is an introduction to programming in C, and system programming (proces
 * Topics
 * Questions/Exercises
 
-## 5. [Threads](/Threads.md)
+## 5. [Threads](./Threads)
 * Processes vs threads
 * Thread Internals
 * Simple Usage
@@ -54,7 +54,7 @@ This book is an introduction to programming in C, and system programming (proces
 * Topics
 * Questions
 
-## 6. [Synchronization](/Synchronization.md)
+## 6. [Synchronization](./Synchronization)
 * Mutex
 * Semaphores
 * Condition Variables
@@ -68,7 +68,7 @@ This book is an introduction to programming in C, and system programming (proces
 * Topics
 * Questions
 
-## 7. [Deadlock](/Deadlock.md)
+## 7. [Deadlock](./Deadlock)
 * Resource Allocation Graphs
 * Coffman conditions
 * Approaches to solving deadlock
@@ -77,20 +77,20 @@ This book is an introduction to programming in C, and system programming (proces
 * Topics
 * Questions
 
-## 8. [Scheduling](/Scheduling.md)
+## 8. [Scheduling](./Scheduling)
 * Measurements
 * Measures of Efficiency
 * Scheduling Algorithms
 * Topics
 * Questions
 
-## 9. [Interprocess Communication](/Ipc.md)
+## 9. [Interprocess Communication](./Ipc)
 * MMU and Translating Addresses
 * Advanced Frames and Page Protections
 * Pipes
 * Named Pipes
 
-## 10. [Networking](/Networking.md)
+## 10. [Networking](./Networking)
 * The OSI Model
 * Layer 3: The Internet Protocol
 * Layer 4: TCP and Client
@@ -103,7 +103,7 @@ This book is an introduction to programming in C, and system programming (proces
 * Topics
 * Questions
 
-## 11. [Filesystems](/Filesystems.md)
+## 11. [Filesystems](./Filesystems)
 * What is a filesystem?
 * Storing data on disk
 * Permissions and bits
@@ -114,7 +114,7 @@ This book is an introduction to programming in C, and system programming (proces
 * Topics
 * Questions
 
-## 12. [Signals](/Signals.md)
+## 12. [Signals](./Signals)
 * The Deep Dive of Signals
 * Sending Signals
 * Handling Signals
@@ -124,7 +124,7 @@ This book is an introduction to programming in C, and system programming (proces
 * Topics
 * Questions
 
-## 13. [Review](/Review.md)
+## 13. [Review](./Review)
 * C
 * Threading
 * Deadlock
@@ -134,7 +134,7 @@ This book is an introduction to programming in C, and system programming (proces
 * Networking
 * Signals
 
-## 14. [Appendix](/Appendix.md)
+## 14. [Appendix](./Appendix)
 * The Hitchhiker’s Guide to Debugging C Programs
 * Valgrind
 * GDB

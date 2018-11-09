@@ -10,135 +10,135 @@ This book is an introduction to programming in C, and system programming (proces
 ## 1. [Introduction](./Introduction)
 
 ## 2. [C Programming Language](./Introc)
-* History of C
-* Features
-* Crash course intro to C
-* Preprocessor
-* Language Facilities
-* Common C Functions
-* System Calls
-* C Memory Model
-* Pointers
-* Shell
-* Common Bugs
-* Logic and Program flow mistakes
-* Topics
-* Questions/Exercises
+* [History of C](./Introc#history-of-c)
+* [Features](./Introc#features)
+* [Crash course intro to C](./Introc#crash-course-intro-to-c)
+* [Preprocessor](./Introc#preprocessor)
+* [Language Facilities](./Introc#language-facilities)
+* [Common C Functions](./Introc#common-c-functions)
+* [System Calls](./Introc#system-calls)
+* [C Memory Model](./Introc#c-memory-model)
+* [Pointers](./Introc#pointers)
+* [Shell](./Introc#shell)
+* [Common Bugs](./Introc#common-bugs)
+* [Logic and Program flow mistakes](./Introc#logic-and-program-flow-mistakes)
+* [Topics](./Introc#topics)
+* [Questions/Exercises](./Introc#questions/exercises)
 
 ## 3. [Processes](./Processes)
-* Processes
-* Process Contents
-* Intro to Fork
-* Waiting and Execing
-* exec
-* The fork-exec-wait Pattern
-* Further Reading
-* Questions/Exercises
+* [Processes](./Processes#processes)
+* [Process Contents](./Processes#process-contents)
+* [Intro to Fork](./Processes#intro-to-fork)
+* [Waiting and Execing](./Processes#waiting-and-execing)
+* [exec](./Processes#exec)
+* [The fork-exec-wait Pattern](./Processes#the-fork-exec-wait-pattern)
+* [Further Reading](./Processes#further-reading)
+* [Questions/Exercises](./Processes#questions/exercises)
 
 ## 4. [Memory Allocators](./Malloc)
-* Introduction
-* C Memory Allocation Functions
-* Intro to Allocating
-* Memory Allocator Tutorial
-* Case study: Buddy Allocator (an example of a segregated list)
-* Further Reading
-* Topics
-* Questions/Exercises
+* [Introduction](./Malloc#introduction)
+* [C Memory Allocation Functions](./Malloc#c-memory-allocation-functions)
+* [Intro to Allocating](./Malloc#intro-to-allocating)
+* [Memory Allocator Tutorial](./Malloc#memory-allocator-tutorial)
+* [Case study: Buddy Allocator (an example of a segregated list)](./Malloc#case-study:-buddy-allocator-(an-example-of-a-segregated-list))
+* [Further Reading](./Malloc#further-reading)
+* [Topics](./Malloc#topics)
+* [Questions/Exercises](./Malloc#questions/exercises)
 
 ## 5. [Threads](./Threads)
-* Processes vs threads
-* Thread Internals
-* Simple Usage
-* Pthread Functions
-* Race Conditions
-* Topics
-* Questions
+* [Processes vs threads](./Threads#processes-vs-threads)
+* [Thread Internals](./Threads#thread-internals)
+* [Simple Usage](./Threads#simple-usage)
+* [Pthread Functions](./Threads#pthread-functions)
+* [Race Conditions](./Threads#race-conditions)
+* [Topics](./Threads#topics)
+* [Questions](./Threads#questions)
 
 ## 6. [Synchronization](./Synchronization)
-* Mutex
-* Semaphores
-* Condition Variables
-* Thread Safe Data Structures
-* Candidate Solutions
-* Working Solutions
-* Implementing Counting Semaphore
-* Ring Buffer
-* Process Synchronization
-* External Resources
-* Topics
-* Questions
+* [Mutex](./Synchronization#mutex)
+* [Semaphores](./Synchronization#semaphores)
+* [Condition Variables](./Synchronization#condition-variables)
+* [Thread Safe Data Structures](./Synchronization#thread-safe-data-structures)
+* [Candidate Solutions](./Synchronization#candidate-solutions)
+* [Working Solutions](./Synchronization#working-solutions)
+* [Implementing Counting Semaphore](./Synchronization#implementing-counting-semaphore)
+* [Ring Buffer](./Synchronization#ring-buffer)
+* [Process Synchronization](./Synchronization#process-synchronization)
+* [External Resources](./Synchronization#external-resources)
+* [Topics](./Synchronization#topics)
+* [Questions](./Synchronization#questions)
 
 ## 7. [Deadlock](./Deadlock)
-* Resource Allocation Graphs
-* Coffman conditions
-* Approaches to solving deadlock
-* Dining Philosophers
-* Viable Solutions
-* Topics
-* Questions
+* [Resource Allocation Graphs](./Deadlock#resource-allocation-graphs)
+* [Coffman conditions](./Deadlock#coffman-conditions)
+* [Approaches to solving deadlock](./Deadlock#approaches-to-solving-deadlock)
+* [Dining Philosophers](./Deadlock#dining-philosophers)
+* [Viable Solutions](./Deadlock#viable-solutions)
+* [Topics](./Deadlock#topics)
+* [Questions](./Deadlock#questions)
 
 ## 8. [Scheduling](./Scheduling)
-* Measurements
-* Measures of Efficiency
-* Scheduling Algorithms
-* Topics
-* Questions
+* [Measurements](./Scheduling#measurements)
+* [Measures of Efficiency](./Scheduling#measures-of-efficiency)
+* [Scheduling Algorithms](./Scheduling#scheduling-algorithms)
+* [Topics](./Scheduling#topics)
+* [Questions](./Scheduling#questions)
 
 ## 9. [Interprocess Communication](./Ipc)
-* MMU and Translating Addresses
-* Advanced Frames and Page Protections
-* Pipes
-* Named Pipes
+* [MMU and Translating Addresses](./Ipc#mmu-and-translating-addresses)
+* [Advanced Frames and Page Protections](./Ipc#advanced-frames-and-page-protections)
+* [Pipes](./Ipc#pipes)
+* [Named Pipes](./Ipc#named-pipes)
 
 ## 10. [Networking](./Networking)
-* The OSI Model
-* Layer 3: The Internet Protocol
-* Layer 4: TCP and Client
-* Layer 4: TCP Server
-* Layer 4: UDP
-* Layer 7: HTTP
-* Nonblocking IO
-* epoll
-* Remote Procedure Calls
-* Topics
-* Questions
+* [The OSI Model](./Networking#the-osi-model)
+* [Layer 3: The Internet Protocol](./Networking#layer-3:-the-internet-protocol)
+* [Layer 4: TCP and Client](./Networking#layer-4:-tcp-and-client)
+* [Layer 4: TCP Server](./Networking#layer-4:-tcp-server)
+* [Layer 4: UDP](./Networking#layer-4:-udp)
+* [Layer 7: HTTP](./Networking#layer-7:-http)
+* [Nonblocking IO](./Networking#nonblocking-io)
+* [epoll](./Networking#epoll)
+* [Remote Procedure Calls](./Networking#remote-procedure-calls)
+* [Topics](./Networking#topics)
+* [Questions](./Networking#questions)
 
 ## 11. [Filesystems](./Filesystems)
-* What is a filesystem?
-* Storing data on disk
-* Permissions and bits
-* Virtual filesystems and other filesystems
-* Memory Mapped IO
-* Reliable Single Disk Filesystems
-* Under construction - Simple Filesystem Model
-* Topics
-* Questions
+* [What is a filesystem?](./Filesystems#what-is-a-filesystem?)
+* [Storing data on disk](./Filesystems#storing-data-on-disk)
+* [Permissions and bits](./Filesystems#permissions-and-bits)
+* [Virtual filesystems and other filesystems](./Filesystems#virtual-filesystems-and-other-filesystems)
+* [Memory Mapped IO](./Filesystems#memory-mapped-io)
+* [Reliable Single Disk Filesystems](./Filesystems#reliable-single-disk-filesystems)
+* [Under construction - Simple Filesystem Model](./Filesystems#under-construction---simple-filesystem-model)
+* [Topics](./Filesystems#topics)
+* [Questions](./Filesystems#questions)
 
 ## 12. [Signals](./Signals)
-* The Deep Dive of Signals
-* Sending Signals
-* Handling Signals
-* Signal Disposition
-* Disposition in Child Processes (No Threads)
-* Signals in a multithreaded program
-* Topics
-* Questions
+* [The Deep Dive of Signals](./Signals#the-deep-dive-of-signals)
+* [Sending Signals](./Signals#sending-signals)
+* [Handling Signals](./Signals#handling-signals)
+* [Signal Disposition](./Signals#signal-disposition)
+* [Disposition in Child Processes (No Threads)](./Signals#disposition-in-child-processes-(no-threads))
+* [Signals in a multithreaded program](./Signals#signals-in-a-multithreaded-program)
+* [Topics](./Signals#topics)
+* [Questions](./Signals#questions)
 
 ## 13. [Review](./Review)
-* C
-* Threading
-* Deadlock
-* IPC
-* Processes
-* Mapped Memory
-* Networking
-* Signals
+* [C](./Review#c)
+* [Threading](./Review#threading)
+* [Deadlock](./Review#deadlock)
+* [IPC](./Review#ipc)
+* [Processes](./Review#processes)
+* [Mapped Memory](./Review#mapped-memory)
+* [Networking](./Review#networking)
+* [Signals](./Review#signals)
 
 ## 14. [Appendix](./Appendix)
-* The Hitchhiker’s Guide to Debugging C Programs
-* Valgrind
-* GDB
-* Shell
-* Stack Smashing
-* Assorted Man Pages
-* System Programming Jokes
+* [The Hitchhiker’s Guide to Debugging C Programs](./Appendix#the-hitchhiker’s-guide-to-debugging-c-programs)
+* [Valgrind](./Appendix#valgrind)
+* [GDB](./Appendix#gdb)
+* [Shell](./Appendix#shell)
+* [Stack Smashing](./Appendix#stack-smashing)
+* [Assorted Man Pages](./Appendix#assorted-man-pages)
+* [System Programming Jokes](./Appendix#system-programming-jokes)

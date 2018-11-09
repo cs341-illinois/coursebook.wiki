@@ -1034,14 +1034,107 @@ send picture updates using UDP
     means that you can send a message to every peer connected to a
     particular router that is part of a particular group.
 
-### UDP Server {#how-do-i-create-a-udp-server}
+### UDP Client
+
+UDP Clients are pretty versatile below is a simple client that sends a
+packet to a server specified through the command line. Note that this
+client sends a packet and doesn’t wait for acknowledgement. It fires and
+forgets. The example below also uses because some legacy functionality
+still works pretty well for setting up a client.
+
+``` {.c language="C"}
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons((uint16_t)port);
+  struct hostent *serv = gethostbyname(hostname);
+  if (!serv) {
+    perror("gethostbyname");
+    exit(1);
+  } 
+```
+
+The previous code grabs an entry that matches by hostname. Even though
+this isn’t portable, it definitely gets the job done. The full example
+follows.
+
+``` {.c language="C"}
+#include <stdint.h>
+#include <arpa/inet.h>
+#include <sys/types.h>
+#include <sys/time.h>
+#include <assert.h>
+#include <arpa/inet.h>
+#include <sys/time.h>
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netdb.h>
+#include <pthread.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <unistd.h>
+#include <string.h>
+
+int connectToUDP(int port, char *hostname, struct sockaddr_in *ipaddr) {
+
+    int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
+    if (sockfd < 0) {
+        perror("socket");
+    }
+    int optval = 1;
+    // Let them reuse
+    setsockopt(sockfd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
+
+    struct sockaddr_in addr;
+    memset(&addr, 0, sizeof(addr));
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons((uint16_t)port);
+  struct hostent *serv = gethostbyname(hostname);
+  if (!serv) {
+    perror("gethostbyname");
+    exit(1);
+  } 
+
+  memcpy(&addr.sin_addr.s_addr, serv->h_addr, serv->h_length);
+
+  if (ipaddr) {
+    memcpy(ipaddr, &addr, sizeof(*ipaddr));
+  }
+
+    // Timeouts for resending acks and whatnot
+    struct timeval tv;
+    tv.tv_sec = 0;
+    tv.tv_usec = SOCKET_TIMEOUT;
+    setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+
+    return sockfd;
+}
+
+int main(int argc, char **argv) {
+  char *hostname = argv[1];
+  int port = strtoll(argv[2], NULL, 10);
+  struct sock_addr_in ipaddr;
+
+  port = connectToUDP(port, hostname, &ipaddr, 0) 
+  char *to_send = "Hello!"
+  int send_ret = sendto(port, to_send, packet_size, 0, 
+            (struct sockaddr *)&ipaddr, 
+            sizeof(ipaddr));
+  return 0;
+}
+```
+
+### UDP Server
 
 There are a variety of function calls available to send UDP sockets. We
 will use the newer getaddrinfo to help set up a socket structure.
 Remember that UDP is a simple packet-based (‘data-gram’) protocol ;
-there is no connection to set up between the two hosts.
-
-First, initialize the hints addrinfo struct to request an IPv6, passive
+there is no connection to set up between the two hosts. First,
+initialize the hints addrinfo struct to request an IPv6, passive
 datagram socket.
 
 ``` {.c language="C"}
@@ -1082,9 +1175,7 @@ byte_count = recvfrom(sockfd, buf, sizeof(buf), 0, &addr, &addrlen);
 The addr struct will hold sender (source) information about the arriving
 packet. Note the type is a sufficiently large enough to hold all
 possible types of socket addresses (e.g. IPv4, IPv6 and other socket
-types).
-
-### Full Code
+types). The full UDP server code is below.
 
 ``` {.c language="C"}
 #include <string.h>
@@ -1368,7 +1459,7 @@ fundamental problems with doing so.
 [Blogpost about select being
 broken](https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/)
 
-Remote Procedure Calls {#what-is-rpc}
+Remote Procedure Calls
 ----------------------
 
 Remote Procedure Call. RPC is the idea that we can execute a procedure

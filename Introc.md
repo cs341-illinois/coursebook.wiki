@@ -34,17 +34,19 @@
     -   [Topics](#topics)
     -   [Questions/Exercises](#questionsexercises)
 
+\[1\]\[\] <span> </span>
+
 C Programming Language
 ======================
 
-<span>C</span> is the de-facto programming language to do serious system serious programming. Why? Most kernels are written in largely in C. The <span>linux kernel</span> and the XNU kernel of which Mac OS X is based off. The Windows Kernel uses C++, but doing system programming on that is much harder on windows that UNIX for beginner system programmers. Most of you have some experience with C++, but C is a different beast entirely. You don’t have nice abstractions like classes and RAII to clean up memory. You are going to have to do that yourself. C gives you much more of an opportunity to shoot yourself in the foot but lets you do thinks at a much finer grain level.
+is the de-facto programming language to do serious system serious programming. Why? Most kernels are written in largely in C. The and the XNU kernel of which Mac OS X is based off. The Windows Kernel uses C++, but doing system programming on that is much harder on windows that UNIX for beginner system programmers. Most of you have some experience with C++, but C is a different beast entirely. You don’t have nice abstractions like classes and RAII to clean up memory. You are going to have to do that yourself. C gives you much more of an opportunity to shoot yourself in the foot but lets you do thinks at a much finer grain level.
 
 History of C
 ------------
 
 C was developed by Dennis Ritchie and Ken Thompson at Bell Labs back in 1973 . Back then, we had gems of programming languages like Fortran, ALGOL, and LISP. The goal of C was two fold. One, to target the most popular computers at the time liek the PDP-7. Two, try and remove some of the lower level constructs like managing registers, programming assembly for jumps and instead create a language that had the power to express programs procedurally (as opposed to mathematically like lisp) with more readable code all while still having the ability to interface with the operating system. It sounded like a tough feat. At first, it was only used internally at Bell Labs along with the UNIX operating system.
 
-The first “real” standardization is with Brian Kerninghan and Dennis Ritchies book . It is still widely regarded today as the only <span>portable</span> set of C instructions. The K&R book is known as the de-facto standard for learning C. There were different standards of C from ANSI to ISO after the Unix guides. The one that we will be mainly focusing on is the <span>POSIX</span> C library. Now to get the elephant out of the room, the Linux kernel is not entirely POSIX compliant. Mostly, it is because they didn’t want to pay the fee for compliance but also it doesn’t want to be completely compliant with a bunch of different standards because then it has to ensue increasing development costs to maintain compliance.
+The first “real” standardization is with Brian Kerninghan and Dennis Ritchies book . It is still widely regarded today as the only set of C instructions. The K&R book is known as the de-facto standard for learning C. There were different standards of C from ANSI to ISO after the Unix guides. The one that we will be mainly focusing on is the C library. Now to get the elephant out of the room, the Linux kernel is not entirely POSIX compliant. Mostly, it is because they didn’t want to pay the fee for compliance but also it doesn’t want to be completely compliant with a bunch of different standards because then it has to ensue increasing development costs to maintain compliance.
 
 Fast forward however many years, and we are at the current C standard put forth by ISO: C11. Not all the code that we us in this class will be in this format. We will aim to using C99 as the standard that most computers recognize. We will talk about some off-hand features like <span>`getline`</span> because they are so widely used with the GNU-C library. We’ll begin by providing a decently comprehensive overview of the language with pairing facilities.
 
@@ -859,8 +861,12 @@ scanf("%9s", buffer); // reads up to 9 charactes from input (leave room for the 
 
 ### Conventions/Errno
 
+<span><span> TODO: <span>Conventions and errno, talk about what the unix conventions are for processes and what the errno conventions are</span></span></span>
+
 System Calls
 ------------
+
+<span><span> TODO: <span>System Calls, talk about what a system call is and an aside for the practicalities of system calls and what actually happens</span></span></span>
 
 C Memory Model
 --------------

@@ -20,6 +20,8 @@
         -   [Groaners](#groaners)
         -   [System Programmer (Definition)](#system-programmer-definition)
 
+\[1\]\[\] <span> </span>
+
 Appendix
 ========
 
@@ -375,7 +377,11 @@ $ true && echo "Hello!"
 $ false || echo "Hello!"
 ```
 
+<span><span> TODO: <span>Shell Tricks</span></span></span>
+
 ### Tips and tricks
+
+<span><span> TODO: <span>Shell Tricks</span></span></span>
 
 ### What are environment variables?
 

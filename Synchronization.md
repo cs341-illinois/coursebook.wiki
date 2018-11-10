@@ -40,6 +40,8 @@
     -   [Topics](#topics)
     -   [Questions](#questions)
 
+\[1\]\[\] <span> </span>
+
 Synchronization
 ===============
 
@@ -783,6 +785,8 @@ pthread_mutex_unlock(p_mutex_t *m)   { m->lock = 0; }
 ```
 
 At first glance, the code appears to work; if one thread attempts to locks the mutex, a later thread must wait until the lock is cleared. However this implementation *does not satisfy Mutual Exclusion*. Let’s take a close look at this ‘implementation’ from the point of view of two threads running around the same time.
+
+<span><span> TODO: <span>Thread ascii art or x86</span></span></span>
 
 To simplify the discussion we consider only two threads. Note, these arguments work for threads and processes and the classic CS literature discusses these problem in terms of two processes that need exclusive access (i.e. mutual exclusion) to a critical section or shared resource. Raising a flag represents a thread/process’s intention to enter the critical section.
 

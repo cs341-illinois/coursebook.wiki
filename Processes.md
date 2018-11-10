@@ -79,7 +79,11 @@ When your operating system starts on a linux machine, there is a process called 
 
 Processes are very powerful but they are isolated! That means that by default, no process can communicate with another process. This is very important because if you have a large system (let’s say EWS) then you want some processes to have higher privileges (monitoring, admin) than your average user, and one certainly doesn’t want the average user to be able to bring down the entire system either on purpose or accidentally by modifying a process.
 
-\[language=C\] int secrets; secrets++; printf("
+``` c
+int secrets;
+secrets++;
+printf("%d\n", secrets);
+```
 
 On two different terminals, as you would guess they would both print out 1 not 2. Even if we changed the code to do something really hacky, there would be no way to change another process’ state (okay maybe [dirty cow](https://en.wikipedia.org/wiki/Dirty_COW) or meltdown but that is getting a little too in depth).
 
@@ -125,11 +129,26 @@ Intro to Fork
 
 The system call clones the current process to create a new process. It creates a new process (the child process) by duplicating the state of the existing process with a few minor differences. The child process does not start from main. Instead it executes the next line after the just as the parent process does. Just as a side remark, in older UNIX systems, the entire address space of the parent process was directly copied (regardless of whether the resource was modified or not). These days, kernel performs [copy-on-write](https://en.wikipedia.org/wiki/Copy-on-write), which saves a lot of resources, while being very time efficient. Here’s a very simple example…
 
-\[language=C\] printf(“I’m printed once!”); fork(); // Now there are two processes running // and each process will print out the next line. printf(“You see this line twice!”);
+``` c
+printf("I'm printed once!\n");
+fork();
+// Now there are two processes running
+// and each process will print out the next line.
+printf("You see this line twice!\n");
+```
 
 The following program may print out 42 twice - but the is after the !? Why?
 
-\[language=C\] \#include &lt;unistd.h&gt; /\*fork declared here\*/ \#include &lt;stdio.h&gt; /\* printf declared here\*/ int main() <span> int answer = 84 &gt;&gt; 1; printf("Answer: fork(); return 0; </span>
+``` c
+#include <unistd.h> /*fork declared here*/
+#include <stdio.h> /* printf declared here*/
+int main() {
+   int answer = 84 >> 1;
+   printf("Answer: %d", answer);
+   fork();
+   return 0;
+}
+```
 
 The line *is* executed only once however notice that the printed contents is not flushed to standard out. There’s no newline printed, we didn’t call , or change the buffering mode. The output text is therefore still in process memory waiting to be sent. When is executed the entire process memory is duplicated including the buffer. Thus the child process starts with a non-empty output buffer which will be flushed when the program exits.
 
@@ -137,15 +156,47 @@ To write code that is different for the parent and child process, check the retu
 
 One way to remember which is which is that the child process can find its parent - the original process that was duplicated - by calling - so does not need any additional return information from . The parent process however can only find out the id of the new child process from the return value of :
 
-\[language=C\] pid\_t id = fork(); if (id == -1) exit(1); // fork failed if (id &gt; 0) <span> // I’m the original parent and // I just created a child process with id ’id’ // Use waitpid to wait for the child to finish </span> else <span> // returned zero // I must be the newly made child process </span>
+``` c
+pid_t id = fork();
+if (id == -1) exit(1); // fork failed 
+if (id > 0)
+{ 
+// I'm the original parent and 
+// I just created a child process with id 'id'
+// Use waitpid to wait for the child to finish
+} else { // returned zero
+// I must be the newly made child process
+}
+```
 
 A slightly silly example is shown below. What will it print? Try it with multiple arguments to your program.
 
-\[language=C\] \#include &lt;unistd.h&gt; \#include &lt;stdio.h&gt; int main(int argc, char \*\*argv) <span> pid\_t id; int status; while (–argc && (id=fork())) <span> waitpid(id,&status,0); /\* Wait for child\*/ </span> printf(" return 0; </span>
+``` c
+#include <unistd.h>
+#include <stdio.h>
+int main(int argc, char **argv) {
+  pid_t id;
+  int status; 
+  while (--argc && (id=fork())) {
+    waitpid(id,&status,0); /* Wait for child*/
+  }
+  printf("%d:%s\n", argc, argv[argc]);
+  return 0;
+}
+```
 
 The amazing parallel apparent-O(N) *sleepsort* is today’s silly winner. First published on [4chan in 2011](https://dis.4chan.org/read/prog/1295544154). A version of this awful but amusing sorting algorithm is shown below.
 
-\[language=C\] int main(int c, char \*\*v) <span> while (–c &gt; 1 && !fork()); int val = atoi(v\[c\]); sleep(val); printf(" return 0; </span>
+``` c
+int main(int c, char **v)
+{
+        while (--c > 1 && !fork());
+        int val  = atoi(v[c]);
+        sleep(val);
+        printf("%d\n", val);
+        return 0;
+}
+```
 
 Note: The algorithm isn’t actually O(N) because of how the system scheduler works. Though there are parallel algorithms that run in O(log(N)) per process, this is sadly not one of them.
 
@@ -153,17 +204,39 @@ Note: The algorithm isn’t actually O(N) because of how the system scheduler wo
 
 A ‘fork bomb’ is when you attempt to create an infinite number of processes. This will often bring a system to a near-standstill as it attempts to allocate CPU time and memory to a very large number of processes that are ready to run. Comment: System administrators don’t like fork-bombs and may set upper limits on the number of processes each user can have or may revoke login rights because it creates a disturbance in the force for other users’ programs. You can also limit the number of child processes created by using . fork bombs are not necessarily malicious - they occasionally occur due to student coding errors. Angrave suggests that the Matrix trilogy, where the machine and man finally work together to defeat the multiplying Agent-Smith, was a cinematic plot based on an AI-driven fork-bomb.
 
-\[language=C\] while (1) fork();
+``` c
+while (1) fork();
+```
 
 There may even be subtle forkbombs that occur when you are being careless while coding.
 
-\[language=C\] \#include &lt;unistd.h&gt; \#define HELLO\_NUMBER 10
+``` c
+#include <unistd.h>
+#define HELLO_NUMBER 10
 
-int main()
+int main(){
+    pid_t children[HELLO_NUMBER];
+    int i;
+    for(i = 0; i < HELLO_NUMBER; i++){
+        pid_t child = fork();
+        if(child == -1){
+            break;
+        }
+        if(child == 0){ //I am the child
+             execlp("ehco", "echo", "hello", NULL);
+        }
+        else{
+            children[i] = child;
+        }
+    }
 
-pid\_t children\[HELLO\_NUMBER\]; int i; for(i = 0; i &lt; HELLO\_NUMBER; i++)<span> pid\_t child = fork(); if(child == -1)<span> break; </span> if(child == 0)<span> //I am the child execlp(“ehco”, “echo”, “hello”, NULL); </span> else<span> children\[i\] = child; </span> </span>
-
-int j; for(j = 0; j &lt; i; j++)<span> waitpid(children\[j\], NULL, 0); </span> return 0;
+    int j;
+    for(j = 0; j < i; j++){
+        waitpid(children[j], NULL, 0);
+    }
+    return 0;
+}
+```
 
 We misspelled , so we can’t it. What does this mean? Instead of creating 10 processes we just created 2**10 processes, fork bombing our machine. How could we prevent this? Put an exit right after exec so in case exec fails we won’t end up fork bombing our machine.**
 
@@ -172,7 +245,19 @@ Waiting and Execing
 
 If the parent process waits for the child to finish, (or ).
 
-\[language=C\] pid\_t child\_id = fork(); if (child\_id == -1) <span> perror(“fork”); exit(EXIT\_FAILURE);</span> if (child\_id &gt; 0) <span> // We have a child! Get their exit code int status; waitpid( child\_id, &status, 0 ); // code not shown to get exit status from child </span> else <span> // In child ... // start calculation exit(123); </span>
+``` c
+pid_t child_id = fork();
+if (child_id == -1) { perror("fork"); exit(EXIT_FAILURE);}
+if (child_id > 0) { 
+  // We have a child! Get their exit code
+  int status; 
+  waitpid( child_id, &status, 0 );
+  // code not shown to get exit status from child
+} else { // In child ...
+  // start calculation
+  exit(123);
+}
+```
 
 ### Zombies and Orphans
 
@@ -182,7 +267,9 @@ If a parent dies without waiting on its children, a process can orphan its child
 
 But if the parent is a long running process, the child becomes a zombie. When a child finishes (or terminates) it still takes up a slot in the kernel process table. Furthermore, they still contain information about the process that got terminated, such as process id, exit status, etc. (i.e. a skeleton of the original process still remains). Only when the child has been ‘waited on’ will the slot be available and the remaining information can be accessed by the parent. A long running program could create many zombies by continually creating processes and never -ing for them. If you never wait eventually there would be insufficient space in the kernel process table to create a new processes. Thus would fail and could make the system difficult / impossible to use - for example just logging in requires a new process! To prevent zombies, Wait on your child!
 
-\[language=C\] waitpid(child, &status, 0); // Clean up and wait for my child process to finish.
+``` c
+waitpid(child, &status, 0); // Clean up and wait for my child process to finish.
+```
 
 Note we assume that the only reason to get a SIGCHLD event is that a child has finished (this is not quite true - see man page for more details). A robust implementation would also check for interrupted status and include the above in a loop. Read on for a discussion of a more robust implementation.
 
@@ -190,29 +277,73 @@ Note we assume that the only reason to get a SIGCHLD event is that a child has f
 
 Warning: This section uses signals which we have not yet fully introduced. The parent gets the signal SIGCHLD when a child completes, so the signal handler can wait on the process. A slightly simplified version is shown below.
 
-\[language=C\] pid\_t child;
+``` c
+pid_t child;
 
-void cleanup(int signal) <span> int status; waitpid(child, &status, 0); write(1,“cleanup!”,9); </span> int main()
+void cleanup(int signal) {
+  int status;
+  waitpid(child, &status, 0);
+  write(1,"cleanup!\n",9);
+}
+int main() {
+   // Register signal handler BEFORE the child can finish
+   signal(SIGCHLD, cleanup); // or better - sigaction
+   child = fork();
+   if (child == -1) { exit(EXIT_FAILURE);}
 
-// Register signal handler BEFORE the child can finish signal(SIGCHLD, cleanup); // or better - sigaction child = fork(); if (child == -1) <span> exit(EXIT\_FAILURE);</span>
-
-if (child == 0) <span> /\* I am the child!\*/ // Do background stuff e.g. call exec </span> else <span> /\* I’m the parent! \*/ sleep(4); // so we can see the cleanup puts(“Parent is done”); </span> return 0;
+   if (child == 0) { /* I am the child!*/
+     // Do background stuff e.g. call exec   
+   } else { /* I'm the parent! */
+      sleep(4); // so we can see the cleanup
+      puts("Parent is done");
+   }
+   return 0;
+} 
+```
 
 The above example however misses a couple of subtle points: \* More than one child may have finished but the parent will only get one SIGCHLD signal (signals are not queued) \* SIGCHLD signals can be sent for other reasons (e.g. a child process is temporarily stopped)
 
 A more robust code to reap zombies is shown below.
 
-\[language=C\] void cleanup(int signal) <span> int status; while (waitpid((pid\_t) (-1), 0, WNOHANG) &gt; 0) </span>
+``` c
+void cleanup(int signal) {
+  int status;
+  while (waitpid((pid_t) (-1), 0, WNOHANG) > 0) {}
+}
+```
 
 ### Exit statuses
 
 To find the return value of or value included in ), Use the `Wait macros` - typically you will use and . See / man page for more information.
 
-\[language=C\]\[language=C\] int status; pid\_t child = fork(); if (child == -1) return 1; //Failed if (child &gt; 0) <span> /\* I am the parent - wait for the child to finish \*/ pid\_t pid = waitpid(child, &status, 0); if (pid != -1 && WIFEXITED(status)) <span> int low8bits = WEXITSTATUS(status); printf("Process </span> </span> else <span> /\* I am the child \*/ // do something interesting execl(“/bin/ls”, “/bin/ls”, “.”, (char \*) NULL); // “ls .” </span>
+``` c
+int status;
+pid_t child = fork();
+if (child == -1) return 1; //Failed
+if (child > 0) { /* I am the parent - wait for the child to finish */
+  pid_t pid = waitpid(child, &status, 0);
+  if (pid != -1 && WIFEXITED(status)) {
+     int low8bits = WEXITSTATUS(status);
+     printf("Process %d returned %d" , pid, low8bits);
+  }
+} else { /* I am the child */
+ // do something interesting
+  execl("/bin/ls", "/bin/ls", ".", (char *) NULL); // "ls ."
+}
+```
 
 A process can only have 256 return values, the rest of the bits are informational, this is done by bit shifting. But, The kernel has an internal way of keeping track of signaled, exited, or stopped. That API is abstracted so that that the kernel developers are free to change at will. Remember that these macros only make sense if the precondition is met. Meaning that a process’ exit status won’t be defined if the process isn’t signaled. The macros will not do the checking for you, so it’s up to the programmer to make sure the logic checks out. As an example above, you should use the to check if a process was stopped and then the to find the signal that stopped it. As such there is no need to memorize the following, this is just a high level overview of how information is stored inside the status variables. From of an old Berkeley kernel:
 
-\[language=C\]\[language=C\] /\* If WIFEXITED(STATUS), the low-order 8 bits of the status. \*/ \#define \_WSTATUS(x) (\_W\_INT(x) & 0177) \#define \_WSTOPPED 0177 /\* \_WSTATUS if process is stopped \*/ \#define WIFSTOPPED(x) (\_WSTATUS(x) == \_WSTOPPED) \#define WSTOPSIG(x) (\_W\_INT(x) &gt;&gt; 8) \#define WIFSIGNALED(x) (\_WSTATUS(x) != \_WSTOPPED && \_WSTATUS(x) != 0) \#define WTERMSIG(x) (\_WSTATUS(x)) \#define WIFEXITED(x) (\_WSTATUS(x) == 0)
+``` c
+/* If WIFEXITED(STATUS), the low-order 8 bits of the status. */
+#define _WSTATUS(x) (_W_INT(x) & 0177)
+#define _WSTOPPED 0177    /* _WSTATUS if process is stopped */
+#define WIFSTOPPED(x) (_WSTATUS(x) == _WSTOPPED)
+#define WSTOPSIG(x) (_W_INT(x) >> 8)
+#define WIFSIGNALED(x)  (_WSTATUS(x) != _WSTOPPED && _WSTATUS(x) != 0)
+#define WTERMSIG(x) (_WSTATUS(x))
+#define WIFEXITED(x)  (_WSTATUS(x) == 0)
+```
 
 There is an untold convention about exit codes. If the process exited normally and everything was successful, then a zero should be returned. Beyond that, there isn’t too many conventions except the ones that you place on yourself. If you know how the program you spawn is going to interact, you may be able to make more sense of the 256 error codes. You could in fact write your program to return `1` if the program went to stage 1 (like writing to a file) `2` if it did something else etc... But none of the unix programs are designed to follow that for simplicity sake.
 
@@ -229,41 +360,65 @@ To make the child process execute another program, use one of the [](http://man7
 >
 > v – Command-line arguments are passed to the function as an array (vector) of pointers.
 
-\[language=C\] \#include &lt;unistd.h&gt; \#include &lt;sys/types.h&gt; \#include &lt;sys/wait.h&gt; \#include &lt;stdlib.h&gt; \#include &lt;stdio.h&gt;
+``` c
+#include <unistd.h>
+#include <sys/types.h> 
+#include <sys/wait.h>
+#include <stdlib.h>
+#include <stdio.h>
 
-int main(int argc, char\*\*argv)
+int main(int argc, char**argv) {
+  pid_t child = fork();
+  if (child == -1) return EXIT_FAILURE;
+  if (child) { /* I have a child! */
+    int status;
+    waitpid(child , &status ,0);
+    return EXIT_SUCCESS;
 
-pid\_t child = fork(); if (child == -1) return EXIT\_FAILURE; if (child)
+  } else { /* I am the child */
+    // Other versions of exec pass in arguments as arrays
+    // Remember first arg is the program name
+    // Last arg must be a char pointer to NULL
 
-/\* I have a child! \*/ int status; waitpid(child , &status ,0); return EXIT\_SUCCESS;
+    execl("/bin/ls", "ls","-alh", (char *) NULL);
 
-else
+    // If we get to this line, something went wrong!
+    perror("exec failed!");
+  }
+}
+```
 
-/\* I am the child \*/ // Other versions of exec pass in arguments as arrays // Remember first arg is the program name // Last arg must be a char pointer to NULL
+``` c
+#include <unistd.h>
+#include <fcntl.h> // O_CREAT, O_APPEND etc. defined here
 
-execl(“/bin/ls”, “ls”,“-alh”, (char \*) NULL);
+int main() {
+   close(1); // close standard out
+   open("log.txt", O_RDWR | O_CREAT | O_APPEND, S_IRUSR | S_IWUSR);
+   puts("Captain's log");
+   chdir("/usr/include");
+   // execl( executable,  arguments for executable including program name and NULL at the end)
 
-// If we get to this line, something went wrong! perror(“exec failed!”);
-
-\[language=C\] \#include &lt;unistd.h&gt; \#include &lt;fcntl.h&gt; // O\_CREAT, O\_APPEND etc. defined here
-
-int main()
-
-close(1); // close standard out open(“log.txt”, O\_RDWR | O\_CREAT | O\_APPEND, S\_IRUSR | S\_IWUSR); puts(“Captain’s log”); chdir(“/usr/include”); // execl( executable, arguments for executable including program name and NULL at the end)
-
-execl(“/bin/ls”, /\* Remaining items sent to ls\*/ “/bin/ls”, “.”, (char \*) NULL); // “ls .” perror(“exec failed”); return 0; // Not expected
+   execl("/bin/ls", /* Remaining items sent to ls*/ "/bin/ls", ".", (char *) NULL); // "ls ."
+   perror("exec failed");
+   return 0; // Not expected
+}
+```
 
 There’s no error checking in the above code (we assume close,open,chdir etc works as expected). \* open: will use the lowest available file descriptor (i.e. 1) ; so standard out now goes to the log file. \* chdir : Change the current directory to /usr/include \* execl : Replace the program image with /bin/ls and call its main() method \* perror : We don’t expect to get here - if we did then exec failed.
 
 pre-packs the above code. Here is how to use it:
 
-\[language=C\]
+``` c
 
-\#include &lt;unistd.h&gt; \#include &lt;stdlib.h&gt;
+#include <unistd.h>
+#include <stdlib.h>
 
-int main(int argc, char\*\*argv) <span> system(“ls”); // execl(“/bin/sh”, “/bin/sh”, “-c”, “
-”ls
-“”) return 0; </span>
+int main(int argc, char**argv) {
+  system("ls"); // execl("/bin/sh", "/bin/sh", "-c", "\\"ls\\"")
+  return 0;
+}
+```
 
 The call will fork, execute the command passed by parameter and the original parent process will wait for this to finish. This also means that is a blocking call: The parent process can’t continue until the process started by exits. This may or may not be useful. Also, actually creates a shell which is then given the string, which is more overhead than just using directly. The standard shell will use the environment variable to search for a filename that matches the command. Using system will usually be sufficient for many simple run-this-command problems but can quickly become limiting for more complex or subtle problems, and it hides the mechanics of the fork-exec-wait pattern so we encourage you to learn and use and instead.
 
@@ -300,19 +455,40 @@ The fork-exec-wait Pattern
 
 A common programming pattern is to call followed by and . The original process calls fork, which creates a child process. The child process then uses exec to start execution of a new program. Meanwhile the parent uses (or ) to wait for the child process to finish.
 
-\[language=C\]\[language=C\] \#include &lt;unistd.h&gt;
+``` c
+#include <unistd.h>
 
-int main() <span> pid\_t pid = fork(); if (pid &lt; 0) <span> // fork failure exit(1); </span> else if (pid &gt; 0) <span> // I am the parent int status; waitpid(pid, &status, 0); </span> else <span> // I am the child execl(“/bin/ls”, “/bin/ls”, NULL); exit(1); </span> </span>
+int main() {
+  pid_t pid = fork();
+  if (pid < 0) { // fork failure
+    exit(1);
+  } else if (pid > 0) { // I am the parent
+    int status;
+    waitpid(pid, &status, 0);
+  } else { // I am the child
+    execl("/bin/ls", "/bin/ls", NULL);
+    exit(1);
+  }
+}
+```
 
 ### So what are environment variables?
 
 Environment variables are variables that the system keeps for all processes to use. Your system has these set up right now! In Bash, you can check some of these
 
-\[language=C\] \( echo \)HOME /home/bhuvy \( echo \)PATH /usr/local/sbin:/usr/bin:...
+``` c
+$ echo $HOME
+/home/bhuvy
+$ echo $PATH
+/usr/local/sbin:/usr/bin:...
+```
 
 How would you get these in C/C++? You can use the and function
 
-\[language=C\] char\* home = getenv(“HOME”); // Will return /home/bhuvy setenv(“HOME”, “/home/bhuvan”, 1 /\*set overwrite to true\*/ );
+``` c
+char* home = getenv("HOME"); // Will return /home/bhuvy
+setenv("HOME", "/home/bhuvan", 1 /*set overwrite to true*/ );
+```
 
 Further Reading
 ---------------

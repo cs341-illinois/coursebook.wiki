@@ -123,11 +123,37 @@ Is it possible to design an efficient solution such that all philosophers get to
 
 ### Failed Solutions
 
-\[language=C\] void\* philosopher(void\* forks)<span> info phil\_info = forks; pthread\_mutex\_t\* left\_fork = phil\_info-&gt;left\_fork; pthread\_mutex\_t\* right\_fork = phil\_info-&gt;right\_fork; while(phil\_info-&gt;simulation)<span> pthread\_mutex\_lock(left\_fork); pthread\_mutex\_lock(right\_fork); eat(left\_fork, right\_fork); pthread\_mutex\_unlock(left\_fork); pthread\_mutex\_unlock(right\_fork); </span> </span>
+``` c
+void* philosopher(void* forks){
+     info phil_info = forks;
+     pthread_mutex_t* left_fork = phil_info->left_fork;
+     pthread_mutex_t* right_fork = phil_info->right_fork;
+     while(phil_info->simulation){
+          pthread_mutex_lock(left_fork);
+          pthread_mutex_lock(right_fork);
+          eat(left_fork, right_fork);
+          pthread_mutex_unlock(left_fork);
+          pthread_mutex_unlock(right_fork);
+     }
+}
+```
 
 This looks good but. What if everyone picks up their left fork and is waiting on their right fork? We have deadlocked the program. It is important to note that deadlock doesn’t happen all the time and the probability that this solution deadlocks goes down as the number of philosophers goes up. What is really important to note is that eventually that this solution will deadlock, letting threads starve which is bad. So now you are thinking about breaking one of the coffman conditions. Let’s break Hold and Wait!
 
-\[language=C\] void\* philosopher(void\* forks)<span> info phil\_info = forks; pthread\_mutex\_t\* left\_fork = phil\_info-&gt;left\_fork; pthread\_mutex\_t\* right\_fork = phil\_info-&gt;right\_fork; while(phil\_info-&gt;simulation)<span> pthread\_mutex\_lock(left\_fork); pthread\_mutex\_lock(right\_fork); eat(left\_fork, right\_fork); pthread\_mutex\_unlock(left\_fork); pthread\_mutex\_unlock(right\_fork); </span> </span>
+``` c
+void* philosopher(void* forks){
+     info phil_info = forks;
+     pthread_mutex_t* left_fork = phil_info->left_fork;
+     pthread_mutex_t* right_fork = phil_info->right_fork;
+     while(phil_info->simulation){
+          pthread_mutex_lock(left_fork);
+          pthread_mutex_lock(right_fork);
+          eat(left_fork, right_fork);
+          pthread_mutex_unlock(left_fork);
+          pthread_mutex_unlock(right_fork);
+     }
+}
+```
 
 Now our philosopher picks up the left fork and tries to grab the right. If it’s available, they eat. If it’s not available, they put the left fork down and try again. No deadlock! But, there is a problem. What if all the philosophers pick up their left at the same time, try to grab their right, put their left down, pick up their left, try to grab their right…. We have now livelocked our solution! Our poor philosopher are still starving, so let’s give them some proper solutions.
 
@@ -186,13 +212,25 @@ Questions
 
 -   Be able to identify when Dining Philosophers code causes a deadlock (or not). For example, if you saw the following code snippet which Coffman condition is not satisfied?
 
-    \[language=C\] // Get both locks or none pthread\_mutex\_lock(a); if(pthread\_mutex\_trylock( b )) <span> /\* failure \*/ pthread\_mutex\_unlock( a ); </span>
+    ``` c
+    // Get both locks or none
+    pthread_mutex_lock(a);
+    if(pthread_mutex_trylock( b )) { /* failure */
+      pthread_mutex_unlock( a );
+    }
+    ```
 
 -   The following calls are made
 
-    \[language=c\] // Thread 1 pthread\_mutex\_lock(m1) // success pthread\_mutex\_lock(m2) // blocks
+    ```
+    // Thread 1
+    pthread_mutex_lock(m1) // success
+    pthread_mutex_lock(m2) // blocks
 
-    // Thread 2 pthread\_mutex\_lock(m2) // success pthread\_mutex\_lock(m1) // blocks
+    // Thread 2
+    pthread_mutex_lock(m2) // success
+    pthread_mutex_lock(m1) // blocks
+    ```
 
     What happens and why? What happens if a third thread calls `pthread_mutex_lock(m1)` ?
 

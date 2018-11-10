@@ -1,6 +1,8 @@
 
 # Home
 
+**NOTE: Do _not_ edit this. This is automatically updated from the tex source. If you see a typo please make a change or a github issue in the main repo, thanks!**
+
 Welcome to Angrave's crowd-sourced System Programming wiki-book!
 This wiki is being built by students and faculty from the University of Illinois and is a crowd-source authoring experiment by Lawrence Angrave from CS @ Illinois.
 

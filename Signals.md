@@ -30,7 +30,7 @@ A signal is a construct provided to us by the kernel. It allows one process to a
 
 4.  As soon as the signal starts to get deliverd by the kernel, it is in the pending state.
 
-5.  The kernel then checks the signals , which in layperson terms is whether the process is willing to accept that signal at this point. If not, then the signal is currently blocked and nothing happens.
+5.  The kernel then checks the signals <span>`disposition`</span>, which in layperson terms is whether the process is willing to accept that signal at this point. If not, then the signal is currently blocked and nothing happens.
 
 6.  If not, and there is no signal handler installed, the kernel executes the default action. Otherwise, the kernel delivers the signal by stopping *whatever* the process is doing at the current point, and jumping that process to the signal handler. If the program is multithreaded, then the process picks on thread with a signal disposition that can accept the signal and freezes the rest. The signal is now in the delivered phase.
 
@@ -101,7 +101,7 @@ A signal is a construct provided to us by the kernel. It allows one process to a
 Sending Signals
 ---------------
 
-Signals can be genrated multiple ways. The user can send a signal. For example, you are at the terminal, and you send this is rarely the case in operating systems but is included in user programs for convenience. Another way is when a system event happens. For example, if you access a page that you aren’t supposed to, the hardware generates a segfault interrupt which gets intercepted by the kernel. The kernel finds the process that caused this and sends a software interrupt signal . There are softer kernel events like a child being created or sometimes when the kernel wants to like when it is scheduling processes. Finally, another process can send a message when you execute , it sends to the process. This could be used in low-stakes communication of events between process. If you are relying on signals to be the driver in your program, you should rethink your application design. There are many drawbacks to using signals for asynchronous communication that is avoided by having a dedicated thread and some form of proper Interprocess Communication.
+Signals can be genrated multiple ways. The user can send a signal. For example, you are at the terminal, and you send <span>`CTRL-C`</span> this is rarely the case in operating systems but is included in user programs for convenience. Another way is when a system event happens. For example, if you access a page that you aren’t supposed to, the hardware generates a segfault interrupt which gets intercepted by the kernel. The kernel finds the process that caused this and sends a software interrupt signal <span>`SIGSEGV`</span>. There are softer kernel events like a child being created or sometimes when the kernel wants to like when it is scheduling processes. Finally, another process can send a message when you execute <span>`kill -9 PID`</span>, it sends <span>`SIGKILL`</span> to the process. This could be used in low-stakes communication of events between process. If you are relying on signals to be the driver in your program, you should rethink your application design. There are many drawbacks to using signals for asynchronous communication that is avoided by having a dedicated thread and some form of proper Interprocess Communication.
 
 You can temporarily pause a running process by sending it a SIGSTOP signal. If it succeeds it will freeze a process, the process will not be allocated any more CPU time. To allow a process to resume execution send it the SIGCONT signal. For example, Here’s program that slowly prints a dot every second, up to 59 dots.
 
@@ -130,7 +130,7 @@ My pid is 403
 >kill -SIGCONT 403
 ```
 
-In C, you can send a signal to the child using POSIX call,
+In C, you can send a signal to the child using <span>`kill`</span> POSIX call,
 
 ``` c
 kill(child, SIGUSR1); // Send a user-defined signal
@@ -139,7 +139,7 @@ kill(child, SIGTERM); // Terminate the child process (the child can prevent this
 kill(child, SIGINT); // Equivalent to CTRL-C (by default closes the process)
 ```
 
-As we saw above there is also a command available in the shell. Another command works the exact same way but instead of looking up by PID, it tries to match the name of the process. is an important utility that can help you find the pid of a process.
+As we saw above there is also a <span>`kill`</span> command available in the shell. Another command <span>`killall`</span> works the exact same way but instead of looking up by PID, it tries to match the name of the process. <span>`ps`</span> is an important utility that can help you find the pid of a process.
 
 ```
 # First let's use ps and grep to find the process we want to send a signal to
@@ -156,19 +156,19 @@ $ kill -9 4409
 $ killall -l firefox
 ```
 
-In order to send a signal to the current, use or with
+In order to send a signal to the current, use <span>`raise`</span> or <span>`kill`</span> with <span>`getpid()`</span>
 
 ``` c
 raise(int sig); // Send a signal to myself!
 kill(getpid(), int sig); // Same as
 ```
 
-For non-root processes, signals can only be sent to processes of the same user. You cant just SIGKILL my processes! for more details.
+For non-root processes, signals can only be sent to processes of the same user. You cant just SIGKILL my processes! <span>`man -s2 kill`</span> for more details.
 
 Handling Signals
 ----------------
 
-There are strict limitations on the executable code inside a signal handler. Most library and system calls are not - they may not be used inside a signal handler because they are not re-entrant safe. Re-entrant safe means that imagine that your function can be frozen at any point and executed again, can you guarentee that your function wouldn’t fail? Let’s take the following
+There are strict limitations on the executable code inside a signal handler. Most library and system calls are not <span>`async-signal-safe`</span> - they may not be used inside a signal handler because they are not re-entrant safe. Re-entrant safe means that imagine that your function can be frozen at any point and executed again, can you guarentee that your function wouldn’t fail? Let’s take the following
 
 ``` c
 int func(const char *str) {
@@ -184,13 +184,13 @@ int func(const char *str) {
 
 3.  A signal is deliverd and the function state freezes, we also stop accepting any new signals until after the handler (we do this for convenience)
 
-4.  We execute
+4.  We execute <span>`func(World)`</span>
 
 5.  Now (strcmp(buffer, “World”) == 0) and the buffer is printed out “World”.
 
 6.  We resume the interrupted function and now print out the buffer once again “World” instead of what the function call originally intended “Hello”
 
-Guarenteeing that your functions are signal handler safe are not as simple as not having shared buffers. You must also think about multithreading and synchronization i.e. what happens when I double lock a mutex? You also have to make sure that each subfunction call is re-entrant safe. Suppose your original program was interrupted while executing the library code of ; the memory structures used by malloc will not be in a consistent state. Calling (which uses ) as part of the signal handler is unsafe and will result in i.e. it is no longer a useful,predictable program. In practice your program might crash, compute or generate incorrect results or stop functioning (), depending on exactly what your program was executing when it was interrupted to execute the signal handler code. One common use of signal handlers is to set a boolean flag that is occasionally polled (read) as part of the normal running of the program. For example,
+Guarenteeing that your functions are signal handler safe are not as simple as not having shared buffers. You must also think about multithreading and synchronization i.e. what happens when I double lock a mutex? You also have to make sure that each subfunction call is re-entrant safe. Suppose your original program was interrupted while executing the library code of <span>`malloc`</span> ; the memory structures used by malloc will not be in a consistent state. Calling <span>`printf`</span> (which uses <span>`malloc`</span>) as part of the signal handler is unsafe and will result in <span>`undefined behavior`</span> i.e. it is no longer a useful,predictable program. In practice your program might crash, compute or generate incorrect results or stop functioning (<span>`deadlock`</span>), depending on exactly what your program was executing when it was interrupted to execute the signal handler code. One common use of signal handlers is to set a boolean flag that is occasionally polled (read) as part of the normal running of the program. For example,
 
 ``` c
 int pleaseStop ; // See notes on why "volatile sig_atomic_t" is better
@@ -209,21 +209,21 @@ int main() {
 }
 ```
 
-The above code might appear to be correct on paper. However, we need to provide a hint to the compiler and to the CPU core that will execute the loop. We need to prevent a compiler optimization: The expression appears to be a loop invariant meaning it will be true forever, so can be simplified to . Secondly, we need to ensure that the value of is not cached using a CPU register and instead always read from and written to main memory. The type implies that all the bits of the variable can be read or modified as an - a single uninterruptable operation. It is impossible to read a value that is composed of some new bit values and old bit values.
+The above code might appear to be correct on paper. However, we need to provide a hint to the compiler and to the CPU core that will execute the <span>`main()`</span> loop. We need to prevent a compiler optimization: The expression <span>`! pleaseStop`</span> appears to be a loop invariant meaning it will be true forever, so can be simplified to <span>`true`</span>. Secondly, we need to ensure that the value of <span>`pleaseStop`</span> is not cached using a CPU register and instead always read from and written to main memory. The <span>`sig_atomic_t`</span> type implies that all the bits of the variable can be read or modified as an <span>`atomic operation`</span> - a single uninterruptable operation. It is impossible to read a value that is composed of some new bit values and old bit values.
 
-By specifying with the correct type , we can write portable code where the main loop will be exited after the signal handler returns. The type can be as large as an on most modern platforms but on embedded systems can be as small as a and only able to represent (-127 to 127) values.
+By specifying <span>`pleaseStop`</span> with the correct type <span>`volatile sig_atomic_t`</span>, we can write portable code where the main loop will be exited after the signal handler returns. The <span>`sig_atomic_t`</span> type can be as large as an <span>`int`</span> on most modern platforms but on embedded systems can be as small as a <span>`char`</span> and only able to represent (-127 to 127) values.
 
 ``` c
 volatile sig_atomic_t pleaseStop;
 ```
 
-Two examples of this pattern can be found in a terminal based 1Hz 4bit computer . Two boolean flags are used. One to mark the delivery of (CTRL-C), and gracefully shutdown the program, and the other to mark signal to detect terminal resize and redraw the entire display.
+Two examples of this pattern can be found in <span>`COMP`</span> a terminal based 1Hz 4bit computer . Two boolean flags are used. One to mark the delivery of <span>`SIGINT`</span> (CTRL-C), and gracefully shutdown the program, and the other to mark <span>`SIGWINCH`</span> signal to detect terminal resize and redraw the entire display.
 
-You can also choose a handle pending signals asynchronously or synchronously. Install a signal handler to asynchronously handle signals use (or, for simple examples, ). To synchronously catch a pending signal use which blocks until a signal is delivered or which also blocks and provides a file descriptor that can be to retrieve pending signals.
+You can also choose a handle pending signals asynchronously or synchronously. Install a signal handler to asynchronously handle signals use <span>`sigaction`</span> (or, for simple examples, <span>`signal`</span> ). To synchronously catch a pending signal use <span>`sigwait`</span> which blocks until a signal is delivered or <span>`signalfd`</span> which also blocks and provides a file descriptor that can be <span>`read()`</span> to retrieve pending signals.
 
 ### Sigaction
 
-You should use instead of because it has better defined semantics. on different operating system does different things which is **bad** is more portable and is better defined for threads if need be. To change the of a process - i.e. what happens when a signal is delivered to your process - use You can use system call to set the current handler for a signal or read the current signal handler for a particular signal.
+You should use <span>`sigaction`</span> instead of <span>`signal`</span> because it has better defined semantics. <span>`signal`</span> on different operating system does different things which is **bad** <span>`sigaction`</span> is more portable and is better defined for threads if need be. To change the <span>`signal disposition`</span> of a process - i.e. what happens when a signal is delivered to your process - use <span>`sigaction`</span> You can use system call <span>`sigaction`</span> to set the current handler for a signal or read the current signal handler for a particular signal.
 
 ``` c
 int sigaction(int signum, const struct sigaction *act, struct sigaction *oldact);
@@ -246,7 +246,7 @@ Suppose you installed a signal handler for the alarm signal,
 signal(SIGALRM, myhandler);
 ```
 
-The equivalent code is:
+The equivalent <span>`sigaction`</span> code is:
 
 ``` c
 struct sigaction sa; 
@@ -256,7 +256,7 @@ sa.sa_flags = 0;
 sigaction(SIGALRM, &sa, NULL)
 ```
 
-However, we typically may also set the mask and the flags field. The mask is a temporary signal mask used during the signal handler execution. The flag will automatically restart some (but not all) system calls that otherwise would have returned early (with EINTR error). The latter means we can simplify the rest of code somewhat because a restart loop may no longer be required.
+However, we typically may also set the mask and the flags field. The mask is a temporary signal mask used during the signal handler execution. The <span>`SA_RESTART`</span> flag will automatically restart some (but not all) system calls that otherwise would have returned early (with EINTR error). The latter means we can simplify the rest of code somewhat because a restart loop may no longer be required.
 
 ``` c
 sigfillset(&sa.sa_mask);
@@ -265,7 +265,7 @@ sa.sa_flags = SA_RESTART; /* Restart functions if  interrupted by handler */
 
 ### Sigwait
 
-Sigwait can be used to read one pending signal at a time. is used to synchronously wait for signals, rather than handle them in a callback. A typical use of sigwait in a multi-threaded program is shown below. Notice that the thread signal mask is set first (and will be inherited by new threads). This prevents signals from being *delivered* so they will remain in a pending state until sigwait is called. Also notice the same set sigset\_t variable is used by sigwait - except rather than setting the set of blocked signals it is being used as the set of signals that sigwait can catch and return.
+Sigwait can be used to read one pending signal at a time. <span>`sigwait`</span> is used to synchronously wait for signals, rather than handle them in a callback. A typical use of sigwait in a multi-threaded program is shown below. Notice that the thread signal mask is set first (and will be inherited by new threads). This prevents signals from being *delivered* so they will remain in a pending state until sigwait is called. Also notice the same set sigset\_t variable is used by sigwait - except rather than setting the set of blocked signals it is being used as the set of signals that sigwait can catch and return.
 
 One advantage of writing a custom signal handling thread (such as the example below) rather than a callback function is that you can now use many more C library and system functions that otherwise could not be safely used in a signal handler because they are not async signal-safe.
 
@@ -311,7 +311,7 @@ void *signal_thread (void *arg) {
 Signal Disposition
 ------------------
 
-For each process, each signal has a disposition which means what action will occur when a signal is delivered to the process. For example, the default disposition SIGINT is to terminate it. The signal disposition can be changed by calling signal() (which is simple but not portable as there are subtle variations in its implementation on different POSIX architectures and also not recommended for multi-threaded programs) or (discussed later). You can imagine the processes’ disposition to all possible signals as a table of function pointers entries (one for each possible signal).
+For each process, each signal has a disposition which means what action will occur when a signal is delivered to the process. For example, the default disposition SIGINT is to terminate it. The signal disposition can be changed by calling signal() (which is simple but not portable as there are subtle variations in its implementation on different POSIX architectures and also not recommended for multi-threaded programs) or <span>`sigaction`</span> (discussed later). You can imagine the processes’ disposition to all possible signals as a table of function pointers entries (one for each possible signal).
 
 The default disposition for signals can be to ignore the signal, stop the process, continue a stopped process, terminate the process, or terminate the process and also dump a ‘core’ file. Note a core file is a representation of the processes’ memory state that can be inspected using a debugger.
 
@@ -322,9 +322,9 @@ Signals can be blocked (meaning they will stay in the pending state) by setting 
 Disposition in Child Processes (No Threads)
 -------------------------------------------
 
-After forking, The child process inherits a copy of the parent’s signal dispositions and a copy of the parent’s signal mask. In other words, if you have installed a SIGINT handler before forking, then the child process will also call the handler if a SIGINT is delivered to the child. Also if is blocked in the parent, it will be blocked in the child too. Note pending signals for the child are *not* inherited during forking. But after , both the signal mask and the signal disposition carries over to the exec-ed program . Pending signals are preserved as well. Signal handlers are reset, because the original handler code has disappeared along with the old process.
+After forking, The child process inherits a copy of the parent’s signal dispositions and a copy of the parent’s signal mask. In other words, if you have installed a SIGINT handler before forking, then the child process will also call the handler if a SIGINT is delivered to the child. Also if <span>`SIGINT`</span> is blocked in the parent, it will be blocked in the child too. Note pending signals for the child are *not* inherited during forking. But after <span>`exec`</span>, both the signal mask and the signal disposition carries over to the exec-ed program . Pending signals are preserved as well. Signal handlers are reset, because the original handler code has disappeared along with the old process.
 
-To block signals use ! With sigprocmask you can set the new mask, add new signals to be blocked to the process mask, and unblock currently blocked signals. You can also determine the existing mask (and use it for later) by passing in a non-null value for oldset.
+To block signals use <span>`sigprocmask`</span>! With sigprocmask you can set the new mask, add new signals to be blocked to the process mask, and unblock currently blocked signals. You can also determine the existing mask (and use it for later) by passing in a non-null value for oldset.
 
 ``` c
 int sigprocmask(int how, const sigset_t *set, sigset_t *oldset);`
@@ -367,7 +367,7 @@ pthread_sigmask( ... ); // set my mask to block delivery of some signals
 pthread_create( ... ); // new thread will start with a copy of the same mask
 ```
 
-Blocking signals is similar in multi-threaded programs to single-threaded programs: \* Use instead of \* Block a signal in all threads to prevent its asynchronous delivery
+Blocking signals is similar in multi-threaded programs to single-threaded programs: \* Use <span>`pthread_sigmask`</span> instead of <span>`sigprocmask`</span> \* Block a signal in all threads to prevent its asynchronous delivery
 
 The easiest method to ensure a signal is blocked in all threads is to set the signal mask in the main thread before new threads are created
 
@@ -381,7 +381,7 @@ pthread_sigmask(SIG_BLOCK, &set, NULL);
 pthread_create(&thread_id, NULL, myfunc, funcparam);
 ```
 
-Just as we saw with , includes a ‘how’ parameter that defines how the signal set is to be used:
+Just as we saw with <span>`sigprocmask`</span>, <span>`pthread_sigmask`</span> includes a ‘how’ parameter that defines how the signal set is to be used:
 
 ``` c
 pthread_sigmask(SIG_SETMASK, &set, NULL) - replace the thread's mask with given signal set
@@ -389,7 +389,7 @@ pthread_sigmask(SIG_BLOCK, &set, NULL) - add the signal set to the thread's mask
 pthread_sigmask(SIG_UNBLOCK, &set, NULL) - remove the signal set from the thread's mask
 ```
 
-A signal then can delivered to any signal thread that is not blocking that signal. If the two or more threads can receive the signal then which thread will be interrupted is arbitrary! A common practice is to have one thread that can receive all signals or if there is a certain signal that requires special logic, have multiple threads for multiple signals. Even though programs from the outside can’t send signals to specific threads (unless a thread is assigned a signal), you can do that in your program with . In the example below, the newly created thread executing will be interrupted by
+A signal then can delivered to any signal thread that is not blocking that signal. If the two or more threads can receive the signal then which thread will be interrupted is arbitrary! A common practice is to have one thread that can receive all signals or if there is a certain signal that requires special logic, have multiple threads for multiple signals. Even though programs from the outside can’t send signals to specific threads (unless a thread is assigned a signal), you can do that in your program with <span>`pthread_kill(pthread_t thread, int sig)`</span>. In the example below, the newly created thread executing <span>`func`</span> will be interrupted by <span>`SIGINT`</span>
 
 ``` c
 pthread_create(&tid, NULL, func, args);
@@ -397,7 +397,7 @@ pthread_kill(tid, SIGINT);
 pthread_kill(pthread_self(), SIGKILL); // send SIGKILL to myself
 ```
 
-As a word of warning will kill the entire process. Though individual threads can set a signal mask, the signal disposition (the table of handlers/action performed for each signal) is *per-proces*s not *per-thread*. This means can be called from any thread because you will be setting a signal handler for all threads in the process.
+As a word of warning <span>`pthread_kill(threadid, SIGKILL)`</span> will kill the entire process. Though individual threads can set a signal mask, the signal disposition (the table of handlers/action performed for each signal) is *per-proces*s not *per-thread*. This means <span>`sigaction`</span> can be called from any thread because you will be setting a signal handler for all threads in the process.
 
 The linux man pages discusses signal system calls in section 2. There is also a longer article in section 7 (though not in OSX/BSD):
 

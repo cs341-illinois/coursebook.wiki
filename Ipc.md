@@ -86,7 +86,7 @@ int frame_num = table[page_num];
 
 For a 32 bit machine with 4KB pages, each entry needs to hold a frame number - i.e. 20 bits because we calculated there are \(2^{20}\) frames. That’s 2.5 bytes per entry! In practice, we’ll round that up to 4 bytes per entry and find a use for those spare bits. With 4 bytes per entry x \(2^{20}\) entries = 4 MB of physical memory are required to hold the page table For a 64 bit machine with 4KB pages, each entry needs 52 bits. Let’s round up to 64 bits (8 bytes) per entry. With \(2^{52}\) entries thats \(2^{55}\) bytes (roughly 40 peta bytes…) Oops our page table is too large In 64 bit architectures memory addresses are sparse, so we need a mechanism to reduce the page table size, given that most of the entries will never be used.
 
-An **offset** take a particular page and looks up a byte by adding it to the start of the page. Remember our page table maps pages to frames, but each page is a block of contiguous addresses. How do we calculate which particular byte to use inside a particular frame? The solution is to re-use the lowest bits of the virtual memory address directly. For example, suppose our process is reading the following address-
+An **offset** take a particular page and looks up a byte by adding it to the start of the page. Remember our page table maps pages to frames, but each page is a block of contiguous addresses. How do we calculate which particular byte to use inside a particular frame? The solution is to re-use the lowest bits of the virtual memory address directly. For example, suppose our process is reading the following address- <span>`VirtualAddress = 11110000111100001111000010101010 (binary)`</span>
 
 On a machine with page size 256 Bytes, then the lowest 8 bits (10101010) will be used as the offset. The remaining upper bits will be the page number (111100001111000011110000).
 
@@ -114,9 +114,9 @@ This may be how one splits up a multi level page table.
 Advanced Frames and Page Protections
 ------------------------------------
 
-Frames be shared between processes! In addition to storing the frame number, the page table can be used to store whether a process can write or only read a particular frame. Read only frames can then be safely shared between multiple processes. For example, the C-library instruction code can be shared between all processes that dynamically load the code into the process memory. Each process can only read that memory. Meaning that if you try to write to a read-only page in memory you will get a . That is why sometimes memory accesses segfault and sometimes they don’t, it all depends on if your hardware says that you can access.
+Frames be shared between processes! In addition to storing the frame number, the page table can be used to store whether a process can write or only read a particular frame. Read only frames can then be safely shared between multiple processes. For example, the C-library instruction code can be shared between all processes that dynamically load the code into the process memory. Each process can only read that memory. Meaning that if you try to write to a read-only page in memory you will get a <span>`SEGFAULT`</span>. That is why sometimes memory accesses segfault and sometimes they don’t, it all depends on if your hardware says that you can access.
 
-In addition, processes can share a page with a child process using the system call. is an interesting call because instead of tying each virtual address to a physical frame, it ties it to something else. That something else can be a file, a GPU unit, or any other memory mapped operation that you can think of! Writing to the memory address may write through to the device or the write may be paused by the operating system but this is a very powerful abstraction because often the operating system is able to perform optimizations (multiple processes memory mapping the same file can have the kernel create one mapping). In addition, it is common to store at least read-only, modification and execution information.
+In addition, processes can share a page with a child process using the <span>`mmap`</span> system call. <span>`mmap`</span> is an interesting call because instead of tying each virtual address to a physical frame, it ties it to something else. That something else can be a file, a GPU unit, or any other memory mapped operation that you can think of! Writing to the memory address may write through to the device or the write may be paused by the operating system but this is a very powerful abstraction because often the operating system is able to perform optimizations (multiple processes memory mapping the same file can have the kernel create one mapping). In addition, it is common to store at least read-only, modification and execution information.
 
 #### Read-only bit
 
@@ -134,24 +134,24 @@ The execution bit defines whether bytes in a page can be executed as CPU instruc
 
 A page fault is when a running program tries to access some virtual memory in its address space that is not mapped to physical memory. Page faults will also occur in other situations. There are three types of Page Faults
 
-1.  **Minor** If there is no mapping yet for the page, but it is a valid address. This could be memory asked for by but not written to yet meaning that the operating system can wait for the first write before allocating space. The OS simply makes the page, loads it into memory, and moves on.
+1.  **Minor** If there is no mapping yet for the page, but it is a valid address. This could be memory asked for by <span>`sbrk(2)`</span> but not written to yet meaning that the operating system can wait for the first write before allocating space. The OS simply makes the page, loads it into memory, and moves on.
 
 2.  **Major** If the mapping to the page is not in memory but on disk. What this will do is swap the page into memory and swap another page out. If this happens frequently enough, your program is said to *thrash* the MMU.
 
-3.  **Invalid** When you try to write to a non-writable memory address or read to a non-readable memory address. The MMU generates an invalid fault and the OS will usually generate a meaning segmentation violation meaning that you wrote outside the segment that you could write to.
+3.  **Invalid** When you try to write to a non-writable memory address or read to a non-readable memory address. The MMU generates an invalid fault and the OS will usually generate a <span>`SIGSEGV`</span> meaning segmentation violation meaning that you wrote outside the segment that you could write to.
 
 Pipes
 -----
 
-Inter process communication is any way for one process to talk to another process. You’ve already seen one form of this virtual memory! A piece of virtual memory can be shared between parent and child, leading to communication. You may want to wrap that memory in mutex (or a process wide mutex) to prevent race conditions. There are more standard ways of IPC, like pipes! Consider if you type the following into your terminal.
+Inter process communication is any way for one process to talk to another process. You’ve already seen one form of this virtual memory! A piece of virtual memory can be shared between parent and child, leading to communication. You may want to wrap that memory in <span>`pthread_mutexattr_setpshared(&attrmutex, PTHREAD_PROCESS_SHARED);`</span> mutex (or a process wide mutex) to prevent race conditions. There are more standard ways of IPC, like pipes! Consider if you type the following into your terminal.
 
     $ ls -1 | cut -d'.' -f1 | uniq | sort | tee dir_contents
 
-What does the following code do? Well it ’s the current directory (the -1 means that it outputs one entry per line). The command then takes everything before the first period. Uniq makes sure all the lines are uniq, sort sorts them and tee outputs to a file. The important part is that bash creates **5 separate processes** and connects their standard outs/stdins with pipes the trail lookssomething like this.
+What does the following code do? Well it <span>`ls`</span>’s the current directory (the -1 means that it outputs one entry per line). The <span>`cut`</span> command then takes everything before the first period. Uniq makes sure all the lines are uniq, sort sorts them and tee outputs to a file. The important part is that bash creates **5 separate processes** and connects their standard outs/stdins with pipes the trail lookssomething like this.
 
     (0) ls (1)------>(0) cut (1)------->(0) uniq (1)------>(0) sort (1)------>(0) tee (1)
 
-The numbers in the pipes are the file descriptors for each process and the arrow represents the redirect or where the output of the pipe is going. A POSIX pipe is almost like its real counterpart - you can stuff bytes down one end and they will appear at the other end in the same order. Unlike real pipes however, the flow is always in the same direction, one file descriptor is used for reading and the other for writing. The system call is used to create a pipe. These file descriptors can be used with and with . A common method of using pipes is to create the pipe before forking in order to communicate with a child process
+The numbers in the pipes are the file descriptors for each process and the arrow represents the redirect or where the output of the pipe is going. A POSIX pipe is almost like its real counterpart - you can stuff bytes down one end and they will appear at the other end in the same order. Unlike real pipes however, the flow is always in the same direction, one file descriptor is used for reading and the other for writing. The <span>`pipe`</span> system call is used to create a pipe. These file descriptors can be used with <span>`read`</span> and with <span>`write`</span>. A common method of using pipes is to create the pipe before forking in order to communicate with a child process
 
 ``` c
 int filedes[2];
@@ -244,9 +244,9 @@ int main() {
 }
 ```
 
-The parent sends the bytes into the pipe (this may block if the pipe is full). The child starts reading the pipe one byte at a time. In the above case, the child process will read and print each character. However it never leaves the while loop! When there are no characters left to read it simply blocks and waits for more
+The parent sends the bytes <span>`H,i,(space),C...!`</span> into the pipe (this may block if the pipe is full). The child starts reading the pipe one byte at a time. In the above case, the child process will read and print each character. However it never leaves the while loop! When there are no characters left to read it simply blocks and waits for more
 
-The call writes the characters out but we never flush the buffer. i.e. We have transferred the message from one process to another but it has not yet been printed. To see the message we could flush the buffer e.g. (or if the output is going to a terminal). A better solution would also exit the loop by checking for an end-of-message marker,
+The call <span>`putchar`</span> writes the characters out but we never flush the <span>`stdout`</span> buffer. i.e. We have transferred the message from one process to another but it has not yet been printed. To see the message we could flush the buffer e.g. <span>`fflush(stdout)`</span> (or <span>`printf(\n)`</span> if the output is going to a terminal). A better solution would also exit the loop by checking for an end-of-message marker,
 
 ``` c
         while ((bytesread = read(fd[0], &buf, 1)) > 0) {
@@ -262,7 +262,7 @@ If all file descriptors referring to the read end of a pipe have been closed,
  then a write(2) will cause a SIGPIPE signal to be generated for the calling process. 
 ```
 
-Tip: Notice only the writer (not a reader) can use this signal. To inform the reader that a writer is closing their end of the pipe, you could write your own special byte (e.g. 0xff) or a message ( )
+Tip: Notice only the writer (not a reader) can use this signal. To inform the reader that a writer is closing their end of the pipe, you could write your own special byte (e.g. 0xff) or a message ( <span>`Bye!`</span>)
 
 Here’s an example of catching this signal that does not work! Can you see why?
 
@@ -314,7 +314,7 @@ Reads and writes hang on Named Pipes until there is at least one reader and one 
 Hello
 ```
 
-Any is called on a named pipe the kernel blocks until another process calls the opposite open. Meaning, echo calls but that blocks until cat calls , then the programs are allowed to continue.
+Any <span>`open`</span> is called on a named pipe the kernel blocks until another process calls the opposite open. Meaning, echo calls <span>`open(.., O_RDONLY)`</span> but that blocks until cat calls <span>`open(.., O_WRONLY)`</span>, then the programs are allowed to continue.
 
 ### Race condition with named pipes
 
@@ -375,7 +375,7 @@ Unnamed pipes (the kind we’ve seen up to this point) live in memory (do not ta
 
 ### Want to use pipes with printf and scanf? Use fdopen!
 
-POSIX file descriptors are simple integers 0,1,2,3… At the C library level, C wraps these with a buffer and useful functions like printf and scanf, so we that we can easily print or parse integers, strings etc. If you already have a file descriptor then you can ‘wrap’ it yourself into a FILE pointer using :
+POSIX file descriptors are simple integers 0,1,2,3… At the C library level, C wraps these with a buffer and useful functions like printf and scanf, so we that we can easily print or parse integers, strings etc. If you already have a file descriptor then you can ‘wrap’ it yourself into a FILE pointer using <span>`fdopen`</span> :
 
 ``` c
 #include <sys/types.h>
@@ -392,7 +392,7 @@ int main() {
     fclose(f);
 ```
 
-For writing to files this is unnecessary - just use which does the same as and However for pipes, we already have a file descriptor - so this is great time to use
+For writing to files this is unnecessary - just use <span>`fopen`</span> which does the same as <span>`open`</span> and <span>`fdopen`</span> However for pipes, we already have a file descriptor - so this is great time to use <span>`fdopen`</span>
 
 Here’s a complete example using pipes that almost works! Can you spot the error? Hint: The parent never prints anything!
 
@@ -419,7 +419,7 @@ int main() {
 }
 ```
 
-Note the unnamed pipe resource will disappear once both the child and parent have exited. In the above example the child will send the bytes and the parent will receive the bytes from the pipe. However, no end-of-line character is ever sent, so will continue to ask for bytes because it is waiting for the end of the line i.e. it will wait forever! The fix is to ensure we send a newline character, so that will return.
+Note the unnamed pipe resource will disappear once both the child and parent have exited. In the above example the child will send the bytes and the parent will receive the bytes from the pipe. However, no end-of-line character is ever sent, so <span>`fscanf`</span> will continue to ask for bytes because it is waiting for the end of the line i.e. it will wait forever! The fix is to ensure we send a newline character, so that <span>`fscanf`</span> will return.
 
 ``` c
 change:   fprintf(writer, "Score %d", 10 + 10);
@@ -437,39 +437,49 @@ Named Pipes
 
 ### How do I create named pipes?
 
-An alternative to *unamed* pipes is *named* pipes created using .
+An alternative to *unamed* pipes is *named* pipes created using <span>`mkfifo`</span>.
 
-From the command line: From C:
+From the command line: <span>`mkfifo`</span> From C: <span>`int mkfifo(const char pathname, mode_t mode);`</span>
 
 You give it the path name and the operation mode, it will be ready to go! Named pipes take up no space on the disk. What the operating system is essentially telling you when you have a named pipe is that it will create an unnamed pipe that refers to the named pipe, and that’s it! There is no additional magic. This is just for programming convenience if processes are started without forking (meaning that there would be no way to get the file descriptor to the child process for an unnamed pipe)
 
 ### Two types of files
 
-On linux, there are two abstractions with files. The first is the linux level abstraction.
+On linux, there are two abstractions with files. The first is the linux <span>`fd`</span> level abstraction.
 
--   takes a path to a file and creates a file descriptor entry in the process table. If the file is not available to you, it errors out.
+-   <span>`open`</span> takes a path to a file and creates a file descriptor entry in the process table. If the file is not available to you, it errors out.
 
--   takes a number of bytes that the kernel has received and reads them into a user space buffer. If the file is not open in read mode, this will break.
+-   <span>`read`</span> takes a number of bytes that the kernel has received and reads them into a user space buffer. If the file is not open in read mode, this will break.
 
--   outputs a number of bytes to a file descriptor. If the file is not open in write mode, this will break. This may be buffered internally.
+-   <span>`write`</span> outputs a number of bytes to a file descriptor. If the file is not open in write mode, this will break. This may be buffered internally.
 
--   removes a file descriptor from a process’ file descriptors. This always succeeds on a valid file descriptor.
+-   <span>`close`</span> removes a file descriptor from a process’ file descriptors. This always succeeds on a valid file descriptor.
 
--   takes a file descriptor and moves it to a certain position. Can fail if the seek is out of bounds.
+-   <span>`lseek`</span> takes a file descriptor and moves it to a certain position. Can fail if the seek is out of bounds.
 
--   is the catch all function for file descriptors. You can do everything with this function. Set file locks, read, write, edit permissions, etc …
+-   <span>`fcntl`</span> is the catch all function for file descriptors. You can do everything with this function. Set file locks, read, write, edit permissions, etc …
 
 -   …
 
 And so on. The linux interface is very powerful and expressive, but sometimes we need portability (for example if we are writing for a mac or windows). This is where C’s abstraction comes into play. On different operating systems, C uses the low level functions to create a wrapper around files you can use everywhere, meaning that C on linux uses the above calls.
 
--   opens a file and returns an object. is returned if you don’t have permission for the file.
+-   <span>`fopen`</span> opens a file and returns an object. <span>`null`</span> is returned if you don’t have permission for the file.
 
--   reads a certain number of bytes from a file. An error is returned if already at the end of file when which you must call in order to check.
+-   <span>`fread`</span> reads a certain number of bytes from a file. An error is returned if already at the end of file when which you must call <span>`feof()`</span> in order to check.
 
--   -   -   -   -   -   
+-   <span>`fgetc/fgets`</span>
 
-But you don’t get the expressiveness that linux gives you with system calls you can convert back and forth between them with and
+-   <span>`fscanf`</span>
+
+-   <span>`fwrite`</span>
+
+-   <span>`fprintf`</span>
+
+-   <span>`fclose`</span>
+
+-   <span>`fflush`</span>
+
+But you don’t get the expressiveness that linux gives you with system calls you can convert back and forth between them with <span>`int fileno(FILE* stream)`</span> and <span>`FILE* fdopen(int fd...)`</span>
 
 Another important aspect to note is the C files are **buffered** meaning that their contents may not be written right away by default. You can can change that with C options.
 
@@ -486,7 +496,7 @@ long pos = ftell(f);
 
 This tells us the current position in the file in bytes - i.e. the length of the file!
 
-can also be used to set the absolute position.
+<span>`fseek`</span> can also be used to set the absolute position.
 
 ``` c
 fseek(f, 0, SEEK_SET); // Move to the start of the file 
@@ -499,7 +509,7 @@ See the man pages for fseek and ftell for more information.
 
 ### But try not to do this
 
-**Note: This is not recommended in the usual case because of a quirk with the C language**. That quirk is that longs only need to be **4 Bytes big** meaning that the maximum size that can return is a little under 2 Gigabytes (which we know nowadays our files could be hundreds of gigabytes or even terabytes on a distributed file system). What should we do instead? Use ! We will cover stat in a later part but here is some code that will tell you the size of the file
+**Note: This is not recommended in the usual case because of a quirk with the C language**. That quirk is that longs only need to be **4 Bytes big** meaning that the maximum size that <span>`ftell`</span> can return is a little under 2 Gigabytes (which we know nowadays our files could be hundreds of gigabytes or even terabytes on a distributed file system). What should we do instead? Use <span>`stat`</span>! We will cover stat in a later part but here is some code that will tell you the size of the file
 
 ``` c
 struct stat buf;
@@ -509,7 +519,7 @@ if(stat(filename, &buf) == -1){
 return (ssize_t)buf.st_size;
 ```
 
-is of type which is big enough for large files.
+<span>`buf.st_size`</span> is of type <span>`off_t`</span> which is big enough for large files.
 
 ### What happens if a child process closes a filestream using fclose or close?
 
@@ -529,4 +539,4 @@ The kernel may say, “okay I see that you want to mmap the file into memory, so
 
 ### For every mmap
 
-Remember that once you are done ping that you to tell the operating system that you are no longer using the pages allocated, so the OS can write it back to disk and give you the addresses back in case you need to malloc later.
+Remember that once you are done <span>`mmap`</span>ping that you <span>`munmap`</span> to tell the operating system that you are no longer using the pages allocated, so the OS can write it back to disk and give you the addresses back in case you need to malloc later.

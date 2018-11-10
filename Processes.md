@@ -26,11 +26,11 @@ In the beginning, there is a kernel. The operating system kernel is a special pi
 
 1.  The operating system executes ROM or read only code
 
-2.  The operating system then executes a or extensions nowadays
+2.  The operating system then executes a <span>`boot_loader`</span> or <span>`EFI`</span> extensions nowadays
 
 3.  The boot\_loader loads your kernels
 
-4.  Your kernel executes to [bootstrap](https://en.wikipedia.org/wiki/Bootstrapping) itself from nothing
+4.  Your kernel executes <span>`init`</span> to [bootstrap](https://en.wikipedia.org/wiki/Bootstrapping) itself from nothing
 
 5.  The kernel executes start up scripts
 
@@ -42,9 +42,9 @@ You don’t need to know the specifics of the booting process, but there it is. 
 
 -   Handling synchronization primitives
 
--   Providing System Calls like or
+-   Providing System Calls like <span>`write`</span> or <span>`read`</span>
 
--   Manages virtual memory and low level binary devices like drivers
+-   Manages virtual memory and low level binary devices like <span>`usb`</span> drivers
 
 -   Handles reading and understanding a filesystem
 
@@ -75,7 +75,7 @@ A process an instance of a computer program that may be running. Processes have 
 
 -   Libraries to link and where to fill in the address of those libraries
 
-When your operating system starts on a linux machine, there is a process called that gets created. That process is a special one handling signals, interrupts, and a persistence module for certain kernel elements. Whenever you want to make a new process, you call and use to load another program.
+When your operating system starts on a linux machine, there is a process called <span>`init.d`</span> that gets created. That process is a special one handling signals, interrupts, and a persistence module for certain kernel elements. Whenever you want to make a new process, you call <span>`fork`</span> and use <span>`exec`</span> to load another program.
 
 Processes are very powerful but they are isolated! That means that by default, no process can communicate with another process. This is very important because if you have a large system (let’s say EWS) then you want some processes to have higher privileges (monitoring, admin) than your average user, and one certainly doesn’t want the average user to be able to bring down the entire system either on purpose or accidentally by modifying a process.
 
@@ -96,7 +96,7 @@ When a process starts, it gets its own address space. Meaning that each process 
 
 -   **A Stack**. The stack is the place where automatic variable and function call return addresses are stored. Every time a new variable is declared, the program moves the stack pointer down to reserve space for the variable. This segment of the stack is Writable but not executable. If the stack grows too far – meaning that it either grows beyond a preset boundary or intersects the heap – you will get a stackoverflow most likely resulting in a SEGFAULT or something similar. **The stack is statically allocated by default meaning that there is only a certain amount of space to which one can write**
 
--   **A Heap**. The heap is an expanding region of memory. If you want to allocate a large object, it goes here. The heap starts at the top of the text segment and grows upward (meaning sometimes when you call that it asks the operating system to push the heap boundary upward). This area is also Writable but not Executable. One can run out of heap memory if the system is constrained or if you run out of addresses (more common on a 32bit system).
+-   **A Heap**. The heap is an expanding region of memory. If you want to allocate a large object, it goes here. The heap starts at the top of the text segment and grows upward (meaning sometimes when you call <span>`malloc`</span> that it asks the operating system to push the heap boundary upward). This area is also Writable but not Executable. One can run out of heap memory if the system is constrained or if you run out of addresses (more common on a 32bit system).
 
 -   **A Data Segment** This contains all of your globals. This section starts at the end of the text segment and is static in size because the amount of globals is known at compile time. There are two areas to the data usually the **IBSS** and the **UBSS** which stand for the initialized basic service set and the uninitialized data segment respectively. This section is Writable but not Executable and there isn’t anything else too fancy here.
 
@@ -104,7 +104,7 @@ When a process starts, it gets its own address space. Meaning that each process 
 
 ### Other Contents
 
-To keep track of all these processes, your operating system gives each process a number and that process is called the PID, process ID. Processes also have a which is short for parent process id. Every process has a parent, that parent could be
+To keep track of all these processes, your operating system gives each process a number and that process is called the PID, process ID. Processes also have a <span>`ppid`</span> which is short for parent process id. Every process has a parent, that parent could be <span>`init.d`</span>
 
 Processes could also contain
 
@@ -112,13 +112,13 @@ Processes could also contain
 
 -   File Descriptors - List of mappings from integers to real devices (files, usb sticks, sockets)
 
--   Permissions - What the file is running on and what the process belongs to. The process can then only do this admissible to the or like opening a file that the has made exclusives. There are tricks to make a program not be the user who started the program i.e. takes a program that a starts and executes it as .
+-   Permissions - What <span>`user`</span> the file is running on and what <span>`group`</span> the process belongs to. The process can then only do this admissible to the <span>`user`</span> or <span>`group`</span> like opening a file that the <span>`user`</span> has made exclusives. There are tricks to make a program not be the user who started the program i.e. <span>`sudo`</span> takes a program that a <span>`user`</span> starts and executes it as <span>`root`</span>.
 
--   Arguments - a list of strings that tell your program what parameters to run under \* Environment List - a list of strings in the form that one can modify.
+-   Arguments - a list of strings that tell your program what parameters to run under \* Environment List - a list of strings in the form <span>`NAME=VALUE`</span> that one can modify.
 
 ### A word of warning
 
-Process forking is a powerful and dangerous tool. If you mess up and cause a fork bomb, **you can bring down the entire system**. To reduce the chances of this, limit your maximum number of processes to a small number e.g 40 by typing into a command line. Note, this limit is only for the user, which means if you fork bomb, then you won’t be able to kill all of the processes you just created since calling requires your shell to … ironic right? One solution is to spawn another shell instance as another user (for example root) before hand and kill processes from there. Another is to use the built in command to kill all the user processes (careful you only have one shot at this). Finally you could reboot the system, but you only have one shot at this with the exec function. When testing fork() code, ensure that you have either root and/or physical access to the machine involved. If you must work on fork () code remotely, remember that **kill -9 -1** will save you in the event of an emergency.
+Process forking is a powerful and dangerous tool. If you mess up and cause a fork bomb, **you can bring down the entire system**. To reduce the chances of this, limit your maximum number of processes to a small number e.g 40 by typing <span>`ulimit -u 40`</span> into a command line. Note, this limit is only for the user, which means if you fork bomb, then you won’t be able to kill all of the processes you just created since calling <span>`killall`</span> requires your shell to <span>`fork()`</span> … ironic right? One solution is to spawn another shell instance as another user (for example root) before hand and kill processes from there. Another is to use the built in <span>`exec`</span> command to kill all the user processes (careful you only have one shot at this). Finally you could reboot the system, but you only have one shot at this with the exec function. When testing fork() code, ensure that you have either root and/or physical access to the machine involved. If you must work on fork () code remotely, remember that **kill -9 -1** will save you in the event of an emergency.
 
 TL;DR: Fork can be **extremely** dangerous if you aren’t prepared for it. **You have been warned.**
 
@@ -127,7 +127,7 @@ Intro to Fork
 
 ### What does fork do?
 
-The system call clones the current process to create a new process. It creates a new process (the child process) by duplicating the state of the existing process with a few minor differences. The child process does not start from main. Instead it executes the next line after the just as the parent process does. Just as a side remark, in older UNIX systems, the entire address space of the parent process was directly copied (regardless of whether the resource was modified or not). These days, kernel performs [copy-on-write](https://en.wikipedia.org/wiki/Copy-on-write), which saves a lot of resources, while being very time efficient. Here’s a very simple example…
+The <span>`fork`</span> system call clones the current process to create a new process. It creates a new process (the child process) by duplicating the state of the existing process with a few minor differences. The child process does not start from main. Instead it executes the next line after the <span>`fork()`</span> just as the parent process does. Just as a side remark, in older UNIX systems, the entire address space of the parent process was directly copied (regardless of whether the resource was modified or not). These days, kernel performs [copy-on-write](https://en.wikipedia.org/wiki/Copy-on-write), which saves a lot of resources, while being very time efficient. Here’s a very simple example…
 
 ``` c
 printf("I'm printed once!\n");
@@ -137,7 +137,7 @@ fork();
 printf("You see this line twice!\n");
 ```
 
-The following program may print out 42 twice - but the is after the !? Why?
+The following program may print out 42 twice - but the <span>`fork()`</span> is after the <span>`printf`</span>!? Why?
 
 ``` c
 #include <unistd.h> /*fork declared here*/
@@ -150,11 +150,11 @@ int main() {
 }
 ```
 
-The line *is* executed only once however notice that the printed contents is not flushed to standard out. There’s no newline printed, we didn’t call , or change the buffering mode. The output text is therefore still in process memory waiting to be sent. When is executed the entire process memory is duplicated including the buffer. Thus the child process starts with a non-empty output buffer which will be flushed when the program exits.
+The <span>`printf`</span> line *is* executed only once however notice that the printed contents is not flushed to standard out. There’s no newline printed, we didn’t call <span>`fflush`</span>, or change the buffering mode. The output text is therefore still in process memory waiting to be sent. When <span>`fork()`</span> is executed the entire process memory is duplicated including the buffer. Thus the child process starts with a non-empty output buffer which will be flushed when the program exits.
 
-To write code that is different for the parent and child process, check the return value of . If fork() returns -1, that implies something went wrong in the process of creating a new child. One should check the value stored in *errno* to determine what kind of error occurred; commons one include EAGAIN and ENOMEM (check [this page](http://www-numi.fnal.gov/offline_software/srt_public_context/WebDocs/Errors/unix_system_errors.html) to get a description of the errors). Similarly, a return value of 0 indicates that we are in the child process, while a positive integer shows that we are in parent process. The positive value returned by fork() gives as the process id (*pid*) of the child.
+To write code that is different for the parent and child process, check the return value of <span>`fork()`</span>. If fork() returns -1, that implies something went wrong in the process of creating a new child. One should check the value stored in *errno* to determine what kind of error occurred; commons one include EAGAIN and ENOMEM (check [this page](http://www-numi.fnal.gov/offline_software/srt_public_context/WebDocs/Errors/unix_system_errors.html) to get a description of the errors). Similarly, a return value of 0 indicates that we are in the child process, while a positive integer shows that we are in parent process. The positive value returned by fork() gives as the process id (*pid*) of the child.
 
-One way to remember which is which is that the child process can find its parent - the original process that was duplicated - by calling - so does not need any additional return information from . The parent process however can only find out the id of the new child process from the return value of :
+One way to remember which is which is that the child process can find its parent - the original process that was duplicated - by calling <span>`getppid()`</span> - so does not need any additional return information from <span>`fork()`</span>. The parent process however can only find out the id of the new child process from the return value of <span>`fork`</span>:
 
 ``` c
 pid_t id = fork();
@@ -202,7 +202,7 @@ Note: The algorithm isn’t actually O(N) because of how the system scheduler wo
 
 ### What is a fork bomb ?
 
-A ‘fork bomb’ is when you attempt to create an infinite number of processes. This will often bring a system to a near-standstill as it attempts to allocate CPU time and memory to a very large number of processes that are ready to run. Comment: System administrators don’t like fork-bombs and may set upper limits on the number of processes each user can have or may revoke login rights because it creates a disturbance in the force for other users’ programs. You can also limit the number of child processes created by using . fork bombs are not necessarily malicious - they occasionally occur due to student coding errors. Angrave suggests that the Matrix trilogy, where the machine and man finally work together to defeat the multiplying Agent-Smith, was a cinematic plot based on an AI-driven fork-bomb.
+A ‘fork bomb’ is when you attempt to create an infinite number of processes. This will often bring a system to a near-standstill as it attempts to allocate CPU time and memory to a very large number of processes that are ready to run. Comment: System administrators don’t like fork-bombs and may set upper limits on the number of processes each user can have or may revoke login rights because it creates a disturbance in the force for other users’ programs. You can also limit the number of child processes created by using <span>`setrlimit()`</span>. fork bombs are not necessarily malicious - they occasionally occur due to student coding errors. Angrave suggests that the Matrix trilogy, where the machine and man finally work together to defeat the multiplying Agent-Smith, was a cinematic plot based on an AI-driven fork-bomb.
 
 ``` c
 while (1) fork();
@@ -238,12 +238,12 @@ int main(){
 }
 ```
 
-We misspelled , so we can’t it. What does this mean? Instead of creating 10 processes we just created 2**10 processes, fork bombing our machine. How could we prevent this? Put an exit right after exec so in case exec fails we won’t end up fork bombing our machine.**
+We misspelled <span>`ehco`</span>, so we can’t <span>`exec`</span> it. What does this mean? Instead of creating 10 processes we just created 2**10 processes, fork bombing our machine. How could we prevent this? Put an exit right after exec so in case exec fails we won’t end up fork bombing our machine.**
 
 Waiting and Execing
 -------------------
 
-If the parent process waits for the child to finish, (or ).
+If the parent process waits for the child to finish, <span>`waitpid`</span> (or <span>`wait`</span>).
 
 ``` c
 pid_t child_id = fork();
@@ -261,11 +261,11 @@ if (child_id > 0) {
 
 ### Zombies and Orphans
 
-You don’t always need to wait for your children! Your parent process can continue to execute code without having to wait for the child process. Note in practice background processes can also be disconnected from the parent’s input and output streams by calling on the open file descriptors before calling exec. However child processes that finish before their parent finishes can become zombies.
+You don’t always need to wait for your children! Your parent process can continue to execute code without having to wait for the child process. Note in practice background processes can also be disconnected from the parent’s input and output streams by calling <span>`close`</span> on the open file descriptors before calling exec. However child processes that finish before their parent finishes can become zombies.
 
 If a parent dies without waiting on its children, a process can orphan its children. Once a parent process completes, any of its children will be assigned to “init” - the first process with pid of 1. Thus these children would see getppid() return a value of 1. These orphans will eventually finish and for a brief moment become a zombie. Fortunately, the init process automatically waits for all of its children, thus removing these zombies from the system.
 
-But if the parent is a long running process, the child becomes a zombie. When a child finishes (or terminates) it still takes up a slot in the kernel process table. Furthermore, they still contain information about the process that got terminated, such as process id, exit status, etc. (i.e. a skeleton of the original process still remains). Only when the child has been ‘waited on’ will the slot be available and the remaining information can be accessed by the parent. A long running program could create many zombies by continually creating processes and never -ing for them. If you never wait eventually there would be insufficient space in the kernel process table to create a new processes. Thus would fail and could make the system difficult / impossible to use - for example just logging in requires a new process! To prevent zombies, Wait on your child!
+But if the parent is a long running process, the child becomes a zombie. When a child finishes (or terminates) it still takes up a slot in the kernel process table. Furthermore, they still contain information about the process that got terminated, such as process id, exit status, etc. (i.e. a skeleton of the original process still remains). Only when the child has been ‘waited on’ will the slot be available and the remaining information can be accessed by the parent. A long running program could create many zombies by continually creating processes and never <span>`wait`</span>-ing for them. If you never wait eventually there would be insufficient space in the kernel process table to create a new processes. Thus <span>`fork()`</span> would fail and could make the system difficult / impossible to use - for example just logging in requires a new process! To prevent zombies, Wait on your child!
 
 ``` c
 waitpid(child, &status, 0); // Clean up and wait for my child process to finish.
@@ -314,7 +314,7 @@ void cleanup(int signal) {
 
 ### Exit statuses
 
-To find the return value of or value included in ), Use the `Wait macros` - typically you will use and . See / man page for more information.
+To find the return value of <span>`main()`</span> or value included in <span>`exit()`</span>), Use the `Wait macros` - typically you will use <span>`WIFEXITED`</span> and <span>`WEXITSTATUS`</span> . See <span>`wait`</span>/<span>`waitpid`</span> man page for more information.
 
 ``` c
 int status;
@@ -332,7 +332,7 @@ if (child > 0) { /* I am the parent - wait for the child to finish */
 }
 ```
 
-A process can only have 256 return values, the rest of the bits are informational, this is done by bit shifting. But, The kernel has an internal way of keeping track of signaled, exited, or stopped. That API is abstracted so that that the kernel developers are free to change at will. Remember that these macros only make sense if the precondition is met. Meaning that a process’ exit status won’t be defined if the process isn’t signaled. The macros will not do the checking for you, so it’s up to the programmer to make sure the logic checks out. As an example above, you should use the to check if a process was stopped and then the to find the signal that stopped it. As such there is no need to memorize the following, this is just a high level overview of how information is stored inside the status variables. From of an old Berkeley kernel:
+A process can only have 256 return values, the rest of the bits are informational, this is done by bit shifting. But, The kernel has an internal way of keeping track of signaled, exited, or stopped. That API is abstracted so that that the kernel developers are free to change at will. Remember that these macros only make sense if the precondition is met. Meaning that a process’ exit status won’t be defined if the process isn’t signaled. The macros will not do the checking for you, so it’s up to the programmer to make sure the logic checks out. As an example above, you should use the <span>`WIFSTOPPED`</span> to check if a process was stopped and then the <span>`WSTOPSIG`</span> to find the signal that stopped it. As such there is no need to memorize the following, this is just a high level overview of how information is stored inside the status variables. From <span>`sys/wait.h`</span> of an old Berkeley kernel:
 
 ``` c
 /* If WIFEXITED(STATUS), the low-order 8 bits of the status. */
@@ -350,7 +350,7 @@ There is an untold convention about exit codes. If the process exited normally a
 exec
 ----
 
-To make the child process execute another program, use one of the [](http://man7.org/linux/man-pages/man3/exec.3.html) functions after forking. The set of functions replaces the process image with the the process image of what is being called. This means that any lines of code after the call are replaced. Any other work you want the child process to do should be done before the call. The [Wikipedia article](https://en.wikipedia.org/wiki/Exec_(system_call)#C_language_prototypes) does a great job helping you make sense of the names of the exec family. The naming schemes can be shortened mnemonically.
+To make the child process execute another program, use one of the [<span>`exec`</span>](http://man7.org/linux/man-pages/man3/exec.3.html) functions after forking. The <span>`exec`</span> set of functions replaces the process image with the the process image of what is being called. This means that any lines of code after the <span>`exec`</span> call are replaced. Any other work you want the child process to do should be done before the <span>`exec`</span> call. The [Wikipedia article](https://en.wikipedia.org/wiki/Exec_(system_call)#C_language_prototypes) does a great job helping you make sense of the names of the exec family. The naming schemes can be shortened mnemonically.
 
 > e – An array of pointers to environment variables is explicitly passed to the new process image.
 >
@@ -407,7 +407,7 @@ int main() {
 
 There’s no error checking in the above code (we assume close,open,chdir etc works as expected). \* open: will use the lowest available file descriptor (i.e. 1) ; so standard out now goes to the log file. \* chdir : Change the current directory to /usr/include \* execl : Replace the program image with /bin/ls and call its main() method \* perror : We don’t expect to get here - if we did then exec failed.
 
-pre-packs the above code. Here is how to use it:
+<span>`system`</span> pre-packs the above code. Here is how to use it:
 
 ``` c
 
@@ -420,13 +420,13 @@ int main(int argc, char**argv) {
 }
 ```
 
-The call will fork, execute the command passed by parameter and the original parent process will wait for this to finish. This also means that is a blocking call: The parent process can’t continue until the process started by exits. This may or may not be useful. Also, actually creates a shell which is then given the string, which is more overhead than just using directly. The standard shell will use the environment variable to search for a filename that matches the command. Using system will usually be sufficient for many simple run-this-command problems but can quickly become limiting for more complex or subtle problems, and it hides the mechanics of the fork-exec-wait pattern so we encourage you to learn and use and instead.
+The <span>`system`</span> call will fork, execute the command passed by parameter and the original parent process will wait for this to finish. This also means that <span>`system`</span> is a blocking call: The parent process can’t continue until the process started by <span>`system`</span> exits. This may or may not be useful. Also, <span>`system`</span> actually creates a shell which is then given the string, which is more overhead than just using <span>`exec`</span> directly. The standard shell will use the <span>`PATH`</span> environment variable to search for a filename that matches the command. Using system will usually be sufficient for many simple run-this-command problems but can quickly become limiting for more complex or subtle problems, and it hides the mechanics of the fork-exec-wait pattern so we encourage you to learn and use <span>`fork`</span> <span>`exec`</span> and <span>`waitpid`</span> instead.
 
 ### Differences/Similarities Between Child Processes
 
 Key differences include:
 
--   The process id returned by . The parent process id returned by .
+-   The process id returned by <span>`getpid()`</span>. The parent process id returned by <span>`getppid()`</span>.
 
 -   The parent is notified via a signal, SIGCHLD, when the child process finishes but not vice versa.
 
@@ -436,7 +436,7 @@ Key differences include:
 
 Key smiliraties include:
 
--   Both processes use the same underlying kernel file descriptor. For example if one process rewinds the random access position back to the beginning of the file, then both processes are affected. Both child and parent should (or ) their file descriptors or file handle respectively.
+-   Both processes use the same underlying kernel file descriptor. For example if one process rewinds the random access position back to the beginning of the file, then both processes are affected. Both child and parent should <span>`close`</span> (or <span>`fclose`</span>) their file descriptors or file handle respectively.
 
 -   Since we have copy on write, read-only memory addresses are shared between processes
 
@@ -453,7 +453,7 @@ Key smiliraties include:
 The fork-exec-wait Pattern
 --------------------------
 
-A common programming pattern is to call followed by and . The original process calls fork, which creates a child process. The child process then uses exec to start execution of a new program. Meanwhile the parent uses (or ) to wait for the child process to finish.
+A common programming pattern is to call <span>`fork`</span> followed by <span>`exec`</span> and <span>`wait`</span>. The original process calls fork, which creates a child process. The child process then uses exec to start execution of a new program. Meanwhile the parent uses <span>`wait`</span> (or <span>`waitpid`</span>) to wait for the child process to finish.
 
 ``` c
 #include <unistd.h>
@@ -483,7 +483,7 @@ $ echo $PATH
 /usr/local/sbin:/usr/bin:...
 ```
 
-How would you get these in C/C++? You can use the and function
+How would you get these in C/C++? You can use the <span>`getenv`</span> and <span>`setenv`</span> function
 
 ``` c
 char* home = getenv("HOME"); // Will return /home/bhuvy
@@ -530,17 +530,17 @@ Questions/Exercises
 
 -   What is the difference between execs with a p and without a p? What does the operating system
 
--   How do you pass in command line arguments to ? How about ? What should be the first command line argument by convention?
+-   How do you pass in command line arguments to <span>`execl*`</span>? How about <span>`execv*`</span>? What should be the first command line argument by convention?
 
--   How do you know if or failed?
+-   How do you know if <span>`exec`</span> or <span>`fork`</span> failed?
 
--   What is the pointer passed into wait? When does wait fail?
+-   What is the <span>`int status`</span> pointer passed into wait? When does wait fail?
 
--   What are some differences between , , , ? What are the default behaviors? Which ones can you set up a signal handler for?
+-   What are some differences between <span>`SIGKILL`</span>, <span>`SIGSTOP`</span>, <span>`SIGCONT`</span>, <span>`SIGINT`</span>? What are the default behaviors? Which ones can you set up a signal handler for?
 
--   What signal is sent when you press ?
+-   What signal is sent when you press <span>`CTRL-C`</span>?
 
--   My terminal is anchored to PID = 1337 and has just become unresponsive. Write me the terminal command and the C code to send to it.
+-   My terminal is anchored to PID = 1337 and has just become unresponsive. Write me the terminal command and the C code to send <span>`SIGQUIT`</span> to it.
 
 -   Can one process alter another processes memory through normal means? Why?
 
@@ -550,6 +550,6 @@ Questions/Exercises
 
 -   What is an orphan? How does it become a zombie? How do I be a good parent?
 
--   Don’t you hate it when your parents tell you that you can’t do something? Write me a program that sends to your parent.
+-   Don’t you hate it when your parents tell you that you can’t do something? Write me a program that sends <span>`SIGSTOP`</span> to your parent.
 
 -   Write a function that fork exec waits an executable, and using the wait macros tells me if the process exited normally or if it was signaled. If the process exited normally, then print that with the return value. If not, then print the signal number that caused the process to terminate.

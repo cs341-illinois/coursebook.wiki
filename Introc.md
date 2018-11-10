@@ -46,7 +46,7 @@ C was developed by Dennis Ritchie and Ken Thompson at Bell Labs back in 1973 . B
 
 The first “real” standardization is with Brian Kerninghan and Dennis Ritchies book . It is still widely regarded today as the only <span>portable</span> set of C instructions. The K&R book is known as the de-facto standard for learning C. There were different standards of C from ANSI to ISO after the Unix guides. The one that we will be mainly focusing on is the <span>POSIX</span> C library. Now to get the elephant out of the room, the Linux kernel is not entirely POSIX compliant. Mostly, it is because they didn’t want to pay the fee for compliance but also it doesn’t want to be completely compliant with a bunch of different standards because then it has to ensue increasing development costs to maintain compliance.
 
-Fast forward however many years, and we are at the current C standard put forth by ISO: C11. Not all the code that we us in this class will be in this format. We will aim to using C99 as the standard that most computers recognize. We will talk about some off-hand features like because they are so widely used with the GNU-C library. We’ll begin by providing a decently comprehensive overview of the language with pairing facilities.
+Fast forward however many years, and we are at the current C standard put forth by ISO: C11. Not all the code that we us in this class will be in this format. We will aim to using C99 as the standard that most computers recognize. We will talk about some off-hand features like <span>`getline`</span> because they are so widely used with the GNU-C library. We’ll begin by providing a decently comprehensive overview of the language with pairing facilities.
 
 Features
 --------
@@ -72,13 +72,13 @@ int main(void) {
 }
 ```
 
-1.  The directive takes the file (which stands for **st**an**d**ard **i**nput and **o**utput) located somewhere in your operating system, copies the text, and substitutes it where the was.
+1.  The <span>`#include`</span> directive takes the file <span>`stdio.h`</span> (which stands for **st**an**d**ard **i**nput and **o**utput) located somewhere in your operating system, copies the text, and substitutes it where the <span>`#include`</span> was.
 
-2.  The is a function declaration. The first word tells the compiler what the return type of the function is. The part before the parens () is the function name. In C, no two functions can have the same name in a single compiled program, shared libraries are a different touchy subject. Then, what comes after is the paramater list. When we give the parameter list for regular functions that means that the compiler should error if the function is called with any arguments. For regular functions having a declaration like means that you are allowed to call the function like because there is no delimiter . In the case of , it is a special function. There are many ways of declaring but the ones that you will be familiar with are , , and .
+2.  The <span>`int main(void)`</span> is a function declaration. The first word <span>`int`</span> tells the compiler what the return type of the function is. The part before the parens (<span>`main`</span>) is the function name. In C, no two functions can have the same name in a single compiled program, shared libraries are a different touchy subject. Then, what comes after is the paramater list. When we give the parameter list for regular functions <span>`(void)`</span> that means that the compiler should error if the function is called with any arguments. For regular functions having a declaration like <span>`void func()`</span> means that you are allowed to call the function like <span>`func(1, 2, 3)`</span> because there is no delimiter . In the case of <span>`main`</span>, it is a special function. There are many ways of declaring <span>`main`</span> but the ones that you will be familiar with are <span>`int main(void)`</span>, <span>`int main()`</span>, and <span>`int main(int argc, char *argv[])`</span>.
 
-3.  is what we call a function call. is defined as a part of . The function has been compiled and lives somewhere else on our machine. All we need to do is include the header and call the function with the appropriate parameters (a string literal ). If you don’t have the newline, the buffer will not be flushed. It is by convention that buffered IO is not flushed until a newline.
+3.  <span>`printf(Hello World);`</span> is what we call a function call. <span>`printf`</span> is defined as a part of <span>`stdio.h`</span>. The function has been compiled and lives somewhere else on our machine. All we need to do is include the header and call the function with the appropriate parameters (a string literal <span>`Hello World`</span>). If you don’t have the newline, the buffer will not be flushed. It is by convention that buffered IO is not flushed until a newline.
 
-4.  . has to return an integer. By convention, means success and anything else means failure .
+4.  <span>`return 0;`</span>. <span>`main`</span> has to return an integer. By convention, <span>`return 0`</span> means success and anything else means failure .
 
 <!-- -->
 
@@ -87,9 +87,9 @@ int main(void) {
     Hello World
     $
 
-1.  is short for the GNU-Compiler-Collection which has a host of compilers ready for use. The compiler infers from the extension that you are trying to compile a .c file
+1.  <span>`gcc`</span> is short for the GNU-Compiler-Collection which has a host of compilers ready for use. The compiler infers from the extension that you are trying to compile a .c file
 
-2.  tells your shell to execute the program in the current directory called main. The program then prints out hello world
+2.  <span>`./main`</span> tells your shell to execute the program in the current directory called main. The program then prints out hello world
 
 Preprocessor
 ------------
@@ -111,7 +111,7 @@ int x = 4;
 if(min(x++, 5)) printf("%d is six", x);
 ```
 
-Macros are simple text substitution so the above example expands to (parenthesis omitted for clarity). Now for this case, it is opaque what gets printed out but it will be 6. Also consider the edge case when operator precedence comes into play.
+Macros are simple text substitution so the above example expands to <span>`x++ < 100 ? x++ : 100`</span> (parenthesis omitted for clarity). Now for this case, it is opaque what gets printed out but it will be 6. Also consider the edge case when operator precedence comes into play.
 
 ``` c
 #define min(a,b) a<b ? a : b
@@ -119,7 +119,7 @@ int x = 99;
 int r = 10 + min(99, 100); // r is 100!
 ```
 
-Macros are simple text substitution so the above example expands to . You can have logical problems with the flexibility of certain parameters. One common source of confusion is with static arrays and the operator.
+Macros are simple text substitution so the above example expands to <span>`10 + 99 < 100 ? 99 : 100`</span>. You can have logical problems with the flexibility of certain parameters. One common source of confusion is with static arrays and the <span>`sizeof`</span> operator.
 
 ``` c
 #define ARRAY_LENGTH(A) (sizeof((A)) / sizeof((A)[0]))
@@ -127,7 +127,7 @@ int static_array[10]; // ARRAY_LENGTH(static_array) = 10
 int* dynamic_array = malloc(10); // ARRAY_LENGTH(dynamic_array) = 2 or 1
 ```
 
-What is wrong with the macro? Well, it works if we have a static array like the first array because a static array returns the number of bytes that array takes up, and dividing it by the would give you the number of entries. But if we use a pointer to a piece of memory, taking the sizeof the pointer and dividing it by the size of the first entry won’t always give us the size of the array.
+What is wrong with the macro? Well, it works if we have a static array like the first array because <span>`sizeof`</span> a static array returns the number of bytes that array takes up, and dividing it by the <span>`sizeof(an_element)`</span> would give you the number of entries. But if we use a pointer to a piece of memory, taking the sizeof the pointer and dividing it by the size of the first entry won’t always give us the size of the array.
 
 Language Facilities
 -------------------
@@ -136,7 +136,7 @@ Language Facilities
 
 C has an assortment of keywords. Here are some constructs that you should know briefly as of C99.
 
-1.  is a keyword that is used in case statements or looping statements. When used in a case statement, the program jumps to the end of the block.
+1.  <span>`break`</span> is a keyword that is used in case statements or looping statements. When used in a case statement, the program jumps to the end of the block.
 
     ``` c
     switch(1) {
@@ -149,7 +149,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     } /* Continues here */
     ```
 
-    In the context of a loop, it breaks out of the inner-most loop. The loop can be either a , , or construct
+    In the context of a loop, it breaks out of the inner-most loop. The loop can be either a <span>`for`</span>, <span>`while`</span>, or <span>`do-while`</span> construct
 
     ``` c
     while(1) {
@@ -160,7 +160,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     } /* Continues here */
     ```
 
-2.  is a language level construct that tells the compiler that this data should not be modified. If one tries to change a const variable, the program will not even compile. works a little differently when put before the type, the compiler flips the first type and const. Then the compiler uses a left associativity rule. Meaning that whatever is left of the pointer is constant. This is known as const-correctedness.
+2.  <span>`const`</span> is a language level construct that tells the compiler that this data should not be modified. If one tries to change a const variable, the program will not even compile. <span>`const`</span> works a little differently when put before the type, the compiler flips the first type and const. Then the compiler uses a left associativity rule. Meaning that whatever is left of the pointer is constant. This is known as const-correctedness.
 
     ``` c
     const int i = 0; // Same as "int const i = 0"
@@ -180,7 +180,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     *ptr = '\0'; // Will cause a Segmentation Violation
     ```
 
-3.  is a control flow statement that exists only in loop constructions. Continue will skip the rest of the loop body and set the program counter back to the start of the loop before.
+3.  <span>`continue`</span> is a control flow statement that exists only in loop constructions. Continue will skip the rest of the loop body and set the program counter back to the start of the loop before.
 
     ``` c
     int i = 10;
@@ -190,7 +190,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     } /* Then reaches the end of the while loop */
     ```
 
-4.  is another loop constructs. These loops execute the body and then check the condition at the bottom of the loop. If the condition is zero, the loop body is not executed and the rest of the program is executed. Otherwise, the loop body is executed.
+4.  <span>`do {} while();`</span> is another loop constructs. These loops execute the body and then check the condition at the bottom of the loop. If the condition is zero, the loop body is not executed and the rest of the program is executed. Otherwise, the loop body is executed.
 
     ``` c
     int i = 1;
@@ -199,7 +199,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     } while (i > 10) /* Only executed once */
     ```
 
-5.  is to declare an enumeration. An enumeration is a type that can take on many, finite values. If you have an enum and don’t specify any numerics, the c compiler when generate a unique number for that enum (within the context of the current enum) and use that for comparisons. To declare an instance of an enum, you must say . The added benefit to this is that C can type check these expressions to make sure that you are only comparing alike types.
+5.  <span>`enum`</span> is to declare an enumeration. An enumeration is a type that can take on many, finite values. If you have an enum and don’t specify any numerics, the c compiler when generate a unique number for that enum (within the context of the current enum) and use that for comparisons. To declare an instance of an enum, you must say <span>`enum <type> varname`</span>. The added benefit to this is that C can type check these expressions to make sure that you are only comparing alike types.
 
     ``` c
     enum day{ monday, tuesday, wednesday,
@@ -235,7 +235,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     }
     ```
 
-6.  is a special keyword that tells the compiler that the variable may be defined in another object file or a library, so the compiler doesn’t throw an error when either the variable is not defined or if the variable is defined twice because the first file will really be referencing the variable in the other file.
+6.  <span>`extern`</span> is a special keyword that tells the compiler that the variable may be defined in another object file or a library, so the compiler doesn’t throw an error when either the variable is not defined or if the variable is defined twice because the first file will really be referencing the variable in the other file.
 
     ``` c
     // file1.c
@@ -254,7 +254,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     int panic = 1;
     ```
 
-7.  is a keyword that allows you to iterate with an initialization condition, a loop invariant, and an update condition. This is meant to be a replacement for the while loop
+7.  <span>`for`</span> is a keyword that allows you to iterate with an initialization condition, a loop invariant, and an update condition. This is meant to be a replacement for the while loop
 
     ``` c
     for (initialization; check; update) {
@@ -268,7 +268,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     }
     ```
 
-    One thing to note is that as of the C89 standard, you cannot declare variables inside the loop. This is because there was a disagreement in the standard for how the scoping rules of a variable defined in the loop would work. It has since been resolved with more recent standards, so people can use the for loop that they know and love today
+    One thing to note is that as of the C89 standard, you cannot declare variables inside the <span>`for`</span> loop. This is because there was a disagreement in the standard for how the scoping rules of a variable defined in the loop would work. It has since been resolved with more recent standards, so people can use the for loop that they know and love today
 
     ``` c
     for(int i = 0; i < 10; ++i) {
@@ -276,7 +276,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     }
     ```
 
-    The order of evaluation for a loop is as follows
+    The order of evaluation for a <span>`for`</span> loop is as follows
 
     1.  Perform the initialization condition.
 
@@ -288,7 +288,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
 
     5.  Jump to (2).
 
-8.  is a keyword that allows you to do conditional jumps. Do not use in your programs. The reason being is that it makes your code infinitely more hard to understand when strung together with multiple chains. It is fine to use in some contexts though. The keyword is usually used in kernel contexts when adding another stack frame for cleanup isn’t a good idea. The canonical example of kernel cleanup is as below.
+8.  <span>`goto`</span> is a keyword that allows you to do conditional jumps. Do not use <span>`goto`</span> in your programs. The reason being is that it makes your code infinitely more hard to understand when strung together with multiple chains. It is fine to use in some contexts though. The keyword is usually used in kernel contexts when adding another stack frame for cleanup isn’t a good idea. The canonical example of kernel cleanup is as below.
 
     ``` c
     void setup(void) {
@@ -319,7 +319,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     } 
     ```
 
-9.  are control flow keywords. There are a few ways to use these (1) A bare if (2) An if with an else (3) an if with an else-if (4) an if with an else if and else. The statements are always executed from the if to the else. If any of the intermediate conditions are true, the if block performs that action and goes to the end of that block.
+9.  <span>`if else else-if`</span> are control flow keywords. There are a few ways to use these (1) A bare if (2) An if with an else (3) an if with an else-if (4) an if with an else if and else. The statements are always executed from the if to the else. If any of the intermediate conditions are true, the if block performs that action and goes to the end of that block.
 
     ``` c
     // (1)
@@ -351,7 +351,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     }
     ```
 
-10. is a compiler keyword that tells the compiler it’s okay not to create a new function in the assembly. Instead, the compile is hinted at substituting the function body directly into the calling function. This is not always recommended explicitly as the compiler is usually smart enough to know when to a function for you.
+10. <span>`inline`</span> is a compiler keyword that tells the compiler it’s okay not to create a new function in the assembly. Instead, the compile is hinted at substituting the function body directly into the calling function. This is not always recommended explicitly as the compiler is usually smart enough to know when to <span>`inline`</span> a function for you.
 
     ``` c
     inline int max(int a, int b) {
@@ -364,7 +364,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     }
     ```
 
-11. is a keyword that tells the compiler that this particular memory region shouldn’t overlap with all other memory regions. The use case for this is to tell users of the program that it is undefined behavior if the memory regions overlap.
+11. <span>`restrict`</span> is a keyword that tells the compiler that this particular memory region shouldn’t overlap with all other memory regions. The use case for this is to tell users of the program that it is undefined behavior if the memory regions overlap.
 
     ``` c
     memcpy(void * restrict dest, const void* restrict src, size_t bytes);
@@ -378,7 +378,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     add_array(a, a) // Undefined
     ```
 
-12. is a control flow operator that exits the current function. If the function is then it simply exits the functions. Otherwise another parameter follows as the return value.
+12. <span>`return`</span> is a control flow operator that exits the current function. If the function is <span>`void`</span> then it simply exits the functions. Otherwise another parameter follows as the return value.
 
     ``` c
     void process() {
@@ -391,7 +391,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     }
     ```
 
-13. is a modifier which is rarely used, but it forces an type to be signed instead of unsigned. The reasont that this is so rarely used is because types are signed by default and need to have the modifier to make them unsigned but it may be useful in cases where you want the compiler to default a signed type like.
+13. <span>`signed`</span> is a modifier which is rarely used, but it forces an type to be signed instead of unsigned. The reasont that this is so rarely used is because types are signed by default and need to have the <span>`unsigned`</span> modifier to make them unsigned but it may be useful in cases where you want the compiler to default a signed type like.
 
     ``` c
     int count_bits_and_sign(signed representation) {
@@ -399,7 +399,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     }
     ```
 
-14. is an operator that is evaluated at compile time, which evaluates to the number of bytes that the expression contains. Meaning that when the compiler infers the type the following code changes.
+14. <span>`sizeof`</span> is an operator that is evaluated at compile time, which evaluates to the number of bytes that the expression contains. Meaning that when the compiler infers the type the following code changes.
 
     ``` c
     char a = 0;
@@ -426,7 +426,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     }
     ```
 
-    This code will not compile because sizeof is not able to compile without knowing the full declaration of the `person` struct. That is typically why we either put the full declaration in a header file or we abstract the creation and the interaction away so that users cannot access the internals of our struct. Also, if the compiler knows the full length of an array object, it will use that in the expression instead of decaying it to a pointer.
+    This code will not compile because sizeof is not able to compile <span>`file.c`</span> without knowing the full declaration of the `person` struct. That is typically why we either put the full declaration in a header file or we abstract the creation and the interaction away so that users cannot access the internals of our struct. Also, if the compiler knows the full length of an array object, it will use that in the expression instead of decaying it to a pointer.
 
     ``` c
     char str1[] = "will be 11";
@@ -437,7 +437,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
 
     Be careful, using sizeof for the length of a string!
 
-15. is a type specifier with three meanings.
+15. <span>`static`</span> is a type specifier with three meanings.
 
     1.  When used with a global variable or function declaration it means that the scope of the variable or the function is only limited to the file.
 
@@ -456,7 +456,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     }
     ```
 
-16. is a keyword that allows you to pair multiple types together into a new structure. Structs are contiguous regions of memory that one can access specific elements of each memory as if they were separate variables.
+16. <span>`struct`</span> is a keyword that allows you to pair multiple types together into a new structure. Structs are contiguous regions of memory that one can access specific elements of each memory as if they were separate variables.
 
     ``` c
     struct hostname {
@@ -474,7 +474,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
     struct hostname google = {"80", "www.google.com", "/"};
     ```
 
-17. Switches are essentially glorified jump statements. Meaning that you take either a byte or an integer and the control flow of the program jumps to that location.
+17. <span>`switch case default`</span> Switches are essentially glorified jump statements. Meaning that you take either a byte or an integer and the control flow of the program jumps to that location.
 
     ``` c
     switch(/* char or int */) {
@@ -496,7 +496,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
 
     The break statement
 
-18. declares an alias for a type. Often used with structs to reduce the visual clutter of having to write ‘struct’ as part of the type.
+18. <span>`typedef`</span> declares an alias for a type. Often used with structs to reduce the visual clutter of having to write ‘struct’ as part of the type.
 
     ``` c
     typedef float real; 
@@ -520,9 +520,9 @@ C has an assortment of keywords. Here are some constructs that you should know b
     comparator gt = greater_than;
     ```
 
-    This declares a function type comparator that accepts two params and returns an integer.
+    This declares a function type comparator that accepts two <span>`void*`</span> params and returns an integer.
 
-19. is a new type specifier. A union is one piece of memory that a bunch of variables occupy. It is used to maintain consistency while having the flexibility to switch between types without mainting functions to keep track of the bits. Consider an example where we have different pixel values.
+19. <span>`union`</span> is a new type specifier. A union is one piece of memory that a bunch of variables occupy. It is used to maintain consistency while having the flexibility to switch between types without mainting functions to keep track of the bits. Consider an example where we have different pixel values.
 
     ``` c
     union pixel {
@@ -543,21 +543,21 @@ C has an assortment of keywords. Here are some constructs that you should know b
     fprintf(picture, "%d", a.encoded);
     ```
 
-20. is a type modifier that forces behavior in the variables they modify. Unsigned can only be on primitive int types (like and ). There is a lot of behavior associated with unsigned arthmetic and whatnot, just know for the most part unless you need to do bit shifting you probably won’t need it.
+20. <span>`unsigned`</span> is a type modifier that forces <span>`unsigned`</span> behavior in the variables they modify. Unsigned can only be on primitive int types (like <span>`int`</span> and <span>`long`</span>). There is a lot of behavior associated with unsigned arthmetic and whatnot, just know for the most part unless you need to do bit shifting you probably won’t need it.
 
-21. is a two folded keyword. When used in terms of function or parameter definition then it means that it returns no value or accepts no parameter specifically. The following declares a function that accepts no parameters and returns nothing.
+21. <span>`void`</span> is a two folded keyword. When used in terms of function or parameter definition then it means that it returns no value or accepts no parameter specifically. The following declares a function that accepts no parameters and returns nothing.
 
     ``` c
     void foo(void);
     ```
 
-    The other use of is when you are defining. A pointer is just a memory address. It is specified as an incomplete type meaning that you cannot dereference it but it can be promoted to any time to any other type. Pointer arithmetic with these pointer is undefined behavior.
+    The other use of <span>`void`</span> is when you are defining. A <span>`void *`</span> pointer is just a memory address. It is specified as an incomplete type meaning that you cannot dereference it but it can be promoted to any time to any other type. Pointer arithmetic with these pointer is undefined behavior.
 
     ```
     int *array = void_ptr; // No cast needed
     ```
 
-22. is a compiler keyword. This means that the compiler should not optimize its value out. Consider the following simple function.
+22. <span>`volatile`</span> is a compiler keyword. This means that the compiler should not optimize its value out. Consider the following simple function.
 
     ``` c
     int flag = 1;
@@ -577,49 +577,49 @@ C has an assortment of keywords. Here are some constructs that you should know b
 
     If you put the volatile keyword then it forces the compiler to keep the variable in and perform that check. This is particularly useful for cases where you are doing multi-process or multi-threading programs so that we can
 
-23. represents the traditional loop. There is a condition at the top of the loop. While that condition evaluates to a non-zero value, the loop body will be run.
+23. <span>`while `</span> represents the traditional <span>`while`</span> loop. There is a condition at the top of the loop. While that condition evaluates to a non-zero value, the loop body will be run.
 
 ### C data types
 
-1.  Represents exactly one byte of data. The number of bits in a byte might vary. and mean the exact same thing. This must be aligned on a boundary (meaning you cannot use bits in between two addresses). The rest of the types will assume 8 bits in a byte.
+1.  <span>`char`</span> Represents exactly one byte of data. The number of bits in a byte might vary. <span>`unsigned char`</span> and <span>`signed char`</span> mean the exact same thing. This must be aligned on a boundary (meaning you cannot use bits in between two addresses). The rest of the types will assume 8 bits in a byte.
 
-2.  must be at least two bytes. This is aligned on a two byte boundary, meaning that the address must be divisble by two.
+2.  <span>`short (short int)`</span> must be at least two bytes. This is aligned on a two byte boundary, meaning that the address must be divisble by two.
 
-3.  must be at least two bytes. Again aligned to a two byte boundary . On most machines this will be 4 bytes.
+3.  <span>`int`</span> must be at least two bytes. Again aligned to a two byte boundary . On most machines this will be 4 bytes.
 
-4.  must be at least four bytes, which are aligned to a four byte boundary. On some machines this can be 8 bytes.
+4.  <span>`long (long int)`</span> must be at least four bytes, which are aligned to a four byte boundary. On some machines this can be 8 bytes.
 
-5.  must be at least eight bytes, aligned to an eight byte boundary.
+5.  <span>`long long`</span> must be at least eight bytes, aligned to an eight byte boundary.
 
-6.  represents an IEEE-754 single percision floating point number tightly specified by IEEE . This will be four bytes aligned to a four byte boundary on most machines.
+6.  <span>`float`</span> represents an IEEE-754 single percision floating point number tightly specified by IEEE . This will be four bytes aligned to a four byte boundary on most machines.
 
-7.  represents an IEEE-754 double percision floating point number specified by the same standard, which is aligned to the nearest eight byte boundary.
+7.  <span>`double`</span> represents an IEEE-754 double percision floating point number specified by the same standard, which is aligned to the nearest eight byte boundary.
 
 ### Operators
 
 Operators are language constructs in C that are defined as part of the grammar of the language.
 
-1.  is the subscript operator. `a[n] == (a + n)*` where `n` is a number type and `a` is a pointer type.
+1.  <span>`[]`</span> is the subscript operator. `a[n] == (a + n)*` where `n` is a number type and `a` is a pointer type.
 
-2.  is the structure dereference operator. If you have a pointer to a struct `*p`, you can use this to access one of its elements. `p->element`.
+2.  <span>`->`</span> is the structure dereference operator. If you have a pointer to a struct `*p`, you can use this to access one of its elements. `p->element`.
 
-3.  is the structure reference operator. If you have an object on the stack `a` then you can access an element `a.element`.
+3.  <span>`.`</span> is the structure reference operator. If you have an object on the stack `a` then you can access an element `a.element`.
 
-4.  is the unary plus and minus operator. They either keep or negate the sign, respectively, of the integer or float type underneath.
+4.  <span>`+/-a`</span> is the unary plus and minus operator. They either keep or negate the sign, respectively, of the integer or float type underneath.
 
-5.  is the dereference operator. If you have a pointer `*p`, you can use this to access the element located at this memory address. If you are reading, the return value will be the size of the underlying type. If you are writing, the value will be written with an offset.
+5.  <span>`*a`</span> is the dereference operator. If you have a pointer `*p`, you can use this to access the element located at this memory address. If you are reading, the return value will be the size of the underlying type. If you are writing, the value will be written with an offset.
 
-6.  is the addressof operator. This takes the an element and returns its address.
+6.  <span>`&a`</span> is the addressof operator. This takes the an element and returns its address.
 
-7.  is the increment operator. You can either take it prefix or postfix, meaning that the variable that is being incremented can either be before or after the operator. and .
+7.  <span>`++`</span> is the increment operator. You can either take it prefix or postfix, meaning that the variable that is being incremented can either be before or after the operator. <span>`a = 0; ++a === 1`</span> and <span>`a = 1; a++ === 0`</span>.
 
-8.  is the decrement operator. Same semantics as the increment operator except with decreasing the value by one.
+8.  <span>`–`</span> is the decrement operator. Same semantics as the increment operator except with decreasing the value by one.
 
-9.  is the sizeof operator. This is also mentioned in the keywords section.
+9.  <span>`sizeof`</span> is the sizeof operator. This is also mentioned in the keywords section.
 
-10. where <span>&lt;mop&gt;=+, -, \*, %, /</span> are the mathematical binary operators. If the operands are both number types, then the operations are plus, minus, times, modulo, and division respectively. If the left operand is a pointer and the right operand is an integer type, then only plus or minux may be used and the rules for pointer arithmetic are invoked.
+10. <span>`a <mop> b`</span> where <span>``&lt;mop&gt;=+, -, \*, %, /</span> are the mathematical binary operators. If the operands are both number types, then the operations are plus, minus, times, modulo, and division respectively. If the left operand is a pointer and the right operand is an integer type, then only plus or minux may be used and the rules for pointer arithmetic are invoked.
 
-11. are the bit shift operators. The operand on the right has to be an integer type whose signedness is ignored unless it is signed negative in which case the behavior is undefined. The operator on the left decides a lot of semantics. If we are left shifting, there will always be zeros introduced on the right. If we are right shifting there are a few different cases
+11. <span>`>>/<<`</span> are the bit shift operators. The operand on the right has to be an integer type whose signedness is ignored unless it is signed negative in which case the behavior is undefined. The operator on the left decides a lot of semantics. If we are left shifting, there will always be zeros introduced on the right. If we are right shifting there are a few different cases
 
     -   If the operand on the left is signed, then the integer is sign extended. This means that if the number has the sign bit set, then any shift right will introduce ones on the left. If the number does not have the sign bit set, any shift right will introduce zeros on the left.
 
@@ -634,36 +634,36 @@ Operators are language constructs in C that are defined as part of the grammar o
     sig >> 2; // 0000000000000000
     ```
 
-12. are the greater than equal to/less than equal to operators. They do as the name implies.
+12. <span>`<=/>=`</span> are the greater than equal to/less than equal to operators. They do as the name implies.
 
-13. are the greater than/less than operators. They again do as the name implies.
+13. <span>`</>`</span> are the greater than/less than operators. They again do as the name implies.
 
-14. are the equal/not equal to operators. They once again do as the name implies.
+14. <span>`==/=`</span> are the equal/not equal to operators. They once again do as the name implies.
 
-15. is the logical and operator. If the first operand is zero, the second won’t be evaluated and the expression will evaluate to 0. Otherwise, it yields a 1-0 value of the second operand.
+15. <span>`&&`</span> is the logical and operator. If the first operand is zero, the second won’t be evaluated and the expression will evaluate to 0. Otherwise, it yields a 1-0 value of the second operand.
 
-16. is the logical or operator. If the first operand is not zero, then second won’t be evaluated and the expression will evaluate to 1. Otherwise, it yields a 1-0 value of the second operand.
+16. <span>`||`</span> is the logical or operator. If the first operand is not zero, then second won’t be evaluated and the expression will evaluate to 1. Otherwise, it yields a 1-0 value of the second operand.
 
-17. is the logical not operator. If the operand is zero, then this will return 1. Otherwise, it will return 0.
+17. <span>`!`</span> is the logical not operator. If the operand is zero, then this will return 1. Otherwise, it will return 0.
 
-18. If a bit is set in both operands, it is set in the output. Otherwise, it is not.
+18. <span>`&`</span> If a bit is set in both operands, it is set in the output. Otherwise, it is not.
 
-19. If a bit is set in either operand, it is set in the output. Otherwise, it is not.
+19. <span>`|`</span> If a bit is set in either operand, it is set in the output. Otherwise, it is not.
 
-20. If a bit is set in the input, it will not be set in the output and vice versa.
+20. <span>`~`</span> If a bit is set in the input, it will not be set in the output and vice versa.
 
-21. is the tertinary operator. You put a boolean condition before the and if it evaluates to non-zero the element before the colon is returned otherwise the element after is. and .
+21. <span>`?:`</span> is the tertinary operator. You put a boolean condition before the and if it evaluates to non-zero the element before the colon is returned otherwise the element after is. <span>`1 ? a : b === a`</span> and <span>`0 ? a : b === b`</span>.
 
-22. is the comma operator. is evaluated and then is evaluated and is returned.
+22. <span>`a, b`</span> is the comma operator. <span>`a`</span> is evaluated and then <span>`b`</span> is evaluated and <span>`b`</span> is returned.
 
 Common C Functions
 ------------------
 
-To find more information about any functions, use the man pages. Note the man pages are organized into sections. Section 2 are System calls. Section 3 are C libraries. On the web, Google . In the shell, or
+To find more information about any functions, use the man pages. Note the man pages are organized into sections. Section 2 are System calls. Section 3 are C libraries. On the web, Google <span>`man 7 open`</span>. In the shell, <span>`man -S2 open`</span> or <span>`man -S3 printf`</span>
 
 ### Input/Output
 
-is the function with which most people are familiar. The first parameter is a format string that includes placeholders for the data to be printed. Common format specifiers are <span>%s</span> treat the argument as a c string pointer, keep printing all characters until the NULL-character is reached; <span>%d</span> print the argument as an integer; <span>%p</span> print the argument as a memory address. By default, for performance, does not actually write anything out until its buffer is full or a newline is printed.
+<span>`printf`</span> is the function with which most people are familiar. The first parameter is a format string that includes placeholders for the data to be printed. Common format specifiers are <span>``%s</span> treat the argument as a c string pointer, keep printing all characters until the NULL-character is reached; <span>``%d</span> print the argument as an integer; <span>``%p</span> print the argument as a memory address. By default, for performance, <span>`printf`</span> does not actually write anything out until its buffer is full or a newline is printed.
 
 ``` c
 char *name = ... ; int score = ...;
@@ -673,18 +673,18 @@ printf("Debug: The string and int are stored at: %p and %p\n", name, &score );
 // We need "&" to get the address of the int variable
 ```
 
-calls the system call . includes an internal buffer so, to increase performance may not call everytime you call . is a C library function. is a system call and as we know system calls are expensive. On the other hand, uses a buffer which suits our needs better at that point
+<span>`printf`</span> calls the system call <span>`write`</span>. <span>`printf`</span> includes an internal buffer so, to increase performance <span>`printf`</span> may not call <span>`write`</span> everytime you call <span>`printf`</span>. <span>`printf`</span> is a C library function. <span>`write`</span> is a system call and as we know system calls are expensive. On the other hand, <span>`printf`</span> uses a buffer which suits our needs better at that point
 
-To print strings and single characters use and where name is a pointer to a C string and c is just a
+To print strings and single characters use <span>`puts( name )`</span> and <span>`putchar( c )`</span> where name is a pointer to a C string and c is just a <span>`char`</span>
 
 ``` c
 puts("Current selection: ");
 putchar('1');
 ```
 
-To print to other file streams use <span>fprintf( \_file\_ , “Hello %s, score: %d”, name, score);</span> Where \_file\_ is either predefined ‘stdout’ ‘stderr’ or a FILE pointer that was returned by or . You can also use file descriptors in the printf family of functions! Just use Just remember the stream may be buffered, so you will need to assure that the data is written to the file descriptor.
+To print to other file streams use <span>``fprintf( \_file\_ , “Hello %s, score: %d”, name, score);</span> Where \_file\_ is either predefined ‘stdout’ ‘stderr’ or a FILE pointer that was returned by <span>`fopen`</span> or <span>`fdopen`</span>. You can also use file descriptors in the printf family of functions! Just use <span>`dprintf(int fd, char* format_string, ...);`</span> Just remember the stream may be buffered, so you will need to assure that the data is written to the file descriptor.
 
-To print data into a C string, use or better . returns the number of characters written excluding the terminating byte. In the above example, this would be a maximum of 199. We would use in cases where we know that the size of the string will not be anything more than a certain fixed amount (think about printing an integer, it will never be more than 11 characters with the null byte)
+To print data into a C string, use <span>`sprintf`</span> or better <span>`snprintf`</span>. <span>`snprintf`</span> returns the number of characters written excluding the terminating byte. In the above example, this would be a maximum of 199. We would use <span>`sprintf`</span> in cases where we know that the size of the string will not be anything more than a certain fixed amount (think about printing an integer, it will never be more than 11 characters with the null byte)
 
 ``` c
 // Fixed
@@ -696,7 +696,7 @@ char result[200];
 int len = snprintf(result, sizeof(result), "%s:%d", name, score);
 ```
 
-If I want to to call write without a newline . The contents of the file will be written. If I wanted to write “Hello World” with no newline, I could write it like this.
+If I want to <span>`printf`</span> to call write without a newline <span>`fflush( FILE* inp )`</span>. The contents of the file will be written. If I wanted to write “Hello World” with no newline, I could write it like this.
 
 ``` c
 int main(){
@@ -706,7 +706,7 @@ int main(){
 }
 ```
 
-In addition to the printf family, there is . is deprecated in C99 standard and has been removed from the latest C standard (C11). Programs should use or instead.
+In addition to the printf family, there is <span>`gets`</span>. <span>`gets`</span> is deprecated in C99 standard and has been removed from the latest C standard (C11). Programs should use <span>`fgets`</span> or <span>`getline`</span> instead.
 
 ``` c
 char *fgets (char *str, int num, FILE *stream); 
@@ -718,7 +718,7 @@ char buffer[10];
 char *result = fgets(buffer, sizeof(buffer), stdin);
 ```
 
-The result is NULL if there was an error or the end of the file is reached. Note, unlike , copies the newline into the buffer, which you may want to discard. On the other hand, one of the advantages of is that will automatically (re-) allocate a buffer on the heap of sufficient size.
+The result is NULL if there was an error or the end of the file is reached. Note, unlike <span>`gets`</span>, <span>`fgets`</span> copies the newline into the buffer, which you may want to discard. On the other hand, one of the advantages of <span>`getline`</span> is that will automatically (re-) allocate a buffer on the heap of sufficient size.
 
 ``` c
 // ssize_t getline(char **lineptr, size_t *n, FILE *stream);
@@ -742,7 +742,7 @@ chars = getline(&buffer, &size, stdin);
 free(buffer);
 ```
 
-In addition to those functions, we have that has a two-fold meaning. Let’s say that you have a function call that just failed because you checked the man page and it is a failing return code. will print the English version of the error to stderr.
+In addition to those functions, we have <span>`perror`</span> that has a two-fold meaning. Let’s say that you have a function call that just failed because you checked the man page and it is a failing return code.<span>`perror(const char* message)`</span> will print the English version of the error to stderr.
 
 ``` c
 int main(){
@@ -755,7 +755,7 @@ int main(){
 }
 ```
 
-To have a library function parse input, use (or or ) to get input from the default input stream, an arbitrary file stream or a C string respectively. It’s a good idea to check the return value to see how many items were parsed. functions require valid pointers. It’s a common source of error to pass in an incorrect pointer value. For example,
+To have a library function parse input, use <span>`scanf`</span> (or <span>`fscanf`</span> or <span>`sscanf`</span>) to get input from the default input stream, an arbitrary file stream or a C string respectively. It’s a good idea to check the return value to see how many items were parsed. <span>`scanf`</span> functions require valid pointers. It’s a common source of error to pass in an incorrect pointer value. For example,
 
 ``` c
 int *data = (int *) malloc(sizeof(int));
@@ -765,7 +765,7 @@ char type;
 int ok = 2 == sscanf(line, "%c %d", &type, &data); // pointer error
 ```
 
-We wanted to write the character value into c and the integer value into the malloc’d memory. However, we passed the address of the data pointer, not what the pointer is pointing to! So will change the pointer itself. i.e. the pointer will now point to address 10 so this code will later fail e.g. when free(data) is called.
+We wanted to write the character value into c and the integer value into the malloc’d memory. However, we passed the address of the data pointer, not what the pointer is pointing to! So <span>`sscanf`</span> will change the pointer itself. i.e. the pointer will now point to address 10 so this code will later fail e.g. when free(data) is called.
 
 Now, scanf will just keep reading characters until the string ends. To stop scanf from causing a buffer overflow, use a format specifier. Make sure to pass one less than the size of the buffer.
 
@@ -776,23 +776,25 @@ scanf("%9s", buffer); // reads up to 9 charactes from input (leave room for the 
 
 ### string.h
 
-[More information about all of these functions](https://linux.die.net/man/3/string). Any behavior not in the docs like passing is considered undefined behavior.
+[More information about all of these functions](https://linux.die.net/man/3/string). Any behavior not in the docs like passing <span>`strlen(NULL)`</span> is considered undefined behavior.
 
--   returns the length of the string not including the null byte
+-   <span>`int strlen(const char s)`</span> returns the length of the string not including the null byte
 
--   returns an integer determining the lexicographic order of the strings. If s1 where to come before s2 in a dictionary, then a -1 is returned. If the two strings are equal, then 0. Else, 1.
+-   <span>`int strcmp(const char s1, const char s2)`</span> returns an integer determining the lexicographic order of the strings. If s1 where to come before s2 in a dictionary, then a -1 is returned. If the two strings are equal, then 0. Else, 1.
 
--   Copies the string at to . **assumes dest has enough space for src**
+-   <span>`char strcpy(char dest, const char src)`</span> Copies the string at <span>`src`</span> to <span>`dest`</span>. **assumes dest has enough space for src**
 
--   Concatenates the string at to the end of destination. **This function assumes that there is enough space for at the end of destination including the NULL byte**
+-   <span>`char strcat(char dest, const char src)`</span> Concatenates the string at <span>`src`</span> to the end of destination. **This function assumes that there is enough space for <span>`src`</span> at the end of destination including the NULL byte**
 
--   Returns a ’ed copy of the string.
+-   <span>`char strdup(const char dest)`</span> Returns a <span>`malloc`</span>’ed copy of the string.
 
--   Returns a pointer to the first occurrence of in the . If none found, is returned.
+-   <span>`char strchr(const char haystack, int needle)`</span> Returns a pointer to the first occurrence of <span>`needle`</span> in the <span>`haystack`</span>. If none found, <span>`NULL`</span> is returned.
 
--   Same as above but this time a string!
+-   <span>`char strstr(const char haystack, const char needle)`</span> Same as above but this time a string!
 
--   A dangerous but useful function strtok takes a string and tokenizes it. Meaning that it will transform the strings into separate strings. This function has a lot of specs so please read the man pages a contrived example is below.
+-   <span>`char *strtock(const char *str, const char *delims)`</span>
+
+    A dangerous but useful function strtok takes a string and tokenizes it. Meaning that it will transform the strings into separate strings. This function has a lot of specs so please read the man pages a contrived example is below.
 
     ``` c
     #include <stdio.h>
@@ -817,15 +819,15 @@ scanf("%9s", buffer); // reads up to 9 charactes from input (leave room for the 
     !!
     ```
 
-    What happens when I change like this?
+    What happens when I change <span>`upped`</span> like this?
 
     ``` c
     char* upped = strdup("strtok,is,tricky,,,!!");
     ```
 
--   For integer parsing use or .
+-   For integer parsing use <span>`long int strtol(const char nptr, char *endptr, int base);`</span> or <span>`long long int strtoll(const char nptr, char *endptr, int base);`</span>.
 
-    What these functions do is take the pointer to your string and a (ie binary, octal, decimal, hexadecimal etc) and an optional pointer and returns a parsed value.
+    What these functions do is take the pointer to your string <span>`*nptr`</span> and a <span>`base`</span> (ie binary, octal, decimal, hexadecimal etc) and an optional pointer <span>`endptr`</span> and returns a parsed value.
 
     ``` c
     int main(){
@@ -836,7 +838,7 @@ scanf("%9s", buffer); // reads up to 9 charactes from input (leave room for the 
     }
     ```
 
-    Be careful though! Error handling is tricky because the function won’t return an error code. If you give it a string that is not a number it will return 0. This means you cant differentiate between a valid “0” and an invalid string. See the man page for more details on strol behavior with invalid and out of bounds values. A safer alternative is use to (and check the return value).
+    Be careful though! Error handling is tricky because the function won’t return an error code. If you give it a string that is not a number it will return 0. This means you cant differentiate between a valid “0” and an invalid string. See the man page for more details on strol behavior with invalid and out of bounds values. A safer alternative is use to <span>`sscanf`</span> (and check the return value).
 
     ``` c
     int main(){
@@ -851,9 +853,9 @@ scanf("%9s", buffer); // reads up to 9 charactes from input (leave room for the 
     }
     ```
 
--   moves bytes starting at to . **Be careful**, there is undefined behavior when the memory regions overlap. This is one of the classic works on my machine examples because many times valgrind won’t be able to pick it up because it will look like it works on your machine. When the autograder hits, fail. Consider the safer version below.
+-   <span>`void memcpy(void dest, const void src, size_t n)`</span> moves <span>`n`</span> bytes starting at <span>`src`</span> to <span>`dest`</span>. **Be careful**, there is undefined behavior when the memory regions overlap. This is one of the classic works on my machine examples because many times valgrind won’t be able to pick it up because it will look like it works on your machine. When the autograder hits, fail. Consider the safer version below.
 
--   does the same thing as above, but if the memory regions overlap then it is guaranteed that all the bytes will get copied over correctly. and both in ? Because strings are essentially raw memory with a null byte at the end of them!
+-   <span>`void memmove(void dest, const void src, size_t n)`</span> does the same thing as above, but if the memory regions overlap then it is guaranteed that all the bytes will get copied over correctly. <span>`memcpy`</span> and <span>`memmove`</span> both in <span>`<string.h>`</span>? Because strings are essentially raw memory with a null byte at the end of them!
 
 ### Conventions/Errno
 
@@ -900,7 +902,7 @@ If you compile the code without any optimizations and reordering, you can expect
 &bhuvan.phone     // 0x128 = 0x100+0x28
 ```
 
-Because all your compiler does is say ‘hey reserve this much space, and I will go and calculate the offsets of whatever variables you want to write to’. The offsets are where the variable starts at. The phone variables starts at the th bytes and continues for sizeof(int) bytes, but not always. **Offsets don’t determine where the variable ends though**. Consider the following hack that you see in a lot of kernel code.
+Because all your compiler does is say ‘hey reserve this much space, and I will go and calculate the offsets of whatever variables you want to write to’. The offsets are where the variable starts at. The phone variables starts at the <span>`0x128`</span>th bytes and continues for sizeof(int) bytes, but not always. **Offsets don’t determine where the variable ends though**. Consider the following hack that you see in a lot of kernel code.
 
 ``` c
 
@@ -994,7 +996,7 @@ struct __attribute__((packed, aligned(4))) picture{
 |___|___ ___|___|___ ___|
 ```
 
-But now, every time I want to access or , I have to do two memory accesses. The other thing you can do is reorder the struct, although this is not always possible
+But now, every time I want to access <span>`data`</span> or <span>`encoding`</span>, I have to do two memory accesses. The other thing you can do is reorder the struct, although this is not always possible
 
 ``` c
 struct picture{
@@ -1017,13 +1019,13 @@ In C we have [Null Terminated](https://en.wikipedia.org/wiki/Null-terminated_str
 
 ### Two places for strings
 
-Whenever you define a constant string (ie one in the form ) That string is stored in the *data* or *lstlisting* segment that is **read-only** meaning that any attempt to modify the string will cause a segfault.
+Whenever you define a constant string (ie one in the form <span>`char* str = constant`</span>) That string is stored in the *data* or *lstlisting* segment that is **read-only** meaning that any attempt to modify the string will cause a segfault.
 
-If one, however, ’s space, one can change that string to be whatever they want. Forgetting to NULL terminate a string is a big affect on the strings! Bounds checking is important. The heart bleed bug mentioned earlier in the wiki book is partially because of this.
+If one, however, <span>`malloc`</span>’s space, one can change that string to be whatever they want. Forgetting to NULL terminate a string is a big affect on the strings! Bounds checking is important. The heart bleed bug mentioned earlier in the wiki book is partially because of this.
 
-Strings in C are represented as characters in memory. The end of the string includes a NULL (0) byte. So “ABC” requires four(4) bytes . The only way to find out the length of a C string is to keep reading memory until you find the NULL byte. C characters are always exactly one byte each.
+Strings in C are represented as characters in memory. The end of the string includes a NULL (0) byte. So “ABC” requires four(4) bytes <span>`[A,B,C,\0`</span>. The only way to find out the length of a C string is to keep reading memory until you find the NULL byte. C characters are always exactly one byte each.
 
-When you write a string literal in an expression the string literal evaluates to a char pointer (), which points to the first byte/char of the string. This means in the example below will hold the memory address of the first character in the string.
+When you write a string literal <span>`ABC`</span> in an expression the string literal evaluates to a char pointer (<span>`char `</span>), which points to the first byte/char of the string. This means <span>`ptr`</span> in the example below will hold the memory address of the first character in the string.
 
 #### String constants are constant
 
@@ -1042,7 +1044,7 @@ char *str1 = "Brandon Chong is the best TA";
 char *str2 = "Brandon Chong is the best TA";
 ```
 
-The strings pointed to by and may actually reside in the same location in memory.
+The strings pointed to by <span>`str1`</span> and <span>`str2`</span> may actually reside in the same location in memory.
 
 Char arrays, however, contain the literal value which has been copied from the code segment into either the stack or static memory. These following char arrays do not reside in the same place in memory.
 
@@ -1070,7 +1072,7 @@ char *ptr = "Hello";
 
 Example
 
-The array name points to the first byte of the array. Both and can be printed out:
+The array name points to the first byte of the array. Both <span>`ary`</span> and <span>`ptr`</span> can be printed out:
 
 ``` c
 char ary[] = "Hello";
@@ -1082,14 +1084,14 @@ printf("%p : %s\n", ptr, ptr);
 
 The array is mutable, so we can change its contents. Be careful not to write bytes beyond the end of the array though. Fortunately, “World” is no longer than “Hello”
 
-In this case, the char pointer points to some read-only memory (where the statically allocated string literal is stored), so we cannot change those contents.
+In this case, the char pointer <span>`ptr`</span> points to some read-only memory (where the statically allocated string literal is stored), so we cannot change those contents.
 
 ``` c
 strcpy(ary, "World"); // OK
 strcpy(ptr, "World"); // NOT OK - Segmentation fault (crashes)
 ```
 
-We can, however, unlike the array, we change to point to another piece of memory,
+We can, however, unlike the array, we change <span>`ptr`</span> to point to another piece of memory,
 
 ``` c
 ptr = "World"; // OK!
@@ -1116,13 +1118,13 @@ int *ptr1;
 char *ptr2;
 ```
 
-Due to C’s grammar, an or any pointer is not actually its own type. You have to precede each pointer variable with an asterisk. As a common gotcha, the following
+Due to C’s grammar, an <span>`int*`</span> or any pointer is not actually its own type. You have to precede each pointer variable with an asterisk. As a common gotcha, the following
 
 ``` c
 int* ptr3, ptr4;
 ```
 
-Will only declare as a pointer. will actually be a regular int variable. To fix this declaration, keep the preceding to the pointer
+Will only declare <span>`*ptr3`</span> as a pointer. <span>`ptr4`</span> will actually be a regular int variable. To fix this declaration, keep the <span>`*`</span> preceding to the pointer
 
 ``` c
 int *ptr3, *ptr4;
@@ -1136,13 +1138,13 @@ struct person *ptr3;
 
 #### Reading/Writing with pointers
 
-Let’s say that we declare a pointer . For the sake of discussion, let’s say that points to memory address . If we want to write to a pointer, we can dereference and assign .
+Let’s say that we declare a pointer <span>`int ptr`</span>. For the sake of discussion, let’s say that <span>`ptr`</span> points to memory address <span>`0x1000`</span>. If we want to write to a pointer, we can dereference and assign <span>`*ptr`</span>.
 
 ``` c
 *ptr = 0; // Writes some memory.
 ```
 
-What C will do is take the type of the pointer which is an and writes bytes from the start of the pointer, meaning that bytes , , , will all be zero. The number of bytes written depends on the pointer type. It is the same for all primitive types but structs are a little different.
+What C will do is take the type of the pointer which is an <span>`int`</span> and writes <span>`sizeof(int)`</span> bytes from the start of the pointer, meaning that bytes <span>`0x1000`</span>, <span>`0x1001`</span>, <span>`0x1002`</span>, <span>`0x1003`</span> will all be zero. The number of bytes written depends on the pointer type. It is the same for all primitive types but structs are a little different.
 
 ### Pointer Arithmetic
 
@@ -1195,9 +1197,9 @@ void *give_me_space = malloc(10);
 char *string = give_me_space;
 ```
 
-This does not require a cast because C automatically promotes to its appropriate type. **Note:**
+This does not require a cast because C automatically promotes <span>`void*`</span> to its appropriate type. **Note:**
 
-and are not total ISO-C compliant, meaning that they will let you do arithmetic on a void pointer. They will treat it as a pointer. Do not do this because it may not work with all compilers!
+<span>`gcc`</span> and <span>`clang`</span> are not total ISO-C compliant, meaning that they will let you do arithmetic on a void pointer. They will treat it as a <span>`char *`</span> pointer. Do not do this because it may not work with all compilers!
 
 Shell
 -----
@@ -1291,7 +1293,7 @@ int i = N, array[N];
 for( ; i >= 0; i--) array[i] = i;
 ```
 
-C does not check that pointers are valid. The above example writes into which is outside the array bounds. This can cause memory corruption because that memory location is probably being used for something else. In practice, this can be harder to spot because the overflow/underflow may occur in a library call e.g.
+C does not check that pointers are valid. The above example writes into <span>`array[10]`</span> which is outside the array bounds. This can cause memory corruption because that memory location is probably being used for something else. In practice, this can be harder to spot because the overflow/underflow may occur in a library call e.g.
 
 ``` c
 gets(array); // Let's hope the input is shorter than my array!
@@ -1349,7 +1351,7 @@ if (answer = 42) { printf("I've solved the answer! It's %d", answer);}
 time_t start = time();
 ```
 
-The system function ‘time’ actually takes a parameter (a pointer to some memory that can receive the time\_t structure). The compiler did not catch this error because the programmer did not provide a valid function prototype by including
+The system function ‘time’ actually takes a parameter (a pointer to some memory that can receive the time\_t structure). The compiler did not catch this error because the programmer did not provide a valid function prototype by including <span>`time.h`</span>
 
 ### Extra Semicolons
 
@@ -1430,7 +1432,7 @@ Questions/Exercises
     }
     ```
 
--   What are the differences between the following two declarations? What does return for one of them?
+-   What are the differences between the following two declarations? What does <span>`sizeof`</span> return for one of them?
 
     ``` c
     char str1[] = "bhuvan";
@@ -1439,7 +1441,7 @@ Questions/Exercises
 
 -   What is a string in c?
 
--   Code up a simple . How about , , or ? Bonus: Code the functions while only going through the strings *once*.
+-   Code up a simple <span>`my_strcmp`</span>. How about <span>`my_strcat`</span>, <span>`my_strcpy`</span>, or <span>`my_strdup`</span>? Bonus: Code the functions while only going through the strings *once*.
 
 -   What should the following usually return?
 
@@ -1449,9 +1451,9 @@ Questions/Exercises
     sizeof(*ptr);
     ```
 
--   What is ? How is it different than . Once memory is ed how can I use ?
+-   What is <span>`malloc`</span>? How is it different than <span>`calloc`</span>. Once memory is <span>`malloc`</span>ed how can I use <span>`realloc`</span>?
 
--   What is the operator? How about ?
+-   What is the <span>`&`</span> operator? How about <span>`*`</span>?
 
 -   Pointer Arithmetic. Assume the following addresses. What are the following shifts?
 
@@ -1461,13 +1463,21 @@ Questions/Exercises
     ptr[1] = malloc(20); //0x300
     ```
 
-    -   -   -   -   -   
+    -   <span>`ptr + 2`</span>
+
+    -   <span>`ptr + 4`</span>
+
+    -   <span>`ptr[0] + 4`</span>
+
+    -   <span>`ptr[1] + 2000`</span>
+
+    -   <span>`*((int)(ptr + 1)) + 3`</span>
 
 -   How do we prevent double free errors?
 
--   What is the printf specifier to print a string, , or ?
+-   What is the printf specifier to print a string, <span>`int`</span>, or <span>`char`</span>?
 
--   Is the following code valid? If so, why? Where is located?
+-   Is the following code valid? If so, why? Where is <span>`output`</span> located?
 
     ``` c
     char *foo(int var){
@@ -1479,4 +1489,4 @@ Questions/Exercises
 
 -   Write a function that accepts a string and opens that file prints out the file 40 bytes at a time but every other print reverses the string (try using POSIX API for this).
 
--   What are some differences between the POSIX filedescriptor model and C’s (ie what function calls are used and which is buffered)? Does POSIX use C’s internally or vice versa?
+-   What are some differences between the POSIX filedescriptor model and C’s <span>`FILE*`</span> (ie what function calls are used and which is buffered)? Does POSIX use C’s <span>`FILE*`</span> internally or vice versa?

@@ -259,7 +259,7 @@ int main() {
 
 Here, by using the `x` command with parameters `16xb`, we can see that starting at memory address `0x7fff5fbff9c` (value of `bad_string`), `printf` would actually see the following sequence of bytes as a string because we provided a malformed string without a null terminator.
 
-What do you actually use to run your program? A shell! A shell is a programming language that is running inside your terminal. A terminal is merely a window to input commands. Now, on POSIX we usually have one shell called that is linked to a POSIX compliant shell called . Most of the time, you use a shell called that is not entirely POSIX compliant but has some nifty built in features. If you want to be even more advanced, has some more powerful features like tab complete on programs and fuzzy patterns, but that is neither here nor there.
+What do you actually use to run your program? A shell! A shell is a programming language that is running inside your terminal. A terminal is merely a window to input commands. Now, on POSIX we usually have one shell called <span>`sh`</span> that is linked to a POSIX compliant shell called <span>`dash`</span>. Most of the time, you use a shell called <span>`bash`</span> that is not entirely POSIX compliant but has some nifty built in features. If you want to be even more advanced, <span>`zsh`</span> has some more powerful features like tab complete on programs and fuzzy patterns, but that is neither here nor there.
 
 Shell
 -----
@@ -298,7 +298,7 @@ A terminal is just an application that displays the output form the shell. You c
 
 ### Common Utilities
 
-1.  concatenate multiple files. It is regularly used to print out the contents of a file to the terminal but the original use was concatenation.
+1.  <span>`cat`</span> concatenate multiple files. It is regularly used to print out the contents of a file to the terminal but the original use was concatenation.
 
     ```
     $ cat file.txt
@@ -306,7 +306,7 @@ A terminal is just an application that displays the output form the shell. You c
     $ cat shakespeare.txt shakespeare.txt > two_shakes.txt
     ```
 
-2.  tells you the difference of the two files. If nothing is printed, then zero is returned meaning the files are the same byte for byte. Otherwise, the longest common subsequence difference is printed
+2.  <span>`diff`</span> tells you the difference of the two files. If nothing is printed, then zero is returned meaning the files are the same byte for byte. Otherwise, the longest common subsequence difference is printed
 
     ```
     $ cat prog.txt
@@ -323,16 +323,16 @@ A terminal is just an application that displays the output form the shell. You c
     > it's me
     ```
 
-3.  tells you which lines in a file or standard in match a POSIX pattern.
+3.  <span>`grep`</span> tells you which lines in a file or standard in match a POSIX pattern.
 
     ```
     $ grep it adele.txt
     it's me
     ```
 
-4.  tells you which files are in the current directory.
+4.  <span>`ls`</span> tells you which files are in the current directory.
 
-5.  this is a shell builtin but it changes to a relative or absolute directory
+5.  <span>`cd`</span> this is a shell builtin but it changes to a relative or absolute directory
 
     ```
     $ cd /usr
@@ -342,13 +342,13 @@ A terminal is just an application that displays the output form the shell. You c
     /usr/
     ```
 
-6.  every system programmers favorite command, tells you more about all your favorite functions!
+6.  <span>`man`</span> every system programmers favorite command, tells you more about all your favorite functions!
 
-7.  executes programs according to a makefile.
+7.  <span>`make`</span> executes programs according to a makefile.
 
 ### Syntactic
 
-Shells have many useful utilities like saving output to a file using redirection . This overwrites the file from the beginning. If you only meant to append to the file, you can use . Unix also allows file descriptor swapping. This means that you can take the output going to one file descriptor and make it seem like its coming out of another. The most common one is which means take the stderr and make it seem like it is coming out of standard out. This is important because when you use and they only write the standard output of the file. There are some examples below.
+Shells have many useful utilities like saving output to a file using redirection <span>`>`</span>. This overwrites the file from the beginning. If you only meant to append to the file, you can use <span>`>>`</span>. Unix also allows file descriptor swapping. This means that you can take the output going to one file descriptor and make it seem like its coming out of another. The most common one is <span>`2>&1`</span> which means take the stderr and make it seem like it is coming out of standard out. This is important because when you use <span>`>`</span> and <span>`>>`</span> they only write the standard output of the file. There are some examples below.
 
 ```
 $ ./program > output.txt # To overwrite
@@ -357,7 +357,7 @@ $ ./program 2>&1 > output_all.txt # stderr & stdout
 $ ./program 2>&1 > /dev/null # don't care about any output
 ```
 
-The pipe operator has a fascinating history. The UNIX philosophy is writing small programs and chaining them together to do new and interesting things. Back in the early days, hard disk space was limited and write times were slow. Brian Kernighan wanted to maintain the philosophy while also not having to write a bunch of intermediate files that take up hard drive space. So, the UNIX pipe was born. A pipe take the of the program on its left and feeds it to the of the program on its write. Consider the command . It can be used as a replacement for the redirection operators because tee will both write to a file and output to standard out. It also has the added benefit that it doesn’t need to be the last command in the list. Meaning, that you can write an intermediate result and continue your piping.
+The pipe operator has a fascinating history. The UNIX philosophy is writing small programs and chaining them together to do new and interesting things. Back in the early days, hard disk space was limited and write times were slow. Brian Kernighan wanted to maintain the philosophy while also not having to write a bunch of intermediate files that take up hard drive space. So, the UNIX pipe was born. A pipe take the <span>`stdout`</span> of the program on its left and feeds it to the <span>`stdin`</span> of the program on its write. Consider the command <span>`tee`</span>. It can be used as a replacement for the redirection operators because tee will both write to a file and output to standard out. It also has the added benefit that it doesn’t need to be the last command in the list. Meaning, that you can write an intermediate result and continue your piping.
 
 ```
 $ ./program | tee output.txt # Overwrite
@@ -367,7 +367,7 @@ $ ((head output.txt) | wc) | head -n 1 # Same as above
 $ ./program | tee intermediate.txt | wc
 ```
 
-The and operator are operators that execute a command sequentially. only executes a command if the previous command succeeds, and always executes the next command.
+The <span>`&&`</span> and <span>`||`</span> operator are operators that execute a command sequentially. <span>`&&`</span> only executes a command if the previous command succeeds, and <span>`||`</span> always executes the next command.
 
 ```
 $ false && echo "Hello!"
@@ -381,7 +381,7 @@ $ false || echo "Hello!"
 
 Well each process gets its own dictionary of environment variables that are copied over to the child. Meaning, if the parent changes their environment variables it won’t be transferred to the child and vice versa. This is important in the fork-exec-wait trilogy if you want to exec a program with different environment variables than your parent (or any other process).
 
-For example, you can write a C program that loops through all of the time zones and executes the command to print out the date and time in all locals. Environment variables are used for all sorts of programs so modifying them is important.
+For example, you can write a C program that loops through all of the time zones and executes the <span>`date`</span> command to print out the date and time in all locals. Environment variables are used for all sorts of programs so modifying them is important.
 
 Stack Smashing
 --------------

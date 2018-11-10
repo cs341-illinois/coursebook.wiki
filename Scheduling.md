@@ -43,7 +43,7 @@ Any scheduler that uses a form of prioritization can result in starvation becaus
 
 A process is placed on the ready queue when it is able to use a CPU. Some examples include:
 
--   A process was blocked waiting for a from storage or socket to complete and data is now available.
+-   A process was blocked waiting for a <span>`read`</span> from storage or socket to complete and data is now available.
 
 -   A new process has been created and is ready to start.
 
@@ -58,21 +58,21 @@ Measures of Efficiency
 
 First some definitions
 
-1.  is the wall-clock start time of the process (CPU starts working on it)
+1.  <span>`start_time`</span> is the wall-clock start time of the process (CPU starts working on it)
 
-2.  is the end wall-clock of the process (CPU finishes the process)
+2.  <span>`end_time`</span> is the end wall-clock of the process (CPU finishes the process)
 
-3.  is the total amount of CPU time required
+3.  <span>`run_time`</span> is the total amount of CPU time required
 
-4.  is the time the process enters the scheduler (CPU may not start working on it)
+4.  <span>`arrival_time`</span> is the time the process enters the scheduler (CPU may not start working on it)
 
 Here are measures of efficiency
 
-1.  is the total time from when you the process arrives to when it ends.
+1.  <span>`Turnaround Time`</span> is the total time from when you the process arrives to when it ends. <span>`end_time - arrival_time`</span>
 
-2.  is the total latency (time) that it takes from when the process arrives to when the CPU actually starts working on it.
+2.  <span>`Response Time`</span> is the total latency (time) that it takes from when the process arrives to when the CPU actually starts working on it. <span>`start_time - arrival_time`</span>
 
-3.  is the *total* wait time i.e. the total time that a process is on the ready queue. A common mistake is to believe it is only the initial waiting time in the ready queue. If a CPU intensive process with no I/O takes 7 minutes of CPU time to complete but required 9 minutes of wall-clock time to complete we can conclude that it was placed on the ready-queue for 2 minutes. For those 2 minutes the process was ready to run but had no CPU assigned. It does not matter when the job was waiting, the wait time is 2 minutes.
+3.  <span>`Wait Time`</span> is the *total* wait time i.e. the total time that a process is on the ready queue. A common mistake is to believe it is only the initial waiting time in the ready queue. If a CPU intensive process with no I/O takes 7 minutes of CPU time to complete but required 9 minutes of wall-clock time to complete we can conclude that it was placed on the ready-queue for 2 minutes. For those 2 minutes the process was ready to run but had no CPU assigned. It does not matter when the job was waiting, the wait time is 2 minutes. <span>`end_time - arrival_time - run_time`</span>
 
 ### What is the Convoy Effect?
 

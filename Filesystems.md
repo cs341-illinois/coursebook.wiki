@@ -39,54 +39,54 @@ You may have encountered the old unix adage, “everything is a file”. In most
 
 1.  It must present it self to the filesystem
 
-2.  It must support common filesystem operations, such as , ,
+2.  It must support common filesystem operations, such as <span>`open`</span>, <span>`read`</span>, <span>`write`</span>
 
 A filesystem is an implementation of the file interface. In this chapter, we will be exploring the various callbacks a filesystem provides and some typical functionality or implementation details associated with this. In this class, we will mostly talk about filesystems that serve to allow users to access data on disk. These filesystems are integral to modern computers. Filesystems not only deal with storing local files, they handle special devices that allow for safe communication between the kernel and user space. Filesystems also deal with failures, scalability, indexing, encryption, compression and performance. Filesystems handle the abstraction between a file which contains data and how exactly that data is stored on disk, partitioned, and protected.
 
 Although filesystems are usually thought of as a kind of tree, most filesystems are usually a directed graph, a model we will explore in depth later in this chapter. Before we dive into the details of a filesystem, let’s take a look at some examples.
 
-1.  Usually mounted at /, this is the filesystem that usually provides disk access as you’re used to.
+1.  <span>`ext4`</span> Usually mounted at /, this is the filesystem that usually provides disk access as you’re used to.
 
-2.  Usually mounted at /proc, provides information and control over processes.
+2.  <span>`procfs`</span> Usually mounted at /proc, provides information and control over processes.
 
-3.  Usually mounted at /sys, a more mordern version of /proc that also allows control over various other hardware such as network sockets.
+3.  <span>`sysfs`</span> Usually mounted at /sys, a more mordern version of /proc that also allows control over various other hardware such as network sockets.
 
-4.  Mounted at /tmp in some systems, an in-memory filesystem to hold temporary files.
+4.  <span>`tmpfs`</span> Mounted at /tmp in some systems, an in-memory filesystem to hold temporary files.
 
-5.  A filesystem that syncs files across the ssh protocol.
+5.  <span>`sshfs`</span> A filesystem that syncs files across the ssh protocol.
 
-To clarify, a mount point is simply a mapping of a directory to a filesystem represented in the kernel. What this means is that to resolve which filesystem a structure a call must resolve to. Meaning that is resolved by the filesystem in our case, but is resolved by the system even though it contains as a subsystem.
+To clarify, a mount point is simply a mapping of a directory to a filesystem represented in the kernel. What this means is that to resolve which filesystem a structure a call must resolve to. Meaning that <span>`/root`</span> is resolved by the <span>`ext4`</span> filesystem in our case, but <span>`/proc/2`</span> is resolved by the <span>`procfs`</span> system even though it contains <span>`/`</span> as a subsystem.
 
-As you may have noticed, some of these filesystems provide an interface to things that aren’t a “file” as you might colloquially refer to them. Filesystems such as are usually refered to as *virtual* filesystems, since they don’t provide data access in the same sense as a traditional filesystem would. Technically, all filesystems in the kernel are represented by virtual filesystem, but in our class we will differentiate *virtual* filesystems as filesystems that actually don’t store anything on a hard disk.
+As you may have noticed, some of these filesystems provide an interface to things that aren’t a “file” as you might colloquially refer to them. Filesystems such as <span>`procfs`</span> are usually refered to as *virtual* filesystems, since they don’t provide data access in the same sense as a traditional filesystem would. Technically, all filesystems in the kernel are represented by virtual filesystem, but in our class we will differentiate *virtual* filesystems as filesystems that actually don’t store anything on a hard disk.
 
 ### The File API
 
 A filesystem must provide callback functions to a variety of actions. Some of them as listed below:
 
--   Opens a file for IO
+-   <span>`open`</span> Opens a file for IO
 
--   Read contents of a file
+-   <span>`read`</span> Read contents of a file
 
--   Write to a file
+-   <span>`write`</span> Write to a file
 
--   Close a file and free associated resources
+-   <span>`close`</span> Close a file and free associated resources
 
--   Modify permissions of a file
+-   <span>`chmod`</span> Modify permissions of a file
 
--   Interact with device parameters of character devices such as terminals
+-   <span>`ioctl`</span> Interact with device parameters of character devices such as terminals
 
-Not every filesystem supports all the possible callback functions. For example many filesystems do not implement or . In this chapter, we will not be examining each filesystem callback. If you would like to learn more about this interface, try looking at the documentation for FUSE, the source code for glibc or the linux manpages.
+Not every filesystem supports all the possible callback functions. For example many filesystems do not implement <span>`ioctl`</span> or <span>`link`</span>. In this chapter, we will not be examining each filesystem callback. If you would like to learn more about this interface, try looking at the documentation for FUSE, the source code for glibc or the linux manpages.
 
 Storing data on disk
 --------------------
 
 In order to understand how a filesystem interacts with data on disk, there are three key terms we will be using.
 
-1.  A disk block is a portion of the disk that is reserved for storing the contents of a file or a directory.
+1.  <span>`disk block`</span> A disk block is a portion of the disk that is reserved for storing the contents of a file or a directory.
 
-2.  An inode *is* a file or directory. This means that an inode contains metadata about the file as well as pointers to disk blocks so that the file can actually be written to or read from.
+2.  <span>`inode`</span> An inode *is* a file or directory. This means that an inode contains metadata about the file as well as pointers to disk blocks so that the file can actually be written to or read from.
 
-3.  A superblock contains metadata about the inodes and disk blocks. An example superblock can store how full each disk block is, which inodes are being used etc. Modern filesystems may actually contain multiple superblocks and a sort-of super-super block that keeps track of which sectors are governed by which superblocks. This tends to help with fragmentation.
+3.  <span>`superblock`</span> A superblock contains metadata about the inodes and disk blocks. An example superblock can store how full each disk block is, which inodes are being used etc. Modern filesystems may actually contain multiple superblocks and a sort-of super-super block that keeps track of which sectors are governed by which superblocks. This tends to help with fragmentation.
 
 These structures all are presented in the diagram below.
 
@@ -149,7 +149,7 @@ Let’s think about what it looks like in the actual file system. Theoretically,
     | inode_num | name   | | ----------- | ------ |
     | 2043567   | hi.txt | | ... |
 
-Each directory entry could either be a fixed size, or a variable c-string. It depends on how the particular filesystem implements it at the lower level. To see a mapping of filenames to inode numbers on a POSIX system, from a shell, use with the option
+Each directory entry could either be a fixed size, or a variable c-string. It depends on how the particular filesystem implements it at the lower level. To see a mapping of filenames to inode numbers on a POSIX system, from a shell, use <span>`ls`</span> with the <span>`-i`</span> option
 
     # ls -i
     12983989 dirlist.c      12984068 sandwich.c
@@ -158,23 +158,23 @@ Each directory entry could either be a fixed size, or a variable c-string. It de
 
 In standard unix file systems the following entries are specially added on requests to read a directory.
 
-1.  represents the current directory
+1.  <span>`.`</span> represents the current directory
 
-2.  represents the parent directory
+2.  <span>`..`</span> represents the parent directory
 
-3.  is the name of the home directory usually
+3.  <span>`~`</span> is the name of the home directory usually
 
-Note that is NOT a valid representation of any directory (this not the grandparent directory). It *could* however be the name of a file on disk. Though confusingly, provides this as a handy shortcut to the grandparent directory should it exist.
+Note that <span>`...`</span> is NOT a valid representation of any directory (this not the grandparent directory). It *could* however be the name of a file on disk. Though confusingly, <span>`zsh`</span> provides this as a handy shortcut to the grandparent directory should it exist.
 
 Additional facts about name-related conventions:
 
-1.  Files that start with ’.’ on disk are conventionally considered ’hidden’ and will not be listed by programs like without additional flags (). This is not a feature of the filesystem and programs may choose to ignore this.
+1.  Files that start with ’.’ on disk are conventionally considered ’hidden’ and will not be listed by programs like <span>`ls`</span> without additional flags (<span>`-a`</span>). This is not a feature of the filesystem and programs may choose to ignore this.
 
 2.  Some files may also start with a null byte. These are usually *abstract unix sockets* and are used to prevent cluttering up the filesystem since they will be effectively hidden by any program not expecting them. They will, however, be listed by tools that detail information about sockets, so this is not a feature providing security.
 
 ### How do I list the contents of a directory?
 
-While interacting with a file in C is done by using to open the file and then or to interact with the file before calling to release resources, directories have special calls such as, , and . There is no function since typically that implies creating a file or link.
+While interacting with a file in C is done by using <span>`open`</span> to open the file and then <span>`read`</span> or <span>`write`</span> to interact with the file before calling <span>`close`</span> to release resources, directories have special calls such as, <span>`opendir`</span>, <span>`closedir`</span> and <span>`readdir`</span>. There is no function <span>`writedir`</span> since typically that implies creating a file or link.
 
 To explore these functions, let’s write a program to search the contents of a directory for a particular file. (The code below has a bug, try to spot it!)
 
@@ -193,13 +193,13 @@ int exists(char *directory, char *name)  {
 }
 ```
 
-The above code has a subtle bug: It leaks resources! If a matching filename is found then ‘closedir’ is never called as part of the early return. Any file descriptors opened, and any memory allocated, by opendir are never released. This means eventually the process will run out of resources and an or call will fail.
+The above code has a subtle bug: It leaks resources! If a matching filename is found then ‘closedir’ is never called as part of the early return. Any file descriptors opened, and any memory allocated, by opendir are never released. This means eventually the process will run out of resources and an <span>`open`</span> or <span>`opendir`</span> call will fail.
 
-The fix is to ensure we free up resources in every possible code-path. In the above code this means calling before . Forgetting to release resources is a common C programming bug because there is no support in the C lanaguage to ensure resources are always released with all codepaths.
+The fix is to ensure we free up resources in every possible code-path. In the above code this means calling <span>`closedir`</span> before <span>`return 1`</span>. Forgetting to release resources is a common C programming bug because there is no support in the C lanaguage to ensure resources are always released with all codepaths.
 
 Note: after a call to fork(), either (XOR) the parent or the child can use readdir(), rewinddir() or seekdir(). If both the parent and the child use the above, behavior is undefined.
 
-There are two main gotchas and one consideration: The function returns “.” (current directory) and “..” (parent directory). If you are looking for sub-directories, you need to explicitly exclude these directories.
+There are two main gotchas and one consideration: The <span>`readdir`</span> function returns “.” (current directory) and “..” (parent directory). If you are looking for sub-directories, you need to explicitly exclude these directories.
 
 For many applications it’s reasonable to check the current directory first before recursively searching sub-directories. This can be achieved by storing the results in a linked list, or resetting the directory struct to restart from the beginning.
 
@@ -236,7 +236,7 @@ if (0 == stat(newpath,&s) && S_ISDIR(s.st_mode)) dirlist(newpath)
 closedir(dirp);
 ```
 
-One final note of caution: is not thread-safe! For multi-threaded searches use which requires the caller to pass in the address of an existing dirent struct.
+One final note of caution: <span>`readdir`</span> is not thread-safe! For multi-threaded searches use <span>`readdir_r`</span> which requires the caller to pass in the address of an existing dirent struct.
 
 See the man page of readdir for more details.
 
@@ -254,7 +254,7 @@ However blip.txt *is* the same file; if I edit blip I’m editing the same file 
     134235 file1.txt
     134235 blip.txt
 
-The equivalent C call is
+The equivalent C call is <span>`link`</span>
 
 ``` c
 // Function Prototype
@@ -267,7 +267,7 @@ For simplicity the above examples made hard links inside the same directory. Har
 
 The second kind of link is a soft link - or a symbolic link or a symlink. A symbolic link is different because it does not deal with inode numbers directly. Instead a symbolic link is a regular file with a special bit set and stores a path to another file. Quite simply, without the special bit, it is nothing more than a text file with a file path inside. Note that when people generally talk about a link without specifying hard or soft, they are referring to a hard link.
 
-To create a symbolic link in the shell use . To read the contents of the link as just a file use . These are both demonstrated below:
+To create a symbolic link in the shell use <span>`ln -s`</span>. To read the contents of the link as just a file use <span>`readlink`</span>. These are both demonstrated below:
 
     $ ln -s file1.txt file2.txt
     $ ls -i file1.txt blip.txt
@@ -293,7 +293,7 @@ To create a symbolic link in the shell use . To read the contents of the link as
     $ readlink myfile.txt
     file2.txt
 
-Note that and have different inode numbers, unlike the hard link, .
+Note that <span>`file2.txt`</span> and <span>`file1.txt`</span> have different inode numbers, unlike the hard link, <span>`blip.txt`</span>.
 
 There is a C library call to create symlinks which is similar to link:
 
@@ -309,29 +309,29 @@ Some advantages of symbolic links are
 
 -   Can refer to files (and directories) that exist outside of the current file system
 
-However, symlinks have a key disadvantage, they as slower than regular files and directories. When the links contents are read, they must be interpreted as a new path to the target file, resulting in an additional call to open and read since the real file must be opened and read. Another disadvantage is that POSIX will not let you hard link directories whereas softlinks are allowed. The command will only allow root to do this and only if you provide the option. However even root may not be able to perform this because most filesystems prevent it!
+However, symlinks have a key disadvantage, they as slower than regular files and directories. When the links contents are read, they must be interpreted as a new path to the target file, resulting in an additional call to open and read since the real file must be opened and read. Another disadvantage is that POSIX will not let you hard link directories whereas softlinks are allowed. The <span>`ln`</span> command will only allow root to do this and only if you provide the <span>`-d`</span> option. However even root may not be able to perform this because most filesystems prevent it!
 
 The integrity of the file system assumes the directory structure (excluding softlinks which we will talk about later) is a non-cyclic tree that is reachable from the root directory. It becomes expensive to enforce or verify this constraint if directory linking is allowed. Breaking these assumptions can cause file integrity tools to not be able to repair the file system. Recursive searches potentially never terminate and directories can have more than one parent but “..” can only refer to a single parent. All in all, a bad idea.
 
-When you remove a file (using or ) you are removing an inode reference from a directory. However the inode may still be referenced from other directories. In order to determine if the contents of the file are still required, each inode keeps a reference count that is updated whenever a new link is created or destroyed. This count only tracks hard links, symlinks are allowed to refer to a non-existant file and thus, do not matter.
+When you remove a file (using <span>`rm`</span> or <span>`unlink`</span>) you are removing an inode reference from a directory. However the inode may still be referenced from other directories. In order to determine if the contents of the file are still required, each inode keeps a reference count that is updated whenever a new link is created or destroyed. This count only tracks hard links, symlinks are allowed to refer to a non-existant file and thus, do not matter.
 
 An example use of hard-links is to efficiently create multiple archives of a file system at different points in time. Once the archive area has a copy of a particular file, then future archives can re-use these archive files rather than creating a duplicate file. Apple’s “Time Machine” software does this.
 
 ### Pathing
 
-Now that we have definitions talk about directories, we come across the concept of a path. A path is a sequence of directories that provide one with a “path” in the filesystem graph. However, there are some nuances. It is possible to have a path called `a/b/../c/./`. Since and are special entries in directories, this is a valid path that actually refers to `a/c`. Most filesystem functions will allow uncompressed paths to be passed in. The C library provides a function to compress the path or get the realpath. To simplify by hand remember that means ‘parent folder’ and that means ‘current folder’. Below is an example that illustrates the simplification of the `a/b/../c/.` by using in a shell to navigate a filesystem.
+Now that we have definitions talk about directories, we come across the concept of a path. A path is a sequence of directories that provide one with a “path” in the filesystem graph. However, there are some nuances. It is possible to have a path called `a/b/../c/./`. Since <span>`..`</span> and <span>`.`</span> are special entries in directories, this is a valid path that actually refers to `a/c`. Most filesystem functions will allow uncompressed paths to be passed in. The C library provides a function <span>`realpath`</span> to compress the path or get the realpath. To simplify by hand remember that <span>`..`</span> means ‘parent folder’ and that <span>`.`</span> means ‘current folder’. Below is an example that illustrates the simplification of the `a/b/../c/.` by using <span>`cd`</span> in a shell to navigate a filesystem.
 
-1.  (in a)
+1.  <span>`cd a`</span> (in a)
 
-2.  (in a/b)
+2.  <span>`cd b`</span> (in a/b)
 
-3.  (in a, because .. represents ‘parent folder’)
+3.  <span>`cd ..`</span> (in a, because .. represents ‘parent folder’)
 
-4.  (in a/c)
+4.  <span>`cd c`</span> (in a/c)
 
-5.  (in a/c, because . represents ‘current folder’)
+5.  <span>`cd .`</span> (in a/c, because . represents ‘current folder’)
 
-Thus, this path can be simplified to .
+Thus, this path can be simplified to <span>`a/c`</span>.
 
 ### Metadata
 
@@ -345,7 +345,7 @@ stat("notes.txt", &s);
 printf("Last accessed %s", ctime(&s.st_atime));
 ```
 
-There are actually three versions of ;
+There are actually three versions of <span>`stat`</span>;
 
 ``` c
 int stat(const char *path, struct stat *buf);
@@ -353,7 +353,7 @@ int fstat(int fd, struct stat *buf);
 int lstat(const char *path, struct stat *buf);
 ```
 
-For example, you can use to find out the meta-information about a file if you already have an file descriptor associated with that file
+For example, you can use <span>`fstat`</span> to find out the meta-information about a file if you already have an file descriptor associated with that file
 
 ``` c
 FILE *file = fopen("notes.txt", "r");
@@ -363,11 +363,11 @@ fstat(fd, & s);
 printf("Last accessed %s", ctime(&s.st_atime));
 ```
 
-is almost the same as but handles symbolic links differently. From the man page:
+<span>`lstat`</span> is almost the same as <span>`stat`</span> but handles symbolic links differently. From the <span>`stat`</span> man page:
 
 > lstat() is identical to stat(), except that if pathname is a symbolic link, then it returns information about the link itself, not the file that it refers to.
 
-The stat functions make use of . From the man page:
+The stat functions make use of <span>`struct stat`</span>. From the <span>`stat`</span> man page:
 
 ``` c
 struct stat {
@@ -387,7 +387,7 @@ struct stat {
 };
 ```
 
-The field can be used to distinguish between regular files and directories. To accomplish this, you will also need the macros, and .
+The <span>`st_mode`</span> field can be used to distinguish between regular files and directories. To accomplish this, you will also need the macros, <span>`S_ISDIR`</span> and <span>`S_ISREG`</span>.
 
 ``` c
    struct stat s;
@@ -403,33 +403,33 @@ The field can be used to distinguish between regular files and directories. To a
 Permissions and bits
 --------------------
 
-Permissions are a key part of the way UNIX systems provide security in a filesystem. You may have noticed that the field in contains more than just the file type. It also contains the mode, a description detailing what a user can and can’t do with a given file. There are usually three sets of permissions for any file. Permissions for the *user*, the *group* and *other*. For each of the three catagories we need to keep track of whether or not the user is allowed to read the file, write to the file, and execute the file. Since there are three categories and three permissions, permissions are usually represented as a 3-digit octal number. For each digit the least significant byte corresponds to read privilages, the middle one to write privilages and the final byte to execute privilages. They are always presented as *User*, *Group*, *Other* (*UGO*). Below are some common examples:
+Permissions are a key part of the way UNIX systems provide security in a filesystem. You may have noticed that the <span>`st_mode`</span> field in <span>`struct stat`</span> contains more than just the file type. It also contains the mode, a description detailing what a user can and can’t do with a given file. There are usually three sets of permissions for any file. Permissions for the *user*, the *group* and *other*. For each of the three catagories we need to keep track of whether or not the user is allowed to read the file, write to the file, and execute the file. Since there are three categories and three permissions, permissions are usually represented as a 3-digit octal number. For each digit the least significant byte corresponds to read privilages, the middle one to write privilages and the final byte to execute privilages. They are always presented as *User*, *Group*, *Other* (*UGO*). Below are some common examples:
 
-1.  755:
+1.  755: <span>`rwx r-x r-x`</span>
 
-    user: , group: , others:
+    user: <span>`rwx`</span>, group: <span>`r-x`</span>, others: <span>`r-x`</span>
 
     User can read, write and execute. Group and others can only read and execute.
 
-2.  644:
+2.  644: <span>`rw- r– r–`</span>
 
-    user: , group: , others:
+    user: <span>`rw-`</span>, group: <span>`r–`</span>, others: <span>`r–`</span>
 
     User can read and write. Group and others can only read.
 
-It is worth noting that the bits for a directory have slightly different meaning. Write-access to a directory will allow you to create or delete new files or directories inside (you can think about this as just having write access to the dirent mappings). Read-access to a directory will allow you to list a directory’s contents (this is just read access to the dirent mapping). Execute will allow you to enter the directory and access it. Without the execute bit it is not possible to create or remove files or directories since you cannot access them. You can, however, list the contents of the directory.
+It is worth noting that the <span>`rwx`</span> bits for a directory have slightly different meaning. Write-access to a directory will allow you to create or delete new files or directories inside (you can think about this as just having write access to the dirent mappings). Read-access to a directory will allow you to list a directory’s contents (this is just read access to the dirent mapping). Execute will allow you to enter the directory and access it. Without the execute bit it is not possible to create or remove files or directories since you cannot access them. You can, however, list the contents of the directory.
 
-There are several command line utilities for interacting with a file’s mode. changes the type of the file. takes a number and a file and changes the permission bits. However, before we can dicuss chmod in detail, we must also understand the user id () and group id () as well.
+There are several command line utilities for interacting with a file’s mode. <span>`mknod`</span> changes the type of the file. <span>`chmod`</span> takes a number and a file and changes the permission bits. However, before we can dicuss chmod in detail, we must also understand the user id (<span>`uid`</span>) and group id (<span>`gid`</span>) as well.
 
 ### User id/Group id
 
-Every user in a UNIX system has a user id. This is a unique number that can identify a user. Similarly, users can be added to collections called groups, and every group also has a uniquely identifying number. Groups have a variety of uses on UNIX systems. They can be assigned capabilities - a way of describing the level of control a user has over a system. For example, a group you may have run into is the group, a set of trusted users who are allowed to use the command to temporarily gain higher privilages. (We’ll talk more about how works in this chapter). Every file, upon creation, an owner, the creator of the file. This owner’s user id () can be found inside the file of a with a call to . Similarly the group id () is set as well.
+Every user in a UNIX system has a user id. This is a unique number that can identify a user. Similarly, users can be added to collections called groups, and every group also has a uniquely identifying number. Groups have a variety of uses on UNIX systems. They can be assigned capabilities - a way of describing the level of control a user has over a system. For example, a group you may have run into is the <span>`sudoers`</span> group, a set of trusted users who are allowed to use the command <span>`sudo`</span> to temporarily gain higher privilages. (We’ll talk more about how <span>`sudo`</span> works in this chapter). Every file, upon creation, an owner, the creator of the file. This owner’s user id (<span>`uid`</span>) can be found inside the <span>`st_mode`</span> file of a <span>`struct stat`</span> with a call to <span>`stat`</span>. Similarly the group id (<span>`gid`</span>) is set as well.
 
-Every process can determine it’s and with and . When a processes tries to open a file with a specific mode, it’s and are compared with the and of the file. If the s match, then the process’s request to open the file will be compared with the bits on the user field of the file’s permissions. Similarly, if the s match, then the process’s request will be compared with the group field of the permissions. Finally, if none of the ids match, then the other field will apply.
+Every process can determine it’s <span>`uid`</span> and <span>`gid`</span> with <span>`getuid`</span> and <span>`getgid`</span>. When a processes tries to open a file with a specific mode, it’s <span>`uid`</span> and <span>`gid`</span> are compared with the <span>`uid`</span> and <span>`gid`</span> of the file. If the <span>`uid`</span>s match, then the process’s request to open the file will be compared with the bits on the user field of the file’s permissions. Similarly, if the <span>`gid`</span>s match, then the process’s request will be compared with the group field of the permissions. Finally, if none of the ids match, then the other field will apply.
 
 ### Reading/Changing file permissions
 
-Before we discuss how to change permission bits, we should be able to read them. In C, the family of library calls can be used. To read permission bits from the command line, use ‘ls -l’. Note that the permissions will outputed in the format ‘drwxrwxrwx’. The first character indicates the type of file type. Possible values for the first character:
+Before we discuss how to change permission bits, we should be able to read them. In C, the <span>`stat`</span> family of library calls can be used. To read permission bits from the command line, use ‘ls -l’. Note that the permissions will outputed in the format ‘drwxrwxrwx’. The first character indicates the type of file type. Possible values for the first character:
 
 1.  (-) regular file
 
@@ -445,9 +445,9 @@ Before we discuss how to change permission bits, we should be able to read them.
 
 7.  (s) socket
 
-Alternatively, use the program which presents all the information that one could retrieve from the library call.
+Alternatively, use the program <span>`stat`</span> which presents all the information that one could retrieve from the <span>`stat`</span> library call.
 
-To change the permission bits, there is a system call, . In order to simplify our examples, we will be using the command line utility of the same name (short of “change mode”). There are two common ways to use ; either with an octal value or with a symbolic string:
+To change the permission bits, there is a system call, <span>`int chmod(const char *path, mode_t mode);`</span>. In order to simplify our examples, we will be using the command line utility of the same name <span>`chmod`</span> (short of “change mode”). There are two common ways to use <span>`chmod`</span> ; either with an octal value or with a symbolic string:
 
     $ chmod 644 file1
     $ chmod 755 file2
@@ -467,20 +467,20 @@ Example: chmod 755 myfile
 
 ### Understanding the ‘umask’
 
-The umask *subtracts* (reduces) permission bits from and is used when new files and new directories are created by open, mkdir etc. By default the umask is set to (octal), which means that group and other privileges will not include the writable bit . Each process (including the shell) has a current umask value. When forking, the child inherits the parent’s umask value.
+The umask *subtracts* (reduces) permission bits from <span>`777`</span> and is used when new files and new directories are created by open, mkdir etc. By default the umask is set to <span>`022`</span> (octal), which means that group and other privileges will not include the writable bit . Each process (including the shell) has a current umask value. When forking, the child inherits the parent’s umask value.
 
-For example, by setting the umask to in the shell, ensures that future file and directory creation will only be accessible to the current user,
+For example, by setting the umask to <span>`077`</span> in the shell, ensures that future file and directory creation will only be accessible to the current user,
 
     $ umask 077
     $ mkdir secretdir
 
-As a code example, suppose a new file is created with and mode bits (write and read bits for user,group and other):
+As a code example, suppose a new file is created with <span>`open()`</span> and mode bits <span>`666`</span> (write and read bits for user,group and other):
 
 ``` c
 open("myfile", O_CREAT, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH);
 ```
 
-If umask is octal , then the permissions of the created file will be & ~ ie.
+If umask is octal <span>`022`</span>, then the permissions of the created file will be <span>`0666`</span> & ~<span>`022`</span> ie.
 
 ``` c
 S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH
@@ -488,9 +488,9 @@ S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH
 
 ### The ‘setuid’ bit
 
-You may have noticed an additional bit that files with execute permission may have set. This bit is the bit. It indicated that when run, the program with set the uid of the user to that of the owner of the file. Similar, there is a bit which sets the gid of the executor to the gid of the owner. The canonical example of a program with set is .
+You may have noticed an additional bit that files with execute permission may have set. This bit is the <span>`setuid`</span> bit. It indicated that when run, the program with set the uid of the user to that of the owner of the file. Similar, there is a <span>`setgid`</span> bit which sets the gid of the executor to the gid of the owner. The canonical example of a program with <span>`setuid`</span> set is <span>`sudo`</span>.
 
-is usually a program that is owned by the root user - a user that has all capabilities. By using an otherwise unprivilaged user can gain access to most parts of the system. This is useful for running programs that may require elevated privilages, such as using to change ownership of a file, or to use to mount or unmount filesystems (an action we will discuss later in this chapter). Here are some examples:
+<span>`sudo`</span> is usually a program that is owned by the root user - a user that has all capabilities. By using <span>`sudo`</span> an otherwise unprivilaged user can gain access to most parts of the system. This is useful for running programs that may require elevated privilages, such as using <span>`chown`</span> to change ownership of a file, or to use <span>`mount`</span> to mount or unmount filesystems (an action we will discuss later in this chapter). Here are some examples:
 
     $ sudo mount /dev/sda2 /stuff/mydisk
     $ sudo adduser fred
@@ -499,21 +499,21 @@ is usually a program that is owned by the root user - a user that has all capabi
 
 #### Effective uid/gid
 
-When executing a process with the setuid bit, it is still possible to determine a user’s original uid with . The real action of the bit is to set the effective userid () which can be determined with . The actions of and are described below.
+When executing a process with the setuid bit, it is still possible to determine a user’s original uid with <span>`getuid`</span>. The real action of the <span>`setuid`</span> bit is to set the effective userid (<span>`euid`</span>) which can be determined with <span>`geteuid`</span>. The actions of <span>`getuid`</span> and <span>`geteuid`</span> are described below.
 
--   returns the real user id (zero if logged in as root)
+-   <span>`getuid`</span> returns the real user id (zero if logged in as root)
 
--   returns the effective userid (zero if acting as root, e.g. due to the setuid flag set on a program)
+-   <span>`geteuid`</span> returns the effective userid (zero if acting as root, e.g. due to the setuid flag set on a program)
 
-These functions can allow one to write a program that can only be run by a privilaged user by checking or go a step further and ensure that the only user who can run the code is root by using .
+These functions can allow one to write a program that can only be run by a privilaged user by checking <span>`geteuid`</span> or go a step further and ensure that the only user who can run the code is root by using <span>`getuid`</span>.
 
 ### The ‘sticky’ bit
 
 Sticky bits as we use them today do not serve the same purpose as their intial introduction. Sticky bits were a bit that could be set on an executable file that would allow a program’s text segment to remain in swap even after the end of the program’s execution. This made subsequent executions of the same program faster. Today, this behavior is no longer supported and the sticky bit only holds meaning when set on a directory,
 
-When a directory’s sticky bit is set only the file’s owner, the directory’s owner, and the root user can rename or delete the file. This is useful when multiple users have write access to a common directory. A common use of the sticky bit is for the shared and writable directory.
+When a directory’s sticky bit is set only the file’s owner, the directory’s owner, and the root user can rename or delete the file. This is useful when multiple users have write access to a common directory. A common use of the sticky bit is for the shared and writable <span>`/tmp`</span> directory.
 
-To set the sticky bit, use .
+To set the sticky bit, use <span>`chmod +t`</span>.
 
     aneesh$ mkdir sticky
     aneesh$ chmod +t sticky 
@@ -530,7 +530,7 @@ To set the sticky bit, use .
     drwxr-xr-x  7 aneesh aneesh    4096 Nov  1 14:19 .
     drwxr-xr-x 53 aneesh aneesh    4096 Nov  1 14:19 ..
 
-Note that in the example above, the username is prepended to the prompt, and the command is used to switch users.
+Note that in the example above, the username is prepended to the prompt, and the command <span>`su`</span> is used to switch users.
 
 Virtual filesystems and other filesystems
 -----------------------------------------
@@ -541,9 +541,9 @@ POSIX systems, such as Linux and Mac OSX (which is based on BSD) include several
     /proc - A list of resources used by each process and (by tradition) set of system information
     /sys - An organized list of internal kernel entities
 
-For example if I want a continuous stream of 0s, I can .
+For example if I want a continuous stream of 0s, I can <span>`cat /dev/zero`</span>.
 
-Another example is the file - a great place to store bits that you never need to read! Bytes sent to are never stored - they are simply discarded. A common use of is to discard standard output. For example,
+Another example is the file <span>`/dev/null`</span> - a great place to store bits that you never need to read! Bytes sent to <span>`/dev/null/`</span> are never stored - they are simply discarded. A common use of <span>`/dev/null`</span> is to discard standard output. For example,
 
     $ ls . >/dev/null
 
@@ -558,31 +558,31 @@ One example is creating a secure directory. Suppose you created your own directo
 
 There is a window of opportunity between when the directory is created and when it’s permissions are changed. This leads to several vulnerabilities that are based on a race condition.
 
-Another user replaces with a hardlink to an existing file or directory owned by the second user, then they would be able to read and control the contents of the directory. Oh no - our secrets are no longer secret!
+Another user replaces <span>`mystuff`</span> with a hardlink to an existing file or directory owned by the second user, then they would be able to read and control the contents of the <span>`mystuff`</span> directory. Oh no - our secrets are no longer secret!
 
-However in this specific example the directory has the sticky bit set, so other users may not delete the directory, and the simple attack scenario described above is impossible. This does not mean that creating the directory and then later making the directory private is secure! A better version is to atomically create the directory with the correct permissions from its inception -
+However in this specific example the <span>`/tmp`</span> directory has the sticky bit set, so other users may not delete the <span>`mystuff`</span> directory, and the simple attack scenario described above is impossible. This does not mean that creating the directory and then later making the directory private is secure! A better version is to atomically create the directory with the correct permissions from its inception -
 
     $ mkdir -m 700 /tmp/mystuff
 
 ### Obtaining random data
 
-is a file which contains number generator where the entropy is determined from environmental noise. Random will block/wait until enough entropy is collected from the environment.
+<span>`/dev/random`</span> is a file which contains number generator where the entropy is determined from environmental noise. Random will block/wait until enough entropy is collected from the environment.
 
-is like random, but differs in the fact that it allows for repetition (lower entropy threshold), thus wont block.
+<span>`/dev/urandom`</span> is like random, but differs in the fact that it allows for repetition (lower entropy threshold), thus wont block.
 
 ### Copying Files
 
-Use the versatile command. For example, the following command copies 1 MB of data from the file to the file . The data is copied as 1024 blocks of blocksize 1024 bytes.
+Use the versatile <span>`dd`</span> command. For example, the following command copies 1 MB of data from the file <span>`/dev/urandom`</span> to the file <span>`/dev/null`</span>. The data is copied as 1024 blocks of blocksize 1024 bytes.
 
     $ dd if=/dev/urandom of=/dev/null bs=1k count=1024
 
 Both the input and output files in the example above are virtual - they don’t exist on a disk. This means the speed of the transfer is unaffected by hardware power.
 
-is also commonly used to make a copy of a disk or an entire filesystem to create images that can either be burned on to other disks or to distribute data to other users.
+<span>`dd`</span> is also commonly used to make a copy of a disk or an entire filesystem to create images that can either be burned on to other disks or to distribute data to other users.
 
 ### Updating Modification Time
 
-The executable creates file if it does not exist and also updates the file’s last modified time to be the current time. For example, we can make a new private file with the current time:
+The <span>`touch`</span> executable creates file if it does not exist and also updates the file’s last modified time to be the current time. For example, we can make a new private file with the current time:
 
     $ umask 077       # all future new files will maskout all r,w,x bits for group and other access
     $ touch file123   # create a file if it does not exist, and update its modified time
@@ -602,7 +602,7 @@ An example use of touch is to force make to recompile a file that is unchanged a
 
 ### Managing Filesystems
 
-To manage filesystems on your machine, use . Using mount without any options generates a list (one filesystem per line) of mounted filesystems including networked, virtual and local (spinning disk / SSD-based) filesystems. Here is a typical output of mount
+To manage filesystems on your machine, use <span>`mount`</span>. Using mount without any options generates a list (one filesystem per line) of mounted filesystems including networked, virtual and local (spinning disk / SSD-based) filesystems. Here is a typical output of mount
 
     $ mount
     /dev/mapper/cs241--server_sys-root on / type ext4 (rw)
@@ -617,7 +617,7 @@ To manage filesystems on your machine, use . Using mount without any options gen
     /srv/software/Mathematica-8.0 on /software/Mathematica-8.0 type none (rw,bind)
     engr-ews-homes.engr.illinois.edu:/fs1-homes/angrave/linux on /home/angrave type nfs (rw,soft,intr,tcp,noacl,acregmin=30,vers=3,sec=sys,sloppy,addr=128.174.252.102)
 
-Notice that each line includes the filesystem type source of the filesystem and mount point. To reduce this output we can pipe it into and only see lines that match a regular expression.
+Notice that each line includes the filesystem type source of the filesystem and mount point. To reduce this output we can pipe it into <span>`grep`</span> and only see lines that match a regular expression.
 
     >mount | grep proc  # only see lines that contain 'proc'
     proc on /proc type proc (rw)
@@ -635,9 +635,9 @@ Before putting the filesystem on a CD, we can mount the file as a filesystem and
     $ sudo mount -o loop archlinux-2015.04.01-dual.iso ./arch
     $ cd arch
 
-Before the mount command, the arch directory is new and obviously empty. After mounting, the contents of will be drawn from the files and directories stored in the filesystem stored inside the file. The option is required because we want to mount a regular file not a block device such as a physical disk.
+Before the mount command, the arch directory is new and obviously empty. After mounting, the contents of <span>`arch/`</span> will be drawn from the files and directories stored in the filesystem stored inside the <span>`archlinux-2014.11.01-dual.iso`</span> file. The <span>`loop`</span> option is required because we want to mount a regular file not a block device such as a physical disk.
 
-The loop option wraps the original file as a block device - in this example we will find out below that the file system is provided under : We can check the filesystem type and mount options by running the mount command without any parameters. We will pipe the output into so that we only see the relevant output line(s) that contain ‘arch’
+The loop option wraps the original file as a block device - in this example we will find out below that the file system is provided under <span>`/dev/loop0`</span> : We can check the filesystem type and mount options by running the mount command without any parameters. We will pipe the output into <span>`grep`</span> so that we only see the relevant output line(s) that contain ‘arch’
 
     $ mount | grep arch
     /home/demo/archlinux-2014.11.01-dual.iso on /home/demo/arch type iso9660 (rw,loop=/dev/loop0)
@@ -650,17 +650,17 @@ The iso9660 filesystem is a read-only filesystem originally designed for optical
 Memory Mapped IO
 ----------------
 
-While we traditionally think of reading and writing from a file as operation that happen by using the and calls, there is an alternative, mapping a file into memory using . can also be used for IPC, and you can see more about as a system call that enables shared memory in the IPC chapter. In this chapter, we’ll briefly explore as a filesystem operation.
+While we traditionally think of reading and writing from a file as operation that happen by using the <span>`read`</span> and <span>`write`</span> calls, there is an alternative, mapping a file into memory using <span>`mmap`</span>. <span>`mmap`</span> can also be used for IPC, and you can see more about <span>`mmap`</span> as a system call that enables shared memory in the IPC chapter. In this chapter, we’ll briefly explore <span>`mmap`</span> as a filesystem operation.
 
-takes a file and maps its contents into memory. This allows a user to treat the entire file as a buffer in memory for easier semantics while programming, and to avoid having to read a file as discreete chunks explicitly.
+<span>`mmap`</span> takes a file and maps its contents into memory. This allows a user to treat the entire file as a buffer in memory for easier semantics while programming, and to avoid having to read a file as discreete chunks explicitly.
 
-Not all filesystems support using for IO, but amongst those that do, not all have the same behavior. Some will simply implement as a wrapper around and . Others will add additional optimizations by taking advantage of the kernel’s page cache. Of course, such optimization can be used in the implementation of and as well, so often using does not impact performance.
+Not all filesystems support using <span>`mmap`</span> for IO, but amongst those that do, not all have the same behavior. Some will simply implement <span>`mmap`</span> as a wrapper around <span>`read`</span> and <span>`write`</span>. Others will add additional optimizations by taking advantage of the kernel’s page cache. Of course, such optimization can be used in the implementation of <span>`read`</span> and <span>`write`</span> as well, so often using <span>`mmap`</span> does not impact performance.
 
-is used to perform some operations such as loading libraries and processes into memory. If many programs only need read-access to the same file (e.g. , the C library) then the same physical memory can be shared between multiple processes.
+<span>`mmap`</span> is used to perform some operations such as loading libraries and processes into memory. If many programs only need read-access to the same file (e.g. <span>`/bin/bash`</span>, the C library) then the same physical memory can be shared between multiple processes.
 
 The process to map a file into memory is simple:
 
-1.  requires a filedescriptor, so we need to the file first
+1.  <span>`mmap`</span> requires a filedescriptor, so we need to <span>`open`</span> the file first
 
 2.  We seek to our desired size and write one byte to ensure that the file is sufficient length
 
@@ -710,7 +710,7 @@ int main() {
 }
 ```
 
-The careful reader may notice that our integers were written in least-significant-byte format (because that is the endianess of the CPU) and that we allocated a file that is one byte too many! The options specify the virtual memory protection. The option (not used here) can be set to allow CPU execution of instructions in memory (e.g. this would be useful if you mapped an executable or library).
+The careful reader may notice that our integers were written in least-significant-byte format (because that is the endianess of the CPU) and that we allocated a file that is one byte too many! The <span>`PROT_READ | PROT_WRITE`</span> options specify the virtual memory protection. The option <span>`PROT_EXEC`</span> (not used here) can be set to allow CPU execution of instructions in memory (e.g. this would be useful if you mapped an executable or library).
 
 Reliable Single Disk Filesystems
 --------------------------------
@@ -721,7 +721,7 @@ For efficiency, the kernel caches recently used disk blocks. For writing, we hav
 
 Both solid state disks (SSD) and spinning disks have improved performance when reading or writing sequential data. Thus operating system can often use a read-ahead strategy to amortize the read-request costs (e.g. time cost for a spinning disk) and request several contiguous disk blocks per request. By issuing an I/O request for the next disk block before the user application requires the next disk block, the apparent disk I/O latency can be reduced.
 
-If your data is important and needs to be force written to disk, call to request that a filesystem changes be written (flushed) to disk. However, not all operating systems honor this request and even if the data is evicted from the kernel buffers the disk firmware use an internal on-disk cache or may not yet have finished changing the physical media. Note you can also request that all changes associated with a particular file descriptor are flushed to disk using
+If your data is important and needs to be force written to disk, call <span>`sync`</span> to request that a filesystem changes be written (flushed) to disk. However, not all operating systems honor this request and even if the data is evicted from the kernel buffers the disk firmware use an internal on-disk cache or may not yet have finished changing the physical media. Note you can also request that all changes associated with a particular file descriptor are flushed to disk using <span>`fsync(int fd)`</span>
 
 If your operating system fails in the middle of an operation, most modern file systems do something called **journalling** that work around this. What the file system does is before it completes a potentially expensive operation, is that it writes what it is going to do down in a journal. In the case of a crash or failure, one can step through the journal and see which files are corrupt and fix them. This is a way to salvage hard disks in cases there is critical data and there is no apparent backup.
 
@@ -793,7 +793,7 @@ struct inode {
 }
 ```
 
-Now we can work out how to read a byte at offset of our file:
+Now we can work out how to read a byte at offset <span>`position`</span> of our file:
 
 ``` c
 char readbyte(inode*inode,long position) {
@@ -921,7 +921,7 @@ Questions
 
 -   What is a superblock? Inode? Datablock?
 
--   How do I simplify /
+-   How do I simplify <span>`/./proc/../dev/./random`</span>/
 
 -   In ext2, what is stored in an inode, and what is stored in a directory entry?
 

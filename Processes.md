@@ -56,7 +56,7 @@ You don’t need to know the specifics of the booting process, but there it is. 
 
 The kernel handles all of this stuff in kernel mode. Kernel mode gets you greater power, like executing extra CPU instructions but at the cost of one failure crashes your entire computer – ouch. That is what you are going to interacting with in this class. One of the things that you have already become familiar with is that the kernel gives you file descriptors when you open text files. Here is a zine from Julia Evans that details it a bit.
 
-![File Descriptors](https://drawings.jvns.ca/drawings/file-descriptors.svg)
+![File Descriptors](https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/https://drawings.jvns.ca/drawings/file-descriptors.svg)
 
 As the little zine shows, the Kernel keeps track of the file descriptors and what they point to. We will see later that file descriptors need not point to actual files and the OS keeps track of them for you. Also, notice that between processes file descriptors may be reused but inside of a process they are unique. File descriptors also have a notion of position. You can read a file on disk completely because the OS keeps track of the position in the file, and that belongs to your process as well.
 

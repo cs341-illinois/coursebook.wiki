@@ -617,7 +617,7 @@ Operators are language constructs in C that are defined as part of the grammar o
 
 9.  is the sizeof operator. This is also mentioned in the keywords section.
 
-10. where are the mathematical binary operators. If the operands are both number types, then the operations are plus, minus, times, modulo, and division respectively. If the left operand is a pointer and the right operand is an integer type, then only plus or minux may be used and the rules for pointer arithmetic are invoked.
+10. where <span>&lt;mop&gt;=+, -, \*, %, /</span> are the mathematical binary operators. If the operands are both number types, then the operations are plus, minus, times, modulo, and division respectively. If the left operand is a pointer and the right operand is an integer type, then only plus or minux may be used and the rules for pointer arithmetic are invoked.
 
 11. are the bit shift operators. The operand on the right has to be an integer type whose signedness is ignored unless it is signed negative in which case the behavior is undefined. The operator on the left decides a lot of semantics. If we are left shifting, there will always be zeros introduced on the right. If we are right shifting there are a few different cases
 
@@ -663,7 +663,7 @@ To find more information about any functions, use the man pages. Note the man pa
 
 ### Input/Output
 
-is the function with which most people are familiar. The first parameter is a format string that includes placeholders for the data to be printed. Common format specifiers are treat the argument as a c string pointer, keep printing all characters until the NULL-character is reached; print the argument as an integer; print the argument as a memory address. By default, for performance, does not actually write anything out until its buffer is full or a newline is printed.
+is the function with which most people are familiar. The first parameter is a format string that includes placeholders for the data to be printed. Common format specifiers are <span>%s</span> treat the argument as a c string pointer, keep printing all characters until the NULL-character is reached; <span>%d</span> print the argument as an integer; <span>%p</span> print the argument as a memory address. By default, for performance, does not actually write anything out until its buffer is full or a newline is printed.
 
 ``` c
 char *name = ... ; int score = ...;
@@ -682,7 +682,7 @@ puts("Current selection: ");
 putchar('1');
 ```
 
-To print to other file streams use Where \_file\_ is either predefined ‘stdout’ ‘stderr’ or a FILE pointer that was returned by or . You can also use file descriptors in the printf family of functions! Just use Just remember the stream may be buffered, so you will need to assure that the data is written to the file descriptor.
+To print to other file streams use <span>fprintf( \_file\_ , “Hello %s, score: %d”, name, score);</span> Where \_file\_ is either predefined ‘stdout’ ‘stderr’ or a FILE pointer that was returned by or . You can also use file descriptors in the printf family of functions! Just use Just remember the stream may be buffered, so you will need to assure that the data is written to the file descriptor.
 
 To print data into a C string, use or better . returns the number of characters written excluding the terminating byte. In the above example, this would be a maximum of 199. We would use in cases where we know that the size of the string will not be anything more than a certain fixed amount (think about printing an integer, it will never be more than 11 characters with the null byte)
 

@@ -1359,7 +1359,7 @@ void enqueue(void *value)
 }
 ```
 
-This method would appear to work (pass simple tests etc) but contains a subtle bug. With enough enqueue operations (a bit more than two billion) the int value of will overflow and become negative! The modulo (or ‘remainder’) operator preserves the sign. Thus you might end up writing into for example!
+This method would appear to work (pass simple tests etc) but contains a subtle bug. With enough enqueue operations (a bit more than two billion) the int value of will overflow and become negative! The modulo (or ‘remainder’) operator <span>%</span> preserves the sign. Thus you might end up writing into for example!
 
 A compact form is correct uses bit masking provided N is 2^x (16,32,64,…)
 

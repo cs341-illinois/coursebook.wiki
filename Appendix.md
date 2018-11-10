@@ -377,11 +377,11 @@ $ true && echo "Hello!"
 $ false || echo "Hello!"
 ```
 
-<span><span> TODO: <span>Shell Tricks</span></span></span>
+<span>**Shell Tricks**</span>
 
 ### Tips and tricks
 
-<span><span> TODO: <span>Shell Tricks</span></span></span>
+<span>**Shell Tricks**</span>
 
 ### What are environment variables?
 

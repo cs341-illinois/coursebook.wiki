@@ -47,7 +47,7 @@ The Open Source Interconnection 7 layer model (OSI Model) is a sequence of segme
 
 1.  Layer 1: The physical layer. These are the actual waves that carry the bauds across the wire. As an aside, bits don’t cross the wire because in most mediums you can alter two characterstics of a wave – the amplitude and the frequency – and get more bits per clock cycle.
 
-2.  Layer 2: The link layer. This is how each of the agents react to certain events (error detection, noisy channels, etc). This is where and live.
+2.  Layer 2: The link layer. This is how each of the agents react to certain events (error detection, noisy channels, etc). This is where <span>Ethernet</span> and <span>WiFi</span> live.
 
 3.  Layer 3: The network layer. This is the heart of the internet. The bottom two protocols deal with communication between two different computers that are directly connected. This layer deals with routing packets from one endpoint to another.
 
@@ -57,18 +57,18 @@ The Open Source Interconnection 7 layer model (OSI Model) is a sequence of segme
 
 6.  Layer 6: The presentation layer. This layer deals with encryption, compression, and data translation. For example, portability between different operating systems like translating newlines to windows newlines.
 
-7.  Layer 7: The application layer. The application layer is where many different protocols live. and are both defined at this level. This is typically where we define protocols across the internet. As programmers, we only go lower when we think we can create algorithms that are more suited to our needs than all of the below.
+7.  Layer 7: The application layer. The application layer is where many different protocols live. <span>HTTP</span> and <span>FTP</span> are both defined at this level. This is typically where we define protocols across the internet. As programmers, we only go lower when we think we can create algorithms that are more suited to our needs than all of the below.
 
-Just to be clear this is not a networking class. We won’t go over most of these layers in depth. We will focus on some aspects of layers 3, 4, and 7 because they are essential to know if you are going to be doing something with the internet, which at some point in your career you will be. As for another definition, a protocol is a set of specifications put forward by the that govern how implementers of protocol have their program or circuit behave under specific circumastnces.
+Just to be clear this is not a networking class. We won’t go over most of these layers in depth. We will focus on some aspects of layers 3, 4, and 7 because they are essential to know if you are going to be doing something with the internet, which at some point in your career you will be. As for another definition, a protocol is a set of specifications put forward by the <span>Internet Engineering Task Force</span> that govern how implementers of protocol have their program or circuit behave under specific circumastnces.
 
 Layer 3: The Internet Protocol
 ------------------------------
 
-The following is the 30 second introduction to internet protocol (IP), the primary way to send datagrams of information from one machine to another. “IP4”, or more precisely, is version 4 of the Internet Protocol that describes how to send of information across a network from one machine to another. Roughly 95% of all packets on the Internet today are IPv4 packets. <span><span> TODO: <span>Citation Needed</span></span></span> A significant limitation of IPv4 is that source and destination addresses are limited to 32 bits. IPv4 was designed at a time when the idea of 4 billion devices connected to the same network was unthinkable or at least not worth making the packet size larger. are written typically in a sequence of four octets delimited by periods “255.255.255.0” for example.
+The following is the 30 second introduction to internet protocol (IP), the primary way to send datagrams of information from one machine to another. “IP4”, or more precisely, <span>IPv4</span> is version 4 of the Internet Protocol that describes how to send <span>packets</span> of information across a network from one machine to another. Roughly 95% of all packets on the Internet today are IPv4 packets. <span>**Citation Needed**</span> A significant limitation of IPv4 is that source and destination addresses are limited to 32 bits. IPv4 was designed at a time when the idea of 4 billion devices connected to the same network was unthinkable or at least not worth making the packet size larger. <span>IPv4 address</span> are written typically in a sequence of four octets delimited by periods “255.255.255.0” for example.
 
-Each IPv4 includes a very small header - typically 20 , that includes a source and destination address. Conceptually the source and destination addresses can be split into two: a network number the upper bits and the lower bits represent a particular host number on that network.
+Each IPv4 <span>datagram</span> includes a very small header - typically 20 <span>octets</span>, that includes a source and destination address. Conceptually the source and destination addresses can be split into two: a network number the upper bits and the lower bits represent a particular host number on that network.
 
-A newer packet protocol solves many of the limitations of IPv4 like making routing tables simpler and 128 bit addresses. However, less than 5% of web traffic is IPv6 based. <span><span> TODO: <span>Citation Needed</span></span></span> We write IPv6 addresses in a sequence of eight, four hexadecimal delimiters like “1F45:0000:0000:0000:0000:0000:0000:0000”. Since that can get unruly, we can omit the zeros “1F45::”. A machine can have an IPv6 address and an IPv4 address.
+A newer packet protocol <span>IPv6</span> solves many of the limitations of IPv4 like making routing tables simpler and 128 bit addresses. However, less than 5% of web traffic is IPv6 based. <span>**Citation Needed**</span> We write IPv6 addresses in a sequence of eight, four hexadecimal delimiters like “1F45:0000:0000:0000:0000:0000:0000:0000”. Since that can get unruly, we can omit the zeros “1F45::”. A machine can have an IPv6 address and an IPv4 address.
 
 There are special IP Addresses. One such in IPv4 is <span>`127.0.0.1`</span>, IPv6 as <span>`0:0:0:0:0:0:0:1`</span> or <span>`::1`</span> also known as localhost. Packets sent to 127.0.0.1 will never leave the machine; the address is specified to be the same machine. There are a lot of others that are denoted by certain octets being zeros or 255, the maximum value. You won’t need to know all the terminology, just keep in mind that the actual number of IP addresses that a machine can have globally over the internet is smaller than the number of “raw” addresses. For the purposes of the class, you need to know at this layer that IP deals with routing, fragmenting, and reassembling upper level protocols. A more in-depth aside follows.
 
@@ -76,7 +76,7 @@ There are special IP Addresses. One such in IPv4 is <span>`127.0.0.1`</span>, IP
 
 The internet protocol deals with routing, fragmentation, and reassembly of fragments. Datagrams are formatted as such
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/networking/images/ipv4_header.png" alt="image" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/networking/images/ipv4_header.png" alt="image" style="max-width: 60%; display: block; margin: 0 auto;" />
 
 1.  The first octet is the version number, either 4 or 6
 
@@ -235,18 +235,18 @@ int main() {
     212.58.244.70
     212.58.244.71
 
-If you are wondering how the the computer maps to addresses, we will talk about that in Layer 7. Spoiler: It is a service called
+If you are wondering how the the computer maps <span>hostnames</span> to addresses, we will talk about that in Layer 7. Spoiler: It is a service called <span>DNS</span>
 
 Layer 4: TCP and Client
 -----------------------
 
-Most services on the Internet today use because it efficiently hides the complexity of lower, packet-level nature of the Internet. TCP or Transport Control Protocol is a connection-based protocol that is built on top of IPv4 and IPv6 and therefore can be described as “TCP/IP” or “TCP over IP”. TCP creates a *pipe* between two machines and abstracts away the low level packet-nature of the Internet. Thus, under most conditions, bytes sent over a TCP connection will not be lost or corrupted.
+Most services on the Internet today use <span>TCP</span> because it efficiently hides the complexity of lower, packet-level nature of the Internet. TCP or Transport Control Protocol is a connection-based protocol that is built on top of IPv4 and IPv6 and therefore can be described as “TCP/IP” or “TCP over IP”. TCP creates a *pipe* between two machines and abstracts away the low level packet-nature of the Internet. Thus, under most conditions, bytes sent over a TCP connection will not be lost or corrupted.
 
 TCP has a number of features that set it apart from the other transport protocol UDP.
 
-1.  With IP, you are only allowed to send packets to a machine. If you want one machine to handle multiple flows of data, you have to do it manually with IP. TCP abstracts that an gives the programmer a set of virtual sockets. Clients specify the socket that you want the packet sent to and the TCP protocol makes sure that applications that are waiting for packets on that port receive that. A process can listen for incoming packets on a particular port. However only processes with (root) access can listen on ports less than 1024. Any process can listen on ports 1024 or higher. An often used port is port 80: Port 80 is used for unencrypted http requests or web pages. For example, if a web browser connects to <span>`http://www.bbc.com/`</span> then it will be connecting to port 80.
+1.  <span>Ports</span> With IP, you are only allowed to send packets to a machine. If you want one machine to handle multiple flows of data, you have to do it manually with IP. TCP abstracts that an gives the programmer a set of virtual sockets. Clients specify the socket that you want the packet sent to and the TCP protocol makes sure that applications that are waiting for packets on that port receive that. A process can listen for incoming packets on a particular port. However only processes with <span>super-user</span> (root) access can listen on ports less than 1024. Any process can listen on ports 1024 or higher. An often used port is port 80: Port 80 is used for unencrypted http requests or web pages. For example, if a web browser connects to <span>`http://www.bbc.com/`</span> then it will be connecting to port 80.
 
-2.  Packets can get dropped due to network errors or congestion. As such, they need to be retransmitted but at the same time the retransmission shouldn’t cause packets more packets to be dropped. This needs to balance the tradeoff between flooding the network and speed.
+2.  <span>Retransmission</span> Packets can get dropped due to network errors or congestion. As such, they need to be retransmitted but at the same time the retransmission shouldn’t cause packets more packets to be dropped. This needs to balance the tradeoff between flooding the network and speed.
 
 3.  Out of order packets. Packets may get routed more favorably due to various reasons in IP. If a later packet arrives before another packet, the protocol should detect and reorder them.
 
@@ -582,7 +582,7 @@ The four system calls required to create a TCP server are: <span>`socket`</span>
       
     ```
 
-    <span><span> TODO: <span>Discuss NI\_MAXHOST and NI\_MAXSERV, and NI\_NUMERICHOST</span></span></span>
+    <span>**Discuss NI\_MAXHOST and NI\_MAXSERV, and NI\_NUMERICHOST**</span>
 
 5.  (optional but highly recommended) <span>`int close(int fd)`</span> and <span>`int shutdown(int fd, int how)`</span>
 
@@ -671,7 +671,7 @@ Layer 4: UDP
 
 UDP is a connectionless protocol that is built on top of IPv4 and IPv6. It’s very simple to use: Decide the destination address and port and send your data packet! However the network makes no guarantee about whether the packets will arrive. Packets (aka Datagrams) may be dropped if the network is congested. Packets may be duplicated or arrive out of order.
 
-Between two distant data-centers it’s typical to see 3% packet loss. <span><span> TODO: <span>Citation Needed</span></span></span> A typical use case for UDP is when receiving up to date data is more important than receiving all of the data. For example, a game may send continuous updates of player positions. A streaming video signal may send picture updates using UDP
+Between two distant data-centers it’s typical to see 3% packet loss. <span>**Citation Needed**</span> A typical use case for UDP is when receiving up to date data is more important than receiving all of the data. For example, a game may send continuous updates of player positions. A streaming video signal may send picture updates using UDP
 
 ### UDP Attributes
 

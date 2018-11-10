@@ -56,7 +56,7 @@ Your main function (and other functions you might call) has automatic variables.
 
 In a multi threaded program, there are multiple stack but only one address space. The pthread library allocates some stack space (either in the heap or using a part of the main program’s stack) and uses the <span>`clone`</span> function call to start the thread at that stack address.
 
-![Thread address space](https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/threads/images/thread_stack.png)
+<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/threads/images/thread_stack.png" alt="Thread address space" style="max-width: 60%; display: block; margin: 0 auto;" />
 
 ### How many threads can my process have?
 

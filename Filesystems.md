@@ -92,7 +92,7 @@ In order to understand how a filesystem interacts with data on disk, there are t
 
 These structures all are presented in the diagram below.
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/disk.gif" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/disk.gif" style="max-width: 60%; display: block; margin: 0 auto;" />
 
 It may seem overwhelming, but by the end of this chapter, we will be able to make sense of every part of the filesystem.
 
@@ -118,7 +118,7 @@ The inode is the most important structure for our filesystem as it represents a 
 
 ### File Contents
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/inode_with_signatures.jpg" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/inode_with_signatures.jpg" style="max-width: 60%; display: block; margin: 0 auto;" />
 
 From [Wikipedia](http://en.wikipedia.org/wiki/Inode):
 
@@ -741,7 +741,7 @@ It is also common to combine these systems. If you have a lot of hard disks, con
 
 RAID-3 uses parity codes instead of mirroring the data. For each N-bits written we will write one extra bit, the ‘Parity bit’ that ensures the total number of 1s written is even. The parity bit is written to an additional disk. If any one disk (including the parity disk) is lost, then its contents can still be computed using the contents of the other disks.
 
-![](https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/raid.gif)
+<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/raid.gif" style="max-width: 60%; display: block; margin: 0 auto;" />
 
 One disadvantage of RAID-3 is that whenever a disk block is written, the parity block will always be written too. This means that there is effectively a bottleneck in a separate disk. In practice, this is more likely to cause a failure because one disk is being used 100% of the time and once that disk fails then the other disks are more prone to failure.
 
@@ -759,7 +759,7 @@ There is a 1% chance that another drive will fail during the rebuild process (at
 
 RAID-5 is similar to RAID-3 except that the check block (parity information) is assigned to different disks for different blocks. The check-block is ‘rotated’ through the disk array. RAID-5 provides better read and write performance than RAID-3 because there is no longer the bottleneck of the single parity disk. The one drawback is that you need more disks to have this setup and there are more complicated algorithms need to be used
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/raid_5.png" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/raid_5.png" style="max-width: 60%; display: block; margin: 0 auto;" />
 
 Failure is the common case. Google reports 2-10% of disks fail per year Now multiply that by 60,000+ disks in a single warehouse… Must survive failure of not just a disk, but a rack of servers or a whole data center
 

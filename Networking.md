@@ -76,7 +76,7 @@ There are special IP Addresses. One such in IPv4 is <span>`127.0.0.1`</span>, IP
 
 The internet protocol deals with routing, fragmentation, and reassembly of fragments. Datagrams are formatted as such
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/networking/images/ipv4_header.png" alt="image" style="max-width: 60%; display: block; margin: 0 auto;" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/networking/images/ipv4_header.png" alt="image" />
 
 1.  The first octet is the version number, either 4 or 6
 

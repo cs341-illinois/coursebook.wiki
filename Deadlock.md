@@ -26,13 +26,13 @@ Resource Allocation Graphs
 
 \[13\]<span>r</span><span>.35</span>
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/deadlock/images/resource_allocation.png" alt="image" style="max-width: 60%; display: block; margin: 0 auto;" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/deadlock/images/resource_allocation.png" alt="image" />
 
 One such way is modeling the system with a resource allocation graph (<span>RAG</span>). A resource allocation graph tracks which resource is held by which process and which process is waiting for a resource of a particular type. It is very powerful and simple tool to illustrate how interacting processes can deadlock. If a process is *using* a resource, an arrow is drawn from the resource node to the process node. If a process is *requesting* a resource, an arrow is drawn from the process node to the resource node. If there is a cycle in the Resource Allocation Graph and each resource in the cycle provides only one instance, then the processes will deadlock. For example, if process 1 holds resource A, process 2 holds resource B and process 1 is waiting for B and process 2 is waiting for A, then process 1 and 2 process will be deadlocked \[ragfigure\].
 
 \[12\]<span>r</span><span>.35</span>
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/deadlock/images/colorful.png" alt="image" style="max-width: 60%; display: block; margin: 0 auto;" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/deadlock/images/colorful.png" alt="image" />
 
 Assume that the processes ask for exclusive access to the file. If you have a bunch of processes running and they request resources and the operating system ends up in this state, you deadlock! You may not see this because the operating system may **preempt** some processes breaking the cycle but there is still a change that your three lonely processes could deadlock. You can also make these kind of graphs with `make` and rule dependencies with our parmake MP for example.
 
@@ -119,7 +119,7 @@ The Dining Philosophers problem is a classic synchronization problem. Imagine I 
 
 \[10\]<span>r</span><span>.3</span>
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/deadlock/images/5DiningPhilosophers.png" alt="image" style="max-width: 60%; display: block; margin: 0 auto;" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/deadlock/images/5DiningPhilosophers.png" alt="image" />
 
 Is it possible to design an efficient solution such that all philosophers get to eat? Or, will some philosophers starve, never obtaining a second chopstick? Or will all of them deadlock? For example, imagine each guest picks up the chopstick on their left and then waits for the chopstick on their right to be free. Oops - our philosophers have deadlocked! Each of the philosophers are essentially the same, meaning that each philosopher has the same instruction set based on the other philosopher ie you can’t tell every even philosopher to do one thing and every odd philosopher to do another thing.
 

@@ -112,7 +112,7 @@ This book is an introduction to programming in C, and system programming (proces
 * [Virtual filesystems and other filesystems](./Filesystems#virtual-filesystems-and-other-filesystems)
 * [Memory Mapped IO](./Filesystems#memory-mapped-io)
 * [Reliable Single Disk Filesystems](./Filesystems#reliable-single-disk-filesystems)
-* [Under construction - Simple Filesystem Model](./Filesystems#under-construction---simple-filesystem-model)
+* [Simple Filesystem Model](./Filesystems#simple-filesystem-model)
 * [Topics](./Filesystems#topics)
 * [Questions](./Filesystems#questions)
 

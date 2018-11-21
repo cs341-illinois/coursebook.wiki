@@ -18,10 +18,8 @@
         -   [UDP Client](#udp-client)
         -   [UDP Server](#udp-server)
     -   [Layer 7: HTTP](#layer-7-http)
-        -   [How is a website converted into an IP address?](#how-is-a-website-converted-into-an-ip-address)
     -   [Nonblocking IO](#nonblocking-io)
-        -   [How do I check when the I/O has finished?](#how-do-i-check-when-the-io-has-finished)
-    -   [epoll](#epoll)
+        -   [epoll](#epoll)
     -   [Remote Procedure Calls](#remote-procedure-calls)
         -   [What is Privilege Separation?](#what-is-privilege-separation)
         -   [What is stub code? What is marshalling?](#what-is-stub-code-what-is-marshalling)
@@ -876,11 +874,19 @@ Layer 7 of the OSI layer deals with application level interfaces. Meaning that y
 
 9.  NTP - Network Time Protocol. This protocol helps keep your computer’s clock synced with the outside world
 
-### How is a website converted into an IP address?
-
-A system called “DNS” (Domain Name Service) is used. If a machine does not hold the answer locally then it sends a UDP packet to a local DNS server. This server in turn may query other upstream DNS servers.
+Remember when we were talking before about converting a website to an IP address? A system called “DNS” (Domain Name Service) is used. If a machine does not hold the answer locally then it sends a UDP packet to a local DNS server. This server in turn may query other upstream DNS servers.
 
 DNS by itself is fast but not secure. DNS requests are not encrypted and susceptible to ‘man-in-the-middle’ attacks. For example, a coffee shop internet connection could easily subvert your DNS requests and send back different IP addresses for a particular domain. The way this is usually subverted is that after the IP address is obtained then a connection is usually made over HTTPS. HTTPS uses what is called the TLS (formerly known as SSL) to secure transmissions and verify the IP address is who they say they are.
+
+DNS works like this in a nutshell
+
+1.  Send a UDP packet to your DNS server
+
+2.  If that DNS server has the packet cached return the result
+
+3.  If not ask higher level DNS servers for the answer. Cache and send the result
+
+4.  If either packet is not answered from within a guessed timeout, resend the request.
 
 Nonblocking IO
 --------------
@@ -907,9 +913,7 @@ When a file is in nonblocking mode and you call <span>`read()`</span>, it will r
 
 <span>`write()`</span> also works in nonblocking mode. Say you want to send 40,000 bytes to a remote server using a socket. The system can only send so many bytes at a time. Common systems can send about 23,000 bytes at a time. In nonblocking mode, <span>`write(fd, buf, 40000)`</span> would return the number of bytes it was able to send immediately, or about 23,000. If you called <span>`write()`</span> right away again, it would return -1 and set errno to EAGAIN or EWOULDBLOCK. That’s the system’s way of telling you it’s still busy sending the last chunk of data, and isn’t ready to send more yet.
 
-#### How do I check when the I/O has finished?
-
-There are a few ways. Let’s see how to do it using *select* and *epoll*.
+There are a few ways to check that your IO has finished. Let’s see how to do it using *select* and *epoll*.
 
 ``` c
 int select(int nfds, 
@@ -960,8 +964,7 @@ if (num_ready < 0) {
 
 [For more information on select()](http://pubs.opengroup.org/onlinepubs/9699919799/functions/select.html)
 
-epoll
------
+### epoll
 
 *epoll* is not part of POSIX, but it is supported by Linux. It is a more efficient way to wait for many file descriptors. It will tell you exactly which descriptors are ready. It even gives you a way to store a small amount of data with each descriptor, like an array index or a pointer, making it easier to access your data associated with that descriptor.
 

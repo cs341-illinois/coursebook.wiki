@@ -11,7 +11,15 @@ This book is an introduction to programming in C, and system programming (proces
 
 ## 1. [Introduction](./Introduction)
 
-## 2. [C Programming Language](./Introc)
+## 2. [Background](./Background)
+* [Systems Architecture](./Background#systems-architecture)
+* [The Hitchhiker’s Guide to Debugging C Programs](./Background#the-hitchhiker’s-guide-to-debugging-c-programs)
+* [Valgrind](./Background#valgrind)
+* [GDB](./Background#gdb)
+* [Homework 0](./Background#homework-0)
+* [UIUC Specific Guidlines](./Background#uiuc-specific-guidlines)
+
+## 3. [C Programming Language](./Introc)
 * [History of C](./Introc#history-of-c)
 * [Features](./Introc#features)
 * [Crash course intro to C](./Introc#crash-course-intro-to-c)
@@ -27,7 +35,7 @@ This book is an introduction to programming in C, and system programming (proces
 * [Topics](./Introc#topics)
 * [Questions/Exercises](./Introc#questions/exercises)
 
-## 3. [Processes](./Processes)
+## 4. [Processes](./Processes)
 * [Processes](./Processes#processes)
 * [Process Contents](./Processes#process-contents)
 * [Intro to Fork](./Processes#intro-to-fork)
@@ -37,7 +45,7 @@ This book is an introduction to programming in C, and system programming (proces
 * [Further Reading](./Processes#further-reading)
 * [Questions/Exercises](./Processes#questions/exercises)
 
-## 4. [Memory Allocators](./Malloc)
+## 5. [Memory Allocators](./Malloc)
 * [Introduction](./Malloc#introduction)
 * [C Memory Allocation Functions](./Malloc#c-memory-allocation-functions)
 * [Intro to Allocating](./Malloc#intro-to-allocating)
@@ -47,7 +55,7 @@ This book is an introduction to programming in C, and system programming (proces
 * [Topics](./Malloc#topics)
 * [Questions/Exercises](./Malloc#questions/exercises)
 
-## 5. [Threads](./Threads)
+## 6. [Threads](./Threads)
 * [Processes vs threads](./Threads#processes-vs-threads)
 * [Thread Internals](./Threads#thread-internals)
 * [Simple Usage](./Threads#simple-usage)
@@ -56,7 +64,7 @@ This book is an introduction to programming in C, and system programming (proces
 * [Topics](./Threads#topics)
 * [Questions](./Threads#questions)
 
-## 6. [Synchronization](./Synchronization)
+## 7. [Synchronization](./Synchronization)
 * [Mutex](./Synchronization#mutex)
 * [Semaphores](./Synchronization#semaphores)
 * [Condition Variables](./Synchronization#condition-variables)
@@ -70,7 +78,7 @@ This book is an introduction to programming in C, and system programming (proces
 * [Topics](./Synchronization#topics)
 * [Questions](./Synchronization#questions)
 
-## 7. [Deadlock](./Deadlock)
+## 8. [Deadlock](./Deadlock)
 * [Resource Allocation Graphs](./Deadlock#resource-allocation-graphs)
 * [Coffman conditions](./Deadlock#coffman-conditions)
 * [Approaches to solving deadlock](./Deadlock#approaches-to-solving-deadlock)
@@ -79,20 +87,20 @@ This book is an introduction to programming in C, and system programming (proces
 * [Topics](./Deadlock#topics)
 * [Questions](./Deadlock#questions)
 
-## 8. [Scheduling](./Scheduling)
+## 9. [Scheduling](./Scheduling)
 * [Measurements](./Scheduling#measurements)
 * [Measures of Efficiency](./Scheduling#measures-of-efficiency)
 * [Scheduling Algorithms](./Scheduling#scheduling-algorithms)
 * [Topics](./Scheduling#topics)
 * [Questions](./Scheduling#questions)
 
-## 9. [Interprocess Communication](./Ipc)
+## 10. [Interprocess Communication](./Ipc)
 * [MMU and Translating Addresses](./Ipc#mmu-and-translating-addresses)
 * [Advanced Frames and Page Protections](./Ipc#advanced-frames-and-page-protections)
 * [Pipes](./Ipc#pipes)
 * [Named Pipes](./Ipc#named-pipes)
 
-## 10. [Networking](./Networking)
+## 11. [Networking](./Networking)
 * [The OSI Model](./Networking#the-osi-model)
 * [Layer 3: The Internet Protocol](./Networking#layer-3:-the-internet-protocol)
 * [Layer 4: TCP and Client](./Networking#layer-4:-tcp-and-client)
@@ -100,12 +108,11 @@ This book is an introduction to programming in C, and system programming (proces
 * [Layer 4: UDP](./Networking#layer-4:-udp)
 * [Layer 7: HTTP](./Networking#layer-7:-http)
 * [Nonblocking IO](./Networking#nonblocking-io)
-* [epoll](./Networking#epoll)
 * [Remote Procedure Calls](./Networking#remote-procedure-calls)
 * [Topics](./Networking#topics)
 * [Questions](./Networking#questions)
 
-## 11. [Filesystems](./Filesystems)
+## 12. [Filesystems](./Filesystems)
 * [What is a filesystem?](./Filesystems#what-is-a-filesystem?)
 * [Storing data on disk](./Filesystems#storing-data-on-disk)
 * [Permissions and bits](./Filesystems#permissions-and-bits)
@@ -116,7 +123,7 @@ This book is an introduction to programming in C, and system programming (proces
 * [Topics](./Filesystems#topics)
 * [Questions](./Filesystems#questions)
 
-## 12. [Signals](./Signals)
+## 13. [Signals](./Signals)
 * [The Deep Dive of Signals](./Signals#the-deep-dive-of-signals)
 * [Sending Signals](./Signals#sending-signals)
 * [Handling Signals](./Signals#handling-signals)
@@ -126,7 +133,7 @@ This book is an introduction to programming in C, and system programming (proces
 * [Topics](./Signals#topics)
 * [Questions](./Signals#questions)
 
-## 13. [Review](./Review)
+## 14. [Review](./Review)
 * [C](./Review#c)
 * [Threading](./Review#threading)
 * [Deadlock](./Review#deadlock)
@@ -136,10 +143,7 @@ This book is an introduction to programming in C, and system programming (proces
 * [Networking](./Review#networking)
 * [Signals](./Review#signals)
 
-## 14. [Appendix](./Appendix)
-* [The Hitchhiker’s Guide to Debugging C Programs](./Appendix#the-hitchhiker’s-guide-to-debugging-c-programs)
-* [Valgrind](./Appendix#valgrind)
-* [GDB](./Appendix#gdb)
+## 15. [Appendix](./Appendix)
 * [Shell](./Appendix#shell)
 * [Stack Smashing](./Appendix#stack-smashing)
 * [Assorted Man Pages](./Appendix#assorted-man-pages)

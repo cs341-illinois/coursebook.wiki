@@ -241,7 +241,7 @@ if (0 == stat(newpath,&s) && S_ISDIR(s.st_mode)) dirlist(newpath)
 closedir(dirp);
 ```
 
-One final note of caution: <span>`readdir`</span> is not thread-safe! For multi-threaded searches use <span>`readdir_r`</span> which requires the caller to pass in the address of an existing dirent struct.
+One final note of caution: <span>`readdir`</span> is not thread-safe! Additionally <span>`readdir_r`</span> is deprecated, so multi-threaded searches use <span>`readdir`</span> with external synchronization.
 
 See the man page of readdir for more details.
 

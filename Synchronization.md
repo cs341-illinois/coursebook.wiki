@@ -36,6 +36,11 @@
     -   [Extra: Process Synchronization](#process-synchronization)
         -   [Interruption](#interruption)
         -   [Solution](#solution)
+    -   [Extra: Higher Order Models of Synchronization](#extra-higher-order-models-of-synchronization)
+        -   [Sequentially Consistent](#sequentially-consistent)
+        -   [Relaxed](#relaxed)
+        -   [Acquire/Relaxed](#acquirerelaxed)
+        -   [Consume](#consume)
     -   [External Resources](#external-resources)
     -   [Topics](#topics)
     -   [Questions](#questions)
@@ -1611,6 +1616,35 @@ Most programs try to avoid this problem entirely by writing to separate files, b
 -   You get the nice isolation of a processes so if one process fails the system can maintain intact
 
 -   When you have a lot of threads, creating a process might ease the system load
+
+Extra: Higher Order Models of Synchronization
+---------------------------------------------
+
+When using atomics, you need to specify the right model of synchronization in order to make sure you have the correct behavior for your program.
+
+### Sequentially Consistent
+
+Sequentially consistent is the simplest, least error prone and most expensive model. This model says that any change that happens, all changes before it will be synchronized between all threads.
+
+        -Thread 1-              -Thread 2-
+        y = 1                   if (atomic_load(x) == 2)
+        atomic_store(x, 2);         y != 1 && *NULL = 1;
+
+Will never segfault. This is because either the store happens before the if statement in thread 2 and y == 1 or the store happens after and x does not equal 2.
+
+### Relaxed
+
+<span>**Relaxed**</span>
+
+### Acquire/Relaxed
+
+<span>**Acquire/Relaxed**</span>
+
+### Consume
+
+<span>**Consume**</span>
+
+Examples were adapted from
 
 External Resources
 ------------------

@@ -73,9 +73,10 @@ This book is an introduction to programming in C, and system programming (proces
 6. [Implementing Counting Semaphore](./Synchronization#implementing-counting-semaphore)
 7. [Ring Buffer](./Synchronization#ring-buffer)
 8. [Extra: Process Synchronization](./Synchronization#extra:-process-synchronization)
-9. [External Resources](./Synchronization#external-resources)
-10. [Topics](./Synchronization#topics)
-11. [Questions](./Synchronization#questions)
+9. [Extra: Higher Order Models of Synchronization](./Synchronization#extra:-higher-order-models-of-synchronization)
+10. [External Resources](./Synchronization#external-resources)
+11. [Topics](./Synchronization#topics)
+12. [Questions](./Synchronization#questions)
 
 ## 8. [Deadlock](./Deadlock)
 1. [Resource Allocation Graphs](./Deadlock#resource-allocation-graphs)

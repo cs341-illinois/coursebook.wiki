@@ -5,7 +5,7 @@
         -   [Why might a process (or thread) be placed on the ready queue?](#why-might-a-process-or-thread-be-placed-on-the-ready-queue)
     -   [Measures of Efficiency](#measures-of-efficiency)
         -   [What is the Convoy Effect?](#what-is-the-convoy-effect)
-        -   [Linux Scheduling](#linux-scheduling)
+        -   [Extra: Linux Scheduling](#extra-linux-scheduling)
     -   [Scheduling Algorithms](#scheduling-algorithms)
         -   [Shortest Job First (SJF)](#shortest-job-first-sjf)
         -   [Preemptive Shortest Job First (PSJF)](#preemptive-shortest-job-first-psjf)
@@ -84,7 +84,7 @@ Suppose the CPU is currently assigned to a CPU intensive task and there is a set
 
 This effect is usually discussed in the context of FCFS scheduler, however a round robin scheduler can also exhibit the Convoy effect for long time-quanta.
 
-### Linux Scheduling
+### Extra: Linux Scheduling
 
 As of February 2016, Linux by default uses the *Completely Fair Scheduler* for CPU scheduling and the Budget Fair Scheduling “BFQ” for I/O scheduling. Appropriate scheduling can have a significant impact on throughput and latency. Latency is particularly important for interactive and soft-real time applications such as audio and video streaming. See the discussion and comparative benchmarks [here](https://lkml.org/lkml/2014/5/27/314) for more information.
 

@@ -9,7 +9,7 @@
         -   [What is a fork bomb ?](#what-is-a-fork-bomb)
     -   [Waiting and Execing](#waiting-and-execing)
         -   [Zombies and Orphans](#zombies-and-orphans)
-        -   [How can I asynchronously wait for my child using SIGCHLD?](#how-can-i-asynchronously-wait-for-my-child-using-sigchld)
+        -   [Extra: How can I asynchronously wait for my child using SIGCHLD?](#extra-how-can-i-asynchronously-wait-for-my-child-using-sigchld)
         -   [Exit statuses](#exit-statuses)
     -   [exec](#exec)
         -   [Differences/Similarities Between Child Processes](#differencessimilarities-between-child-processes)
@@ -275,7 +275,7 @@ waitpid(child, &status, 0); // Clean up and wait for my child process to finish.
 
 Note we assume that the only reason to get a SIGCHLD event is that a child has finished (this is not quite true - see man page for more details). A robust implementation would also check for interrupted status and include the above in a loop. Read on for a discussion of a more robust implementation.
 
-### How can I asynchronously wait for my child using SIGCHLD?
+### Extra: How can I asynchronously wait for my child using SIGCHLD?
 
 Warning: This section uses signals which we have not yet fully introduced. The parent gets the signal SIGCHLD when a child completes, so the signal handler can wait on the process. A slightly simplified version is shown below.
 

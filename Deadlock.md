@@ -2,12 +2,13 @@
     -   [Resource Allocation Graphs](#resource-allocation-graphs)
     -   [Coffman conditions](#coffman-conditions)
     -   [Approaches to solving deadlock](#approaches-to-solving-deadlock)
+        -   [Extra: Banker’s Algorithm](#extra-bankers-algorithm)
     -   [Dining Philosophers](#dining-philosophers)
         -   [Failed Solutions](#failed-solutions)
     -   [Viable Solutions](#viable-solutions)
         -   [Leaving the Table (Stallings’ Solution)](#leaving-the-table-stallings-solution)
         -   [Partial Ordering (Dijkstra’s Solution)](#partial-ordering-dijkstras-solution)
-        -   [Advanced Solutions: Clean/Dirty Forks (Chandra/Misra Solution)](#advanced-solutions-cleandirty-forks-chandramisra-solution)
+        -   [Extra: Clean/Dirty Forks (Chandra/Misra Solution)](#extra-cleandirty-forks-chandramisra-solution)
         -   [Advanced Solutions: Actor Model (other Message passing models)](#advanced-solutions-actor-model-other-message-passing-models)
     -   [Topics](#topics)
     -   [Questions](#questions)
@@ -89,6 +90,8 @@ Ignoring deadlock is the most obvious approach that started the chapter out deta
 Deadlock detection allows the system to enter a deadlocked state. After entering, the system uses the information that it has to break deadlock. As an example, consider multiple processes accessing files. The operating system is able to keep track of all of the files/resources through file descriptors at some level either abstracted through an API or directly. If the operating system detects a directed cycle in the operating system file descriptor table it may break one process’ hold through scheduling for example and let the system proceed. Why this is a popular choice in this realm is that there is no way of knowing which resources a program will select without running the program. This is an extension of Rice’s theorem that says that we cannot know any semantic feature without running the program (semantic meaning like what files it tries to open). So theoretically, it is sound. The problem then gets introduced that we could reach a livelock scenario if we preempt a set of resources again and again. The way around this is mostly probabilistic. The operating system chooses a random resource to break hold and wait. Now even though a user can craft a program where breaking hold and wait on each resource will result in a livelock, this doesn’t happen as often on machines that run programs in practice or the livelock that does happen happens for a couple of cycles. These kind of systems are good for products that need to maintain a non-deadlocked state but can tolerate a small chance of livelock for a short period of time. The following proof **is not required for our 241 related puproses but is included for concreteness**.
 
 Deadlock prevention is making sure that deadlock cannot happen, meaning that you break a Coffman condition. This works the best inside a single program and the software engineer making the choice to break a certain coffman condition. Consider the [Banker’s Algorithm](https://en.wikipedia.org/wiki/Banker's_algorithm) . It is another algorithm for deadlock avoidance. The whole implementation is outside the scope of this class, just know that there are more generalized algorithms for operating systems.
+
+### Extra: Banker’s Algorithm
 
 The banker algorithm is actually not too complicated. We can start out with the single resource solution. Let’s say that I’m a banker. As a banker I have a finite amount of money. As having a finite amount of money, I want to make loans and eventually get my money back. Let’s say that we have a set of \(n\) people where each of them have a set amount or a limit \(a_i\) (\(i\) being the \(i\)th process) that they need to obtain before they can do any work. I keep track in my book how much I’ve given to each person \(l_i\), and I have some amount of principle \(p\) at any given time. For people to request money, they do the following. Consider the state of the system \((A=\{a_1, a_2, ...\}, L=\{l_1, l_2, ...\}, p)\). An assumption of this system is that we have \(p > \inf a_i\), or we have enough money to satisfy one person. Also, each person will work for a finite period of time and give back our money.
 
@@ -186,7 +189,7 @@ The problems to this is that an entity either needs to know the finite set of re
 
 <span>**Prove dijkstra’s doesn’t deadlock**</span>
 
-### Advanced Solutions: Clean/Dirty Forks (Chandra/Misra Solution)
+### Extra: Clean/Dirty Forks (Chandra/Misra Solution)
 
 There are many more advanced solutions.
 

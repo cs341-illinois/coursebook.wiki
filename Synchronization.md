@@ -4,8 +4,8 @@
         -   [Mutex Gotchas](#mutex-gotchas)
         -   [Simplest complete example](#simplest-complete-example)
         -   [Mutex Implementation](#mutex-implementation)
-        -   [Implementing a Mutex with hardware](#implementing-a-mutex-with-hardware)
-    -   [Semaphores](#semaphores)
+        -   [Extra: Implementing a Mutex with hardware](#extra-implementing-a-mutex-with-hardware)
+        -   [Semaphore](#semaphore)
     -   [Condition Variables](#condition-variables)
         -   [Example](#example)
     -   [Thread Safe Data Structures](#thread-safe-data-structures)
@@ -17,7 +17,7 @@
     -   [Working Solutions](#working-solutions)
         -   [What is Peterson’s solution?](#what-is-petersons-solution)
         -   [Was Peterson’s solution the first solution?](#was-petersons-solution-the-first-solution)
-        -   [Can I just implement Peterson’s (or Dekkers) algorithm in C or assembler?](#can-i-just-implement-petersons-or-dekkers-algorithm-in-c-or-assembler)
+        -   [Extra: Can I just implement Peterson’s (or Dekkers) algorithm in C or assembler?](#extra-can-i-just-implement-petersons-or-dekkers-algorithm-in-c-or-assembler)
     -   [Implementing Counting Semaphore](#implementing-counting-semaphore)
         -   [Other semaphore considerations](#other-semaphore-considerations)
         -   [How do I wait for N threads to reach a certain point before continuing onto the next step?](#how-do-i-wait-for-n-threads-to-reach-a-certain-point-before-continuing-onto-the-next-step)
@@ -33,7 +33,7 @@
         -   [Analysis](#analysis)
         -   [Correct implementation of a ring buffer](#correct-implementation-of-a-ring-buffer)
         -   [Food for thought](#food-for-thought)
-    -   [Process Synchronization](#process-synchronization)
+    -   [Extra: Process Synchronization](#process-synchronization)
         -   [Interruption](#interruption)
         -   [Solution](#solution)
     -   [External Resources](#external-resources)
@@ -283,7 +283,7 @@ Version 1 uses ‘busy-waiting’ (unnecessarily wasting CPU resources) however 
 
 We might attempt to reduce the CPU overhead a little by calling <span>`pthread_yield()`</span> inside the loop - pthread\_yield suggests to the operating system that the thread does not use the CPU for a short while, so the CPU may be assigned to threads that are waiting to run. But does not fix the race-condition. We need a better implementation - can you work how to prevent the race-condition?
 
-### Implementing a Mutex with hardware
+### Extra: Implementing a Mutex with hardware
 
 We can use C11 Atomics to do that perfectly! A complete solution is detailed here. This is a spinlock mutex, [futex](https://locklessinc.com/articles/mutex_cv_futex/) implementations can be found online.
 
@@ -372,10 +372,7 @@ int mutex_unlock(mutex* mtx){
 
 To satisfy the api, you can’t unlock the mutex unless you are the one who owns it. Then we unassign the mutex owner, because critical section is over after the atomic. We want a strong exchange because we don’t want to block (pthread\_mutex\_unlock doesn’t block). We expect the mutex to be locked, and we swap it to unlock. If the swap was successful, we unlocked the mutex. If the swap wasn’t, that means that the mutex was UNLOCKED and we tried to switch it from UNLOCKED to UNLOCKED, preserving the non blocking of unlock.
 
-Semaphores
-----------
-
-A counting semaphore is another type of synchronization primitive. It contains a value and supports two operations “wait” and “post”. Post increments the semaphore and immediately returns. “wait” will wait if the count is zero. If the count is non-zero, the semaphore decrements the count and immediately returns. An analogy is a count of the cookies in a cookie jar. Before taking a cookie, call ‘wait’. If there are no cookies left then <span>`wait`</span> will not return: It will <span>`wait`</span> until another thread increments the semaphore by calling post. In short, <span>`post`</span> increments and immediately returns whereas <span>`wait`</span> will wait if the count is zero. Before returning, it will decrement count.
+### Semaphore
 
 Using a semaphore is as easy as creating a mutex. First decide if the initial value should be zero or some other value (e.g. the number of remaining spaces in an array). Unlike pthread mutex there are not shortcuts to creating a semaphore - use <span>`sem_init`</span>
 
@@ -952,7 +949,7 @@ No, Dekkers Algorithm (1962) was the first provably correct solution. A version 
 
 Notice how the process’s flag is always raised during the critical section no matter if the loop is iterated zero, once or more times. Further the flag can be interpreted as an immediate intent to enter the critical section. Only if the other process has also raised the flag will one process defer, lower their intent flag and wait.
 
-### Can I just implement Peterson’s (or Dekkers) algorithm in C or assembler?
+### Extra: Can I just implement Peterson’s (or Dekkers) algorithm in C or assembler?
 
 Yes - and with a bit searching it is possible even today to find it in production for specific simple mobile processors: Peterson’s algorithm is used to implement low-level Linux Kernel locks for the Tegra mobile processor (a system-on-chip ARM process and GPU core by Nvidia) [https://android.googlesource.com/kernel/tegra.git/+/android-tegra-3.10/arch/arm/mach-tegra/sleep.S\#58](Link to Lock Source)
 
@@ -1528,8 +1525,8 @@ void *dequeue(){
 
 -   What would happen if the order of <span>`sem_wait`</span> and <span>`pthread_mutex_lock`</span> calls were swapped?
 
-Process Synchronization
------------------------
+Extra: Process Synchronization
+------------------------------
 
 You thought that you were using different processes, so you don’t have to synchronize? Think again! You may not have race conditions within a process but what if your process needs to interact with the system around it? Let’s consider a motivating example
 

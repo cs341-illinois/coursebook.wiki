@@ -1,7 +1,7 @@
 -   [Networking](#networking)
     -   [The OSI Model](#the-osi-model)
     -   [Layer 3: The Internet Protocol](#layer-3-the-internet-protocol)
-        -   [In-depth IPv4 Specification](#in-depth-ipv4-specification)
+        -   [Extra: In-depth IPv4 Specification](#extra-in-depth-ipv4-specification)
         -   [Routing](#routing)
         -   [Fragmentation/Reassembly](#fragmentationreassembly)
         -   [IP Multicast](#ip-multicast)
@@ -70,7 +70,7 @@ A newer packet protocol <span>IPv6</span> solves many of the limitations of IPv4
 
 There are special IP Addresses. One such in IPv4 is <span>`127.0.0.1`</span>, IPv6 as <span>`0:0:0:0:0:0:0:1`</span> or <span>`::1`</span> also known as localhost. Packets sent to 127.0.0.1 will never leave the machine; the address is specified to be the same machine. There are a lot of others that are denoted by certain octets being zeros or 255, the maximum value. You won’t need to know all the terminology, just keep in mind that the actual number of IP addresses that a machine can have globally over the internet is smaller than the number of “raw” addresses. For the purposes of the class, you need to know at this layer that IP deals with routing, fragmenting, and reassembling upper level protocols. A more in-depth aside follows.
 
-### In-depth IPv4 Specification
+### Extra: In-depth IPv4 Specification
 
 The internet protocol deals with routing, fragmentation, and reassembly of fragments. Datagrams are formatted as such
 

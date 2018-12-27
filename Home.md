@@ -13,7 +13,7 @@ This book is an introduction to programming in C, and system programming (proces
 
 ## 2. [Background](./Background)
 1. [Systems Architecture](./Background#systems-architecture)
-2. [The Hitchhiker’s Guide to Debugging C Programs](./Background#the-hitchhiker’s-guide-to-debugging-c-programs)
+2. [Debugging and Environments](./Background#debugging-and-environments)
 3. [Valgrind](./Background#valgrind)
 4. [GDB](./Background#gdb)
 5. [Homework 0](./Background#homework-0)

@@ -4,19 +4,23 @@
         -   [Atomic Operations](#atomic-operations)
         -   [Caching](#caching)
         -   [Interrupts](#interrupts)
-        -   [Optional: Out of order instructions](#optional-out-of-order-instructions)
+        -   [Extra: Out of order instructions](#extra-out-of-order-instructions)
         -   [Optional: Hyperthreading](#optional-hyperthreading)
-    -   [The Hitchhiker’s Guide to Debugging C Programs](#the-hitchhikers-guide-to-debugging-c-programs)
-        -   [Clean code](#clean-code)
-        -   [Asserts!](#asserts)
-        -   [printfs](#printfs)
+    -   [Debugging and Environments](#debugging-and-environments)
+        -   [ssh](#ssh)
+        -   [git](#git)
+        -   [Editors](#editors)
+        -   [clean code](#clean-code)
+        -   [Asserts](#asserts)
     -   [Valgrind](#valgrind)
         -   [TSAN](#tsan)
     -   [GDB](#gdb)
         -   [Setting breakpoints programmatically](#setting-breakpoints-programmatically)
         -   [Checking memory content](#checking-memory-content)
-        -   [Failing Fast](#failing-fast)
-        -   [Searching for Errors](#searching-for-errors)
+        -   [Undefined Behavior Sanitizer](#undefined-behavior-sanitizer)
+        -   [Clang Static Build Tools](#clang-static-build-tools)
+        -   [strace and ltrace](#strace-and-ltrace)
+        -   [printfs](#printfs)
     -   [Homework 0](#homework-0)
         -   [So you want to master System Programming? And get a better grade than B?](#so-you-want-to-master-system-programming-and-get-a-better-grade-than-b)
         -   [Watch the videos and write up your answers to the following questions](#watch-the-videos-and-write-up-your-answers-to-the-following-questions)
@@ -66,7 +70,7 @@ Interrupts are a very important part of system programming. An interrupt is inte
 
 An important application of this is this is how system calls are served! There is a well established set of registers that the arguments go in according to the kernel as well as a system call “number” again defined by the kernel. Then the operating system triggers an interrupt which the kernel catches and serves the system call.
 
-### Optional: Out of order instructions
+### Extra: Out of order instructions
 
 For those of you who have and haven’t taken the systems architecture course, you may not have heard about out of order instruction execution. Out of order execution is an amazing development by processors recently. Processors now instead of executing a sequence of instructions (let’s say assigning a variable and then another variable) execute instructions before the current one is done. This is because modern processors spend a lot of time waiting for memory accesses and other I/O driven applications. This means that a processor while it is waiting for an operation to complete will execute the next few operations. If any of the operations would possibly alter the previous operation or there is a barrier, the processor will not reorder the instructions.
 
@@ -81,7 +85,7 @@ One of the most prominent bugs with respect to this is Spectre. Spectre is a bug
   }
   a[0] = 0xCAFE;
   int val;
-  int j = 10; // this will be in a register
+  int j = 10; // This will be in a register
   int i = 10; // This will be in main memory
   for (int i = 10; i != 0; --i, --j) {
     if (i) {
@@ -94,7 +98,7 @@ Let’s anaylze this code. The first loop allocates 9 elements through a valid m
 
 But under the right compilation conditions and compiler flags, the instructions will get out of order executed. The processor thinks that the branch will be taken – it has been taken in the last 9 iterations. As such the processor will load that code up. Due to out of order instruction execution, while the value of i is being fetched from memory – we have to force it not to be in a register – the processor will try to dereference that address. Naturally that should result in a segfault, but since the address was never logically reached by the program the result is just discarded.
 
-Now here is the trick. Even though the value of the calculation would’ve resulted in a segfault, the bug doesn’t clear the cache that refers to the physical memory where 0xCAFE is located (this not an exact explanation, but essentially how it works) SInce it is still in the cache, if you again trick the processor to read form the cache using <span>`val`</span> then you will read a memory value that you wouldn’t be able to read normally. This includes important information like passwords, payment info etc etc.
+Now here is the trick. Even though the value of the calculation would’ve resulted in a segfault, the bug doesn’t clear the cache that refers to the physical memory where 0xCAFE is located (this not an exact explanation, but essentially how it works) Since it is still in the cache, if you again trick the processor to read form the cache using <span>`val`</span> then you will read a memory value that you wouldn’t be able to read normally. This includes important information like passwords, payment info etc etc.
 
 ### Optional: Hyperthreading
 
@@ -102,16 +106,117 @@ Hyperthreading is a new technology and is in no way shape or form multithreading
 
 There be dragons here though. With hyperthreading, you must be wary of optimizations. A famous hyperthreading bug that caused programs to crash if at least two processes was scheduled on a physical core, using specific registers, in a tight loop. The actual problem is better explained through an architecture lens. But, the actual application was found through systems programmers working on OCaml’s mainline. <http://gallium.inria.fr/blog/intel-skylake-bug/>
 
-The Hitchhiker’s Guide to Debugging C Programs
-----------------------------------------------
+Debugging and Environments
+--------------------------
 
-This is going to be a massive guide to helping you debug your C programs. There are different levels that you can check errors and we will be going through most of them. Feel free to add anything that you found helpful in debugging C programs including but not limited to, debugger usage, recognizing common error types, gotchas, and effective googling tips.
+I’m going to tell you a secret about this course: it is about working smarter *not* harder. The course can be time consuming but the reason that so many people see it as such (and why so many student’s don’t see it as such) is the relative familiarity of people with their tools. Let’s go through some of the common tools that you’ll be working on and need to be familiar with.
 
-### Clean code
+### ssh
 
-Make your code modular using helper functions. If there is a repeated task (getting the pointers to contiguous blocks in the malloc MP, for example), make them helper functions. And make sure each function does one thing very well, so that you don’t have to debug twice.
+`ssh` is short for the Secure Shell. It is a network protocol that allows you to spawn a shell on a remote machine. Most of the times in this class you will need to ssh into your VM like this
 
-Let’s say that we are doing selection sort by finding the minimum element each iteration like so,
+    > ssh netid@sem-cs241-VM.cs.illinois.edu
+
+If you don’t want to type your password out every time, you can generate an ssh key that uniquely identifies your machine. If you already have a key pair, you can skip to the copy id stage.
+
+      > ssh-keygen -t rsa -b 4096
+      # Do whatever keygen tells you
+      # Don't feel like you need a passcode if your login password is secure
+      > ssh-copy-id netid@sem-cs241-VM.cs.illinois.edu
+      # Enter your password for maybe the final time
+      > ssh  netid@sem-cs241-VM.cs.illinois.edu
+
+If you still think that that is too much typing, you can always alias hosts. You may need to restart your VM or reload sshd for this to take effect. The config file is available on linux and mac distros. For windows you’ll have to use the Windows Linux Subsystem or configure any aliases in PuTTY
+
+    > cat ~/.ssh/config
+    Host vm
+      User          netid
+      HostName      sem-cs241-VM.cs.illinois.edu
+    > ssh vm
+
+### git
+
+What is ‘git‘? Git is a version control system. What that means is git stores the entire history of a directory. We refer to the directory as a repository. So what do you need to know is a few things. First, create your repository with the repo creator. If you haven’t already signed into enterprise github, make sure to do so otherwise your repository won’t be created for you. After that, that means your repository is created on the server. Git is a decentralized version control system, meaning that you’ll need to get a repository onto your VM. We can do this with a clone. Whatever you do, **do not go through the README.md tutorial**.
+
+    $ git clone https://github-dev.cs.illinois.edu/cs241-fa18/<netid>.git
+
+This will create a local repsitory. The workflow is you make a change on your local repository, add the changes to a current commit, actually commit, and push the changes to the server.
+
+    $ # edit the file, maybe using vim
+    $ git add <file>
+    $ git commit -m "Committing my file"
+    $ git push origin master
+
+Now to explain git well, you need to understand that git for our purposes will look like a linked list. You will always be at the head of master, and you will do the edit-add-commit-push loop. We have a separate branch on github that we push feedback to under `_feedback` which you can view on github website. The markdown file will have information on the test cases and results (like standard out).
+
+Every so often git can break. Here are a list of commands you probably won’t need to fix your repo
+
+    \item git-cherry-pick
+    \item git-pack
+    \item git-gc
+    \item git-clean
+    \item git-rebase
+    \item git-stash/git-apply/git-pop
+    \item git-branch
+
+In addition if you are currently on a branch, and you don’t see either
+
+    $ git status
+    On branch master
+    Your branch is up-to-date with 'origin/master'.
+    nothing to commit, working directory clean
+
+or
+
+    $ git status
+    On branch master
+    Your branch is up-to-date with 'origin/master'.
+    Changes not staged for commit:
+      (use "git add <file>..." to update what will be committed)
+      (use "git checkout -- <file>..." to discard changes in working directory)
+
+            modified:   <FILE>
+            ...
+
+    no changes added to commit (use "git add" and/or "git commit -a")
+
+And something like
+
+    $ git status
+    HEAD detached at 4bc4426
+    nothing to commit, working directory clean
+
+Don’t panic, but your repository may be in an unworkable state. If you aren’t nearing a deadline, come in to office hours or ask your question on Piazza, and we’d be happy to help. In an emergency scenario, delete your repository and re-clone (you’ll have to add the `release` as above). **This will lose any local uncommitted changes. Make sure to copy any files you were working on outside the directory, remove and copy them back in**
+
+### Editors
+
+Some people take this as an opportunity to learn a new editor, others not so much. The first part is those of you who want to learn a new editor. In the editor war that spans decades, we have come to the battle of vim vs emacs.
+
+Vim is a text editor and unix-like utilty. You enter vim by typing `vim <file>`. This takes you into the editor. You start off in normal mode. In this mode you can move around with many keys with the most common ones being `jklh`. To exit vim from this mode, you need to type `:q` which quits. If you have any unsaved edits, you must either save them `:w`, save and quit `:wq`, or discard changes `:q!`. To make edits you can either type `i` to change you into insert mode or `a` to change to insert mode **a**fter the cursor. This is the very basics when it comes to vim
+
+Emacs is more of a way of life, and I don’t mean that figuratively. A lot people when they switch to the emacs environment realize that it is a powerful operating system lacking a decent text editor. This means emacs can house a terminal, gdb session, ssh session, code and a whole lot more. It would not be fitting any other way to introduce you the gnu-emacs any other way than the gnu-docs . Just note that emacs is *insanely* powerful. You can do almost anything with it. There are a fair number of students who like the IDE-aspect of other programming languages, just know you can set up emacs to be an IDE, but you have to learn a bit of lisp .
+
+Then there are those of you who like to use your own editors. That is completely fine. For this we require sshfs which has ports on many different machines
+
+1.  Windows
+
+2.  Mac
+
+3.  Linux
+
+At that point the files on your VM are synced with the files on your machine and edits can be made and will be sync’ed
+
+At the time of writing, Bhuvy (That’s me!) really likes to use spacemacs which marries both vim and emacs and both of their difficulties. I’ll give my soapbox for why I like it, but be warned that if you are starting from absolutely no vim or emacs experience the learning curve along with this course may be too much.
+
+1.  Extensible. Spacemacs has a clean design written in lisp. There are 100s of packages ready to be installed by editing your spacemacs config and reloading that do everything from syntax checking, automatic static analyzing, etc etc.
+
+2.  Most of the good parts from vim and emacs. Emacs is really good at doing everything buy being a fast editor. Vim is really good at making fast edits and moving around. Spacemacs is the best of both worlds allowing vim keybindings with all the emacs goodness underneath.
+
+3.  Lots of preconfiguration done. As opposed with a fresh emacs install, a lot of the configurations with langauge and projects are done for you like neotree, helm, various language layers. All they you have to do is navigate neotree to the base of your project and emacs will turn into an IDE for that programming language.
+
+### clean code
+
+Make your code modular using helper functions. If there is a repeated task (getting the pointers to contiguous blocks in the malloc MP, for example), make them helper functions. And make sure each function does one thing very well, so that you don’t have to debug twice. Let’s say that we are doing selection sort by finding the minimum element each iteration like so,
 
 ``` c
 void selection_sort(int *a, long len){
@@ -140,9 +245,9 @@ void selection_sort(int *a, long len);
 
 And the error is specifically in one function. In the end, we are not a class about refactoring/debugging your code. In fact, most kernel code is so atrocious that you don’t want to read it. But for the sake of debugging, it may benefit you in the long run to adopt some of these practices.
 
-### Asserts!
+### Asserts
 
-Use assertions to make sure your code works up to a certain point – and importantly, to make sure you don’t break it later. For example, if your data structure is a doubly linked list, you can do something like `assert(node->size == node->next->prev->size)` to assert that the next node has a pointer to the current node. You can also check the pointer is pointing to an expected range of memory address, not null, -&gt;size is reasonable etc. The `NDEBUG` macro will disable all assertions, so don’t forget to set that once you finish debugging. [assert link](http://www.cplusplus.com/reference/cassert/assert/)
+Use assertions to make sure your code works up to a certain point – and importantly, to make sure you don’t break it later. For example, if your data structure is a doubly linked list, you can do something like `assert(node == node->next->prev)` to assert that the next node has a pointer to the current node. You can also check the pointer is pointing to an expected range of memory address, not null, -&gt;size is reasonable etc. The `NDEBUG` macro will disable all assertions, so don’t forget to set that once you finish debugging. [assert link](http://www.cplusplus.com/reference/cassert/assert/)
 
 Here’s a quick example with assert. Let’s say that I’m writing code using memcpy
 
@@ -152,10 +257,6 @@ memcpy(dest, src, n);
 ```
 
 This check can be turned off at compile time, but will save you **tons** of trouble debugging!
-
-### printfs
-
-When all else fails, print like crazy! Each of your functions should have an idea of what it is going to do (ie find\_min better find the minimum element). You want to test that each of your functions is doing what it set out to do and see exactly where your code breaks. In the case with race conditions, tsan may be able to help, but having each thread print out data at certain times could help you identify the race condition.
 
 Valgrind
 --------
@@ -338,9 +439,62 @@ Here, by using the `x` command with parameters `16xb`, we can see that starting 
 
 What do you actually use to run your program? A shell! A shell is a programming language that is running inside your terminal. A terminal is merely a window to input commands. Now, on POSIX we usually have one shell called <span>`sh`</span> that is linked to a POSIX compliant shell called <span>`dash`</span>. Most of the time, you use a shell called <span>`bash`</span> that is not entirely POSIX compliant but has some nifty built in features. If you want to be even more advanced, <span>`zsh`</span> has some more powerful features like tab complete on programs and fuzzy patterns, but that is neither here nor there.
 
-### Failing Fast
+### Undefined Behavior Sanitizer
 
-### Searching for Errors
+The undefined behavior sanitizer is a wonderful tool provided by the llvm project. It allows you to compile code witha runtime checker to make sure that you don’t do undefined behavior for various categories. We will try to include it into our projects, but requires support form all the external libraries that we use so we may not get around to all of them.
+
+#### Undefined behavior - why we can’t solve it in general
+
+Also please please read Chris Lattner’s 3 Part blog post on undefined behavior. It can shed light on debug builds and the mystery of compiler optimization.
+
+### Clang Static Build Tools
+
+### strace and ltrace
+
+### printfs
+
+When all else fails, print! Each of your functions should have an idea of what it is going to do (ie find\_min better find the minimum element). You want to test that each of your functions is doing what it set out to do and see exactly where your code breaks. In the case with race conditions, tsan may be able to help, but having each thread print out data at certain times could help you identify the race condition.
+
+To make printfs useful, try to have a macro that fills in the context by which the printf was called – a log statement if you will. A simple useful but untested log statement could be as follows.
+
+``` c
+  #include <execinfo.h>
+  #include <stdio.h>
+  #include <stdlib.h>
+  #include <stdarg.h>
+
+  // bt is print backtrace
+  const int num_stack = 10;
+  int __log(int line, const char *file, int bt, const char *fmt, ...) {
+    if (bt) {
+      void *raw_trace[num_stack];
+      size_t size = backtrace(raw_trace, sizeof(raw_trace) / sizeof(raw_trace[0]));
+      char **syms = backtrace_symbols(raw_trace, size);
+
+      for(ssize_t i = 0; i < size; i++) {
+        printf("%s\n", sysm[i]);
+      }
+      free (syms); 
+    }
+    int ret = fprintf(stderr, "|%s:%d| ", file, line);
+    va_list args;
+    va_start(args, fmt); 
+    ret += vfprintf(stderr, fmt, args);
+    va_end(args);
+    ret += printf(stderr, "\n");
+    return ret;
+  }
+
+  #ifdef DEBUG
+  #define log(fmt, ...) __log(__LINE__, __FILE__, 0, fmt, __VA_ARGS__)
+  #define bt(fmt, ...) __log(__LINE__, __FILE__, 1, fmt, __VA_ARGS__)
+  #else
+  #define log(fmt, ...)
+  #define bt(fmt, ...)
+  #endif
+
+  //Use as log(args like printf) or bt(args like printf) to either log or get backtrace
+```
 
 Homework 0
 ----------

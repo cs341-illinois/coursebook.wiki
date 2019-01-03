@@ -38,67 +38,13 @@ A signal is a construct provided to us by the kernel. It allows one process to a
 
 7.  Finally, we consider a signal caught if the process remains in tact after the signal was delivered.
 
-\[c\]<span>@lll@</span>
-
-\[b\]<span>0.12</span>Name
-
-&
-
-\[b\]<span>0.44</span>Default Action
-
-&
-
-\[b\]<span>0.35</span>Usual Use Case
-
-\[t\]<span>0.12</span>SIGINT
-
-&
-
-\[t\]<span>0.44</span>Terminate Process (Can be caught)
-
-&
-
-\[t\]<span>0.35</span>Tell the process to stop nicely
-
-\[t\]<span>0.12</span>SIGQUIT
-
-&
-
-\[t\]<span>0.44</span>Terminate Process (Can be caught)
-
-&
-
-\[t\]<span>0.35</span>Tells the process to stop harshly
-
-\[t\]<span>0.12</span>SIGSTOP
-
-&
-
-\[t\]<span>0.44</span>Stop Process (Cannot be caught)
-
-&
-
-\[t\]<span>0.35</span>Stops the process to be continued
-
-\[t\]<span>0.12</span>SIGCONT
-
-&
-
-\[t\]<span>0.44</span>Continues a Process
-
-&
-
-\[t\]<span>0.35</span>Continues to run the process
-
-\[t\]<span>0.12</span>SIGKILL
-
-&
-
-\[t\]<span>0.44</span>Terminate Process (Cannot be caught)
-
-&
-
-\[t\]<span>0.35</span>You want your process gone
+| Name    | Default Action                       | Usual Use                 |
+|:--------|:-------------------------------------|:--------------------------|
+| SIGINT  | Terminate (Can be caught)            | Stop a process nicely     |
+| SIGQUIT | Terminate (Can be caught)            | Stop a process harshly    |
+| SIGSTOP | Stop Process (Cannot be caught)      | Suspends a process        |
+| SIGCONT | Continues a process                  | Starts after a stop       |
+| SIGKILL | Terminate Process (Cannot be caught) | You want the process gone |
 
 Sending Signals
 ---------------

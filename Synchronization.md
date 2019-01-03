@@ -85,30 +85,36 @@ int main() {
 
 Typical output of the above code is <span>`ARGGGH sum is <some number less than expected>`</span> because there is a race condition. The code does not stop two threads from reading-writing <span>`sum`</span> at the same time. For example, both threads copy the current value of sum into CPU that runs each thread (let’s pick 123). Both threads increment one to their own copy. Both threads write back the value (124). If the threads had accessed the sum at different times then the count would have been 125. A few of the possible different orderings are below.
 
-<span> l | r </span>
-Thread 1 & Thread 2
-Load Addr, Add 1 (i=1 locally) & ...
-Store (i=1 globally) & ...
-... & Load Addr, Add 1 (i=2 locally)
-... & Store (i=2 globally)
+Permittable Pattern
 
-<span> l | r </span>
-Thread 1 & Thread 2
-Load Addr, Add 1 (i=1 locally) & ...
-Store (i=1 globally) & Load Addr, Add 1 (i=1 locally)
-... & Store (i=1 globally)
+| Thread 1                       |                        Thread 2|
+|:-------------------------------|-------------------------------:|
+| Load Addr, Add 1 (i=1 locally) |                             ...|
+| Store (i=1 globally)           |                             ...|
+| ...                            |  Load Addr, Add 1 (i=2 locally)|
+| ...                            |            Store (i=2 globally)|
 
-<span> l | r </span>
-Thread 1 & Thread 2
-Load Addr, Add 1 (i=1 locally) & Load Addr, Add 1 (i=1 locally)
-Store (i=1 globally) & Store (i=1 globally)
+Partial Overlap
+
+| Thread 1                       |                        Thread 2|
+|:-------------------------------|-------------------------------:|
+| Load Addr, Add 1 (i=1 locally) |                             ...|
+| Store (i=1 globally)           |  Load Addr, Add 1 (i=1 locally)|
+| ...                            |            Store (i=1 globally)|
+
+Full Overlap
+
+| Thread 1                       |                        Thread 2|
+|:-------------------------------|-------------------------------:|
+| Load Addr, Add 1 (i=1 locally) |  Load Addr, Add 1 (i=1 locally)|
+| Store (i=1 globally)           |            Store (i=1 globally)|
 
 We would like the first pattern of the code being mutually exclusive. Which leads us to our first synchronization primitive, a Mutex.
 
 Mutex
 -----
 
-To ensure only one thread at a time can access a global variable, use a mutex (short for Mutual Exclusion). If one thread is currently inside a critical section we would like another thread to wait until the first thread is complete.
+To ensure only one thread at a time can access a global variable, use a mutex – short for Mutual Exclusion. If one thread is currently inside a critical section we would like another thread to wait until the first thread is complete.
 
 ``` c
 pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER; // global variable
@@ -852,73 +858,12 @@ Candidate \#4 fails because a thread does not wait until the other thread lowers
 
 Imagine the first thread runs this code twice (so the the turn flag now points to the second thread). While the first thread is still inside the Critical Section, the second thread arrives. The second thread can immediately continue into the Critical Section!
 
-<span>@|l|l|l|l|@</span>
-
-\[b\]<span>0.07</span>Time
-
-&
-
-\[b\]<span>0.09</span>Turn
-
-&
-
-\[b\]<span>0.15</span>Thread \#1
-
-&
-
-\[b\]<span>0.14</span>Thread \#2
-
-\[t\]<span>0.07</span>1
-
-&
-
-\[t\]<span>0.09</span>2
-
-&
-
-\[t\]<span>0.15</span>raise my flag
-
-\[t\]<span>0.07</span>2
-
-&
-
-\[t\]<span>0.09</span>2
-
-&
-
-\[t\]<span>0.15</span>if your flag is raised, wait until my turn
-
-&
-
-\[t\]<span>0.14</span>raise my flag
-
-\[t\]<span>0.07</span>3
-
-&
-
-\[t\]<span>0.09</span>2
-
-&
-
-\[t\]<span>0.15</span>// Do Critical Section stuff
-
-&
-
-\[t\]<span>0.14</span>if your flag is raised, wait until my turn(TRUE!)
-
-\[t\]<span>0.07</span>4
-
-&
-
-\[t\]<span>0.09</span>2
-
-&
-
-\[t\]<span>0.15</span>// Do Critical Section stuff
-
-&
-
-\[t\]<span>0.14</span>// Do Critical Section stuff - OOPS
+| Time | Turn | Thread \# 1                               | Thread \# 2                                        |
+|:-----|:-----|:------------------------------------------|:---------------------------------------------------|
+| 1    | 2    | Raise my flag                             |                                                    |
+| 2    | 2    | If your flag is raise, wait until my turn | Raise my flag                                      |
+| 3    | 2    | // Do Critical Section Stuff              | If your flag is raised, wait until my turn (TRUE!) |
+| 4    | 2    | // Do Critical Section Stuff              | Do Critical Section Stuff - OOPS                   |
 
 Working Solutions
 -----------------

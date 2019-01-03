@@ -820,9 +820,13 @@ This suggests we should raise the flag *before* checking the other thread’s fl
 
 Candidate \#2 satisfies mutual exclusion - it is impossible for two threads to be inside the critical section at the same time. However this code suffers from deadlock! Suppose two threads wish to enter the critical section at the same time:
 
-Time Thread 1 Thread 2 —–———-——— 1 raise flag 2 raise flag 3 wait … wait … Ooops both threads / processes are now waiting for the other one to lower their flags. Neither one will enter the critical section as both are now stuck forever!
+| Time |  Thread 1  |  Thread 2  |
+|:-----|:----------:|:----------:|
+| 1    | Raise Flag |            |
+| 2    |            | Raise Flag |
+| 3    |    Wait    |    Wait    |
 
-This suggests we should use a turn-based variable to try to resolve who should proceed.
+Ooops both threads / processes are now waiting for the other one to lower their flags. Neither one will enter the critical section as both are now stuck forever! This suggests we should use a turn-based variable to try to resolve who should proceed.
 
 ### Turn-based solutions
 

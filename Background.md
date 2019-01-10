@@ -147,7 +147,7 @@ This will create a local repsitory. The workflow is you make a change on your lo
     $ git commit -m "Committing my file"
     $ git push origin master
 
-Now to explain git well, you need to understand that git for our purposes will look like a linked list. You will always be at the head of master, and you will do the edit-add-commit-push loop. We have a separate branch on github that we push feedback to under `_feedback` which you can view on github website. The markdown file will have information on the test cases and results (like standard out).
+Now to explain git well, you need to understand that git for our purposes will look like a linked list. You will always be at the head of master, and you will do the edit-add-commit-push loop. We have a separate branch on github that we push feedback to under a specific branch which you can view on github website. The markdown file will have information on the test cases and results (like standard out).
 
 Every so often git can break. Here are a list of commands you probably won’t need to fix your repo
 

@@ -123,7 +123,7 @@ Process 5: Runtime 5000ms
 
 ### Shortest Job First (SJF)
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/scheduling/images/sjf.png" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/sjf.png" />
 
 -   P1 Arrival: 0ms
 
@@ -151,7 +151,7 @@ Technical Note: A realistic SJF implementation would not use the total execution
 
 Preemptive shortest job first is like shortest job first but if a new job comes in with a shorter runtime than the total runtime of the current job, it is run instead. (If it is equal like our example our algorithm can choose). The scheduler uses the *total* runtime of the process. If you want the shortest *remaining* time left, that is a variant of PSJF called Shortest Remaining Time First (SRTF).
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/scheduling/images/psjf.png" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/psjf.png" />
 
 -   P2 at 0ms
 
@@ -175,7 +175,7 @@ Here’s what our algorithm does. It runs P2 because it is the only thing to run
 
 ### First Come First Served (FCFS)
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/scheduling/images/fcfs.png" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/fcfs.png" />
 
 -   P2 at 0ms
 
@@ -207,7 +207,7 @@ Processes are scheduled in the order of arrival. One advantage of FCFS is that s
 
 Processes are scheduled in order of their arrival in the ready queue. However after a small time step a running process will be forcibly removed from the running state and placed back on the ready queue. This ensures that a long-running process can not starve all other processes from running. The maximum amount of time that a process can execute before being returned to the ready queue is called the time quanta. In the limit of large time quanta (where the time quanta is longer than the running time of all processes) round robin will be equivalent to FCFS.
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/scheduling/images/rr.png" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/rr.png" />
 
 -   P1 Arrival: 0ms
 

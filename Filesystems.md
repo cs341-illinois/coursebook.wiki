@@ -95,7 +95,7 @@ In order to understand how a filesystem interacts with data on disk, there are t
 
 These structures all are presented in the diagram below.
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/disk.gif" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/disk.gif" />
 
 It may seem overwhelming, but by the end of this chapter, we will be able to make sense of every part of the filesystem.
 
@@ -121,7 +121,7 @@ The inode is the most important structure for our filesystem as it represents a 
 
 ### File Contents
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/inode_with_signatures.jpg" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/inode_with_signatures.jpg" />
 
 From [Wikipedia](http://en.wikipedia.org/wiki/Inode):
 
@@ -744,7 +744,7 @@ It is also common to combine these systems. If you have a lot of hard disks, con
 
 RAID-3 uses parity codes instead of mirroring the data. For each N-bits written we will write one extra bit, the ‘Parity bit’ that ensures the total number of 1s written is even. The parity bit is written to an additional disk. If any one disk (including the parity disk) is lost, then its contents can still be computed using the contents of the other disks.
 
-![](https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/raid.gif)
+![](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/raid.gif)
 
 One disadvantage of RAID-3 is that whenever a disk block is written, the parity block will always be written too. This means that there is effectively a bottleneck in a separate disk. In practice, this is more likely to cause a failure because one disk is being used 100% of the time and once that disk fails then the other disks are more prone to failure.
 
@@ -762,7 +762,7 @@ There is a 1% chance that another drive will fail during the rebuild process (at
 
 RAID-5 is similar to RAID-3 except that the check block (parity information) is assigned to different disks for different blocks. The check-block is ‘rotated’ through the disk array. RAID-5 provides better read and write performance than RAID-3 because there is no longer the bottleneck of the single parity disk. The one drawback is that you need more disks to have this setup and there are more complicated algorithms need to be used
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/raid_5.png" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/raid_5.png" />
 
 Failure is the common case. Google reports 2-10% of disks fail per year Now multiply that by 60,000+ disks in a single warehouse… Must survive failure of not just a disk, but a rack of servers or a whole data center
 
@@ -775,7 +775,7 @@ Okay so software developers need to implement filesystems all the time. Don’t 
 
 So what does our hypothetical filesystem look like? We will base it off of the Minixfs, the first filesystem that Linux ran on. We’ll do this and try to make the filesystem as easy as possible. Laid out sequentually, we have our superblock. The superblock stores important metadata about the filesystem. After the superblock, we’ll keep a map of which inodes are being used. The n’th bit is set if the n’th inode – from the inode root – is set with the exact same convention for data blocks. Let’s consider a single file that spans all of its direct blocks and some indirect blocks with some omitted. In our pretend filesystem, for simplicity let’s assume that we are not going to delete any directory entries and every file is compact. This means that each file uses up any partial used data block before allocating a new data block. A sample image is below.
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/filesystems/images/sample_file.png" alt="image" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/sample_file.png" alt="image" />
 
 We will assume that a data block is 4 KB.
 

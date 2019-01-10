@@ -5,10 +5,8 @@
 Introduction
 ============
 
-Hey Everyone! Thanks for checking out the wikibook-project. This project is very much still in beta but has been released to everyone, so we can iterate on it this semester and fill in any gaps for the coming semesters. A few things to note
+Hey Everyone! Thanks for checking out the coursebook. This project is very much still in beta but has been released to everyone, so we can iterate on it this semester and fill in any gaps for the coming semesters. A few things to note
 
-1.  You’ll be responsible for learning everything in the original wikibook. This is meant as a supplement for that to understand concepts and read more as a book
+1.  This book strives for being more readable than compatible with the lectures, meaning that one lecture can go over many different sections of the book at various levels of resolution. The book is meant to be read through and make sense on a read through.
 
-2.  This book strives for being more readable than compatible with the lectures, meaning that one lecture can go over many different sections of the book at various levels of resolution. The book is meant to be read through and make sense on a read through.
-
-3.  This is still a wikibook, if you have thoughts, comments, suggestions, and fixes: please let us know!
+2.  This is still a collaborative effort, if you have thoughts, comments, suggestions, and fixes: please let us know!

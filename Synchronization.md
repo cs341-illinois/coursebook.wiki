@@ -1282,7 +1282,7 @@ Ring Buffer
 
 A ring buffer is a simple, usually fixed-sized, storage mechanism where contiguous memory is treated as if it is circular, and two index counters keep track of the current beginning and end of the queue. As array indexing is not circular, the index counters must wrap around to zero when moved past the end of the array. As data is added (enqueued) to the front of the queue or removed (dequeued) from tail of the queue, the current items in the buffer form a train that appears to circle the track
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/wikibook-project/master/synchronization/images/ring_buffer.png" alt="image" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/synchronization/images/ring_buffer.png" alt="image" />
 
 A simple (single-threaded) implementation is shown below. Note enqueue and dequeue do not guard against underflow or overflow - it’s possible to add an item when when the queue is full and possible to remove an item when the queue is empty. For example if we added 20 integers (1,2,3…) to the queue and did not dequeue any items then values <span>`17,18,19,20`</span> would overwrite the <span>`1,2,3,4`</span>. We won’t fix this problem right now, instead when we create the multi-threaded version we will ensure enqueue-ing and dequeue-ing threads are blocked while the ring buffer is full or empty respectively.
 

@@ -151,13 +151,19 @@ Now to explain git well, you need to understand that git for our purposes will l
 
 Every so often git can break. Here are a list of commands you probably won’t need to fix your repo
 
-    \item git-cherry-pick
-    \item git-pack
-    \item git-gc
-    \item git-clean
-    \item git-rebase
-    \item git-stash/git-apply/git-pop
-    \item git-branch
+1.  git-cherry-pick
+
+2.  git-pack
+
+3.  git-gc
+
+4.  git-clean
+
+5.  git-rebase
+
+6.  git-stash/git-apply/git-pop
+
+7.  git-branch
 
 In addition if you are currently on a branch, and you don’t see either
 

@@ -611,9 +611,17 @@ Sizing up C types and their limits, <span>`int`</span> and <span>`char`</span> a
     *ptr = 'J';
     ```
 
-7.  What does <span>`sizeof(Hello\0World)`</span> return?
+7.  What is the value of the variable <span>`str_size`</span>?
 
-8.  What does <span>`strlen(Hello\0World)`</span> return?
+    ``` c
+    ssize_t str_size = sizeof("Hello\0World")
+    ```
+
+8.  What is the value of the variable <span>`str_len`</span>
+
+    ``` c
+    ssize_t str_len = strlen("Hello\0World")
+    ```
 
 9.  Give an example of X such that <span>`sizeof(X)`</span> is 3.
 

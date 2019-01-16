@@ -584,11 +584,9 @@ In which our intrepid hero battles standard out, standard error, file descriptor
 
 3.  **Writing to files** Take your program from “Hello, World!” modify it write to a file called <span>`hello_world.txt`</span>. Make sure to to use correct flags and a correct mode for <span>`open()`</span> (<span>`man 2 open`</span> is your friend).
 
-4.  **Not everything is a system call**
+4.  **Not everything is a system call** Take your program from “Writing to files” and replace <span>`write()`</span> with <span>`printf()`</span>. *Make sure to print to the file instead of standard out!*
 
-5.  Take your program from “Writing to files” and replace <span>`write()`</span> with <span>`printf()`</span>. *Make sure to print to the file instead of standard out!*
-
-6.  What are some differences between <span>`write()`</span> and <span>`printf()`</span>?
+5.  What are some differences between <span>`write()`</span> and <span>`printf()`</span>?
 
 ### Chapter 2
 

@@ -1,18 +1,18 @@
 -   [Synchronization](#synchronization)
     -   [Mutex](#mutex)
-        -   [Lifetime](#lifetime)
+        -   [Mutex Lifetime](#mutex-lifetime)
         -   [Mutex Gotchas](#mutex-gotchas)
         -   [Simplest complete example](#simplest-complete-example)
         -   [Mutex Implementation](#mutex-implementation)
         -   [Extra: Implementing a Mutex with hardware](#extra-implementing-a-mutex-with-hardware)
         -   [Semaphore](#semaphore)
     -   [Condition Variables](#condition-variables)
-        -   [Example](#example)
+        -   [Cond Wait Example](#cond-wait-example)
     -   [Thread Safe Data Structures](#thread-safe-data-structures)
-        -   [Using semaphores](#stack-semaphores)
-    -   [Candidate Solutions](#candidate-solutions)
+        -   [Using semaphores](#using-semaphores)
+    -   [Candidate Solutions to the Critical Section](#candidate-solutions)
         -   [Turn-based solutions](#turn-based-solutions)
-        -   [Desired properties for solutions to the Critical Section Problem?](#desired-properties-for-solutions-to-the-critical-section-problem)
+        -   [Desired properties for solutions to the Critical Section Problem](#desired-properties-for-solutions-to-the-critical-section-problem)
         -   [Turn and Flag solutions](#turn-and-flag-solutions)
     -   [Working Solutions](#working-solutions)
         -   [What is Peterson’s solution?](#what-is-petersons-solution)
@@ -52,7 +52,7 @@ Synchronization
 
 Synchronization are a series of mechanisms to control what threads are allowed to perform what operation at a time. Most of the time, the threads can progress without having to communicate, but every so often two or more threads may want to access a critical section. A critical section is a section of code that can only be executed by one thread at a time, if the program is to function correctly. If two threads (or processes) were to execute code inside the critical section at the same time, it is possible that program may no longer have correct behavior.
 
-Something as simple as incrementing a variable could be a critical section. Incrementing a variable (<span>`i++`</span>) is performed in three individual steps: Copy the memory contents to the CPU register. Increment the value in the CPU. Store the new value in memory. If the memory location is only accessible by one thread (e.g. automatic variable <span>`i`</span> below) then there is no possibility of a race condition and no Critical Section associated with <span>`i`</span>. However the <span>`sum`</span> variable is a global variable and accessed by two threads. It is possible that two threads may attempt to increment the variable at the same time.
+As we said in the previous chapter, race conditions happen when an operation touches a piece of memory at the same time as another thread. If the memory location is only accessible by one thread (e.g. automatic variable <span>`i`</span> below) then there is no possibility of a race condition and no Critical Section associated with <span>`i`</span>. However the <span>`sum`</span> variable is a global variable and accessed by two threads. It is possible that two threads may attempt to increment the variable at the same time.
 
 ``` c
 #include <stdio.h>
@@ -123,7 +123,7 @@ pthread_mutex_lock(&m); // start of Critical Section
 pthread_mutex_unlock(&m); //end of Critical Section
 ```
 
-### Lifetime
+### Mutex Lifetime
 
 There are a few ways of initializing a mutex. You can use the macro <span>`PTHREAD_MUTEX_INITIALIZER`</span> only for global (‘static’) variables. <span>`m = PTHREAD_MUTEX_INITIALIZER`</span> is equivalent to the more general purpose <span>`pthread_mutex_init(&m,NULL)`</span>. The init version includes options to trade performance for additional error-checking and advanced sharing options. You can also call the init function inside of a program for a mutex located on the heap.
 
@@ -135,9 +135,7 @@ pthread_mutex_destroy(lock);
 free(lock);
 ```
 
-Once we are finished with the mutex we should also call <span>`pthread_mutex_destroy(&m)`</span> too. Note, you can only destroy an unlocked mutex. Calling destroy on a destroyed lock, initializing an initialized lock, locking an already locked lock, unlocking an unlocked lock etc are undefined behavior.
-
-Things to keep in mind about <span>`init`</span> and <span>`destroy`</span>
+Once we are finished with the mutex we should also call <span>`pthread_mutex_destroy(&m)`</span> too. Note, you can only destroy an unlocked mutex. Things to keep in mind about <span>`init`</span> and <span>`destroy`</span>
 
 1.  Multiple threads init/destroy has undefined behavior
 
@@ -169,7 +167,7 @@ pthread_mutex_unlock(&m2);
 
 You can create mutex before fork-ing - however the child and parent process will not share virtual memory and each one will have a mutex independent of the other. Advanced note: There are advanced options using shared memory that allow a child and parent to share a mutex if it’s created with the correct options and uses a shared memory segment. See [stackoverflow example](http://stackoverflow.com/questions/19172541/procs-fork-and-mutexes)
 
-As some other notes, the thread that locks a mutex is the only thread that can unlock it. Each program can have multiple mutex locks, usually one lock per data structure. If you only have one lock, then they may be significant contention for the lock between two threads that was unnecessary. For example if two threads were updating two different counters, it might not be necessary to use the same lock. However, simply creating many locks is insufficient: It’s important to be able to reason about critical sections e.g. it’s important that one thread can’t read two data structures while they are being updated and temporarily in an inconsistent state. There is a small amount of overhead of calling <span>`pthread_mutex_lock`</span> and <span>`pthread_mutex_unlock`</span>; however, this is the price you pay for correctly functioning programs!
+As some other notes, the thread that locks a mutex is the only thread that can unlock it. Each program can have multiple mutex locks, usually one lock per data structure. If you only have one lock, then they may be significant contention for the lock between two threads that was unnecessary. For example if two threads were updating two different counters, it might not be necessary to use the same lock. However, simply creating many locks is insufficient: It’s important to be able to reason about critical sections e.g. it’s important that one thread can’t read two data structures while they are being updated and temporarily in an inconsistent state. There is a small amount of overhead of calling <span>`pthread_mutex_lock`</span> and <span>`pthread_mutex_unlock`</span>. However, this is the price you pay for correctly functioning programs!
 
 ### Simplest complete example
 
@@ -229,7 +227,7 @@ In the code above, the thread gets the lock to the counting house before enterin
 }
 ```
 
-This process runs slower because we lock and unlock the mutex a million times, which is expensive - at least compared with incrementing a variable. In this simple example, we didn’t really need threads - we could have added up twice! A faster multi-thread example would be to add one million using an automatic(local) variable and only then adding it to a shared total after the calculation loop has finished:
+This process runs slower because we lock and unlock the mutex a million times, which is expensive - at least compared with incrementing a variable. In this simple example, we didn’t really need threads - we could have added up twice! A faster multi-thread example would be to add one million using an automatic (local) variable and only then adding it to a shared total after the calculation loop has finished:
 
 ``` c
     int local = 0;
@@ -285,6 +283,7 @@ void lock(mutex_t *m) {
 
   m->locked = 1;
 }
+
 void unlock(mutex_t *m) {
   m->locked = 0;
 }
@@ -338,7 +337,7 @@ int mutex_lock(mutex* mtx){
 }
 ```
 
-Yikes! What does this code do? Well to start it it initializes a variable that we will keep as the unlocked state. [Atomic Compare and Exchange](https://en.wikipedia.org/wiki/Compare-and-swap) is an instruction supported by most modern architectures (on x86 it’s <span>`lock cmpxchg`</span>). The pseudocode for this operation looks like this
+What does this code do? Well to start it it initializes a variable that we will keep as the unlocked state. [Atomic Compare and Exchange](https://en.wikipedia.org/wiki/Compare-and-swap) is an instruction supported by most modern architectures (on x86 it’s <span>`lock cmpxchg`</span>). The pseudocode for this operation looks like this
 
 ``` c
 int atomic_compare_exchange_pseudo(int* addr1, int* addr2, int val){
@@ -453,23 +452,23 @@ int main() {
 Condition Variables
 -------------------
 
-Condition variables allow a set of threads to sleep until woken up! You can wake up one thread or all threads that are sleeping. If you only wake one thread then the operating system will decide which thread to wake up. You don’t wake threads directly instead you ‘signal’ the condition variable, which then will wake up one (or all) threads that are sleeping inside the condition variable.
+Condition variables allow a set of threads to sleep until woken up. You can wake up one thread or all threads that are sleeping. If you only wake one thread then the operating system will decide which thread to wake up. You don’t wake threads directly instead you ‘signal’ the condition variable, which then will wake up one (or all) threads that are sleeping inside the condition variable.
 
 Condition variables are also generally used with a mutex and with a loop, so when woken up they have to check a condition in a critical section. If you just need to be woken up not in a critical section, there are other ways to do this in POSIX. Threads sleeping inside a condition variable are woken up by calling <span>`pthread_cond_broadcast`</span> (wake up all) or <span>`pthread_cond_signal`</span> (wake up one). Note despite the function name, this has nothing to do with POSIX <span>`signal`</span>s!
 
-Occasionally a waiting thread may appear to wake up for no reason (this is called a *spurious wake*)! This is not an issue because you always use <span>`wait`</span> inside a loop that tests a condition that must be true to continue.
+Occasionally a waiting thread may appear to wake up for no reason (this is called a *spurious wake*). This is not an issue because you always use <span>`wait`</span> inside a loop that tests a condition that must be true to continue.
 
 Why do spurious wakeups happen? For performance. On multi-CPU systems it is possible that a race-condition could cause a wake-up (signal) request to be unnoticed. The kernel may not detect this lost wake-up call but can detect when it might occur. To avoid the potential lost signal the thread is woken up so that the program code can test the condition again.
 
-### Example
+### Cond Wait Example
 
 The call <span>`pthread_cond_wait`</span> performs three actions:
 
-1.  Unlock the mutex
+1.  Unlock the mutex if given
 
 2.  Sleeps until <span>`pthread_cond_signal`</span> is called on the same condition variable)
 
-3.  Before returning, locks the mutex
+3.  Before returning, locks the mutex if given
 
 Condition variables are *always* used with a mutex lock. Before calling *wait*, the mutex lock must be locked and *wait* must be wrapped with a loop.
 
@@ -486,10 +485,10 @@ count = 0;
 pthread_mutex_lock(&m);
 while (count < 10) {
    pthread_cond_wait(&cv, &m); 
-/* Remember that cond_wait unlocks the mutex before blocking (waiting)! */
-/* After unlocking, other threads can claim the mutex. */
-/* When this thread is later woken it will */
-/* re-lock the mutex before returning */
+  /* Remember that cond_wait unlocks the mutex before blocking (waiting)! */
+  /* After unlocking, other threads can claim the mutex. */
+  /* When this thread is later woken it will */
+  /* re-lock the mutex before returning */
 }
 pthread_mutex_unlock(&m);
 
@@ -512,13 +511,13 @@ while (1) {
 Thread Safe Data Structures
 ---------------------------
 
-To paraphrase Wikipedia,
+Atomicity is when an operation is thread safe. We have atomic instructions in hardware by providing the lock prefix
 
-An operation (or set of operations) is atomic or uninterruptible if it appears to the rest of the system to occur instantaneously. Without locks, only simple CPU instructions (“read this byte from memory”) are atomic (indivisible). On a single CPU system or inside kernels, one could temporarily disable interrupts (so a sequence of operations cannot be interrupted) but in practice atomicity is achieved by using synchronization primitives, typically a mutex lock.
+    lock ...
 
-Incrementing a variable (<span>`i++`</span>) is *not* atomic because it requires three distinct steps: Copying the bit pattern from memory into the CPU; performing a calculation using the CPU’s registers; copying the bit pattern back to memory. During this increment sequence, another thread or process can still read the old value and other writes to the same memory would also be over-written when the increment sequence completes.
+But atomicity also applies to higher orders of operations We say a data structure operation if it happens all at once and successfully or not at all.
 
-As such, we can use the tools in the previous section in order to make our data structures thread safe. For the most part, we will be using mutexes because they carry more semantic meaning than a binary semaphore. Note, this is just an introduction - writing high-performance thread-safe data structures requires its own book!
+As such, we can use the tools in the previous section in order to make our data structures thread safe. For the most part, we will be using mutexes because they carry more semantic meaning than a binary semaphore. Note, this is just an introduction - writing high-performance thread-safe data structures requires its own book! Take for example the following non thread-safe stack.
 
 ``` c
 // A simple fixed-sized stack (version 1)
@@ -575,11 +574,9 @@ int is_empty() {
 
 Version 2 contains at least one error. Take a moment to see if you can the error(s) and work out the consequence(s).
 
-If three threads called <span>`push()`</span> at the same time the lock <span>`m1`</span> ensures that only one thread at time manipulates the stack (two threads will need to wait until the first thread completes (calls unlock), then a second thread will be allowed to continue into the critical section and finally the third thread will be allowed to continue once the second thread has finished).
+If three threads called <span>`push()`</span> at the same time the lock <span>`m1`</span> ensures that only one thread at time manipulates the stack (two threads will need to wait until the first thread completes (calls unlock), then a second thread will be allowed to continue into the critical section and finally the third thread will be allowed to continue once the second thread has finished). A similar argument applies to concurrent calls (calls at the same time) to <span>`pop`</span>. However version 2 does not prevent push and pop from running at the same time because <span>`push`</span> and <span>`pop`</span> use two different mutex locks. The fix is simple in this case - use the same mutex lock for both the push and pop functions.
 
-A similar argument applies to concurrent calls (calls at the same time) to <span>`pop`</span>. However version 2 does not prevent push and pop from running at the same time because <span>`push`</span> and <span>`pop`</span> use two different mutex locks. The fix is simple in this case - use the same mutex lock for both the push and pop functions.
-
-The code has a second error; <span>`is_empty`</span> returns after the comparison and will not unlock the mutex. However the error would not be spotted immediately. For example, suppose one thread calls <span>`is_empty`</span> and a second thread later calls <span>`push`</span>. This thread would mysteriously stop. Using debugger you can discover that the thread is stuck at the lock() method inside the <span>`push`</span> method because the lock was never unlocked by the earlier <span>`is_empty`</span> call. Thus an oversight in one thread led to problems much later in time in an arbitrary other thread.
+The code has a second error; <span>`is_empty`</span> returns after the comparison and will not unlock the mutex. However, the error would not be spotted immediately. For example, suppose one thread calls <span>`is_empty`</span> and a second thread later calls <span>`push`</span>. This thread would mysteriously stop. Using debugger you can discover that the thread is stuck at the lock() method inside the <span>`push`</span> method because the lock was never unlocked by the earlier <span>`is_empty`</span> call. Thus an oversight in one thread led to problems much later in time in an arbitrary other thread.
 
 ``` c
 // An attempt at a thread-safe stack (version 3)
@@ -600,19 +597,19 @@ double pop() {
 }
 int is_empty() {
   pthread_mutex_lock(&m);
-  int result= count == 0;
+  int result = count == 0;
   pthread_mutex_unlock(&m);
   return result;
 }
 ```
 
-Version 3 is thread-safe. We have ensured mutual exclusion for all of the critical sections.
+Version 3 is thread-safe. We have ensured mutual exclusion for all of the critical sections. There are a few things to note.
 
--   <span>`is_empty`</span> is thread-safe but its result may already be out-of date i.e. the stack may no longer be empty by the time the thread gets the result!
+-   <span>`is_empty`</span> is thread-safe but its result may already be out-of date i.e. the stack may no longer be empty by the time the thread gets the result! This is usually why in thread safe data structures, functions that return sizes are removed or depricated.
 
 -   There is no protection against underflow (popping on an empty stack) or overflow (pushing onto an already-full stack)
 
-The latter point can be fixed using counting semaphores. The implementation assumes a single stack. A more general purpose version might include the mutex as part of the memory struct and use pthread\_mutex\_init to initialize the mutex. For example,
+The last point can be fixed using counting semaphores. The implementation assumes a single stack. A more general purpose version might include the mutex as part of the memory struct and use <span>`pthread_mutex_init`</span> to initialize the mutex. For example,
 
 ``` c
 // Support for multiple stacks (each one has a mutex)
@@ -691,6 +688,7 @@ void push(double v) {
   // Wait until there's at least one space
   sem_wait(&sremain);
   ...
+}
 ```
 
 Sketch \#2 has implemented the <span>`post`</span> too early. Another thread waiting in push can erroneously attempt to write into a full stack (and similarly a thread waiting in the pop() is allowed to continue too early).
@@ -774,8 +772,8 @@ void push(double v) {
 // Note a robust solution will need to check sem_wait's result for EINTR (more about this later)
 ```
 
-Candidate Solutions
--------------------
+Candidate Solutions to the Critical Section
+-------------------------------------------
 
 As already discussed, there are critical parts of our code that can only be executed by one thread at a time. We describe this requirement as ‘mutual exclusion’; only one thread (or process) may have access to the shared resource. In multi-threaded programs, we can wrap a critical section with mutex lock and unlock calls:
 
@@ -839,9 +837,15 @@ The following candidate solution \#3 uses a turn-based variable to politely allo
 
 Candidate \#3 satisfies mutual exclusion (each thread or process gets exclusive access to the Critical Section), however both threads/processes must take a strict turn-based approach to using the critical section; i.e. they are forced into an alternating critical section access pattern. For example, if thread 1 wishes to read a hashtable every millisecond but another thread writes to a hashtable every second, then the reading thread would have to wait another 999ms before being able to read from the hashtable again. This ‘solution’ is not effective, because our threads should be able to make progress and enter the critical section if no other thread is currently in the critical section.
 
-### Desired properties for solutions to the Critical Section Problem?
+### Desired properties for solutions to the Critical Section Problem
 
-There are three main desirable properties that we desire in a solution the critical section problem \* Mutual Exclusion - the thread/process gets exclusive access; others must wait until it exits the critical section. \* Bounded Wait - if the thread/process has to wait, then it should only have to wait for a finite, amount of time (infinite waiting times are not allowed!). The exact definition of bounded wait is that there is an upper (non-infinite) bound on the number of times any other process can enter its critical section before the given process enters. \* Progress - if no thread/process is inside the critical section, then the thread/process should be able to proceed (make progress) without having to wait.
+There are three main desirable properties that we desire in a solution the critical section problem
+
+1.  Mutual Exclusion - the thread/process gets exclusive access; others must wait until it exits the critical section.
+
+2.  Bounded Wait - if the thread/process has to wait, then it should only have to wait for a finite, amount of time (infinite waiting times are not allowed!). The exact definition of bounded wait is that there is an upper (non-infinite) bound on the number of times any other process can enter its critical section before the given process enters.
+
+3.  Progress - if no thread/process is inside the critical section, then the thread/process should be able to proceed (make progress) without having to wait.
 
 With these ideas in mind let’s examine another candidate solution that uses a turn-based flag only if two threads both required access at the same time.
 
@@ -856,7 +860,7 @@ Is the following a correct solution to CSP?
     turn = yourid
     lower my flag
 
-One instructor and another CS faculty member initially thought so! However, analyzing these solutions is tricky. Even peer-reviewed papers on this specific subject contain incorrect solutions! At first glance it appears to satisfy Mutual Exclusion, Bounded Wait and Progress: The turn-based flag is only used in the event of a tie (so Progress and Bounded Wait is allowed) and mutual exclusion appears to be satisfied. However…. Perhaps you can find a counter-example?
+One instructor and another CS faculty member initially thought so! However, analyzing these solutions is tricky. Even peer-reviewed papers on this specific subject contain incorrect solutions! At first glance it appears to satisfy Mutual Exclusion, Bounded Wait and Progress: The turn-based flag is only used in the event of a tie (so Progress and Bounded Wait is allowed) and mutual exclusion appears to be satisfied. Perhaps you can find a counter-example?
 
 Candidate \#4 fails because a thread does not wait until the other thread lowers their flag. After some thought (or inspiration) the following scenario can be created to demonstrate how Mutual Exclusion is not satisfied.
 

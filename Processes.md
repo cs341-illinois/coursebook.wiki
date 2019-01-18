@@ -13,6 +13,7 @@
         -   [Zombies and Orphans](#zombies-and-orphans)
         -   [Extra: How can I asynchronously wait for my child using SIGCHLD?](#extra-how-can-i-asynchronously-wait-for-my-child-using-sigchld)
     -   [exec](#exec)
+        -   [Deeper Semantics](#deeper-semantics)
         -   [Shortcuts](#shortcuts)
     -   [The fork-exec-wait Pattern](#the-fork-exec-wait-pattern)
         -   [Environment Variables](#environment-variables)
@@ -389,40 +390,43 @@ exec
 
 To make the child process execute another program, use one of the [<span>`exec`</span>](http://man7.org/linux/man-pages/man3/exec.3.html) functions after forking. The <span>`exec`</span> set of functions replaces the process image with the the process image of what is being called. This means that any lines of code after the <span>`exec`</span> call are replaced. Any other work you want the child process to do should be done before the <span>`exec`</span> call. The [Wikipedia article](https://en.wikipedia.org/wiki/Exec_(system_call)#C_language_prototypes) does a great job helping you make sense of the names of the exec family. The naming schemes can be shortened mnemonically.
 
-    \item e -- An array of pointers to environment variables is explicitly passed to the new process image.
-    \item l -- Command-line arguments are passed individually (a list) to the function.
-    \item p -- Uses the PATH environment variable to find the file named in the file argument to be executed.
-    \item v -- Command-line arguments are passed to the function as an array (vector) of pointers.
-    \end{quote}
+1.  e – An array of pointers to environment variables is explicitly passed to the new process image.
 
-    An example of this code is below. This code executes \keyword{ls}
+2.  l – Command-line arguments are passed individually (a list) to the function.
 
-    \begin{lstlisting}[language=C]
-      #include <unistd.h>
-      #include <sys/types.h> 
-      #include <sys/wait.h>
-      #include <stdlib.h>
-      #include <stdio.h>
+3.  p – Uses the PATH environment variable to find the file named in the file argument to be executed.
 
-      int main(int argc, char**argv) {
-        pid_t child = fork();
-        if (child == -1) return EXIT_FAILURE;
-        if (child) { /* I have a child! */
-          int status;
-          waitpid(child , &status ,0);
-          return EXIT_SUCCESS;
+4.  v – Command-line arguments are passed to the function as an array (vector) of pointers.
 
-        } else { /* I am the child */
-          // Other versions of exec pass in arguments as arrays
-          // Remember first arg is the program name
-          // Last arg must be a char pointer to NULL
+An example of this code is below. This code executes <span>`ls`</span>
 
-          execl("/bin/ls", "/bin/ls","-alh", (char *) NULL);
+``` c
+  #include <unistd.h>
+  #include <sys/types.h> 
+  #include <sys/wait.h>
+  #include <stdlib.h>
+  #include <stdio.h>
 
-          // If we get to this line, something went wrong!
-          perror("exec failed!");
-        }
-      }
+  int main(int argc, char**argv) {
+    pid_t child = fork();
+    if (child == -1) return EXIT_FAILURE;
+    if (child) { /* I have a child! */
+      int status;
+      waitpid(child , &status ,0);
+      return EXIT_SUCCESS;
+
+    } else { /* I am the child */
+      // Other versions of exec pass in arguments as arrays
+      // Remember first arg is the program name
+      // Last arg must be a char pointer to NULL
+
+      execl("/bin/ls", "/bin/ls","-alh", (char *) NULL);
+
+      // If we get to this line, something went wrong!
+      perror("exec failed!");
+    }
+  }
+```
 
 Try to decode the following example
 
@@ -445,18 +449,18 @@ Try to decode the following example
 
 There’s no error checking in the above code (we assume close,open,chdir etc works as expected).
 
-    \item \keyword{open} -- will use the lowest available file descriptor (i.e.~1) ; so standard out now goes to the log file. 
-    \item \keyword{chdir} -- Change the current directory to /usr/include 
-    \item \keyword{execl} -- Replace the program image with /bin/ls and call its main() method 
-    \item \keyword{perror} -- We don't expect to get here - if we did then exec failed.
-    \end{lstlsting}
+1.  <span>`open`</span> – will use the lowest available file descriptor (i.e. 1) ; so standard out now goes to the log file.
 
-    \subsection{Deeper Semantics}
+2.  <span>`chdir`</span> – Change the current directory to /usr/include
 
-    \href{https://pubs.opengroup.org/onlinepubs/009695399/functions/exec.html}{Here is the full POSIX standard for Exec}
-    What you need to know is the following bullet points (in addition to above).
+3.  <span>`execl`</span> – Replace the program image with /bin/ls and call its main() method
 
-    \begin{lstlisting}
+4.  <span>`perror`</span> – We don’t expect to get here - if we did then exec failed.
+
+### Deeper Semantics
+
+[Here is the full POSIX standard for Exec](https://pubs.opengroup.org/onlinepubs/009695399/functions/exec.html) What you need to know is the following bullet points (in addition to above).
+
     \item File descriptors are preserved after an exec. That means if you open a file, and you forget to close it, it remains open in the child.
     This is a problem because usually the child doesn't know about those file descriptors and they take up a slot in the file descriptor table and could possible prevent other processes from accessing the file. The one exception to this is if the file descriptor has the Close Exec flag set (more on how to set that later).
     \item Various Signal semantics (don't need to worry about this yet). If you are coming back to do a re-read, exec'ed processes preserve the signal mask and the pending signal set.

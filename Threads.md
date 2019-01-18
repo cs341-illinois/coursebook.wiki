@@ -1,15 +1,13 @@
 -   [Threads](#threads)
     -   [Processes vs threads](#processes-vs-threads)
     -   [Thread Internals](#thread-internals)
-        -   [How many threads can my process have?](#how-many-threads-can-my-process-have)
     -   [Simple Usage](#simple-usage)
     -   [Pthread Functions](#more-pthread-functions)
     -   [Race Conditions](#race-conditions)
-        -   [How can I find out more?](#how-can-i-find-out-more)
         -   [Embarrassingly Parallel Problems](#embarrassingly-parallel-problems)
-        -   [Another problem, Parallel Map](#another-problem-parallel-map)
-        -   [Scheduling](#scheduling)
+        -   [Extra: Scheduling](#scheduling)
         -   [Other Problems](#other-problems)
+        -   [Further Reading](#further-reading)
     -   [Topics](#topics)
     -   [Questions](#questions)
 
@@ -52,13 +50,11 @@ On the other hand, creating threads is more useful when
 Thread Internals
 ----------------
 
-Your main function (and other functions you might call) has automatic variables. We will store them in memory using a stack and keep track of how large the stack is by using a simple pointer (the “stack pointer”). If the thread calls another function, we move our stack pointer down, so that we have more space for parameters and automatic variables. Once it returns from a function, we can move the stack pointer back up to its previous value. We keep a copy of the old stack pointer value - on the stack! This is why returning from a function is very quick - it’s easy to ‘free’ the memory used by automatic variables - we just need to change the stack pointer.
+Your main function and other functions you might call has automatic variables. We will store them in memory using a stack and keep track of how large the stack is by using a simple pointer (the “stack pointer”). If the thread calls another function, we move our stack pointer down, so that we have more space for parameters and automatic variables. Once it returns from a function, we can move the stack pointer back up to its previous value. We keep a copy of the old stack pointer value - on the stack! This is why returning from a function is very quick - it’s easy to ‘free’ the memory used by automatic variables - we just need to change the stack pointer.
 
 In a multi threaded program, there are multiple stack but only one address space. The pthread library allocates some stack space (either in the heap or using a part of the main program’s stack) and uses the <span>`clone`</span> function call to start the thread at that stack address.
 
 ![Thread address space](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/threads/images/thread_stack.png)
-
-### How many threads can my process have?
 
 You can have more than one thread running inside a process. You get the first thread for free! It runs the code you write inside ‘main’. If you need more threads you can call <span>`pthread_create`</span> to create a new thread using the pthread library. You’ll need to pass a pointer to a function so that the thread knows where to start.
 
@@ -97,12 +93,8 @@ void *busy(void *ptr) {
 int main() {
     pthread_t id;
     pthread_create(&id, NULL, busy, "Hi");
-#if loop_forever // Loop forever
-    while (1) {}
-#else // Join Threads
     void *result;
     pthread_join(id, &result);
-#endif
 }
 ```
 
@@ -115,7 +107,7 @@ Pthread Functions
 
 -   <span>`pthread_cancel`</span> stops a thread. Note the thread may not actually be stopped immediately. For example it can be terminated when the thread makes an operating system call (e.g. <span>`write`</span>). In practice, <span>`pthread_cancel`</span> is rarely used because it does not give a thread an opportunity to clean up after itself (for example, it may have opened some files). An alternative implementation is to use a boolean (int) variable whose value is used to inform other threads that they should finish and clean up.
 
--   <span>`pthread_exit(void *)`</span> stops the calling thread i.e. the thread never returns after calling <span>`pthread_exit`</span>. The pthread library will automatically finish the process if there are no other threads running. <span>`pthread_exit(...)`</span> is equivalent to returning from the thread’s function; both finish the thread and also set the return value (void \*pointer) for the thread. Calling <span>`pthread_exit`</span> in the the <span>`main`</span> thread is a common way for simple programs to ensure that all threads finish. For example, in the following program, the <span>`myfunc`</span> threads will probably not have time to get started. On the other hand <span>`exit()`</span> exits the entire process and sets the processes exit value. This is equivalent to <span>`return ();`</span> in the main method. All threads inside the process are stopped. Note the <span>`pthread_exit`</span> version creates thread zombies, however this is not a long-running processes, so we don’t care.
+-   <span>`pthread_exit(void *)`</span> stops the calling thread meaning the thread never returns after calling <span>`pthread_exit`</span>. The pthread library will automatically finish the process if there are no other threads running. <span>`pthread_exit(...)`</span> is equivalent to returning from the thread’s function; both finish the thread and also set the return value (void \*pointer) for the thread. Calling <span>`pthread_exit`</span> in the the <span>`main`</span> thread is a common way for simple programs to ensure that all threads finish. For example, in the following program, the <span>`myfunc`</span> threads will probably not have time to get started. On the other hand <span>`exit()`</span> exits the entire process and sets the processes exit value. This is equivalent to <span>`return ();`</span> in the main method. All threads inside the process are stopped. Note the <span>`pthread_exit`</span> version creates thread zombies, however this is not a long-running processes, so we don’t care.
 
     ``` c
     int main() {
@@ -153,27 +145,58 @@ Pthread Functions
 
     -   Terminating the process (e.g. SIGTERM); exit(); returning from <span>`main`</span>
 
+    -   Unplugging your computer
+
 Race Conditions
 ---------------
 
-Race conditions are whenever the outcome of a program is determined by its sequence of events. Meaning that the same program can run multiple times and depending on how the kernel schedules the threads could produce inaccurate results. Take for example this race condition with one thread. We create a stack variable and pass it to our pthread function.
+Race conditions are whenever the outcome of a program is determined by its sequence of events determined by the processor. This means that the execution of the code is non-deterministic. Meaning that the same program can run multiple times and depending on how the kernel schedules the threads could produce inaccurate results. The following is the cannonical race condition.
 
-    pthread_t start_threads() {
-      int start = 42;
-      pthread_t tid;
-      pthread_create(&tid, 0, myfunc, &start); // ERROR!
-      return tid;
-    }
+``` c
+  void *thread_main(void *data) {
+    int *int_ptr = data;
+    *int_ptr += *int_ptr;
+    return NULL;
+  }
 
-The above code is invalid because the function <span>`start_threads`</span> will likely return before <span>`myfunc`</span> even starts. The function passes the address-of <span>`start`</span>, however by the time <span>`myfunc`</span> is executes, <span>`start`</span> is no longer in scope and its address will re-used for another variable. This ia race condition because there is a situation where the thread that called pthread\_create could be suspended indefinitely, and the code actually works. One way we can fix this is keep the function from returning before the thread finishes.
+  int main() {
+    int data = 1;
+    pthread_t one, two;
+    pthread_create(&one, NULL, thread_main, &data);
+    pthread_create(&two, NULL, thread_main, &data);
+    pthread_join(one, NULL);
+    pthread_join(two, NULL);
+    printf("%d\n", data);
+    return 0;
+  }
+```
 
-    void start_threads() {
-      int start = 42;
-      void *result;
-      pthread_t tid;
-      pthread_create(&tid, 0, myfunc, &start); // OK - start will be valid!
-      pthread_join(tid, &result);
-    }
+Breaking down the assembly there are many different accesses of the code. We will assume that data is stored in the <span>`eax`</span> register. The code to increment is the following with no optimization (assume int\_ptr contains eax).
+
+    mov     eax, DWORD PTR [rbp-4]
+    add     eax, eax
+    mov     DWORD PTR [rbp-4], eax
+
+This is a fine access pattern
+
+|           Thread 1           |           Thread 2           |
+|:----------------------------:|:----------------------------:|
+| mov eax, DWORD PTR \[rbp-4\] |                              |
+|         add eax, eax         |                              |
+| mov DWORD PTR \[rbp-4\], eax |                              |
+|                              | mov eax, DWORD PTR \[rbp-4\] |
+|                              |         add eax, eax         |
+|                              | mov DWORD PTR \[rbp-4\], eax |
+
+This access pattern will cause the variable <span>`data`</span> to be 4. The problem is when the instructions are executed in parallel.
+
+|           Thread 1           |           Thread 2           |
+|:----------------------------:|:----------------------------:|
+| mov eax, DWORD PTR \[rbp-4\] | mov eax, DWORD PTR \[rbp-4\] |
+|         add eax, eax         |         add eax, eax         |
+| mov DWORD PTR \[rbp-4\], eax | mov DWORD PTR \[rbp-4\], eax |
+
+This access pattern will cause the variable <span>`data`</span> to be 2. This is undefined behavior and a race condition. What we want is one thread to access the part of the code at a time.
 
 Here is another small race condition. The following code is supposed to start ten threads with values 0,1,2,3,…9 However, when run prints out <span>`1 7 8 8 8 8 8 8 8 10`</span>! Can you see why?
 
@@ -196,7 +219,7 @@ int main() {
 }
 ```
 
-The above code suffers from a <span>`race condition`</span> - the value of i is changing. The new threads start later (in the example output the last thread starts after the loop has finished). To overcome this race-condition, we will give each thread a pointer to it’s own data area. For example, for each thread we may want to store the id, a starting value and an output value. We will instead treat i as a pointer and cast it by value.
+The above code suffers from a <span>`race condition`</span> - the value of i is changing. A race condition simply put is a sequence of instructions that shouldn’t be executed by two threads at once. The new threads start later (in the example output the last thread starts after the loop has finished). To overcome this race-condition, we will give each thread a pointer to it’s own data area. For example, for each thread we may want to store the id, a starting value and an output value. We will instead treat i as a pointer and cast it by value.
 
 ``` c
 void* myfunc(void* ptr) {
@@ -216,7 +239,7 @@ int main() {
 }
 ```
 
-Some functions e.g. asctime, getenv, strtok, strerror not thread-safe. Let’s look at a simple function that is also not ‘thread-safe’ The result buffer could be stored in global memory. This is good - we wouldn’t want to return a pointer to an invalid address on the stack, but there’s only one result buffer in the entire memory. If two threads were to use it at the same time then one would corrupt the other:
+Race conditions aren’t just in our code; they can be in provided code Some functions like <span>`asctime`</span>, <span>`getenv`</span>, <span>`strtok`</span>, <span>`strerror`</span> not thread-safe. Let’s look at a simple function that is also not ‘thread-safe’ The result buffer could be stored in global memory. This is good - we wouldn’t want to return a pointer to an invalid address on the stack, but there’s only one result buffer in the entire memory. If two threads were to use it at the same time then one would corrupt the other:
 
 ``` c
 char *to_message(int num) {
@@ -227,7 +250,7 @@ char *to_message(int num) {
 }
 ```
 
-There are ways around this like using synchronization locks. These are synchronization locks that are used to prevent race conditions and ensure proper synchronization between threads running in the same program. In addition, these locks are conceptually identical to the primitives used inside the kernel.
+There are ways around this like using synchronization locks, to be explained later. These are used to prevent race conditions and ensure proper synchronization between threads running in the same program. In addition, these locks are conceptually identical to the primitives used inside the kernel.
 
 In case you were wondering, you can fork inside a process with multiple threads! However, the child process only has a single thread, which is a clone of the thread that called <span>`fork`</span>. We can see this as a simple example, where the background threads never print out a second message in the child process.
 
@@ -272,15 +295,7 @@ int main() {
     8970:Main thread finished
     8973:Main thread finished
 
-In practice, creating threads before forking can lead to unexpected errors because (as demonstrated above) the other threads are immediately terminated when forking. Another thread might have just lock a mutex (e.g. by calling malloc) and never unlock it again. Advanced users may find <span>`pthread_atfork`</span> useful however we suggest you usually try to avoid creating threads before forking unless you fully understand the limitations and difficulties of this approach.
-
-### How can I find out more?
-
--   [man page](http://man7.org/linux/man-pages/man3/pthread_create.3.html)
-
--   [pthread reference guide](http://man7.org/linux/man-pages/man7/pthreads.7.html)
-
--   [Concise third party sample code explaining create, join and exit](http://www.thegeekstuff.com/2012/04/terminate-c-thread/)
+In practice, creating threads before forking can lead to unexpected errors because (as demonstrated above) the other threads are immediately terminated when forking. Another thread might have just lock a mutex like by calling malloc and never unlock it again. Advanced users may find <span>`pthread_atfork`</span> useful however we suggest you usually try to avoid creating threads before forking unless you fully understand the limitations and difficulties of this approach.
 
 ### Embarrassingly Parallel Problems
 
@@ -295,27 +310,25 @@ void merge_sort(int *arr, size_t len){
    }
 ```
 
-With your new understanding of threads, all you need to do is create a thread for the left half, and one for the right half. Given that your CPU has multiple real cores, you will see a speedup in accordance with [Amdahl’s Law](https://en.wikipedia.org/wiki/Amdahl's_law). The time complexity analysis gets interesting here as well. The parallel algorithm runs in \(O(\log^3(n))\) running time (because we fancy analysis assuming that we have a lot of cores.
+With your new understanding of threads, all you need to do is create a thread for the left half, and one for the right half. Given that your CPU has multiple real cores, you will see a speedup in accordance with [Amdahl’s Law](https://en.wikipedia.org/wiki/Amdahl's_law). The time complexity analysis gets interesting here as well. The parallel algorithm runs in \(O(\log^3(n))\) running time because we the analysis assumes that we have a lot of cores.
 
 In practice though, we typically do two changes. One, once the array gets small enough, we ditch the parallel mergesort algorithm and do a quicksort or other algorithm that works fast on small arrays (something something cache coherency). The other thing that we know is that CPUs don’t have infinite cores. To get around that, we typically keep a worker pool. You won’t see the speedup right away because of things like cache coherency and scheduling extra threads.
 
-### Another problem, Parallel Map
-
-Say we want to apply a function to an entire array, one element at a time.
+Another embarrisingly parallel problem is parallel map. Say we want to apply a function to an entire array, one element at a time.
 
 ``` c
-
 int *map(int (*func)(int), int *arr, size_t len){
   int *ret = malloc(len*sizeof(*arr));
-  for(size_t i = 0; i < len; ++i) 
-      ret[i] = func(arr[i]);
+  for(size_t i = 0; i < len; ++i) {
+    ret[i] = func(arr[i]);
+  }
   return ret;
 }
 ```
 
 Since none of the elements depend on any other element, how would you go about parallelizing this? What do you think would be the best way to split up the work between threads.
 
-### Scheduling
+### Extra: Scheduling
 
 There are a few ways to split up the work.
 
@@ -328,6 +341,20 @@ There are a few ways to split up the work.
 -   <span>`runtime scheduling`</span> You have absolutely no idea how long the problems are going to take. Instead of deciding it yourself, let the program decide what to do!
 
 [source](https://software.intel.com/en-us/articles/openmp-loop-scheduling), but no need to memorize.
+
+The above link references openmp. Openmp is a standard that is an alternative to pthreads. For example here is how to parallelize a for loop
+
+``` c
+#pragma omp parallel for 
+  for (int i = 0; i < n; i++) {
+     // Do stuff
+  }
+
+// Specify the scheduling as follows
+// #pragma omp parallel for scheduling(static)
+```
+
+Static scheduling will divide the problem into fixed size chunks Dynamic scheduling will give a job once the loop is over Guided scheduling is Dynamic with chunks Runtime is a whole bag of worms.
 
 ### Other Problems
 
@@ -362,6 +389,14 @@ From [Wikipedia](https://en.wikipedia.org/wiki/Embarrassingly_parallel)
 -   Tree growth step of the random forest machine learning technique.
 
 -   Discrete Fourier Transform where each harmonic is independently calculated.
+
+### Further Reading
+
+-   [man page](http://man7.org/linux/man-pages/man3/pthread_create.3.html)
+
+-   [pthread reference guide](http://man7.org/linux/man-pages/man7/pthreads.7.html)
+
+-   [Concise third party sample code explaining create, join and exit](http://www.thegeekstuff.com/2012/04/terminate-c-thread/)
 
 Topics
 ------

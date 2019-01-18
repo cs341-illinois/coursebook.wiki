@@ -208,7 +208,7 @@ C has an assortment of keywords. Here are some constructs that you should know b
       thursday, friday, saturday, sunday};
 
     void process_day(enum day foo) {
-      switch(day) {
+      switch(foo) {
         case monday:
           printf("Go home!\n"); break;
         // ...

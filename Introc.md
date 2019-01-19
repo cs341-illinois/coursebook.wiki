@@ -780,19 +780,19 @@ scanf("%9s", buffer); // reads up to 9 charactes from input (leave room for the 
 
 [More information about all of these functions](https://linux.die.net/man/3/string). Any behavior not in the docs like passing <span>`strlen(NULL)`</span> is considered undefined behavior.
 
--   <span>`int strlen(const char s)`</span> returns the length of the string not including the null byte
+-   <span>`int strlen(const char *s)`</span> returns the length of the string not including the null byte
 
--   <span>`int strcmp(const char s1, const char s2)`</span> returns an integer determining the lexicographic order of the strings. If s1 where to come before s2 in a dictionary, then a -1 is returned. If the two strings are equal, then 0. Else, 1.
+-   <span>`int strcmp(const char *s1, const char *s2)`</span> returns an integer determining the lexicographic order of the strings. If s1 where to come before s2 in a dictionary, then a -1 is returned. If the two strings are equal, then 0. Else, 1.
 
--   <span>`char strcpy(char dest, const char src)`</span> Copies the string at <span>`src`</span> to <span>`dest`</span>. **assumes dest has enough space for src**
+-   <span>`char *strcpy(char *dest, const char *src)`</span> Copies the string at <span>`src`</span> to <span>`dest`</span>. **assumes dest has enough space for src**
 
--   <span>`char strcat(char dest, const char src)`</span> Concatenates the string at <span>`src`</span> to the end of destination. **This function assumes that there is enough space for <span>`src`</span> at the end of destination including the NULL byte**
+-   <span>`char *strcat(char *dest, const char *src)`</span> Concatenates the string at <span>`src`</span> to the end of destination. **This function assumes that there is enough space for <span>`src`</span> at the end of destination including the NULL byte**
 
--   <span>`char strdup(const char dest)`</span> Returns a <span>`malloc`</span>’ed copy of the string.
+-   <span>`char *strdup(const char *dest)`</span> Returns a <span>`malloc`</span>’ed copy of the string.
 
--   <span>`char strchr(const char haystack, int needle)`</span> Returns a pointer to the first occurrence of <span>`needle`</span> in the <span>`haystack`</span>. If none found, <span>`NULL`</span> is returned.
+-   <span>`char *strchr(const char *haystack, int needle)`</span> Returns a pointer to the first occurrence of <span>`needle`</span> in the <span>`haystack`</span>. If none found, <span>`NULL`</span> is returned.
 
--   <span>`char strstr(const char haystack, const char needle)`</span> Same as above but this time a string!
+-   <span>`char *strstr(const char *haystack, const char *needle)`</span> Same as above but this time a string!
 
 -   <span>`char *strtock(const char *str, const char *delims)`</span>
 
@@ -827,7 +827,7 @@ scanf("%9s", buffer); // reads up to 9 charactes from input (leave room for the 
     char* upped = strdup("strtok,is,tricky,,,!!");
     ```
 
--   For integer parsing use <span>`long int strtol(const char nptr, char *endptr, int base);`</span> or <span>`long long int strtoll(const char nptr, char *endptr, int base);`</span>.
+-   For integer parsing use <span>`long int strtol(const char *nptr, char **endptr, int base);`</span> or <span>`long long int strtoll(const char *nptr, char **endptr, int base);`</span>.
 
     What these functions do is take the pointer to your string <span>`*nptr`</span> and a <span>`base`</span> (ie binary, octal, decimal, hexadecimal etc) and an optional pointer <span>`endptr`</span> and returns a parsed value.
 
@@ -855,9 +855,9 @@ scanf("%9s", buffer); // reads up to 9 charactes from input (leave room for the 
     }
     ```
 
--   <span>`void memcpy(void dest, const void src, size_t n)`</span> moves <span>`n`</span> bytes starting at <span>`src`</span> to <span>`dest`</span>. **Be careful**, there is undefined behavior when the memory regions overlap. This is one of the classic works on my machine examples because many times valgrind won’t be able to pick it up because it will look like it works on your machine. When the autograder hits, fail. Consider the safer version below.
+-   <span>`void *memcpy(void *dest, const void *src, size_t n)`</span> moves <span>`n`</span> bytes starting at <span>`src`</span> to <span>`dest`</span>. **Be careful**, there is undefined behavior when the memory regions overlap. This is one of the classic works on my machine examples because many times valgrind won’t be able to pick it up because it will look like it works on your machine. When the autograder hits, fail. Consider the safer version below.
 
--   <span>`void memmove(void dest, const void src, size_t n)`</span> does the same thing as above, but if the memory regions overlap then it is guaranteed that all the bytes will get copied over correctly. <span>`memcpy`</span> and <span>`memmove`</span> both in <span>`<string.h>`</span>? Because strings are essentially raw memory with a null byte at the end of them!
+-   <span>`void *memmove(void *dest, const void *src, size_t n)`</span> does the same thing as above, but if the memory regions overlap then it is guaranteed that all the bytes will get copied over correctly. <span>`memcpy`</span> and <span>`memmove`</span> both in <span>`<string.h>`</span>? Because strings are essentially raw memory with a null byte at the end of them!
 
 ### Conventions/Errno
 

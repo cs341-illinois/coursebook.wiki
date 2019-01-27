@@ -248,15 +248,23 @@ We misspelled <span>`ehco`</span>, so we can’t <span>`exec`</span> it. What do
 
 POSIX determines what the standards of fork are. The commonly expected standards are detailed [in the posix fork page](https://pubs.opengroup.org/onlinepubs/009695399/functions/fork.html) Here are a summary of what gets inherirted
 
-    \item Fork will return a non-negative integer on success
-    \item A child will inherit any open file descriptors of the parent. That means if a parent reads a bit of the file and forks, the child will start at that offset. Any other flags are also carried over.
-    \item Pending signals are not inherited. This means that if a parent has a pending signal and creates a child, the child will not receive that signal unless another process signals the child.
-    \item The process will be created with one thread (more on that later, the general consensus is to not fork and pthread at the same time).
-    \item Since we have copy on write, read-only memory addresses are shared between processes
-    \item If you set up certain regions of memory, they are shared between processes.
-    \item Signal handlers are inherited but can be changed
-    \item Current working directory is inherited but can be changed
-    \item Environment variables are inherited but can be changed
+1.  Fork will return a non-negative integer on success
+
+2.  A child will inherit any open file descriptors of the parent. That means if a parent reads a bit of the file and forks, the child will start at that offset. Any other flags are also carried over.
+
+3.  Pending signals are not inherited. This means that if a parent has a pending signal and creates a child, the child will not receive that signal unless another process signals the child.
+
+4.  The process will be created with one thread (more on that later, the general consensus is to not fork and pthread at the same time).
+
+5.  Since we have copy on write, read-only memory addresses are shared between processes
+
+6.  If you set up certain regions of memory, they are shared between processes.
+
+7.  Signal handlers are inherited but can be changed
+
+8.  Current working directory is inherited but can be changed
+
+9.  Environment variables are inherited but can be changed
 
 Key differences include:
 
@@ -289,11 +297,15 @@ If the parent process wants waits for the child to finish, <span>`waitpid`</span
 
 <span>`wait`</span> is a simpler version of <span>`waitpid`</span>. <span>`wait`</span> accepts a pointer to an integer and waits on any child process. After the first one changes state <span>`wait`</span> returns. <span>`waitpid`</span> is similar to <span>`wait`</span> but it has a few differences. First, you *can* wait on a specific process, or you can pass in special values for the <span>`pid`</span> to do different things (check the man pages). The last parameter to waitpid is an option parameter. The options are listed below
 
-    \item WNOHANG - Return whether or not the searched process is exited
-    \item WNOWAIT - Wait, but leave the child waitable by another wait call
-    \item WEXITED - Wait for exited children
-    \item WSTOPPED - Wait for stopped children
-    \item WCONTINUED - Wait for continued children
+WNOHANG - Return whether or not the searched process is exited
+
+WNOWAIT - Wait, but leave the child waitable by another wait call
+
+WEXITED - Wait for exited children
+
+WSTOPPED - Wait for stopped children
+
+WCONTINUED - Wait for continued children
 
 It is generally poor programming practice to use signals in program logic. Signals have no timeframe of delivery and no assurance that they will be deliverd. If you need to communicate between two processes, there are other ways of doing so.
 

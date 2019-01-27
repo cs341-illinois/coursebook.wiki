@@ -242,7 +242,7 @@ There may even be subtle forkbombs that occur when you are being careless while 
   }
 ```
 
-We misspelled <span>`ehco`</span>, so we can’t <span>`exec`</span> it. What does this mean? Instead of creating 10 processes we just created 2**10 processes, fork bombing our machine. How could we prevent this? Put an exit right after exec so in case exec fails we won’t end up fork bombing our machine.**
+We misspelled <span>`ehco`</span>, so we can’t <span>`exec`</span> it. What does this mean? Instead of creating 10 processes we just created **1024 processes, fork bombing our machine. How could we prevent this? Put an exit right after exec so in case exec fails we won’t end up fork bombing our machine.**
 
 ### POSIX Fork Detailings
 

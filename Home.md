@@ -142,13 +142,17 @@ This book is an introduction to programming in C, and system programming (proces
 7. [Networking](./Review#networking)
 8. [Signals](./Review#signals)
 
-## 15. [Appendix](./Appendix)
+## 15. [Honors topics](./Honors)
+1. [The Linux Kernel](./Honors#the-linux-kernel)
+2. [Containerization](./Honors#containerization)
+
+## 16. [Appendix](./Appendix)
 1. [Shell](./Appendix#shell)
 2. [Stack Smashing](./Appendix#stack-smashing)
 3. [Assorted Man Pages](./Appendix#assorted-man-pages)
 4. [System Programming Jokes](./Appendix#system-programming-jokes)
 
-## 16. [Post Mortems](./Post_Mortems)
+## 17. [Post Mortems](./Post_Mortems)
 1. [Shell Shock](./Post_Mortems#shell-shock)
 2. [Heartbleed](./Post_Mortems#heartbleed)
 3. [Dirty Cow](./Post_Mortems#dirty-cow)

@@ -1019,8 +1019,6 @@ struct picture{
 
 ### Strings in C
 
-![String](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/https://i.imgur.com/CgsxyZb.png)
-
 In C we have [Null Terminated](https://en.wikipedia.org/wiki/Null-terminated_string) strings rather than [Length Prefixed](https://en.wikipedia.org/wiki/String_(computer_science)#Length-prefixed) for historical reasons. What that means for your average everyday programming is that you need to remember the null character! A string in C is defined as a bunch of bytes until you reach ‘’ or the Null Byte.
 
 ### Two places for strings

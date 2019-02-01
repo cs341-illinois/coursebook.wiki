@@ -33,6 +33,8 @@
         -   [Extra Semicolons](#extra-semicolons)
     -   [Topics](#topics)
     -   [Questions/Exercises](#questionsexercises)
+    -   [Rapid Fire: Pointer Arithmetic](#rapid-fire-pointer-arithmetic)
+        -   [Rapid Fire Solutions](#rapid-fire-solutions)
 
 \[1\]\[\] <span> </span>
 
@@ -1494,3 +1496,48 @@ Questions/Exercises
 -   Write a function that accepts a string and opens that file prints out the file 40 bytes at a time but every other print reverses the string (try using POSIX API for this).
 
 -   What are some differences between the POSIX filedescriptor model and C’s <span>`FILE*`</span> (ie what function calls are used and which is buffered)? Does POSIX use C’s <span>`FILE*`</span> internally or vice versa?
+
+Rapid Fire: Pointer Arithmetic
+------------------------------
+
+Pointer arithmetic is really important! You need to know how many bytes each pointer is moved by with each addition. The following is a rapid fire section. We’ll use the following definitions
+
+``` c
+int *int_; // sizeof(int) == 4;
+long *long_; // sizeof(long) == 8;
+char *char_;
+int *short_; //sizeof(short) == 2;
+int **int_ptr; // sizeof(int*) == 8;
+```
+
+How many bytes are moved over from the following additions?
+
+1.  <span>`int_ + 1`</span>
+
+2.  <span>`long_ + 7`</span>
+
+3.  <span>`short_ - 6`</span>
+
+4.  <span>`short_ - sizeof(long)`</span>
+
+5.  <span>`long_ - sizeof(long) + sizeof(int_)`</span>
+
+6.  <span>`long_ - sizeof(long) / sizeof(int)`</span>
+
+7.  <span>`(char*)(int_ptr + sizeof(long)) + sizeof(int_)`</span>
+
+### Rapid Fire Solutions
+
+1.  4
+
+2.  56
+
+3.  -12
+
+4.  -16
+
+5.  0
+
+6.  -16
+
+7.  72

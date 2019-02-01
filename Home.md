@@ -33,6 +33,7 @@ This book is an introduction to programming in C, and system programming (proces
 12. [Logic and Program flow mistakes](./Introc#logic-and-program-flow-mistakes)
 13. [Topics](./Introc#topics)
 14. [Questions/Exercises](./Introc#questions/exercises)
+15. [Rapid Fire: Pointer Arithmetic](./Introc#rapid-fire:-pointer-arithmetic)
 
 ## 4. [Processes](./Processes)
 1. [Processes](./Processes#processes)

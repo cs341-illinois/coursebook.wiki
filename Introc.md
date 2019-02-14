@@ -3,6 +3,7 @@
     -   [Features](#features)
     -   [Crash course intro to C](#crash-course-intro-to-c)
     -   [Preprocessor](#preprocessor)
+        -   [Extra: Includes and conditionals](#extra-includes-and-conditionals)
     -   [Language Facilities](#language-facilities)
         -   [Keywords](#keywords)
         -   [C data types](#c-data-types)
@@ -118,12 +119,16 @@ if(min(x++, 5)) printf("%d is six", x);
 Macros are simple text substitution so the above example expands to <span>`x++ < 100 ? x++ : 100`</span> (parenthesis omitted for clarity). Now for this case, it is opaque what gets printed out but it will be 6. Also consider the edge case when operator precedence comes into play.
 
 ``` c
-#define min(a,b) a<b ? a : b
+#define min(a,b) a < b ? a : b
 int x = 99;
 int r = 10 + min(99, 100); // r is 100!
+// This is what it is expanded to
+int r = 10 + 99 < 100 ? 99 : 100
+// Which means
+int r = (10 + 99) < 100 ? 99 : 100
 ```
 
-Macros are simple text substitution so the above example expands to <span>`10 + 99 < 100 ? 99 : 100`</span>. You can have logical problems with the flexibility of certain parameters. One common source of confusion is with static arrays and the <span>`sizeof`</span> operator.
+You can also have logical problems with the flexibility of certain parameters. One common source of confusion is with static arrays and the <span>`sizeof`</span> operator.
 
 ``` c
 #define ARRAY_LENGTH(A) (sizeof((A)) / sizeof((A)[0]))
@@ -132,6 +137,61 @@ int* dynamic_array = malloc(10); // ARRAY_LENGTH(dynamic_array) = 2 or 1
 ```
 
 What is wrong with the macro? Well, it works if we have a static array like the first array because <span>`sizeof`</span> a static array returns the number of bytes that array takes up, and dividing it by the <span>`sizeof(an_element)`</span> would give you the number of entries. But if we use a pointer to a piece of memory, taking the sizeof the pointer and dividing it by the size of the first entry won’t always give us the size of the array.
+
+### Extra: Includes and conditionals
+
+The other preprocessor include is the <span>`#include`</span> directive and conditionals. The include directive is explained by example.
+
+``` c
+// foo.h
+int bar();
+```
+
+``` c
+// foo.c unpreprocessed
+#include "foo.h"
+int bar() {
+}
+```
+
+After preprocessing, the compiler sees this
+
+``` c
+// foo.c unpreprocessed
+int bar();
+
+int bar() {
+
+}
+```
+
+The other thing we have is conditionals. If a macro is defined or equal to zeros, that branch is not taken
+
+``` c
+int main() {
+#ifdef __GNUC__
+    return 1;
+#else
+    return 0;
+#endif
+}
+```
+
+Using <span>`gcc`</span> your compiler would see this
+
+``` c
+int main() {
+    return 1;
+}
+```
+
+Using <span>`clang`</span> your compiler would see this
+
+``` c
+int main() {
+    return 0;
+}
+```
 
 Language Facilities
 -------------------
@@ -497,8 +557,6 @@ C has an assortment of keywords. Here are some constructs that you should know b
       case 3: puts("3"); /* Also runs this */
     }
     ```
-
-    The break statement
 
 18. <span>`typedef`</span> declares an alias for a type. Often used with structs to reduce the visual clutter of having to write ‘struct’ as part of the type.
 

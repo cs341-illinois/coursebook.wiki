@@ -1119,11 +1119,41 @@ An incorrect attempt is shown below (“lock” is a shorthand for <span>`pthrea
 
 ### Attempt \#1
 
+``` c
+void read() {
+  lock(&m)
+  // do read stuff
+  unlock(&m)
+}
+
+void write() {
+  lock(&m)
+  // do write stuff
+  unlock(&m)
+}
+```
+
 At least our first attempt does not suffer from data corruption (readers must wait while a writer is writing and vice versa)! However readers must also wait for other readers. So let’s try another implementation..
 
 ### Attempt \#2:
 
-Our second attempt suffers from a race condition - imagine if two threads both called <span>`read`</span> and <span>`write`</span> (or both called write) at the same time. Both threads would be able to proceed! Secondly, we can have multiple readers and multiple writers, so lets keep track of the total number of readers or writers. Which brings us to attempt \#3,
+``` c
+void read() {
+  while(writing) {/*spin*/}
+  reading = 1
+  // do read stuff
+  reading = 0
+}
+
+void write() {
+  while(reading || writing) {/*spin*/}
+  writing = 1
+  // do write stuff
+  writing = 0
+}
+```
+
+Our second attempt suffers from a race condition - imagine if two threads both called <span>`read`</span> and <span>`write`</span> (or both called write) at the same time. Both threads would be able to proceed! Secondly, we can have multiple readers and multiple writers, so lets keep track of the total number of readers or writers. Which brings us to attempt \#3.
 
 ### Attempt \#3
 

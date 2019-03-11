@@ -13,7 +13,6 @@
         -   [Groaners](#groaners)
         -   [System Programmer (Definition)](#system-programmer-definition)
 
-\[1\]\[\] <span> </span>
 
 Appendix
 ========

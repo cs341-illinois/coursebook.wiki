@@ -34,7 +34,6 @@
     -   [UIUC Specific Guidlines](#uiuc-specific-guidlines)
         -   [Piazza](#piazza)
 
-\[1\]\[\] <span> </span>
 
 Background
 ==========

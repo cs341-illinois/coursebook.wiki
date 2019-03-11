@@ -1,6 +1,5 @@
 -   [Introduction](#introduction)
 
-\[1\]\[\] <span> </span>
 
 Introduction
 ============

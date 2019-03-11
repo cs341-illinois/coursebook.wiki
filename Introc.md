@@ -37,7 +37,6 @@
     -   [Rapid Fire: Pointer Arithmetic](#rapid-fire-pointer-arithmetic)
         -   [Rapid Fire Solutions](#rapid-fire-solutions)
 
-\[1\]\[\] <span> </span>
 
 C Programming Language
 ======================

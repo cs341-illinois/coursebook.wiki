@@ -42,6 +42,8 @@
 C Programming Language
 ======================
 
+<span>**If you want to teach systems, don’t drum up the programmers, sort the issues, and make PRs. Instead, teach them to yearn for the vast and endless C.** - **Antoine de Saint-Exupéry (With edits from Bhuvy)**</span>
+
 <span>C</span> is the de-facto programming language to do serious system serious programming. Why? Most kernels are written in largely in C. The <span>linux kernel</span> and the XNU kernel of which Mac OS X is based off. The Windows Kernel uses C++, but doing system programming on that is much harder on windows that UNIX for beginner system programmers. Most of you have some experience with C++, but C is a different beast entirely. You don’t have nice abstractions like classes and RAII to clean up memory. You are going to have to do that yourself. C gives you much more of an opportunity to shoot yourself in the foot but lets you do thinks at a much finer grain level.
 
 History of C

@@ -50,6 +50,8 @@
 Synchronization
 ===============
 
+<span>**When multithreading gets interesting** - **Bhuvy**</span>
+
 Synchronization are a series of mechanisms to control what threads are allowed to perform what operation at a time. Most of the time, the threads can progress without having to communicate, but every so often two or more threads may want to access a critical section. A critical section is a section of code that can only be executed by one thread at a time, if the program is to function correctly. If two threads (or processes) were to execute code inside the critical section at the same time, it is possible that program may no longer have correct behavior.
 
 As we said in the previous chapter, race conditions happen when an operation touches a piece of memory at the same time as another thread. If the memory location is only accessible by one thread (e.g. automatic variable <span>`i`</span> below) then there is no possibility of a race condition and no Critical Section associated with <span>`i`</span>. However the <span>`sum`</span> variable is a global variable and accessed by two threads. It is possible that two threads may attempt to increment the variable at the same time.

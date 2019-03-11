@@ -21,6 +21,8 @@
 Post Mortems
 ============
 
+<span>**Hindsight is 20-20** - ****</span>
+
 This chapter is meant to serve as a big “why are we learning all of this”. In all of your previous classes, you were learning what to do. How to program a data structure, how to code a for loop, how to prove something. This is the first class that is largely focused on what *not* to do. As a result we draw experience from our past in very real ways. Sit back and scroll through this chapter as we tell you about problems of programmers past. Even if you are dealing in something much higher level like web-development, everything relates back to the system.
 
 Shell Shock

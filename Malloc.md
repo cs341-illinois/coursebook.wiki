@@ -21,6 +21,8 @@
 Memory Allocators
 =================
 
+<span>**Memory memory everywhere but not a allocation to be made** - **A really fragmented heap**</span>
+
 Introduction
 ------------
 

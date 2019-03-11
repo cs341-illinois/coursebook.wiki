@@ -26,6 +26,8 @@
 Processes
 =========
 
+<span>**Who needs process isolation?** - **Intel Marketing on Meltdown and Spectre**</span>
+
 In the beginning, there is a kernel. The operating system kernel is a special piece of software. This is the piece of software that is loaded up before all of your other programs even consider getting booted up. What the kernel does is the following, abbreviated
 
 1.  The operating system executes ROM or read only code

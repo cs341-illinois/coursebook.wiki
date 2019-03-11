@@ -38,6 +38,8 @@
 Filesystems
 ===========
 
+<span>**`/home` is where another mount point should be if you are fault tolerant** - **Bhuvy**</span>
+
 What is a filesystem?
 ---------------------
 

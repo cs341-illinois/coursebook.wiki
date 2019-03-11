@@ -18,6 +18,12 @@
 Deadlock
 ========
 
+<span>**No, you can’t always get what you want
+You can’t always get what you want
+You can’t always get what you want
+But if you try sometime you find
+You get what you need** - **The philosphers Jagger & Richards**</span>
+
 <span>Deadlock</span> is defined as when a system cannot make and forward progress. We define a system for the rest of the chapter as a set of rules by which a set of processes can move from one state to another, where a state is either working or waiting for a particular resource. Forward progress is defined as if there is at least one process working or we can award a process waiting for a resource that resource. In a lot of systems, Deadlock is just avoided by ignore the entire concept . Have you heard about turn it on and off again? For products where the stakes are low (User Operating Systems, Phones), it may be more efficient not prevent deadlock. But in the cases where “failure is not an option” - Apollo 13, you need a system that tracks deadlock and breaks it or better yet prevents it entirely. Apollo 13 may have not failed because of deadlock, but probably wouldn’t be good to restart the system on liftoff.
 
 Mission critical operating systems need this guarentee formally because playing the odds with people’s lives isn’t a good idea. Okay so how do we do this? We model the problem. Even though it is a common statistical phrase that all models are wrong, the more accurate the model is to the system the better chance that it’ll work better.

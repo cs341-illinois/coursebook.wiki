@@ -20,6 +20,14 @@
 Scheduling
 ==========
 
+<span>**I wish that I could fly
+There’s danger if I dare to stop and here’s the reason why
+You see I’m overdue
+I’m in a rabbit stew
+Can’t even say “Good-bye”, hello
+I’m late, I’m late, I’m late
+No, no, no, no, no, no, no!** - **Alice in Wonderland**</span>
+
 CPU Scheduling is the problem of efficiently selecting which process to run on a system’s CPU cores. In a busy system, there will be more ready-to-run processes than there are CPU cores, so the system kernel must evaluate which processes should be scheduled to run and which processes should be executed later. The system must also decide whether or not it should take a particular process and pause its execution – along with any associated threads. The balance comes from stopping processes often enough where you have a responsive computer but infrequently enough where the programs themselves are not spending a lot of cycles context switching. It is a hard balance it get right.
 
 The additional complexity of multi-threaded and multiple CPU cores are considered a distraction to this initial exposition so are ignored here. Another gotcha for non-native speakers is the dual meanings of “Time”: The word “Time” can be used in both clock and elapsed duration context. For example “The arrival time of the first process was 9:00am.” and, “The running time of the algorithm is 3 seconds”.

@@ -37,6 +37,8 @@
 Networking
 ==========
 
+<span>**The Web as I envisaged it, we have not seen it yet. The future is still so much bigger than the past** - **Tim Berners-Lee**</span>
+
 Networking has become arguably the most important use of computers in the past 10-20 years. Most of us nowadays can’t stand a place without wifi or any connectivity, so it is crucial as programmers that you have an understanding of networking and how to program to communicate across networks. Although it may sound complicated, POSIX has defined nice standards that make connecting to the outside world easy. POSIX also lets you peer underneath the hood and optimize all the little parts of each connection to write highly performant programs.
 
 The OSI Model

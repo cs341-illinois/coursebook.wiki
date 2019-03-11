@@ -8,23 +8,25 @@
         -   [Dirty bit](#dirty-bit)
         -   [Execution bit](#execution-bit)
         -   [Page Faults](#page-faults)
+        -   [What does this have to do with IPC?](#what-does-this-have-to-do-with-ipc)
     -   [Pipes](#pipes)
         -   [Pipe Gotchas](#pipe-gotchas)
-        -   [Why is my pipe hanging?](#why-is-my-pipe-hanging)
-        -   [Race condition with named pipes](#race-condition-with-named-pipes)
-        -   [What is filling up the pipe? What happens when the pipe becomes full?](#what-is-filling-up-the-pipe-what-happens-when-the-pipe-becomes-full)
-        -   [Are pipes process safe?](#are-pipes-process-safe)
-        -   [The lifetime of pipes](#the-lifetime-of-pipes)
-        -   [Want to use pipes with printf and scanf? Use fdopen!](#want-to-use-pipes-with-printf-and-scanf-use-fdopen)
-        -   [When do I need two pipes?](#when-do-i-need-two-pipes)
+        -   [Other pipe facts](#other-pipe-facts)
+        -   [Pipe Conveniences](#pipe-conveniences)
     -   [Named Pipes](#named-pipes)
         -   [How do I create named pipes?](#how-do-i-create-named-pipes)
-        -   [Two types of files](#two-types-of-files)
+        -   [Why is my pipe hanging?](#why-is-my-pipe-hanging)
+        -   [Race condition with named pipes](#race-condition-with-named-pipes)
+    -   [Files](#files)
         -   [How do I tell how large a file is?](#how-do-i-tell-how-large-a-file-is)
         -   [But try not to do this](#but-try-not-to-do-this)
-        -   [What happens if a child process closes a filestream using fclose or close?](#what-happens-if-a-child-process-closes-a-filestream-using-fclose-or-close)
-        -   [How about mmap for files?](#how-about-mmap-for-files)
-        -   [For every mmap](#for-every-mmap)
+        -   [Gotchas with files](#gotchas-with-files)
+    -   [mmap](#mmap)
+        -   [mmap gotchas](#mmap-gotchas)
+        -   [Annotated Walk Through](#annotated-walk-through)
+    -   [So what now?](#so-what-now)
+    -   [Topics](#topics)
+    -   [Questions](#questions)
 
 \[1\]\[\] <span> </span>
 
@@ -109,9 +111,11 @@ Thus the total memory overhead for our multi-level page table has shrunk from 4M
 
 ### Page Table Disadvantages
 
-Yes - Significantly ! (But thanks to clever hardware, usually no…) Compared to reading or writing memory directly. For a single page table, our machine is now twice as slow! (Two memory accesses are required) For a two-level page table, memory access is now three times as slow. (Three memory accesses are required)
+There are lots of problems with page tables – one of the big problems is that they are slow. For a single page table, our machine is now twice as slow! Two memory accesses are required. For a two-level page table, memory access is now three times as slow – three memory accesses are required.
 
 To overcome this overhead, the MMU includes an associative cache of recently-used virtual-page-to-frame lookups. This cache is called the TLB (“translation lookaside buffer”). Everytime a virtual address needs to be translated into a physical memory location, the TLB is queried in parallel to the page table. For most memory accesses of most programs, there is a significant chance that the TLB has cached the results. However if a program does not have good cache coherence (for example is reading from random memory locations of many different pages) then the TLB will not have the result cache and now the MMU must use the much slower page table to determine the physical frame.
+
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/images/440px-X86_Paging_4K.png" alt="image" />
 
 This may be how one splits up a multi level page table.
 
@@ -144,6 +148,10 @@ A page fault is when a running program tries to access some virtual memory in it
 
 3.  **Invalid** When you try to write to a non-writable memory address or read to a non-readable memory address. The MMU generates an invalid fault and the OS will usually generate a <span>`SIGSEGV`</span> meaning segmentation violation meaning that you wrote outside the segment that you could write to.
 
+### What does this have to do with IPC?
+
+What does this have to do with IPC? Well internally before this point in your programming career you knew that processes had isolation. But, you one didn’t really know how that isolation mapped. Two, you may’ve not know how you can break this isolation. To break any memory level isolation you have two avenues. One is to ask the kernel to provide some kind of interface. The other is to ask the kernel to map two pages of memory to the same virtual memory area, and handle all the synchronization yourself.
+
 Pipes
 -----
 
@@ -170,7 +178,9 @@ if (child > 0) { /* I must be the parent */
 }
 ```
 
-One can use pipes inside of the same process, but there tends to be no added benefit. Here’s an example program that sends a message to itself:
+There are two file descriptors that pipe creates. `filedes[0]` contains the read end. `filedes[1]` contains the write end. How your friendly neighborhood TA Bhuvan remembered it is you have to *read before you can write, or reading comes before writing*. You can groan all you want at it, but it is helpful to remember what is the read end and what is the write end.
+
+One can use pipes inside of the same process, but there tends to be no added benefit. Here’s an example program that sends a message to itself.
 
 ``` c
 #include <unistd.h>
@@ -196,7 +206,7 @@ int main() {
 }
 ```
 
-The problem with using a pipe in this fashion is that writing to a pipe can block meaning the pipe only has a limited buffering capacity. If the pipe is full the writing process will block! The maximum size of the buffer is system dependent; typical values from 4KB upto 128KB.
+The problem with using a pipe in this fashion is that writing to a pipe can block meaning the pipe only has a limited buffering capacity. If the pipe is full, the writing process will block! The maximum size of the buffer is system dependent; typical values from 4KB upto 128KB.
 
 ``` c
 int main() {
@@ -307,7 +317,83 @@ The mistake in above code is that there is still a reader for the pipe! The chil
 
 When forking, *It is common practice* to close the unnecessary (unused) end of each pipe in the child and parent process. For example the parent might close the reading end and the child might close the writing end (and vice versa if you have two pipes)
 
+### Other pipe facts
+
+A pipe gets filled up when the writer writes too much to the pipe without the reader reading any of it. When the pipes become full, all writes fail until a read occurs. Even then, a write may partial fail if the pipe has a little bit of space left but not enough for the entire message. To avoid this, usually two things are done. Either increase the size of the pipe. Or more commonly, fix your program design so that the pipe is constantly being read from.
+
+As hinted at before, Pipe write are atomic up to the size of the pipe. Meaning that if two processes try to write to the same pipe, the kernel has internal mutexes with the pipe that it will lock, do the write, and return. The only gotcha is when the pipe is about to become full. If two processes are trying to write and the pipe can only satisfy a partial write, that pipe write is not atomic – be careful about that!
+
+Unnamed pipes live in memory and are a simple and efficient form of inter-process communication (IPC) that is useful for streaming data and simple messages. Once all processes have closed, the pipe resources are freed.
+
+It is also common design for a pipe to be one way – meaning one process should do the writing and one process do the reading. Otherwise the child would attempt to read its own data intended for the parent (and vice versa)!
+
+### Pipe Conveniences
+
+POSIX file descriptors are simple integers 0,1,2,3… At the C library level, C wraps these with a buffer and useful functions like printf and scanf, so we that we can easily print or parse integers, strings etc. If you already have a file descriptor then you can ‘wrap’ it yourself into a FILE pointer using <span>`fdopen`</span> :
+
+``` c
+#include <sys/types.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+
+int main() {
+    char *name="Fred";
+    int score = 123;
+    int filedes = open("mydata.txt", "w", O_CREAT, S_IWUSR | S_IRUSR);
+
+    FILE *f = fdopen(filedes, "w");
+    fprintf(f, "Name:%s Score:%d\n", name, score);
+    fclose(f);
+```
+
+For writing to files this is unnecessary - just use <span>`fopen`</span> which does the same as <span>`open`</span> and <span>`fdopen`</span> However for pipes, we already have a file descriptor - so this is great time to use <span>`fdopen`</span>
+
+Here’s a complete example using pipes that almost works! Can you spot the error? Hint: The parent never prints anything!
+
+``` c
+#include <unistd.h>
+#include <stdlib.h>
+#include <stdio.h>
+
+int main() {
+    int fh[2];
+    pipe(fh);
+    FILE *reader = fdopen(fh[0], "r");
+    FILE *writer = fdopen(fh[1], "w");
+    pid_t p = fork();
+    if (p > 0) {
+        int score;
+        fscanf(reader, "Score %d", &score);
+        printf("The child says the score is %d\n", score);
+    } else {
+        fprintf(writer, "Score %d", 10 + 10);
+        fflush(writer);
+    }
+    return 0;
+}
+```
+
+Note the unnamed pipe resource will disappear once both the child and parent have exited. In the above example the child will send the bytes and the parent will receive the bytes from the pipe. However, no end-of-line character is ever sent, so <span>`fscanf`</span> will continue to ask for bytes because it is waiting for the end of the line i.e. it will wait forever! The fix is to ensure we send a newline character, so that <span>`fscanf`</span> will return.
+
+``` c
+change:   fprintf(writer, "Score %d", 10 + 10);
+to:       fprintf(writer, "Score %d\n", 10 + 10);
+```
+
+If you want your bytes to be sent to the pipe immediately, you’ll need to fflush! At the beginning of this course we assumed that file streams are always *line buffered* i.e. the C library will flush its buffer everytime you send a newline character. Actually this is only true for terminal streams - for other filestreams the C library attempts to improve performance by only flushing when it’s internal buffer is full or the file is closed.
+
+Named Pipes
+-----------
+
+### How do I create named pipes?
+
+An alternative to *unamed* pipes is *named* pipes created using <span>`mkfifo`</span>. From the command line: <span>`mkfifo`</span> From C: <span>`int mkfifo(const char pathname, mode_t mode);`</span>
+
+You give it the path name and the operation mode, it will be ready to go! Named pipes take up no space on the disk. What the operating system is essentially telling you when you have a named pipe is that it will create an unnamed pipe that refers to the named pipe, and that’s it! There is no additional magic. This is just for programming convenience if processes are started without forking (meaning that there would be no way to get the file descriptor to the child process for an unnamed pipe)
+
 ### Why is my pipe hanging?
+
+A named pipe `mkfifo` is simply a pipe that you call `open(2)` on with read and/or write permissions. This is useful if you want to have a pipe between two processes without one processing having to fork the other process. There are some gotchas with named pipes. There is more down below, but we’ll introduce it here for a simple example.
 
 Reads and writes hang on Named Pipes until there is at least one reader and one writer, take this
 
@@ -364,91 +450,8 @@ This may never print hello because of a race condition. Since you opened the pip
 
 3.  Process 2: open(O\_RDONLY) (Blocks indefinitely)
 
-### What is filling up the pipe? What happens when the pipe becomes full?
-
-A pipe gets filled up when the writer writes too much to the pipe without the reader reading any of it. When the pipes become full, all writes fail until a read occurs. Even then, a write may partial fail if the pipe has a little bit of space left but not enough for the entire message
-
-To avoid this, usually two things are done. Either increase the size of the pipe. Or more commonly, fix your program design so that the pipe is constantly being read from.
-
-### Are pipes process safe?
-
-Yes! Pipe write are atomic up to the size of the pipe. Meaning that if two processes try to write to the same pipe, the kernel has internal mutexes with the pipe that it will lock, do the write, and return. The only gotcha is when the pipe is about to become full. If two processes are trying to write and the pipe can only satisfy a partial write, that pipe write is not atomic – be careful about that!
-
-### The lifetime of pipes
-
-Unnamed pipes (the kind we’ve seen up to this point) live in memory (do not take up any disk space) and are a simple and efficient form of inter-process communication (IPC) that is useful for streaming data and simple messages. Once all processes have closed, the pipe resources are freed.
-
-### Want to use pipes with printf and scanf? Use fdopen!
-
-POSIX file descriptors are simple integers 0,1,2,3… At the C library level, C wraps these with a buffer and useful functions like printf and scanf, so we that we can easily print or parse integers, strings etc. If you already have a file descriptor then you can ‘wrap’ it yourself into a FILE pointer using <span>`fdopen`</span> :
-
-``` c
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-
-int main() {
-    char *name="Fred";
-    int score = 123;
-    int filedes = open("mydata.txt", "w", O_CREAT, S_IWUSR | S_IRUSR);
-
-    FILE *f = fdopen(filedes, "w");
-    fprintf(f, "Name:%s Score:%d\n", name, score);
-    fclose(f);
-```
-
-For writing to files this is unnecessary - just use <span>`fopen`</span> which does the same as <span>`open`</span> and <span>`fdopen`</span> However for pipes, we already have a file descriptor - so this is great time to use <span>`fdopen`</span>
-
-Here’s a complete example using pipes that almost works! Can you spot the error? Hint: The parent never prints anything!
-
-``` c
-#include <unistd.h>
-#include <stdlib.h>
-#include <stdio.h>
-
-int main() {
-    int fh[2];
-    pipe(fh);
-    FILE *reader = fdopen(fh[0], "r");
-    FILE *writer = fdopen(fh[1], "w");
-    pid_t p = fork();
-    if (p > 0) {
-        int score;
-        fscanf(reader, "Score %d", &score);
-        printf("The child says the score is %d\n", score);
-    } else {
-        fprintf(writer, "Score %d", 10 + 10);
-        fflush(writer);
-    }
-    return 0;
-}
-```
-
-Note the unnamed pipe resource will disappear once both the child and parent have exited. In the above example the child will send the bytes and the parent will receive the bytes from the pipe. However, no end-of-line character is ever sent, so <span>`fscanf`</span> will continue to ask for bytes because it is waiting for the end of the line i.e. it will wait forever! The fix is to ensure we send a newline character, so that <span>`fscanf`</span> will return.
-
-``` c
-change:   fprintf(writer, "Score %d", 10 + 10);
-to:       fprintf(writer, "Score %d\n", 10 + 10);
-```
-
-If you want your bytes to be sent to the pipe immediately, you’ll need to fflush! At the beginning of this course we assumed that file streams are always *line buffered* i.e. the C library will flush its buffer everytime you send a newline character. Actually this is only true for terminal streams - for other filestreams the C library attempts to improve performance by only flushing when it’s internal buffer is full or the file is closed.
-
-### When do I need two pipes?
-
-If you need to send data to and from a child asynchronously, then two pipes are required (one for each direction). Otherwise the child would attempt to read its own data intended for the parent (and vice versa)!
-
-Named Pipes
------------
-
-### How do I create named pipes?
-
-An alternative to *unamed* pipes is *named* pipes created using <span>`mkfifo`</span>.
-
-From the command line: <span>`mkfifo`</span> From C: <span>`int mkfifo(const char pathname, mode_t mode);`</span>
-
-You give it the path name and the operation mode, it will be ready to go! Named pipes take up no space on the disk. What the operating system is essentially telling you when you have a named pipe is that it will create an unnamed pipe that refers to the named pipe, and that’s it! There is no additional magic. This is just for programming convenience if processes are started without forking (meaning that there would be no way to get the file descriptor to the child process for an unnamed pipe)
-
-### Two types of files
+Files
+-----
 
 On linux, there are two abstractions with files. The first is the linux <span>`fd`</span> level abstraction.
 
@@ -472,27 +475,25 @@ And so on. The linux interface is very powerful and expressive, but sometimes we
 
 -   <span>`fread`</span> reads a certain number of bytes from a file. An error is returned if already at the end of file when which you must call <span>`feof()`</span> in order to check.
 
--   <span>`fgetc/fgets`</span>
+-   <span>`fgetc/fgets`</span> Get a char or a string from a file
 
--   <span>`fscanf`</span>
+-   <span>`fscanf`</span> Read a format string from the file
 
--   <span>`fwrite`</span>
+-   <span>`fwrite`</span> Write some objects to a file
 
--   <span>`fprintf`</span>
+-   <span>`fprintf`</span> Write a formatted string to a file
 
--   <span>`fclose`</span>
+-   <span>`fclose`</span> Close a file handle
 
--   <span>`fflush`</span>
+-   <span>`fflush`</span> Take any buffered changes and flush them to a file
 
-But you don’t get the expressiveness that linux gives you with system calls you can convert back and forth between them with <span>`int fileno(FILE* stream)`</span> and <span>`FILE* fdopen(int fd...)`</span>
+But you don’t get the expressiveness that linux gives you with system calls you can convert back and forth between them with <span>`int fileno(FILE* stream)`</span> and <span>`FILE* fdopen(int fd...)`</span> Another important aspect to note is the C files are **buffered** meaning that their contents may not be written right away by default. You can can change that with C options.
 
-Another important aspect to note is the C files are **buffered** meaning that their contents may not be written right away by default. You can can change that with C options.
+**Danger** With portability you lose something important, the ability to tell an error. Take for example the advice that we gave you above. You can `fopen` a file descriptor and get a `FILE*` object but **it won’t be the same as a file** meaning that certain calls will fail or act weirdly. The C API reduces this weirdness, but for example you cannot <span>`fseek`</span> to a part of the file, or perform any operations with its buffering. The problem is the API won’t give a lot of warning because C needs to maintain compatability with other operating systems. To keep things simple for you, use the C API of files when you are dealing with a file on disk, which will work fine. Otherwise, be in for a rough ride for portability sake.
 
 ### How do I tell how large a file is?
 
-For files less than the size of a long, using fseek and ftell is a simple way to accomplish this:
-
-Move to the end of the file and find out the current position.
+For files less than the size of a long, using fseek and ftell is a simple way to accomplish this. Move to the end of the file and find out the current position.
 
 ``` c
 fseek(f, 0, SEEK_END);
@@ -514,7 +515,7 @@ See the man pages for fseek and ftell for more information.
 
 ### But try not to do this
 
-**Note: This is not recommended in the usual case because of a quirk with the C language**. That quirk is that longs only need to be **4 Bytes big** meaning that the maximum size that <span>`ftell`</span> can return is a little under 2 Gigabytes (which we know nowadays our files could be hundreds of gigabytes or even terabytes on a distributed file system). What should we do instead? Use <span>`stat`</span>! We will cover stat in a later part but here is some code that will tell you the size of the file
+**Note: This is not recommended in the usual case because of a quirk with the C language**. That quirk is that longs only need to be **4 Bytes big** meaning that the maximum size that <span>`ftell`</span> can return is a little under 2 Gigabytes which we know nowadays our files could be hundreds of gigabytes or even terabytes on a distributed file system. What should we do instead? Use <span>`stat`</span>! We will cover stat in a later part but here is some code that will tell you the size of the file
 
 ``` c
 struct stat buf;
@@ -526,11 +527,12 @@ return (ssize_t)buf.st_size;
 
 <span>`buf.st_size`</span> is of type <span>`off_t`</span> which is big enough for large files.
 
-### What happens if a child process closes a filestream using fclose or close?
+### Gotchas with files
 
-Closing a file stream is unique to each process. Other processes can continue to use their own file-handle. Remember, everything is copied over when a child is created, even the relative positions of the files.
+What happens when file streams are closed by two different processes? Closing a file stream is unique to each process. Other processes can continue to use their own file-handle. Remember, everything is copied over when a child is created, even the relative positions of the files. As you might have observed with using `fork`, there is a quirk of the implementation of files and their caches on Ubuntu that will rewind a file descriptor once a file has closed. As such, make sure to close before forking or at least don’t trigger a cache inconsistency which is much harder.
 
-### How about mmap for files?
+mmap
+----
 
 One of the general uses for mmap is to map a file to memory. This does not mean that the file is malloc’ed to memory right away. Take the following code for example.
 
@@ -542,6 +544,197 @@ addr[0] = 'l';
 
 The kernel may say, “okay I see that you want to mmap the file into memory, so I’ll reserve some space in your address space that is the length of the file”. That means when you write to addr<span>\[</span>0<span>\]</span> that you are actually writing to the first byte of the file. The kernel can actually do some optimizations too. Instead of loading the file into memory, it may only load pages at a time because if the file is 1024 pages; you may only access 3 or 4 pages making loading the entire file a waste of time. That is why page faults are so powerful! They let the operating system take control of how much you use your files.
 
-### For every mmap
+### mmap gotchas
 
 Remember that once you are done <span>`mmap`</span>ping that you <span>`munmap`</span> to tell the operating system that you are no longer using the pages allocated, so the OS can write it back to disk and give you the addresses back in case you need to malloc later.
+
+### Annotated Walk Through
+
+Below is an annotated walk through of the example code in the man pages
+
+``` c
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <fcntl.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <unistd.h>
+
+#define handle_error(msg) \
+    do { perror(msg); exit(EXIT_FAILURE); } while (0)
+
+int
+main(int argc, char *argv[])
+{
+    // Various variables that we'll talk about as the code goes through
+    char *addr;
+    int fd;
+    struct stat sb;
+    off_t offset, pa_offset;
+    size_t length;
+    ssize_t s;
+
+    if (argc < 3 || argc > 4) {
+        fprintf(stderr, "%s file offset [length]\n", argv[0]);
+        exit(EXIT_FAILURE);
+    }
+
+    // Open the file and get the size of the file
+    fd = open(argv[1], O_RDONLY);
+    if (fd == -1)
+        handle_error("open");
+
+    if (fstat(fd, &sb) == -1)           /* To obtain file size */
+        handle_error("fstat");
+
+    // Grab where the user wants to start the file from
+    offset = atoi(argv[2]);
+
+    // Zeros off the bottom N bits of a page (usually 12)
+    // mmap works based off of pages so we want to get
+    // The first page the user wants
+    pa_offset = offset & ~(sysconf(_SC_PAGE_SIZE) - 1);
+        /* offset for mmap() must be page aligned */
+
+    if (offset >= sb.st_size) {
+        fprintf(stderr, "offset is past end of file\n");
+        exit(EXIT_FAILURE);
+    }
+
+    if (argc == 4) {
+        length = atoi(argv[3]);
+        if (offset + length > sb.st_size)
+            length = sb.st_size - offset;
+                /* Can't display bytes past end of file */
+
+    } else {    /* No length arg ==> display to end of file */
+        length = sb.st_size - offset;
+    }
+
+    /*
+    Here are the arguments for MMAP
+    1. NULL, this tells mmap we don't need any particular address to start from
+    2. length + offset - pa_offset, mmaps the ``rest'' of the file into memory (starting form offset)
+    3. PROT_READ, we want to read the file
+    4. MAP_PRIVATE, tell the OS, we don't want to share our mapping
+    5. fd, object descriptor that we refer to
+    6. pa_offset, the page aligned offset to start from
+    */
+    addr = mmap(NULL, length + offset - pa_offset, PROT_READ,
+                MAP_PRIVATE, fd, pa_offset);
+    if (addr == MAP_FAILED)
+        handle_error("mmap");
+
+    // Write the file as if a normal buffer
+    s = write(STDOUT_FILENO, addr + offset - pa_offset, length);
+    if (s != length) {
+        if (s == -1)
+            handle_error("write");
+
+        fprintf(stderr, "partial write");
+        exit(EXIT_FAILURE);
+    }
+
+    // This is important! You must mmap the memory out
+    munmap(addr, length + offset - pa_offset);
+
+    // This is also important, tells the OS that any fd level changes need to be addressed
+    close(fd);
+
+    exit(EXIT_SUCCESS);
+}
+ 
+```
+
+So what now?
+------------
+
+Okay so now you have a list of tools in your toolbox in order to tackle communicating between processes, so what should you use?
+
+There really is no hard answer, though this is the most interesting question. Generally we have retained pipes for legacy reasons. This means that we only really use them to redirect stdin, stdout, and stderr for the collection of logs and similar programs. You may find processes trying to communicate with unnamed or named pipes as well. Most of the time you won’t be dealing with this interaction directly though.
+
+Files are used almost all the time as a form of IPC. Hadoop is a great example where processes will write to append only tables and then other processes will read from those tables. We generally use files under a few cases. One case is if we want to save the intermediate results of an operation to a file for future use. Another case is if putting it in memory would cause an out of memory error. On linux, file operations are generally pretty cheap, so most programmers use it as a larger intermediate storage.
+
+mmap is used for two scenarios. One is a `linear` or `near-linear` read through of the file. Meaning, you read the file front to back or back to front. The key is that you don’t jump around too much. Jumping around too much causes thrashing and loses all the benefits of using mmap. The other case of mmap is a direct memory inter-process communication. This means that you can store structures in a piece of mmap’ed memory and share them between two processes. Python and ruby use this mapping all the time to utilize copy on write semantics.
+
+Topics
+------
+
+1.  Virtual Memory
+
+2.  Page Table
+
+3.  MMU/TLB
+
+4.  Address Translation
+
+5.  Page Faults
+
+6.  Frames/Pages
+
+7.  Single level vs multi level page table
+
+8.  Calculating offsets for multi-level page table
+
+9.  Pipes
+
+10. Pipe read write ends
+
+11. Writing to a zero reader pipe
+
+12. Reading from a zero writer pipe
+
+13. Named pipe and Unnamed Pipes
+
+14. Buffer Size/Atomicity
+
+15. Scheduling Algorithms
+
+16. Measures of Efficiency
+
+Questions
+---------
+
+1.  What is virtual memory?
+
+2.  What are the following and what is their purpose?
+
+    1.  Translation Lookaside Buffer
+
+    2.  Physical Address
+
+    3.  Memory Management Unit. Multilevel page table. Frame number. Page number and page offset.
+
+    4.  The dirty bit
+
+    5.  The NX Bit
+
+3.  What is a page table? How about a physical frame? Does a page always need to point to a physical frame?
+
+4.  What is a page fault? What are the types? When does it result in a segfault?
+
+5.  What are the advantages to a single level page table? Disadvantages? How about a multi leveled table?
+
+6.  What does a multi leveled table look like in memory?
+
+7.  How do you determine how many bits are used in the page offset?
+
+8.  Given a 64 bit address space, 4kb pages and frames, and a 3 level page table, how many bits is the Virtual page number 1, VPN2, VPN3 and the offset?
+
+9.  What is a pipe? How do I create a pipe?
+
+10. When is SIGPIPE delivered to a process?
+
+11. Under what conditions will calling read() on a pipe block? Under what conditions will read() immediately return 0
+
+12. What is the difference between a named pipe and an unnamed pipe?
+
+13. Is a pipe thread safe?
+
+14. Write a function that uses fseek and ftell to replace the middle character of a file with an ’X’
+
+15. Write a function that create a pipe and uses write to send 5 bytes, “HELLO” to the pipe. Return the read file descriptor of the pipe.
+
+16. What happens when you mmap a file?
+
+17. Why is getting the file size with ftell not recommended? How should you do it instead?

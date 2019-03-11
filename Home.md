@@ -3,7 +3,7 @@
 
 Welcome to System Programming coursebook!
 
-This coursebook is being built by students and faculty from the University of Illinois. It is based on a crowd-source authoring wikibook experiment by Lawrence Angrave from CS @ Illinois, but is now its own .tex based project
+This coursebook is being built by students and faculty from the University of Illinois. It is based on a crowd-source authoring wikibook experiment by Lawrence Angrave from CS @ Illinois, but is now its own .tex based project. It's source is located at [the github link](https://github.com/illinois-cs241/coursebook) which you can find a pdf version of the book as well.
 
 This book is an introduction to programming in C, and system programming (processes, threads, synchronization, networking and more!). We assume you've already had some programming experience, in an earlier computer science course.
 
@@ -99,6 +99,11 @@ This book is an introduction to programming in C, and system programming (proces
 2. [Advanced Frames and Page Protections](./Ipc#advanced-frames-and-page-protections)
 3. [Pipes](./Ipc#pipes)
 4. [Named Pipes](./Ipc#named-pipes)
+5. [Files](./Ipc#files)
+6. [mmap](./Ipc#mmap)
+7. [So what now?](./Ipc#so-what-now?)
+8. [Topics](./Ipc#topics)
+9. [Questions](./Ipc#questions)
 
 ## 11. [Networking](./Networking)
 1. [The OSI Model](./Networking#the-osi-model)

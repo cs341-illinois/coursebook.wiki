@@ -1,10 +1,10 @@
 -   [Scheduling](#scheduling)
+    -   [High Level Scheduler Overview](#high-level-scheduler-overview)
     -   [Measurements](#measurements)
         -   [What is preemption?](#what-is-preemption)
-        -   [Which schedulers suffer from starvation?](#which-schedulers-suffer-from-starvation)
         -   [Why might a process (or thread) be placed on the ready queue?](#why-might-a-process-or-thread-be-placed-on-the-ready-queue)
     -   [Measures of Efficiency](#measures-of-efficiency)
-        -   [What is the Convoy Effect?](#what-is-the-convoy-effect)
+        -   [Convoy Effect](#convoy-effect)
         -   [Extra: Linux Scheduling](#extra-linux-scheduling)
     -   [Scheduling Algorithms](#scheduling-algorithms)
         -   [Shortest Job First (SJF)](#shortest-job-first-sjf)
@@ -12,6 +12,7 @@
         -   [First Come First Served (FCFS)](#first-come-first-served-fcfs)
         -   [Round Robin (RR)](#round-robin-rr)
         -   [Priority](#priority)
+    -   [Scheduling Conceptually](#scheduling-conceptually)
     -   [Topics](#topics)
     -   [Questions](#questions)
 
@@ -33,6 +34,25 @@ The additional complexity of multi-threaded and multiple CPU cores are considere
 
 One clarification that we will make is that our scheduling will mainly deal with short term or cpu scheduling. That means we will assume that the processes are in memory and ready to go. The other types of scheduling are long and medium term. Long term schedulers act as gatekeepers to the processing world. When a process requests another process to be executed, it can either tell tell the process yes, no, or wait. The medium term scheduler deals with the caveats of moving a process from the paused state in memory to the paused state on disk when there are too many processes or some process are known not to be used for a significant amount of CPU cycles (think about a process that only checks something once an hour).
 
+High Level Scheduler Overview
+-----------------------------
+
+Schedulers are pieces of software programs. In fact, you can implement schedulers yourself! If you are given a list of commands to exec, you can run them with SIGSTOP and SIGCONT. These are called user space schedulers. Hadoop and python’s celery may do some sort of user space scheduling or deal with the operating system.
+
+At the operating system you generally have this type of flowchart, described in words first below. Note, please don’t memorize all the states.
+
+1.  New is the initial state. A process has just been requested to schedule. All process requests come from fork or clone. At this point the operating system knows it needs to create a new process.
+
+2.  A process moves from the new state to the ready. This means any structs in the kernel are allocated an there are only a few low latency steps (by comparison) needed to perform a context process switch. From there it can go into ready suspended or running.
+
+3.  Running is the state that we hope most of our processes are in, meaning they are doing useful work. A process could either get pre-empted, blocked, or terminate. Pre-emption brings the process back to the ready state. If a process is blocked, that means it could be waiting on a mutex lock, or it could’ve called sleep – either way it willingly gave up control.
+
+4.  On the blocked state the operating system can either turn the process ready or it can go into a deeper state called blocked suspended.
+
+5.  There are so-called deep slumber states called blocked suspended and blocked ready. You don’t need to worry about these.
+
+The reason that we mention this even though you don’t need to memorize the transitions is it’s important to know that scheduling is much more about the measures below – in fact the content below is more related to queueing theory than it is to scheduling as a whole. This means that we will try to pick a scheme that decides when a process should move to the running state, and when it should be moved back to the ready state. We won’t make much mention of how to factor in voluntary blocked states and when to switch to deep slumber states.
+
 Measurements
 ------------
 
@@ -44,9 +64,7 @@ Without preemption processes will run until they are unable to utilize the CPU a
 
 With preemption, the existing processes may be removed immediately if a more preferable process is added to the ready queue. For example, suppose at t=0 with a Shortest Job First scheduler there are two processes (P1 P2) with 10 and 20 ms execution times. P1 is scheduled. P1 immediately creates a new process P3, with execution time of 5 ms, which is added to the ready queue. Without preemption, P3 will run 10ms later (after P1 has completed). With preemption, P1 will be immediately evicted from the CPU and instead placed back in the ready queue, and P3 will be executed instead by the CPU.
 
-### Which schedulers suffer from starvation?
-
-Any scheduler that uses a form of prioritization can result in starvation because earlier processes may never be scheduled to run (assigned a CPU). For example with SJF, longer jobs may never be scheduled if the system continues to have many short jobs to schedule. It all depends on the [type of scheduler](https://en.wikipedia.org/wiki/Scheduling_(computing)#Types_of_operating_system_schedulers).
+Any scheduler that doesn’t use some form of pre-emption can result in starvation because earlier processes may never be scheduled to run (assigned a CPU). For example with SJF, longer jobs may never be scheduled if the system continues to have many short jobs to schedule. It all depends on the [type of scheduler](https://en.wikipedia.org/wiki/Scheduling_(computing)#Types_of_operating_system_schedulers).
 
 ### Why might a process (or thread) be placed on the ready queue?
 
@@ -59,8 +77,6 @@ A process is placed on the ready queue when it is able to use a CPU. Some exampl
 -   A process thread was blocked on a synchronization primitive (condition variable, semaphore, mutex lock) but is now able to continue.
 
 -   A process is blocked waiting for a system call to complete but a signal has been delivered and the signal handler needs to run.
-
-Similar examples can be generated when considering threads.
 
 Measures of Efficiency
 ----------------------
@@ -75,7 +91,7 @@ First some definitions
 
 4.  <span>`arrival_time`</span> is the time the process enters the scheduler (CPU may not start working on it)
 
-Here are measures of efficiency
+Here are measures of efficiency and their mathematical equations
 
 1.  <span>`Turnaround Time`</span> is the total time from when you the process arrives to when it ends. <span>`end_time - arrival_time`</span>
 
@@ -83,7 +99,7 @@ Here are measures of efficiency
 
 3.  <span>`Wait Time`</span> is the *total* wait time i.e. the total time that a process is on the ready queue. A common mistake is to believe it is only the initial waiting time in the ready queue. If a CPU intensive process with no I/O takes 7 minutes of CPU time to complete but required 9 minutes of wall-clock time to complete we can conclude that it was placed on the ready-queue for 2 minutes. For those 2 minutes the process was ready to run but had no CPU assigned. It does not matter when the job was waiting, the wait time is 2 minutes. <span>`end_time - arrival_time - run_time`</span>
 
-### What is the Convoy Effect?
+### Convoy Effect
 
 “The Convoy Effect is where I/O intensive processes are continually backed up, waiting for CPU-intensive processes that hog the CPU. This results in poor I/O performance, even for processes that have tiny CPU needs.”
 
@@ -130,7 +146,7 @@ Process 5: Runtime 5000ms
 
 ### Shortest Job First (SJF)
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/sjf.png" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/sjf.png" alt="Shortest job first scheduling" />
 
 -   P1 Arrival: 0ms
 
@@ -158,7 +174,7 @@ Technical Note: A realistic SJF implementation would not use the total execution
 
 Preemptive shortest job first is like shortest job first but if a new job comes in with a shorter runtime than the total runtime of the current job, it is run instead. (If it is equal like our example our algorithm can choose). The scheduler uses the *total* runtime of the process. If you want the shortest *remaining* time left, that is a variant of PSJF called Shortest Remaining Time First (SRTF).
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/psjf.png" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/psjf.png" alt="Preemptive Shortest Job First scheduling" />
 
 -   P2 at 0ms
 
@@ -182,7 +198,7 @@ Here’s what our algorithm does. It runs P2 because it is the only thing to run
 
 ### First Come First Served (FCFS)
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/fcfs.png" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/fcfs.png" alt="First come first serve scheduling" />
 
 -   P2 at 0ms
 
@@ -214,7 +230,7 @@ Processes are scheduled in the order of arrival. One advantage of FCFS is that s
 
 Processes are scheduled in order of their arrival in the ready queue. However after a small time step a running process will be forcibly removed from the running state and placed back on the ready queue. This ensures that a long-running process can not starve all other processes from running. The maximum amount of time that a process can execute before being returned to the ready queue is called the time quanta. In the limit of large time quanta (where the time quanta is longer than the running time of all processes) round robin will be equivalent to FCFS.
 
-<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/rr.png" />
+<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/rr.png" alt="Round Robin Scheduling" />
 
 -   P1 Arrival: 0ms
 
@@ -241,6 +257,11 @@ Here all processes arrive at the same time. P1 is run for 1 quantum and is finis
 ### Priority
 
 Processes are scheduled in the order of priority value. For example, a navigation process might be more important to execute than a logging process.
+
+Scheduling Conceptually
+-----------------------
+
+TODO
 
 Topics
 ------

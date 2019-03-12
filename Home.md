@@ -88,11 +88,13 @@ This book is an introduction to programming in C, and system programming (proces
 7. [Questions](./Deadlock#questions)
 
 ## 9. [Scheduling](./Scheduling)
-1. [Measurements](./Scheduling#measurements)
-2. [Measures of Efficiency](./Scheduling#measures-of-efficiency)
-3. [Scheduling Algorithms](./Scheduling#scheduling-algorithms)
-4. [Topics](./Scheduling#topics)
-5. [Questions](./Scheduling#questions)
+1. [High Level Scheduler Overview](./Scheduling#high-level-scheduler-overview)
+2. [Measurements](./Scheduling#measurements)
+3. [Measures of Efficiency](./Scheduling#measures-of-efficiency)
+4. [Scheduling Algorithms](./Scheduling#scheduling-algorithms)
+5. [Scheduling Conceptually](./Scheduling#scheduling-conceptually)
+6. [Topics](./Scheduling#topics)
+7. [Questions](./Scheduling#questions)
 
 ## 10. [Interprocess Communication](./Ipc)
 1. [MMU and Translating Addresses](./Ipc#mmu-and-translating-addresses)

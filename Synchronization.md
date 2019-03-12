@@ -1628,7 +1628,7 @@ Will never segfault. This is because either the store happens before the if stat
 
 <span>**Consume**</span>
 
-Examples were adapted from
+Examples were adapted from <span><https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync></span>
 
 External Resources
 ------------------

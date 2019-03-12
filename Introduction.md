@@ -10,4 +10,4 @@ Hey Everyone! Thanks for checking out the coursebook. This project is very much 
 
 2.  This is still a collaborative effort, if you have thoughts, comments, suggestions, and fixes: please let us know!
 
-This work is based off of the original coursebook located at . Though we don’t really know the line count number major contributors are listed on the front cover and minor contributors are listed on the site repo under the /AUTHORS file. All copyrights belong respectively to their authors. This book will remain free and open for anyone to read, contribute, and add on to now and forever. Thanks again and happy reading!
+This work is based off of the original coursebook located at <span><https://github.com/angrave/SystemProgramming/wiki></span>. Though we don’t really know the line count number major contributors are listed on the front cover and minor contributors are listed on the site repo under the /AUTHORS file. All copyrights belong respectively to their authors. This book will remain free and open for anyone to read, contribute, and add on to now and forever. Thanks again and happy reading!

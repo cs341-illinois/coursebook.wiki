@@ -282,7 +282,7 @@ Unless agreed otherwise whenever you read or write the low level C network struc
 
 This doesn’t apply to protocols that negotiate the endianness before-hand. If two computers are CPU bound by converting the messages between network orders – this happens with JSON parsing all the time in high performance systems – it may be worth it to negotiate if they are on similar endians to send in little endian order.
 
-Why is network order defined to be big endian? The simple answer is that RFC1700 says so. If you want more information, we’ll cite the famous article located that argued for a particular version. The most important part is that it is standard. What happens when we don’t have one standard? We have 4 different USB standards that don’t interact well with each other. Obviously include relevant XKCD here.
+Why is network order defined to be big endian? The simple answer is that <span><https://tools.ietf.org/html/rfc1700></span> RFC1700 says so. If you want more information, we’ll cite the famous article located <span><https://www.ietf.org/rfc/ien/ien137.txt></span> that argued for a particular version. The most important part is that it is standard. What happens when we don’t have one standard? We have 4 different USB standards that don’t interact well with each other. Obviously include relevant XKCD here.
 
 ### TCP Client
 

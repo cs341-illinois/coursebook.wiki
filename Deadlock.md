@@ -132,8 +132,8 @@ the Coffman Conditions **Citation In Book**.
 **(Optional) Proof:** Deadlock can happen if and only if the four
 coffman conditions are satisified.
 
-\(\rightarrow\) If the system is deadlocked, the four coffman conditions
-are apparent.
+\(→\) If the system is deadlocked, the four coffman conditions are
+apparent.
 
   - For the purposes of contradiction, assume that there is no cicular
     wait. If not then that means the resource allocation graph is
@@ -159,23 +159,21 @@ are apparent.
     from above and break on the of the links. By the first branch, we
     must not have deadlock.
 
-\(\leftarrow\) If the four conditions are apparent, the system is
-deadlocked. We will prove that if the system is not deadlocked, the four
-conditions are not apparent. Though this proof is not formal, let us
-build a system with the three requirements not including circular wait.
-Let assume that there is a set of processes
-\(P = \{p_1, p_2, ..., p_n\}\) and there is a set of resources
-\(R = \{r_1, r_2, ..., r_m\}\). For simplicity, a process can only
-request one resource at a time but the proof can be generalized to
-multiple. Let assume that the system is at different states at different
-times \(t\). Let us assume that the state of the system is a tuple
-\((h_t, w_t)\) where there are two function
-\(h_t: R \rightarrow P \cup \{\text{unassigned}\}\) that maps resources
-to the processes that own them (this is a function, meaning that we have
-mutual exclusion) and or unassigned and
-\(w_t: P \rightarrow R \cup \{\text{satisfied}\}\) that maps the
-requests that each process makes to a resource or if the process is
-satisfied. Let \(L_t \subseteq P \times R\) be a set of list of requests
+\(←\) If the four conditions are apparent, the system is deadlocked. We
+will prove that if the system is not deadlocked, the four conditions are
+not apparent. Though this proof is not formal, let us build a system
+with the three requirements not including circular wait. Let assume that
+there is a set of processes \(P = \{p_1, p_2, ..., p_n\}\) and there is
+a set of resources \(R = \{r_1, r_2, ..., r_m\}\). For simplicity, a
+process can only request one resource at a time but the proof can be
+generalized to multiple. Let assume that the system is at different
+states at different times \(t\). Let us assume that the state of the
+system is a tuple \((h_t, w_t)\) where there are two function
+\(h_t: R →P ∪\{\text{unassigned}\}\) that maps resources to the
+processes that own them (this is a function, meaning that we have mutual
+exclusion) and or unassigned and \(w_t: P →R ∪\{\text{satisfied}\}\)
+that maps the requests that each process makes to a resource or if the
+process is satisfied. Let \(L_t ⊆P ×R\) be a set of list of requests
 that a process uses to release a resource at any given time. The
 evolution of the system is at each step at every time.
 
@@ -192,7 +190,7 @@ evolution of the system is at each step at every time.
 If all processes have been surveyed and none updates the system,
 consider it deadlocked. More formally, this system is deadlocked means
 if
-\(\exists t_0, \forall t \geq t_0, \forall p \in P, w_t(p) \neq \text{satisfied} \text{ and } \exists q, q \neq p \rightarrow h_t(w_t(p)) = q\)
+\(∃t_0, ∀t ≥t_0, ∀p ∈P, w_t(p) ≠\text{satisfied} \text{ and } ∃q, q ≠p →h_t(w_t(p)) = q\)
 (which is what we need to prove). **(Optional) Proof:** These conditions
 imply deadlock. Deadlock for a system is defined as no work can be done
 now or later. Work can be done if a process is satisfied, or we can
@@ -206,7 +204,7 @@ processes will give up a resource and no process is satisfied, the
 system is in deadlock. TODO: **Formalize Subproof** **(Optional) End
 Proof** The last condition to address is circular wait. Circular wait
 means that there exists
-\(\forall p \in P, w_t(p) \neq \text{satisfied} \text{ and } \exists q, q \neq p \rightarrow h_t(w_t(p)) = q\).
+\(∀p ∈P, w_t(p) ≠\text{satisfied} \text{ and } ∃q, q ≠p →h_t(w_t(p)) = q\).
 Which is what we needed to show. **(Optional) End Proof**
 
 If you break any of them, you cannot have deadlock\! Consider the
@@ -330,7 +328,7 @@ time and give back our money.
         the process is granted the resource.
 
   - if now person \(j\) is either satisfied (\(l_j == a_j\)) or
-    \(\exists i, a_j - l_j < p\). In other words we have enough money to
+    \(∃i, a_j - l_j < p\). In other words we have enough money to
     satisfy one other person. If either, consider the transaction safe
     and give them the money.
 

@@ -165,11 +165,11 @@ succeeds, and `||` always executes the next command.
     $ true && echo "Hello!"
     $ false || echo "Hello!"
 
-**Shell Tricks**
+TODO: **Shell Tricks**
 
 ### Tips and tricks
 
-**Shell Tricks**
+TODO: **Shell Tricks**
 
 ### What are environment variables?
 
@@ -243,7 +243,7 @@ of ways that computers tend to get around this.
 
 ## Assorted Man Pages
 
-**Put in man pages and other discussions**
+TODO: **Put in man pages and other discussions**
 
 ## System Programming Jokes
 

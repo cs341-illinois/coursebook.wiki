@@ -1278,13 +1278,13 @@ docs like passing `strlen(NULL)` is considered undefined behavior.
 
 ### Conventions/Errno
 
-**Conventions and errno, talk about what the unix conventions are for
-processes and what the errno conventions are**
+TODO: **Conventions and errno, talk about what the unix conventions are
+for processes and what the errno conventions are**
 
 ## System Calls
 
-**System Calls, talk about what a system call is and an aside for the
-practicalities of system calls and what actually happens**
+TODO: **System Calls, talk about what a system call is and an aside for
+the practicalities of system calls and what actually happens**
 
 ## C Memory Model
 

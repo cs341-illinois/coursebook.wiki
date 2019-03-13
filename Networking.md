@@ -114,7 +114,7 @@ the primary way to send datagrams of information from one machine to
 another. “IP4”, or more precisely, IPv4 is version 4 of the Internet
 Protocol that describes how to send packets of information across a
 network from one machine to another. Roughly 95% of all packets on the
-Internet today are IPv4 packets. **Citation Needed** A significant
+Internet today are IPv4 packets. TODO: **Citation Needed** A significant
 limitation of IPv4 is that source and destination addresses are limited
 to 32 bits. IPv4 was designed at a time when the idea of 4 billion
 devices connected to the same network was unthinkable or at least not
@@ -130,7 +130,7 @@ network.
 
 A newer packet protocol IPv6 solves many of the limitations of IPv4 like
 making routing tables simpler and 128 bit addresses. However, less than
-5% of web traffic is IPv6 based. **Citation Needed** We write IPv6
+5% of web traffic is IPv6 based. TODO: **Citation Needed** We write IPv6
 addresses in a sequence of eight, four hexadecimal delimiters like
 "1F45:0000:0000:0000:0000:0000:0000:0000". Since that can get unruly, we
 can omit the zeros "1F45::". A machine can have an IPv6 address and an
@@ -966,7 +966,7 @@ called in roughly the above order
             NI_NUMERICHOST | NI_NUMERICSERV);
     ```
     
-    **Discuss NI\_MAXHOST and NI\_MAXSERV, and NI\_NUMERICHOST**
+    TODO: **Discuss NI\_MAXHOST and NI\_MAXSERV, and NI\_NUMERICHOST**
 
 5.  (optional but highly recommended) `int close(int fd)` and `int
     shutdown(int fd, int how)`
@@ -1079,10 +1079,10 @@ if the network is congested. Packets may be duplicated or arrive out of
 order.
 
 Between two distant data-centers it’s typical to see 3% packet loss.
-**Citation Needed** A typical use case for UDP is when receiving up to
-date data is more important than receiving all of the data. For example,
-a game may send continuous updates of player positions. A streaming
-video signal may send picture updates using UDP
+TODO: **Citation Needed** A typical use case for UDP is when receiving
+up to date data is more important than receiving all of the data. For
+example, a game may send continuous updates of player positions. A
+streaming video signal may send picture updates using UDP
 
 ### UDP Attributes
 

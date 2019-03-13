@@ -203,9 +203,9 @@ it will not let it go until after it is satisfied by hold and wait. All
 resources requested by the processes are owned by other processes
 meaning that no process will let any resource go. Since we have shown no
 processes will give up a resource and no process is satisfied, the
-system is in deadlock. **Formalize Subproof** **(Optional) End Proof**
-The last condition to address is circular wait. Circular wait means that
-there exists
+system is in deadlock. TODO: **Formalize Subproof** **(Optional) End
+Proof** The last condition to address is circular wait. Circular wait
+means that there exists
 \(\forall p \in P, w_t(p) \neq \text{satisfied} \text{ and } \exists q, q \neq p \rightarrow h_t(w_t(p)) = q\).
 Which is what we needed to show. **(Optional) End Proof**
 
@@ -471,7 +471,7 @@ without assuming something about the processes or having true preemption
 – meaning that a higher authority (let’s say Steve Jobs) tells them to
 stop eating forcibly.
 
-**Prove arbitrator’s doesn’t deadlock**
+TODO: **Prove arbitrator’s doesn’t deadlock**
 
 ### Leaving the Table (Stallings’ Solution)
 
@@ -543,17 +543,17 @@ relies on context switching so this prioritizes philosophers that have
 already eaten but can be made more fair by introducing random sleeps and
 waits.
 
-**Prove dijkstra’s doesn’t deadlock**
+TODO: **Prove dijkstra’s doesn’t deadlock**
 
 ### Extra: Clean/Dirty Forks (Chandra/Misra Solution)
 
 There are many more advanced solutions.
 
-**Detail the Clean/Dirty Solution, and cite**
+TODO: **Detail the Clean/Dirty Solution, and cite**
 
 ### Advanced Solutions: Actor Model (other Message passing models)
 
-**Detail the Actor Model, and cite**
+TODO: **Detail the Actor Model, and cite**
 
 ## Topics
 

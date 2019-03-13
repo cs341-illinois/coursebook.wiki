@@ -1025,7 +1025,7 @@ However this implementation *does not satisfy Mutual Exclusion*. Let’s
 take a close look at this ‘implementation’ from the point of view of two
 threads running around the same time.
 
-**Thread ascii art or x86**
+TODO: **Thread ascii art or x86**
 
 To simplify the discussion we consider only two threads. Note, these
 arguments work for threads and processes and the classic CS literature
@@ -2151,15 +2151,15 @@ does not equal 2.
 
 ### Relaxed
 
-**Relaxed**
+TODO: **Relaxed**
 
 ### Acquire/Relaxed
 
-**Acquire/Relaxed**
+TODO: **Acquire/Relaxed**
 
 ### Consume
 
-**Consume**
+TODO: **Consume**
 
 Examples were adapted from
 <https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync>

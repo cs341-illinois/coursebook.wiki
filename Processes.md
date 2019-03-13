@@ -519,7 +519,7 @@ above, you should use the `WIFSTOPPED` to check if a process was stopped
 and then the `WSTOPSIG` to find the signal that stopped it. As such
 there is no need to memorize the following, this is just a high level
 overview of how information is stored inside the status variables. From
-`sys/wait.h` of an old Berkeley kernel**Citation In Book**:
+`sys/wait.h` of an old Berkeley kernel(“Source to Sys/Wait.h,” n.d.):
 
 ``` c
 [language=C]
@@ -893,3 +893,14 @@ Read the man pages\!
     signaled. If the process exited normally, then print that with the
     return value. If not, then print the signal number that caused the
     process to terminate.
+
+<div id="refs" class="references">
+
+<div id="ref-sys/wait.h">
+
+“Source to Sys/Wait.h.” n.d. *Sys/Wait.h Source*. superglobalmegacorp.
+<http://unix.superglobalmegacorp.com/Net2/newsrc/sys/wait.h.html>.
+
+</div>
+
+</div>

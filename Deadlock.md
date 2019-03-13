@@ -34,14 +34,13 @@ state is either working or waiting for a particular resource. Forward
 progress is defined as if there is at least one process working or we
 can award a process waiting for a resource that resource. In a lot of
 systems, Deadlock is just avoided by ignore the entire concept
-**Citation In Book**P.237\]<span>silberschatz2006operating</span>. Have
-you heard about turn it on and off again? For products where the stakes
-are low (User Operating Systems, Phones), it may be more efficient not
-prevent deadlock. But in the cases where "failure is not an option" -
-Apollo 13, you need a system that tracks deadlock and breaks it or
-better yet prevents it entirely. Apollo 13 may have not failed because
-of deadlock, but probably wouldn’t be good to restart the system on
-liftoff.
+(Silberschatz, Galvin, and Gagne 2006, P.237). Have you heard about turn
+it on and off again? For products where the stakes are low (User
+Operating Systems, Phones), it may be more efficient not prevent
+deadlock. But in the cases where "failure is not an option" - Apollo 13,
+you need a system that tracks deadlock and breaks it or better yet
+prevents it entirely. Apollo 13 may have not failed because of deadlock,
+but probably wouldn’t be good to restart the system on liftoff.
 
 Mission critical operating systems need this guarentee formally because
 playing the odds with people’s lives isn’t a good idea. Okay so how do
@@ -115,7 +114,7 @@ processes could deadlock. You can also make these kind of graphs with
 There are four *necessary* and *sufficient* conditions for deadlock –
 meaning if these conditions hold then there is a non-zero probability
 that the system will deadlock at any given iteration. These are known as
-the Coffman Conditions **Citation In Book**.
+the Coffman Conditions (Coffman, Elphick, and Shoshani 1971).
 
   - Mutual Exclusion: no two processes can obtain a resource at the same
     time.
@@ -283,28 +282,27 @@ operating system file descriptor table it may break one process’ hold
 through scheduling for example and let the system proceed. Why this is a
 popular choice in this realm is that there is no way of knowing which
 resources a program will select without running the program. This is an
-extension of Rice’s theorem **Citation In Book** that says that we
-cannot know any semantic feature without running the program (semantic
-meaning like what files it tries to open). So theoretically, it is
-sound. The problem then gets introduced that we could reach a livelock
-scenario if we preempt a set of resources again and again. The way
-around this is mostly probabilistic. The operating system chooses a
-random resource to break hold and wait. Now even though a user can craft
-a program where breaking hold and wait on each resource will result in a
-livelock, this doesn’t happen as often on machines that run programs in
-practice or the livelock that does happen happens for a couple of
-cycles. These kind of systems are good for products that need to
-maintain a non-deadlocked state but can tolerate a small chance of
-livelock for a short period of time. The following proof **is not
-required for our 241 related puproses but is included for
-concreteness**.
+extension of Rice’s theorem (Rice 1953) that says that we cannot know
+any semantic feature without running the program (semantic meaning like
+what files it tries to open). So theoretically, it is sound. The problem
+then gets introduced that we could reach a livelock scenario if we
+preempt a set of resources again and again. The way around this is
+mostly probabilistic. The operating system chooses a random resource to
+break hold and wait. Now even though a user can craft a program where
+breaking hold and wait on each resource will result in a livelock, this
+doesn’t happen as often on machines that run programs in practice or the
+livelock that does happen happens for a couple of cycles. These kind of
+systems are good for products that need to maintain a non-deadlocked
+state but can tolerate a small chance of livelock for a short period of
+time. The following proof **is not required for our 241 related puproses
+but is included for concreteness**.
 
 Deadlock prevention is making sure that deadlock cannot happen, meaning
 that you break a Coffman condition. This works the best inside a single
 program and the software engineer making the choice to break a certain
 coffman condition. Consider the [Banker’s
-Algorithm](https://en.wikipedia.org/wiki/Banker's_algorithm) **Citation
-In Book**. It is another algorithm for deadlock avoidance. The whole
+Algorithm](https://en.wikipedia.org/wiki/Banker's_algorithm) (Dijkstra
+1965). It is another algorithm for deadlock avoidance. The whole
 implementation is outside the scope of this class, just know that there
 are more generalized algorithms for operating systems.
 
@@ -485,12 +483,12 @@ TODO: **Prove arbitrator’s doesn’t deadlock**
 Why does the first solution deadlock? Well there are \(n\) philosophers
 and \(n\) chopsticks. What if there is only 1 philsopher at the table?
 Can we deadlock? No. How about 2 philsophers? 3? … You can see where
-this is going. Stallings’ **Citation In Book**P.
-280\]<span>stalling</span> solutions says to remove philosophers from
-the table until deadlock is not possible – think about what the magic
-number of philosophers at the table. The way to do this in actual system
-is through semaphores and letting a certain number of philosopher
-through. This has the benefit that multiple philosophers can be eating.
+this is going. Stallings’ (Stallings 2011 P. 280) solutions says to
+remove philosophers from the table until deadlock is not possible –
+think about what the magic number of philosophers at the table. The way
+to do this in actual system is through semaphores and letting a certain
+number of philosopher through. This has the benefit that multiple
+philosophers can be eating.
 
 In the case that the philosophers aren’t evil, this solution requires a
 lot of time-consuming context switching. There is also no reliable way
@@ -531,19 +529,19 @@ cannot happen.
 
 ### Partial Ordering (Dijkstra’s Solution)
 
-This is Dijkstra’s solution **Citation In Book**P.
-20\]<span>EWD:EWD310</span>. He was the one to propose this problem on
-an exam. Why does the first solution deadlock? Dijkstra thought that the
-last philosopher who picks up his left fork (causing the solution to
-deadlock) should pick up his right. He accomplishes it by number the
-forks \(1..n\), and tells each of the philosopher to pick up his lower
-number fork. Let’s run through the deadlock condition again. Everyone
-tries to pick up their lower number fork first. Philosopher \(1\) gets
-fork \(1\), Philosopher \(2\) gets fork \(2\), and so on until we get to
-Philosopher \(n\). They have to choose between fork \(1\) and \(n\).
-fork \(1\) is already held up by philosopher \(1\), so they can’t pick
-up that fork, meaning he won’t pick up fork \(n\). We have broken
-circular wait\! Meaning deadlock isn’t possible.
+This is Dijkstra’s solution (Dijkstra, n.d. P. 20). He was the one to
+propose this problem on an exam. Why does the first solution deadlock?
+Dijkstra thought that the last philosopher who picks up his left fork
+(causing the solution to deadlock) should pick up his right. He
+accomplishes it by number the forks \(1..n\), and tells each of the
+philosopher to pick up his lower number fork. Let’s run through the
+deadlock condition again. Everyone tries to pick up their lower number
+fork first. Philosopher \(1\) gets fork \(1\), Philosopher \(2\) gets
+fork \(2\), and so on until we get to Philosopher \(n\). They have to
+choose between fork \(1\) and \(n\). fork \(1\) is already held up by
+philosopher \(1\), so they can’t pick up that fork, meaning he won’t
+pick up fork \(n\). We have broken circular wait\! Meaning deadlock
+isn’t possible.
 
 The problems to this is that an entity either needs to know the finite
 set of resources or be able to produce a consistent partial order suck
@@ -640,3 +638,52 @@ TODO: **Detail the Actor Model, and cite**
       - P5 waits for R1
 
 (Draw out the resource graph\!)
+
+<div id="refs" class="references">
+
+<div id="ref-coffman1971system">
+
+Coffman, Edward G, Melanie Elphick, and Arie Shoshani. 1971. “System
+Deadlocks.” *ACM Computing Surveys (CSUR)* 3 (2): 67–78.
+
+</div>
+
+<div id="ref-EWD:EWD310">
+
+Dijkstra, Edsger W. n.d. “Hierarchical Ordering of Sequential
+Processes.” <http://www.cs.utexas.edu/users/EWD/ewd03xx/EWD310.PDF>.
+
+</div>
+
+<div id="ref-Dijkstra:1965:CSP:1102034">
+
+Dijkstra, Edsger Wybe. 1965. “Cooperating Sequential Processes,
+Technical Report Ewd-123.”
+
+</div>
+
+<div id="ref-rice">
+
+Rice, H. G. 1953. “Classes of Recursively Enumerable Sets and Their
+Decision Problems.” *Transactions of the American Mathematical Society*
+74 (2): 358–66. <http://www.jstor.org/stable/1990888>.
+
+</div>
+
+<div id="ref-silberschatz2006operating">
+
+Silberschatz, A., P.B. Galvin, and G. Gagne. 2006. *OPERATING System
+Principles, 7TH Ed*. Wiley Student Ed. Wiley India Pvt. Limited.
+<https://books.google.com/books?id=WjvX0HmVTlMC>.
+
+</div>
+
+<div id="ref-stalling">
+
+Stallings, William. 2011. *Operating Systems: Internals and Design
+Principles 7th Ed. By Stallings (International Economy Edition)*. PE.
+<https://www.amazon.com/Operating-Systems-Internals-Principles-International/dp/9332518807?SubscriptionId=0JYN1NVW651KCA56C102&tag=techkie-20&linkCode=xm2&camp=2025&creative=165953&creativeASIN=9332518807>.
+
+</div>
+
+</div>

@@ -52,7 +52,7 @@ endless C.** - **Antoine de Saint-Exupéry (With edits from Bhuvy)**
 
 C is the de-facto programming language to do serious system serious
 programming. Why? Most kernels are written in largely in C. The linux
-kernel **Citation In Book** and the XNU kernel  of which Mac OS X is
+kernel (Love 2010) and the XNU kernel Inc. (2017) of which Mac OS X is
 based off. The Windows Kernel uses C++, but doing system programming on
 that is much harder on windows that UNIX for beginner system
 programmers. Most of you have some experience with C++, but C is a
@@ -64,25 +64,25 @@ but lets you do thinks at a much finer grain level.
 ## History of C
 
 C was developed by Dennis Ritchie and Ken Thompson at Bell Labs back in
-1973 **Citation In Book**. Back then, we had gems of programming
-languages like Fortran, ALGOL, and LISP. The goal of C was two fold.
-One, to target the most popular computers at the time liek the PDP-7.
-Two, try and remove some of the lower level constructs like managing
-registers, programming assembly for jumps and instead create a language
-that had the power to express programs procedurally (as opposed to
-mathematically like lisp) with more readable code all while still having
-the ability to interface with the operating system. It sounded like a
-tough feat. At first, it was only used internally at Bell Labs along
-with the UNIX operating system.
+1973 (Ritchie 1993). Back then, we had gems of programming languages
+like Fortran, ALGOL, and LISP. The goal of C was two fold. One, to
+target the most popular computers at the time liek the PDP-7. Two, try
+and remove some of the lower level constructs like managing registers,
+programming assembly for jumps and instead create a language that had
+the power to express programs procedurally (as opposed to mathematically
+like lisp) with more readable code all while still having the ability to
+interface with the operating system. It sounded like a tough feat. At
+first, it was only used internally at Bell Labs along with the UNIX
+operating system.
 
 The first "real" standardization is with Brian Kerninghan and Dennis
-Ritchies book **Citation In Book**. It is still widely regarded today as
-the only portable set of C instructions. The K\&R book is known as the
-de-facto standard for learning C. There were different standards of C
-from ANSI to ISO after the Unix guides. The one that we will be mainly
-focusing on is the POSIX C library. Now to get the elephant out of the
-room, the Linux kernel is not entirely POSIX compliant. Mostly, it is
-because they didn’t want to pay the fee for compliance but also it
+Ritchies book (Kernighan and Ritchie 1988a). It is still widely regarded
+today as the only portable set of C instructions. The K\&R book is known
+as the de-facto standard for learning C. There were different standards
+of C from ANSI to ISO after the Unix guides. The one that we will be
+mainly focusing on is the POSIX C library. Now to get the elephant out
+of the room, the Linux kernel is not entirely POSIX compliant. Mostly,
+it is because they didn’t want to pay the fee for compliance but also it
 doesn’t want to be completely compliant with a bunch of different
 standards because then it has to ensue increasing development costs to
 maintain compliance.
@@ -139,9 +139,9 @@ int main(void) {
     if the function is called with any arguments. For regular functions
     having a declaration like `void func()` means that you are allowed
     to call the function like `func(1, 2, 3)` because there is no
-    delimiter **Citation In Book**. In the case of `main`, it is a
-    special function. There are many ways of declaring `main` but the
-    ones that you will be familiar with are `int main(void)`, `int
+    delimiter (Kernighan and Ritchie 1988b). In the case of `main`, it
+    is a special function. There are many ways of declaring `main` but
+    the ones that you will be familiar with are `int main(void)`, `int
     main()`, and `int main(int argc, char *argv[])`.
 
 3.  `printf("Hello World");` is what we call a function call. `printf`
@@ -150,11 +150,12 @@ int main(void) {
     include the header and call the function with the appropriate
     parameters (a string literal `"Hello World"`). If you don’t have the
     newline, the buffer will not be flushed. It is by convention that
-    buffered IO is not flushed until a newline. **Citation In Book**
+    buffered IO is not flushed until a newline. (Kernighan and Ritchie
+    1988b)
 
 4.  `return 0;`. `main` has to return an integer. By convention,
-    `return 0` means success and anything else means failure **Citation
-    In Book**.
+    `return 0` means success and anything else means failure (Kernighan
+    and Ritchie 1988b).
 
 <!-- end list -->
 
@@ -862,8 +863,8 @@ should know briefly as of C99.
     two byte boundary, meaning that the address must be divisble by two.
 
 3.  `int` must be at least two bytes. Again aligned to a two byte
-    boundary **Citation In Book**P. 34\]<span>ISON1124</span>. On most
-    machines this will be 4 bytes.
+    boundary (“ISO C Standard” 2005 P. 34). On most machines this will
+    be 4 bytes.
 
 4.  `long (long int)` must be at least four bytes, which are aligned to
     a four byte boundary. On some machines this can be 8 bytes.
@@ -872,8 +873,9 @@ should know briefly as of C99.
     boundary.
 
 6.  `float` represents an IEEE-754 single percision floating point
-    number tightly specified by IEEE **Citation In Book**. This will be
-    four bytes aligned to a four byte boundary on most machines.
+    number tightly specified by IEEE (“IEEE Standard for Floating-Point
+    Arithmetic” 2008). This will be four bytes aligned to a four byte
+    boundary on most machines.
 
 7.  `double` represents an IEEE-754 double percision floating point
     number specified by the same standard, which is aligned to the
@@ -2073,3 +2075,59 @@ How many bytes are moved over from the following additions?
 6.  \-16
 
 7.  72
+
+<div id="refs" class="references">
+
+<div id="ref-4610935">
+
+“IEEE Standard for Floating-Point Arithmetic.” 2008. *IEEE Std
+754-2008*, August, 1–70. <https://doi.org/10.1109/IEEESTD.2008.4610935>.
+
+</div>
+
+<div id="ref-xnukernel">
+
+Inc., Apple. 2017. “XNU Kernel.” *GitHub Repository*.
+<https://github.com/apple/darwin-xnu>; GitHub.
+
+</div>
+
+<div id="ref-ISON1124">
+
+“ISO C Standard.” 2005. Standard. Geneva, CH: International Organization
+for Standardization.
+<http://www.open-std.org/jtc1/sc22/wg14/www/docs/n1124.pdf>.
+
+</div>
+
+<div id="ref-kernighan1988c">
+
+Kernighan, B.W., and D.M. Ritchie. 1988a. *The c Programming Language*.
+Prentice-Hall Computer software Series. Prentice Hall.
+<https://books.google.com/books?id=161QAAAAMAAJ>.
+
+</div>
+
+<div id="ref-CITATION_NEEDED">
+
+———. 1988b. *The c Programming Language*. Prentice-Hall Computer
+software Series. Prentice Hall.
+<https://books.google.com/books?id=161QAAAAMAAJ>.
+
+</div>
+
+<div id="ref-Love">
+
+Love, Robert. 2010. *Linux Kernel Development*. 3rd ed. Addison-Wesley
+Professional.
+
+</div>
+
+<div id="ref-Ritchie:1993:DCL:155360.155580">
+
+Ritchie, Dennis M. 1993. “The Development of the c Language.” *SIGPLAN
+Not.* 28 (3): 201–8. <https://doi.org/10.1145/155360.155580>.
+
+</div>
+
+</div>

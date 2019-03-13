@@ -268,10 +268,10 @@ volatile sig_atomic_t pleaseStop;
 ```
 
 Two examples of this pattern can be found in `COMP` a terminal based 1Hz
-4bit computer **Citation In Book**. Two boolean flags are used. One to
-mark the delivery of `SIGINT` (CTRL-C), and gracefully shutdown the
-program, and the other to mark `SIGWINCH` signal to detect terminal
-resize and redraw the entire display.
+4bit computer (Šorn 2015). Two boolean flags are used. One to mark the
+delivery of `SIGINT` (CTRL-C), and gracefully shutdown the program, and
+the other to mark `SIGWINCH` signal to detect terminal resize and redraw
+the entire display.
 
 You can also choose a handle pending signals asynchronously or
 synchronously. Install a signal handler to asynchronously handle signals
@@ -352,7 +352,7 @@ example below) rather than a callback function is that you can now use
 many more C library and system functions that otherwise could not be
 safely used in a signal handler because they are not async signal-safe.
 
-Based on Sigmask Code**Citation In Book**
+Based on Sigmask Code(n.d.)
 
 ``` c
 static sigset_t   signal_mask;  /* signals to block         */
@@ -432,8 +432,8 @@ process will also call the handler if a SIGINT is delivered to the
 child. Also if `SIGINT` is blocked in the parent, it will be blocked in
 the child too. Note pending signals for the child are *not* inherited
 during forking. But after `exec`, both the signal mask and the signal
-disposition carries over to the exec-ed program **Citation In Book**.
-Pending signals are preserved as well. Signal handlers are reset,
+disposition carries over to the exec-ed program (“Executing a File,”
+n.d.). Pending signals are preserved as well. Signal handlers are reset,
 because the original handler code has disappeared along with the old
 process.
 
@@ -589,3 +589,29 @@ man -s7 signal
   - What happens to pending signals after I fork? Exec?
 
   - What happens to my signal disposition after I fork? Exec?
+
+<div id="refs" class="references">
+
+<div id="ref-execute">
+
+“Executing a File.” n.d. *Executing a File (the GNU C Library)*. GNU
+Project.
+<https://www.gnu.org/software/libc/manual/html_node/Executing-a-File.html#Executing-a-File>.
+
+</div>
+
+<div id="ref-Sorn_2015">
+
+Šorn, Jure. 2015. “Gto76/Comp-Cpp.” *GitHub*.
+<https://github.com/gto76/comp-cpp/blob/1bf9a77eaf8f57f7358a316e5bbada97f2dc8987/src/output.c>.
+
+</div>
+
+<div id="ref-pthread_sigmask">
+
+n.d. IEEE.
+<http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread_sigmask.html>.
+
+</div>
+
+</div>

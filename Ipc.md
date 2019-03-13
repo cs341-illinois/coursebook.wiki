@@ -41,21 +41,21 @@ In very simple embedded systems and early computers, processes directly
 access memory i.e. “Address 1234” corresponds to a particular byte
 stored in a particular part of physical memory. For example the IBM 709
 had to read and write directly to a tape with no level of abstraction
-**Citation In Book**P. 65\]<span>ibm709</span>. Even in systems after
-that, it was hard to adopt virtual memory because virtual memory
-required the whole fetch cycle to be altered through hardware – a change
-many manufacturers still thought was expensive. In the PDP-10, a
-workaround was used by using different registers for each process and
-then virtual memory was added later. In modern systems, this is no
-longer the case. Instead each process is isolated, and there is a
-translation process between the address of a particular CPU instruction
-or piece of data of a process and the actual byte of physical memory
-(“RAM”). Memory addresses no longer map to physical addresses; the
-process runs inside virtual memory. Virtual memory not only keeps
-processes safe (because one process cannot directly read or modify
-another process’s memory) it also allows the system to efficiently
-allocate and re-allocate portions of memory to different processes. The
-modern process of translating memory is as follows.
+((IBM), August 1958 P. 65). Even in systems after that, it was hard to
+adopt virtual memory because virtual memory required the whole fetch
+cycle to be altered through hardware – a change many manufacturers still
+thought was expensive. In the PDP-10, a workaround was used by using
+different registers for each process and then virtual memory was added
+later. In modern systems, this is no longer the case. Instead each
+process is isolated, and there is a translation process between the
+address of a particular CPU instruction or piece of data of a process
+and the actual byte of physical memory (“RAM”). Memory addresses no
+longer map to physical addresses; the process runs inside virtual
+memory. Virtual memory not only keeps processes safe (because one
+process cannot directly read or modify another process’s memory) it also
+allows the system to efficiently allocate and re-allocate portions of
+memory to different processes. The modern process of translating memory
+is as follows.
 
 1.  A process makes a memory request
 
@@ -1111,3 +1111,16 @@ the time to utilize copy on write semantics.
 
 17. Why is getting the file size with ftell not recommended? How should
     you do it instead?
+
+<div id="refs" class="references">
+
+<div id="ref-ibm709">
+
+(IBM), International Business Machines Corporation. August 1958. *IBM
+709 Data Processing System Reference Manual*. International Business
+Machines Corporation (IBM).
+<http://archive.computerhistory.org/resources/text/Fortran/102653991.05.01.acc.pdf>.
+
+</div>
+
+</div>

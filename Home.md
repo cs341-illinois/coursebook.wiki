@@ -8,9 +8,9 @@ This coursebook is being built by students and faculty from the University of Il
 This book is an introduction to programming in C, and system programming (processes, threads, synchronization, networking and more!). We assume you've already had some programming experience, in an earlier computer science course.
 
 
-## 1. [Introduction](./Introduction)
+## 1. [](./Introduction)
 
-## 2. [Background](./Background)
+## 2. [](./Background)
 1. [Systems Architecture](./Background#systems-architecture)
 2. [Debugging and Environments](./Background#debugging-and-environments)
 3. [Valgrind](./Background#valgrind)
@@ -18,7 +18,7 @@ This book is an introduction to programming in C, and system programming (proces
 5. [Homework 0](./Background#homework-0)
 6. [UIUC Specific Guidlines](./Background#uiuc-specific-guidlines)
 
-## 3. [C Programming Language](./Introc)
+## 3. [](./Introc)
 1. [History of C](./Introc#history-of-c)
 2. [Features](./Introc#features)
 3. [Crash course intro to C](./Introc#crash-course-intro-to-c)
@@ -35,7 +35,7 @@ This book is an introduction to programming in C, and system programming (proces
 14. [Questions/Exercises](./Introc#questions/exercises)
 15. [Rapid Fire: Pointer Arithmetic](./Introc#rapid-fire:-pointer-arithmetic)
 
-## 4. [Processes](./Processes)
+## 4. [](./Processes)
 1. [Processes](./Processes#processes)
 2. [Process Contents](./Processes#process-contents)
 3. [Intro to Fork](./Processes#intro-to-fork)
@@ -45,7 +45,7 @@ This book is an introduction to programming in C, and system programming (proces
 7. [Further Reading](./Processes#further-reading)
 8. [Questions/Exercises](./Processes#questions/exercises)
 
-## 5. [Memory Allocators](./Malloc)
+## 5. [](./Malloc)
 1. [Introduction](./Malloc#introduction)
 2. [C Memory Allocation Functions](./Malloc#c-memory-allocation-functions)
 3. [Intro to Allocating](./Malloc#intro-to-allocating)
@@ -55,7 +55,7 @@ This book is an introduction to programming in C, and system programming (proces
 7. [Topics](./Malloc#topics)
 8. [Questions/Exercises](./Malloc#questions/exercises)
 
-## 6. [Threads](./Threads)
+## 6. [](./Threads)
 1. [Processes vs threads](./Threads#processes-vs-threads)
 2. [Thread Internals](./Threads#thread-internals)
 3. [Simple Usage](./Threads#simple-usage)
@@ -64,7 +64,7 @@ This book is an introduction to programming in C, and system programming (proces
 6. [Topics](./Threads#topics)
 7. [Questions](./Threads#questions)
 
-## 7. [Synchronization](./Synchronization)
+## 7. [](./Synchronization)
 1. [Mutex](./Synchronization#mutex)
 2. [Condition Variables](./Synchronization#condition-variables)
 3. [Thread Safe Data Structures](./Synchronization#thread-safe-data-structures)
@@ -78,7 +78,7 @@ This book is an introduction to programming in C, and system programming (proces
 11. [Topics](./Synchronization#topics)
 12. [Questions](./Synchronization#questions)
 
-## 8. [Deadlock](./Deadlock)
+## 8. [](./Deadlock)
 1. [Resource Allocation Graphs](./Deadlock#resource-allocation-graphs)
 2. [Coffman conditions](./Deadlock#coffman-conditions)
 3. [Approaches to solving deadlock](./Deadlock#approaches-to-solving-deadlock)
@@ -87,7 +87,7 @@ This book is an introduction to programming in C, and system programming (proces
 6. [Topics](./Deadlock#topics)
 7. [Questions](./Deadlock#questions)
 
-## 9. [Scheduling](./Scheduling)
+## 9. [](./Scheduling)
 1. [High Level Scheduler Overview](./Scheduling#high-level-scheduler-overview)
 2. [Measurements](./Scheduling#measurements)
 3. [Measures of Efficiency](./Scheduling#measures-of-efficiency)
@@ -96,7 +96,7 @@ This book is an introduction to programming in C, and system programming (proces
 6. [Topics](./Scheduling#topics)
 7. [Questions](./Scheduling#questions)
 
-## 10. [Interprocess Communication](./Ipc)
+## 10. [](./Ipc)
 1. [MMU and Translating Addresses](./Ipc#mmu-and-translating-addresses)
 2. [Advanced Frames and Page Protections](./Ipc#advanced-frames-and-page-protections)
 3. [Pipes](./Ipc#pipes)
@@ -107,7 +107,7 @@ This book is an introduction to programming in C, and system programming (proces
 8. [Topics](./Ipc#topics)
 9. [Questions](./Ipc#questions)
 
-## 11. [Networking](./Networking)
+## 11. [](./Networking)
 1. [The OSI Model](./Networking#the-osi-model)
 2. [Layer 3: The Internet Protocol](./Networking#layer-3:-the-internet-protocol)
 3. [Layer 4: TCP and Client](./Networking#layer-4:-tcp-and-client)
@@ -119,7 +119,7 @@ This book is an introduction to programming in C, and system programming (proces
 9. [Topics](./Networking#topics)
 10. [Questions](./Networking#questions)
 
-## 12. [Filesystems](./Filesystems)
+## 12. [](./Filesystems)
 1. [What is a filesystem?](./Filesystems#what-is-a-filesystem?)
 2. [Storing data on disk](./Filesystems#storing-data-on-disk)
 3. [Permissions and bits](./Filesystems#permissions-and-bits)
@@ -130,7 +130,7 @@ This book is an introduction to programming in C, and system programming (proces
 8. [Topics](./Filesystems#topics)
 9. [Questions](./Filesystems#questions)
 
-## 13. [Signals](./Signals)
+## 13. [](./Signals)
 1. [The Deep Dive of Signals](./Signals#the-deep-dive-of-signals)
 2. [Sending Signals](./Signals#sending-signals)
 3. [Handling Signals](./Signals#handling-signals)
@@ -140,7 +140,7 @@ This book is an introduction to programming in C, and system programming (proces
 7. [Topics](./Signals#topics)
 8. [Questions](./Signals#questions)
 
-## 14. [Review](./Review)
+## 14. [](./Review)
 1. [C](./Review#c)
 2. [Threading](./Review#threading)
 3. [Deadlock](./Review#deadlock)
@@ -151,17 +151,17 @@ This book is an introduction to programming in C, and system programming (proces
 8. [Coding questions](./Review#coding-questions)
 9. [Signals](./Review#signals)
 
-## 15. [Honors topics](./Honors)
+## 15. [](./Honors)
 1. [The Linux Kernel](./Honors#the-linux-kernel)
 2. [Containerization](./Honors#containerization)
 
-## 16. [Appendix](./Appendix)
+## 16. [](./Appendix)
 1. [Shell](./Appendix#shell)
 2. [Stack Smashing](./Appendix#stack-smashing)
 3. [Assorted Man Pages](./Appendix#assorted-man-pages)
 4. [System Programming Jokes](./Appendix#system-programming-jokes)
 
-## 17. [Post Mortems](./Post_Mortems)
+## 17. [](./Post_Mortems)
 1. [Shell Shock](./Post_Mortems#shell-shock)
 2. [Heartbleed](./Post_Mortems#heartbleed)
 3. [Dirty Cow](./Post_Mortems#dirty-cow)

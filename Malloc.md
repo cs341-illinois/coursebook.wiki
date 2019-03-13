@@ -518,13 +518,13 @@ the allocation request. Sizes are grouped into classes (e.g. powers of
 two) and each size is handled by a different sub-allocator and each size
 maintains its own free list.
 
-A well known allocator of this type is the buddy allocator **Citation In
-Book**P. 85\]<span>rangan1999foundations</span>. We’ll discuss the
-binary buddy allocator which splits allocation into blocks of size 2^n
-(n = 1, 2, 3, …) times some base unit number of bytes, but others also
-exist (e.g. Fibonacci split). The basic concept is simple: If there are
-no free blocks of size 2^n, go to the next level and steal that block
-and split it into two. If two neighboring blocks of the same size become
+A well known allocator of this type is the buddy allocator (Rangan,
+Raman, and Ramanujam 1999 P. 85). We’ll discuss the binary buddy
+allocator which splits allocation into blocks of size 2^n (n = 1, 2, 3,
+…) times some base unit number of bytes, but others also exist
+(e.g. Fibonacci split). The basic concept is simple: If there are no
+free blocks of size 2^n, go to the next level and steal that block and
+split it into two. If two neighboring blocks of the same size become
 unallocated, they can be coalesced back together into a single large
 block of twice the size.
 
@@ -608,3 +608,17 @@ page](http://man7.org/linux/man-pages/man3/malloc.3.html)\!
 
   - How do boundary tags work? How can they be used to coalesce or
     split?
+
+<div id="refs" class="references">
+
+<div id="ref-rangan1999foundations">
+
+Rangan, C.P., V. Raman, and R. Ramanujam. 1999. *Foundations of Software
+Technology and Theoretical Computer Science: 19th Conference, Chennai,
+India, December 13-15, 1999 Proceedings*. FOUNDATIONS of Computer
+software Technology and Theoretical Computer Science. Springer.
+<https://books.google.com/books?id=0uHME7EfjQEC>.
+
+</div>
+
+</div>

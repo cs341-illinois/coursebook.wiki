@@ -1,83 +1,157 @@
--   [Background](#background)
-    -   [Systems Architecture](#systems-architecture)
-        -   [Assembly](#assembly)
-        -   [Atomic Operations](#atomic-operations)
-        -   [Caching](#caching)
-        -   [Interrupts](#interrupts)
-        -   [Extra: Out of order instructions](#extra-out-of-order-instructions)
-        -   [Optional: Hyperthreading](#optional-hyperthreading)
-    -   [Debugging and Environments](#debugging-and-environments)
-        -   [ssh](#ssh)
-        -   [git](#git)
-        -   [Editors](#editors)
-        -   [clean code](#clean-code)
-        -   [Asserts](#asserts)
-    -   [Valgrind](#valgrind)
-        -   [TSAN](#tsan)
-    -   [GDB](#gdb)
-        -   [Setting breakpoints programmatically](#setting-breakpoints-programmatically)
-        -   [Checking memory content](#checking-memory-content)
-        -   [Undefined Behavior Sanitizer](#undefined-behavior-sanitizer)
-        -   [Clang Static Build Tools](#clang-static-build-tools)
-        -   [strace and ltrace](#strace-and-ltrace)
-        -   [printfs](#printfs)
-    -   [Homework 0](#homework-0)
-        -   [So you want to master System Programming? And get a better grade than B?](#so-you-want-to-master-system-programming-and-get-a-better-grade-than-b)
-        -   [Watch the videos and write up your answers to the following questions](#watch-the-videos-and-write-up-your-answers-to-the-following-questions)
-        -   [Chapter 1](#chapter-1)
-        -   [Chapter 2](#chapter-2)
-        -   [Chapter 3](#chapter-3)
-        -   [Chapter 4](#chapter-4)
-        -   [Chapter 5](#chapter-5)
-        -   [C Development](#c-development)
-        -   [Optional: Just for fun](#optional-just-for-fun)
-    -   [UIUC Specific Guidlines](#uiuc-specific-guidlines)
-        -   [Piazza](#piazza)
+  - [Background](#background)
+      - [Systems Architecture](#systems-architecture)
+          - [Assembly](#assembly)
+          - [Atomic Operations](#atomic-operations)
+          - [Caching](#caching)
+          - [Interrupts](#interrupts)
+          - [Extra: Out of order
+            instructions](#extra-out-of-order-instructions)
+          - [Optional: Hyperthreading](#optional-hyperthreading)
+      - [Debugging and Environments](#debugging-and-environments)
+          - [ssh](#ssh)
+          - [git](#git)
+          - [Editors](#editors)
+          - [clean code](#clean-code)
+          - [Asserts](#asserts)
+      - [Valgrind](#valgrind)
+          - [TSAN](#tsan)
+      - [GDB](#gdb)
+          - [Setting breakpoints
+            programmatically](#setting-breakpoints-programmatically)
+          - [Checking memory content](#checking-memory-content)
+          - [Undefined Behavior
+            Sanitizer](#undefined-behavior-sanitizer)
+          - [Clang Static Build Tools](#clang-static-build-tools)
+          - [strace and ltrace](#strace-and-ltrace)
+          - [printfs](#printfs)
+      - [Homework 0](#homework-0)
+          - [So you want to master System Programming? And get a better
+            grade than
+            B?](#so-you-want-to-master-system-programming-and-get-a-better-grade-than-b)
+          - [Watch the videos and write up your answers to the following
+            questions](#watch-the-videos-and-write-up-your-answers-to-the-following-questions)
+          - [Chapter 1](#chapter-1)
+          - [Chapter 2](#chapter-2)
+          - [Chapter 3](#chapter-3)
+          - [Chapter 4](#chapter-4)
+          - [Chapter 5](#chapter-5)
+          - [C Development](#c-development)
+          - [Optional: Just for fun](#optional-just-for-fun)
+      - [UIUC Specific Guidlines](#uiuc-specific-guidlines)
+          - [Piazza](#piazza)
 
 
-Background
-==========
+# Background
 
-<span>**Sometimes the journey of a thousand steps begins by learning to walk** - **Bhuvy**</span>
+**Sometimes the journey of a thousand steps begins by learning to walk**
+- **Bhuvy**
 
-Systems Architecture
---------------------
+## Systems Architecture
 
-This section is a short review of System Architecture topics that you’ll need for System Programming.
+This section is a short review of System Architecture topics that you’ll
+need for System Programming.
 
 ### Assembly
 
-What is assembly? Assumbly is the lowest that you’ll get to machine language without writing 1’s and 0’s. Each computer has an architecture, and that architecture has an associated assembly language. Each assembly command has a 1:1 mapping to a set of 1’s and 0’s that tell the computer exactly what to do. For example the following in the widely used x86 Assembly language add one to the memory address 20.
+What is assembly? Assumbly is the lowest that you’ll get to machine
+language without writing 1’s and 0’s. Each computer has an architecture,
+and that architecture has an associated assembly language. Each assembly
+command has a 1:1 mapping to a set of 1’s and 0’s that tell the computer
+exactly what to do. For example the following in the widely used x86
+Assembly language add one to the memory address 20.
 
     add BYTE PTR [0x20], 1
 
-Why do we mention this? Because it is important that although you are going to be doing most of this class in C That this is what the code is translated into. Serious implications arise for race conditions and atomic operations.
+Why do we mention this? Because it is important that although you are
+going to be doing most of this class in C That this is what the code is
+translated into. Serious implications arise for race conditions and
+atomic operations.
 
 ### Atomic Operations
 
-An operation is atomic if no other processor should interrupt it. Take for example the above assembly code to add one to a register. In the architecture, it may actually have a few different steps on the circuit. The operation may start by fetching the value of the memory from the stick of ram, then storing it in the cache or a register, and then finally writing back. The problem comes in if two processors try to do it at the same time. The two processors could (at the same time) copy the value of the memory address, add one, and store the same result back. Resulting in the value only being incremented once. That is why we have a special set of instructions on modern systems called atomic operations. If an instruction is atomic, it makes sure that only one processor or thread performs any intermediate step at a time. With x86 this is done by the <span>`lock`</span> prefix.
+An operation is atomic if no other processor should interrupt it. Take
+for example the above assembly code to add one to a register. In the
+architecture, it may actually have a few different steps on the circuit.
+The operation may start by fetching the value of the memory from the
+stick of ram, then storing it in the cache or a register, and then
+finally writing back. The problem comes in if two processors try to do
+it at the same time. The two processors could (at the same time) copy
+the value of the memory address, add one, and store the same result
+back. Resulting in the value only being incremented once. That is why we
+have a special set of instructions on modern systems called atomic
+operations. If an instruction is atomic, it makes sure that only one
+processor or thread performs any intermediate step at a time. With x86
+this is done by the `lock` prefix.
 
     lock add BYTE PTR [0x20], 1
 
-Why don’t we do this for everything? It makes commands slower! If every time a computer does something it has to make sure that the other cores or processors aren’t doing anything, it’ll be much slower. Most of the time we differentiate these.
+Why don’t we do this for everything? It makes commands slower\! If every
+time a computer does something it has to make sure that the other cores
+or processors aren’t doing anything, it’ll be much slower. Most of the
+time we differentiate these.
 
 ### Caching
 
-Ah yes Caching. One of computer science’s greatest problems. Caching that we are referring is processor caching. Whenever you do a memory access if the particular address is already in the cache then the processor will perform the operation on the cache (such as adding) and update the actual memory later because updating memory is slow. If it isn’t, the processor requests a chunk of memory from the the memory chip and stores it in cache, kicking out the least recently used page (roughly). This is done because the processor cache is roughly ten times faster to reach than the memory in terms of time. Naturally this leads to problems because there are two different copies of the same value. This isn’t a class about caching, just know how this could impact your code.
+Ah yes Caching. One of computer science’s greatest problems. Caching
+that we are referring is processor caching. Whenever you do a memory
+access if the particular address is already in the cache then the
+processor will perform the operation on the cache (such as adding) and
+update the actual memory later because updating memory is slow. If it
+isn’t, the processor requests a chunk of memory from the the memory chip
+and stores it in cache, kicking out the least recently used page
+(roughly). This is done because the processor cache is roughly ten times
+faster to reach than the memory in terms of time. Naturally this leads
+to problems because there are two different copies of the same value.
+This isn’t a class about caching, just know how this could impact your
+code.
 
 ### Interrupts
 
-Interrupts are a very important part of system programming. An interrupt is internally an electrical signal that is delivered to the processor when something happens – this is hardware interrupt. Then the hardware decides if this is something that it should handle (i.e. handling keyboard or mouse input for older keyboard and mouses) or it should pass to the operating system. The operating system then decides if this is something that it should handle (i.e. paging a memory table from disk) or something the application should handle (i.e. a SEGFAULT). The application then decides if it is an error (SEGFAULT) or not (SIGPIPE for example) and reports to the user. Applications can also send signals to the kernel and to the hardware as well.
+Interrupts are a very important part of system programming. An interrupt
+is internally an electrical signal that is delivered to the processor
+when something happens – this is hardware interrupt. Then the hardware
+decides if this is something that it should handle (i.e. handling
+keyboard or mouse input for older keyboard and mouses) or it should pass
+to the operating system. The operating system then decides if this is
+something that it should handle (i.e. paging a memory table from disk)
+or something the application should handle (i.e. a SEGFAULT). The
+application then decides if it is an error (SEGFAULT) or not (SIGPIPE
+for example) and reports to the user. Applications can also send signals
+to the kernel and to the hardware as well.
 
-An important application of this is this is how system calls are served! There is a well established set of registers that the arguments go in according to the kernel as well as a system call “number” again defined by the kernel. Then the operating system triggers an interrupt which the kernel catches and serves the system call.
+An important application of this is this is how system calls are
+served\! There is a well established set of registers that the arguments
+go in according to the kernel as well as a system call “number” again
+defined by the kernel. Then the operating system triggers an interrupt
+which the kernel catches and serves the system call.
 
 ### Extra: Out of order instructions
 
-For those of you who have and haven’t taken the systems architecture course, you may not have heard about out of order instruction execution. Out of order execution is an amazing development by processors recently. Processors now instead of executing a sequence of instructions (let’s say assigning a variable and then another variable) execute instructions before the current one is done. This is because modern processors spend a lot of time waiting for memory accesses and other I/O driven applications. This means that a processor while it is waiting for an operation to complete will execute the next few operations. If any of the operations would possibly alter the previous operation or there is a barrier, the processor will not reorder the instructions.
+For those of you who have and haven’t taken the systems architecture
+course, you may not have heard about out of order instruction execution.
+Out of order execution is an amazing development by processors recently.
+Processors now instead of executing a sequence of instructions (let’s
+say assigning a variable and then another variable) execute instructions
+before the current one is done. This is because modern processors spend
+a lot of time waiting for memory accesses and other I/O driven
+applications. This means that a processor while it is waiting for an
+operation to complete will execute the next few operations. If any of
+the operations would possibly alter the previous operation or there is a
+barrier, the processor will not reorder the instructions.
 
-This naturally has allowed CPUs to become more energy efficient while executing more instructions in real time but naturally comes with security risks and more complex architectures. Where system programmers are worried is that (this is discussed in later chapters) operationg with mutex locks among threads are out of order – meaning that a software implementation of a mutex will not work without copious memory barriers. Basically, the programmer has to adopt the mental model of updates may not be seen among a series of threads without a barrier on modern processors.
+This naturally has allowed CPUs to become more energy efficient while
+executing more instructions in real time but naturally comes with
+security risks and more complex architectures. Where system programmers
+are worried is that (this is discussed in later chapters) operationg
+with mutex locks among threads are out of order – meaning that a
+software implementation of a mutex will not work without copious memory
+barriers. Basically, the programmer has to adopt the mental model of
+updates may not be seen among a series of threads without a barrier on
+modern processors.
 
-One of the most prominent bugs with respect to this is Spectre. Spectre is a bug where instructions that otherwise wouldn’t be executed are due to out of order instruction execution. Here is an example
+One of the most prominent bugs with respect to this is Spectre. Spectre
+is a bug where instructions that otherwise wouldn’t be executed are due
+to out of order instruction execution. Here is an example
 
 ``` c
   char *a[10]; 
@@ -95,39 +169,88 @@ One of the most prominent bugs with respect to this is Spectre. Spectre is a bug
   }
 ```
 
-Let’s anaylze this code. The first loop allocates 9 elements through a valid malloc. The last element is <span>`0xCAFE`</span>, meaning a dereference should result in a segfault. For the first 9 iterations, the branch is taken and the second branch in the dereference (the question mark) also returns the first value. The interesting part happens in the last iteration. The resulting behavior of the program is to skip the last iteration and <span>`val`</span> never gets asisgned the last previous value.
+Let’s anaylze this code. The first loop allocates 9 elements through a
+valid malloc. The last element is `0xCAFE`, meaning a dereference should
+result in a segfault. For the first 9 iterations, the branch is taken
+and the second branch in the dereference (the question mark) also
+returns the first value. The interesting part happens in the last
+iteration. The resulting behavior of the program is to skip the last
+iteration and `val` never gets asisgned the last previous value.
 
-But under the right compilation conditions and compiler flags, the instructions will get out of order executed. The processor thinks that the branch will be taken – it has been taken in the last 9 iterations. As such the processor will load that code up. Due to out of order instruction execution, while the value of i is being fetched from memory – we have to force it not to be in a register – the processor will try to dereference that address. Naturally that should result in a segfault, but since the address was never logically reached by the program the result is just discarded.
+But under the right compilation conditions and compiler flags, the
+instructions will get out of order executed. The processor thinks that
+the branch will be taken – it has been taken in the last 9 iterations.
+As such the processor will load that code up. Due to out of order
+instruction execution, while the value of i is being fetched from memory
+– we have to force it not to be in a register – the processor will try
+to dereference that address. Naturally that should result in a segfault,
+but since the address was never logically reached by the program the
+result is just discarded.
 
-Now here is the trick. Even though the value of the calculation would’ve resulted in a segfault, the bug doesn’t clear the cache that refers to the physical memory where 0xCAFE is located (this not an exact explanation, but essentially how it works) Since it is still in the cache, if you again trick the processor to read form the cache using <span>`val`</span> then you will read a memory value that you wouldn’t be able to read normally. This includes important information like passwords, payment info etc etc.
+Now here is the trick. Even though the value of the calculation would’ve
+resulted in a segfault, the bug doesn’t clear the cache that refers to
+the physical memory where 0xCAFE is located (this not an exact
+explanation, but essentially how it works) Since it is still in the
+cache, if you again trick the processor to read form the cache using
+`val` then you will read a memory value that you wouldn’t be able to
+read normally. This includes important information like passwords,
+payment info etc etc.
 
 ### Optional: Hyperthreading
 
-Hyperthreading is a new technology and is in no way shape or form multithreading. Hyperthreading is allowing one physical core appear as many virtual cores to the operating system The operating system can then schedule processes on these virtual cores and one core will execute them. Each core interleaves processes. While the core is waiting for one memory access to complete, it may perform a few instructions of another process. The overal result is more instructions executed in a shorter time. This is also potentially means that you can divide the number of cores you need to power smaller devices.
+Hyperthreading is a new technology and is in no way shape or form
+multithreading. Hyperthreading is allowing one physical core appear as
+many virtual cores to the operating system The operating system can then
+schedule processes on these virtual cores and one core will execute
+them. Each core interleaves processes. While the core is waiting for one
+memory access to complete, it may perform a few instructions of another
+process. The overal result is more instructions executed in a shorter
+time. This is also potentially means that you can divide the number of
+cores you need to power smaller devices.
 
-There be dragons here though. With hyperthreading, you must be wary of optimizations. A famous hyperthreading bug that caused programs to crash if at least two processes was scheduled on a physical core, using specific registers, in a tight loop. The actual problem is better explained through an architecture lens. But, the actual application was found through systems programmers working on OCaml’s mainline. <http://gallium.inria.fr/blog/intel-skylake-bug/>
+There be dragons here though. With hyperthreading, you must be wary of
+optimizations. A famous hyperthreading bug that caused programs to crash
+if at least two processes was scheduled on a physical core, using
+specific registers, in a tight loop. The actual problem is better
+explained through an architecture lens. But, the actual application was
+found through systems programmers working on OCaml’s mainline.
+<http://gallium.inria.fr/blog/intel-skylake-bug/>
 
-Debugging and Environments
---------------------------
+## Debugging and Environments
 
-I’m going to tell you a secret about this course: it is about working smarter *not* harder. The course can be time consuming but the reason that so many people see it as such (and why so many student’s don’t see it as such) is the relative familiarity of people with their tools. Let’s go through some of the common tools that you’ll be working on and need to be familiar with.
+I’m going to tell you a secret about this course: it is about working
+smarter *not* harder. The course can be time consuming but the reason
+that so many people see it as such (and why so many student’s don’t see
+it as such) is the relative familiarity of people with their tools.
+Let’s go through some of the common tools that you’ll be working on
+and need to be familiar with.
 
 ### ssh
 
-`ssh` is short for the Secure Shell. It is a network protocol that allows you to spawn a shell on a remote machine. Most of the times in this class you will need to ssh into your VM like this
+`ssh` is short for the Secure Shell. It is a network protocol that
+allows you to spawn a shell on a remote machine. Most of the times in
+this class you will need to ssh into your VM like this
 
     > ssh netid@sem-cs241-VM.cs.illinois.edu
 
-If you don’t want to type your password out every time, you can generate an ssh key that uniquely identifies your machine. If you already have a key pair, you can skip to the copy id stage.
+If you don’t want to type your password out every time, you can generate
+an ssh key that uniquely identifies your machine. If you already have a
+key pair, you can skip to the copy id stage.
 
-      > ssh-keygen -t rsa -b 4096
-      # Do whatever keygen tells you
-      # Don't feel like you need a passcode if your login password is secure
-      > ssh-copy-id netid@sem-cs241-VM.cs.illinois.edu
-      # Enter your password for maybe the final time
-      > ssh  netid@sem-cs241-VM.cs.illinois.edu
+``` 
+  > ssh-keygen -t rsa -b 4096
+  # Do whatever keygen tells you
+  # Don't feel like you need a passcode if your login password is secure
+  > ssh-copy-id netid@sem-cs241-VM.cs.illinois.edu
+  # Enter your password for maybe the final time
+  > ssh  netid@sem-cs241-VM.cs.illinois.edu
+```
 
-If you still think that that is too much typing, you can always alias hosts. You may need to restart your VM or reload sshd for this to take effect. The config file is available on linux and mac distros. For windows you’ll have to use the Windows Linux Subsystem or configure any aliases in PuTTY
+If you still think that that is too much typing, you can always alias
+hosts. You may need to restart your VM or reload sshd for this to take
+effect. The config file is available on linux and mac distros. For
+windows you’ll have to use the Windows Linux Subsystem or configure any
+aliases in PuTTY
 
     > cat ~/.ssh/config
     Host vm
@@ -137,20 +260,37 @@ If you still think that that is too much typing, you can always alias hosts. You
 
 ### git
 
-What is ‘git‘? Git is a version control system. What that means is git stores the entire history of a directory. We refer to the directory as a repository. So what do you need to know is a few things. First, create your repository with the repo creator. If you haven’t already signed into enterprise github, make sure to do so otherwise your repository won’t be created for you. After that, that means your repository is created on the server. Git is a decentralized version control system, meaning that you’ll need to get a repository onto your VM. We can do this with a clone. Whatever you do, **do not go through the README.md tutorial**.
+What is ‘git‘? Git is a version control system. What that means is git
+stores the entire history of a directory. We refer to the directory as a
+repository. So what do you need to know is a few things. First, create
+your repository with the repo creator. If you haven’t already signed
+into enterprise github, make sure to do so otherwise your repository
+won’t be created for you. After that, that means your repository is
+created on the server. Git is a decentralized version control system,
+meaning that you’ll need to get a repository onto your VM. We can do
+this with a clone. Whatever you do, **do not go through the README.md
+tutorial**.
 
     $ git clone https://github-dev.cs.illinois.edu/cs241-fa18/<netid>.git
 
-This will create a local repsitory. The workflow is you make a change on your local repository, add the changes to a current commit, actually commit, and push the changes to the server.
+This will create a local repsitory. The workflow is you make a change on
+your local repository, add the changes to a current commit, actually
+commit, and push the changes to the server.
 
     $ # edit the file, maybe using vim
     $ git add <file>
     $ git commit -m "Committing my file"
     $ git push origin master
 
-Now to explain git well, you need to understand that git for our purposes will look like a linked list. You will always be at the head of master, and you will do the edit-add-commit-push loop. We have a separate branch on github that we push feedback to under a specific branch which you can view on github website. The markdown file will have information on the test cases and results (like standard out).
+Now to explain git well, you need to understand that git for our
+purposes will look like a linked list. You will always be at the head of
+master, and you will do the edit-add-commit-push loop. We have a
+separate branch on github that we push feedback to under a specific
+branch which you can view on github website. The markdown file will have
+information on the test cases and results (like standard out).
 
-Every so often git can break. Here are a list of commands you probably won’t need to fix your repo
+Every so often git can break. Here are a list of commands you probably
+won’t need to fix your repo
 
 1.  git-cherry-pick
 
@@ -181,10 +321,10 @@ or
     Changes not staged for commit:
       (use "git add <file>..." to update what will be committed)
       (use "git checkout -- <file>..." to discard changes in working directory)
-
+    
             modified:   <FILE>
             ...
-
+    
     no changes added to commit (use "git add" and/or "git commit -a")
 
 And something like
@@ -193,17 +333,47 @@ And something like
     HEAD detached at 4bc4426
     nothing to commit, working directory clean
 
-Don’t panic, but your repository may be in an unworkable state. If you aren’t nearing a deadline, come in to office hours or ask your question on Piazza, and we’d be happy to help. In an emergency scenario, delete your repository and re-clone (you’ll have to add the `release` as above). **This will lose any local uncommitted changes. Make sure to copy any files you were working on outside the directory, remove and copy them back in**
+Don’t panic, but your repository may be in an unworkable state. If you
+aren’t nearing a deadline, come in to office hours or ask your question
+on Piazza, and we’d be happy to help. In an emergency scenario, delete
+your repository and re-clone (you’ll have to add the `release` as
+above). **This will lose any local uncommitted changes. Make sure to
+copy any files you were working on outside the directory, remove and
+copy them back in**
 
 ### Editors
 
-Some people take this as an opportunity to learn a new editor, others not so much. The first part is those of you who want to learn a new editor. In the editor war that spans decades, we have come to the battle of vim vs emacs.
+Some people take this as an opportunity to learn a new editor, others
+not so much. The first part is those of you who want to learn a new
+editor. In the editor war that spans decades, we have come to the battle
+of vim vs emacs.
 
-Vim is a text editor and unix-like utilty. You enter vim by typing `vim <file>`. This takes you into the editor. You start off in normal mode. In this mode you can move around with many keys with the most common ones being `jklh`. To exit vim from this mode, you need to type `:q` which quits. If you have any unsaved edits, you must either save them `:w`, save and quit `:wq`, or discard changes `:q!`. To make edits you can either type `i` to change you into insert mode or `a` to change to insert mode **a**fter the cursor. This is the very basics when it comes to vim
+Vim is a text editor and unix-like utilty. You enter vim by typing `vim
+<file>`. This takes you into the editor. You start off in normal mode.
+In this mode you can move around with many keys with the most common
+ones being `jklh`. To exit vim from this mode, you need to type `:q`
+which quits. If you have any unsaved edits, you must either save them
+`:w`, save and quit `:wq`, or discard changes `:q!`. To make edits you
+can either type `i` to change you into insert mode or `a` to change to
+insert mode **a**fter the cursor. This is the very basics when it comes
+to vim
 
-Emacs is more of a way of life, and I don’t mean that figuratively. A lot people when they switch to the emacs environment realize that it is a powerful operating system lacking a decent text editor. This means emacs can house a terminal, gdb session, ssh session, code and a whole lot more. It would not be fitting any other way to introduce you the gnu-emacs any other way than the gnu-docs <https://www.gnu.org/software/emacs/tour/>. Just note that emacs is *insanely* powerful. You can do almost anything with it. There are a fair number of students who like the IDE-aspect of other programming languages, just know you can set up emacs to be an IDE, but you have to learn a bit of lisp <http://martinsosic.com/development/emacs/2017/12/09/emacs-cpp-ide.html>.
+Emacs is more of a way of life, and I don’t mean that figuratively. A
+lot people when they switch to the emacs environment realize that it is
+a powerful operating system lacking a decent text editor. This means
+emacs can house a terminal, gdb session, ssh session, code and a whole
+lot more. It would not be fitting any other way to introduce you the
+gnu-emacs any other way than the gnu-docs
+<https://www.gnu.org/software/emacs/tour/>. Just note that emacs is
+*insanely* powerful. You can do almost anything with it. There are a
+fair number of students who like the IDE-aspect of other programming
+languages, just know you can set up emacs to be an IDE, but you have to
+learn a bit of lisp
+<http://martinsosic.com/development/emacs/2017/12/09/emacs-cpp-ide.html>.
 
-Then there are those of you who like to use your own editors. That is completely fine. For this we require sshfs which has ports on many different machines
+Then there are those of you who like to use your own editors. That is
+completely fine. For this we require sshfs which has ports on many
+different machines
 
 1.  Windows <https://github.com/billziss-gh/sshfs-win>
 
@@ -211,19 +381,40 @@ Then there are those of you who like to use your own editors. That is completely
 
 3.  Linux <https://help.ubuntu.com/community/SSHFS>
 
-At that point the files on your VM are synced with the files on your machine and edits can be made and will be sync’ed
+At that point the files on your VM are synced with the files on your
+machine and edits can be made and will be sync’ed
 
-At the time of writing, Bhuvy (That’s me!) really likes to use spacemacs <http://spacemacs.org/> which marries both vim and emacs and both of their difficulties. I’ll give my soapbox for why I like it, but be warned that if you are starting from absolutely no vim or emacs experience the learning curve along with this course may be too much.
+At the time of writing, Bhuvy (That’s me\!) really likes to use
+spacemacs <http://spacemacs.org/> which marries both vim and emacs and
+both of their difficulties. I’ll give my soapbox for why I like it, but
+be warned that if you are starting from absolutely no vim or emacs
+experience the learning curve along with this course may be too much.
 
-1.  Extensible. Spacemacs has a clean design written in lisp. There are 100s of packages ready to be installed by editing your spacemacs config and reloading that do everything from syntax checking, automatic static analyzing, etc etc.
+1.  Extensible. Spacemacs has a clean design written in lisp. There are
+    100s of packages ready to be installed by editing your spacemacs
+    config and reloading that do everything from syntax checking,
+    automatic static analyzing, etc etc.
 
-2.  Most of the good parts from vim and emacs. Emacs is really good at doing everything buy being a fast editor. Vim is really good at making fast edits and moving around. Spacemacs is the best of both worlds allowing vim keybindings with all the emacs goodness underneath.
+2.  Most of the good parts from vim and emacs. Emacs is really good at
+    doing everything buy being a fast editor. Vim is really good at
+    making fast edits and moving around. Spacemacs is the best of both
+    worlds allowing vim keybindings with all the emacs goodness
+    underneath.
 
-3.  Lots of preconfiguration done. As opposed with a fresh emacs install, a lot of the configurations with langauge and projects are done for you like neotree, helm, various language layers. All they you have to do is navigate neotree to the base of your project and emacs will turn into an IDE for that programming language.
+3.  Lots of preconfiguration done. As opposed with a fresh emacs
+    install, a lot of the configurations with langauge and projects are
+    done for you like neotree, helm, various language layers. All they
+    you have to do is navigate neotree to the base of your project and
+    emacs will turn into an IDE for that programming language.
 
 ### clean code
 
-Make your code modular using helper functions. If there is a repeated task (getting the pointers to contiguous blocks in the malloc MP, for example), make them helper functions. And make sure each function does one thing very well, so that you don’t have to debug twice. Let’s say that we are doing selection sort by finding the minimum element each iteration like so,
+Make your code modular using helper functions. If there is a repeated
+task (getting the pointers to contiguous blocks in the malloc MP, for
+example), make them helper functions. And make sure each function does
+one thing very well, so that you don’t have to debug twice. Let’s say
+that we are doing selection sort by finding the minimum element each
+iteration like so,
 
 ``` c
 void selection_sort(int *a, long len){
@@ -242,7 +433,8 @@ void selection_sort(int *a, long len){
 }
 ```
 
-Many can see the bug in the code, but it can help to refactor the above method into
+Many can see the bug in the code, but it can help to refactor the above
+method into
 
 ``` c
 long max_index(int *a, long start, long end);
@@ -250,31 +442,52 @@ void swap(int *a, long idx1, long idx2);
 void selection_sort(int *a, long len);
 ```
 
-And the error is specifically in one function. In the end, we are not a class about refactoring/debugging your code. In fact, most kernel code is so atrocious that you don’t want to read it. But for the sake of debugging, it may benefit you in the long run to adopt some of these practices.
+And the error is specifically in one function. In the end, we are not a
+class about refactoring/debugging your code. In fact, most kernel code
+is so atrocious that you don’t want to read it. But for the sake of
+debugging, it may benefit you in the long run to adopt some of these
+practices.
 
 ### Asserts
 
-Use assertions to make sure your code works up to a certain point – and importantly, to make sure you don’t break it later. For example, if your data structure is a doubly linked list, you can do something like `assert(node == node->next->prev)` to assert that the next node has a pointer to the current node. You can also check the pointer is pointing to an expected range of memory address, not null, -&gt;size is reasonable etc. The `NDEBUG` macro will disable all assertions, so don’t forget to set that once you finish debugging. [assert link](http://www.cplusplus.com/reference/cassert/assert/)
+Use assertions to make sure your code works up to a certain point – and
+importantly, to make sure you don’t break it later. For example, if your
+data structure is a doubly linked list, you can do something like
+`assert(node == node->next->prev)` to assert that the next node has a
+pointer to the current node. You can also check the pointer is pointing
+to an expected range of memory address, not null, -\>size is reasonable
+etc. The `NDEBUG` macro will disable all assertions, so don’t forget to
+set that once you finish debugging. [assert
+link](http://www.cplusplus.com/reference/cassert/assert/)
 
-Here’s a quick example with assert. Let’s say that I’m writing code using memcpy
+Here’s a quick example with assert. Let’s say that I’m writing code
+using memcpy
 
 ``` c
 assert(!(src < dest+n && dest < src+n)); //Checks overlap
 memcpy(dest, src, n);
 ```
 
-This check can be turned off at compile time, but will save you **tons** of trouble debugging!
+This check can be turned off at compile time, but will save you **tons**
+of trouble debugging\!
 
-Valgrind
---------
+## Valgrind
 
-Valgrind is a suite of tools designed to provide debugging and profiling tools to make your programs more correct and detect some runtime issues. The most used of these tools is Memcheck, which can detect many memory-related errors that are common in C and C++ programs and that can lead to crashes and unpredictable behaviour (for example, unfreed memory buffers). To run Valgrind on your program:
+Valgrind is a suite of tools designed to provide debugging and profiling
+tools to make your programs more correct and detect some runtime issues.
+The most used of these tools is Memcheck, which can detect many
+memory-related errors that are common in C and C++ programs and that can
+lead to crashes and unpredictable behaviour (for example, unfreed memory
+buffers). To run Valgrind on your program:
 
 ``` c
 valgrind --leak-check=full --show-leak-kinds=all myprogram arg1 arg2
 ```
 
-Arguments are optional and the default tool that will run is Memcheck. The output will be presented in form of number of allocations, number of freed allocations, and the number of errors.Suppose we have a simple program like this:
+Arguments are optional and the default tool that will run is Memcheck.
+The output will be presented in form of number of allocations, number of
+freed allocations, and the number of errors.Suppose we have a simple
+program like this:
 
 ``` c
 #include <stdlib.h>
@@ -290,7 +503,8 @@ int main(void) {
 }
 ```
 
-This program compiles and run with no errors. Let’s see what Valgrind will output.
+This program compiles and run with no errors. Let’s see what Valgrind
+will output.
 
 ``` c
 ==29515== Memcheck, a memory error detector
@@ -323,17 +537,26 @@ This program compiles and run with no errors. Let’s see what Valgrind will out
 ==29515== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)
 ```
 
-**Invalid write**: It detected our heap block overrun, writing outside of allocated block.
+**Invalid write**: It detected our heap block overrun, writing outside
+of allocated block.
 
-**Definitely lost**: Memory leak — you probably forgot to free a memory block.
+**Definitely lost**: Memory leak — you probably forgot to free a memory
+block.
 
-Valgrind is a very effective tool to check for errors at runtime. C is very special when it comes to such behavior, so after compiling your program you can use Valgrind to fix errors that your compiler may not catch and that usually happen when your program is running.
+Valgrind is a very effective tool to check for errors at runtime. C is
+very special when it comes to such behavior, so after compiling your
+program you can use Valgrind to fix errors that your compiler may not
+catch and that usually happen when your program is running.
 
-For more information, you can refer to the [valgrind website](http://valgrind.org/docs/manual/quick-start.html).
+For more information, you can refer to the [valgrind
+website](http://valgrind.org/docs/manual/quick-start.html).
 
 ### TSAN
 
-ThreadSanitizer is a tool from Google, built into clang and gcc, to help you detect race conditions in your code. For more information about the tool, see the Github wiki. Note, that running with tsan will slow your code down a bit. Consider the following code.
+ThreadSanitizer is a tool from Google, built into clang and gcc, to help
+you detect race conditions in your code. For more information about the
+tool, see the Github wiki. Note, that running with tsan will slow your
+code down a bit. Consider the following code.
 
 ``` c
 #include <pthread.h>
@@ -355,7 +578,9 @@ int main() {
 // compile with gcc -fsanitize=thread -pie -fPIC -ltsan -g simple_race.c
 ```
 
-We can see that there is a race condition on the variable `global`. Both the main thread and the thread created with will try to change the value at the same time. But, does ThreadSantizer catch it?
+We can see that there is a race condition on the variable `global`. Both
+the main thread and the thread created with will try to change the value
+at the same time. But, does ThreadSantizer catch it?
 
 ``` c
 $ ./a.out
@@ -377,16 +602,17 @@ SUMMARY: ThreadSanitizer: data race /home/zmick2/simple_race.c:7 Thread1
 ThreadSanitizer: reported 1 warnings
 ```
 
-If we compiled with the debug flag, then it would give us the variable name as well.
+If we compiled with the debug flag, then it would give us the variable
+name as well.
 
-GDB
----
+## GDB
 
 [Introduction to gdb](http://www.cs.cmu.edu/~gilpin/tutorial/)
 
 ##### Setting breakpoints programmatically
 
-A very useful trick when debugging complex C programs with GDB is setting breakpoints in the source code.
+A very useful trick when debugging complex C programs with GDB is
+setting breakpoints in the source code.
 
 ``` c
 int main() {
@@ -439,20 +665,38 @@ int main() {
     (gdb) x/16xb bad_string
     0x7fff5fbff9cd: 0x63  0x61  0x74  0xe0  0xf9  0xbf  0x5f  0xff
     0x7fff5fbff9d5: 0x7f  0x00  0x00  0xfd  0xb5  0x23  0x89  0xff
-
+    
     (gdb)
 
-Here, by using the `x` command with parameters `16xb`, we can see that starting at memory address `0x7fff5fbff9c` (value of `bad_string`), `printf` would actually see the following sequence of bytes as a string because we provided a malformed string without a null terminator.
+Here, by using the `x` command with parameters `16xb`, we can see that
+starting at memory address `0x7fff5fbff9c` (value of `bad_string`),
+`printf` would actually see the following sequence of bytes as a string
+because we provided a malformed string without a null terminator.
 
-What do you actually use to run your program? A shell! A shell is a programming language that is running inside your terminal. A terminal is merely a window to input commands. Now, on POSIX we usually have one shell called <span>`sh`</span> that is linked to a POSIX compliant shell called <span>`dash`</span>. Most of the time, you use a shell called <span>`bash`</span> that is not entirely POSIX compliant but has some nifty built in features. If you want to be even more advanced, <span>`zsh`</span> has some more powerful features like tab complete on programs and fuzzy patterns, but that is neither here nor there.
+What do you actually use to run your program? A shell\! A shell is a
+programming language that is running inside your terminal. A terminal is
+merely a window to input commands. Now, on POSIX we usually have one
+shell called `sh` that is linked to a POSIX compliant shell called
+`dash`. Most of the time, you use a shell called `bash` that is not
+entirely POSIX compliant but has some nifty built in features. If you
+want to be even more advanced, `zsh` has some more powerful features
+like tab complete on programs and fuzzy patterns, but that is neither
+here nor there.
 
 ### Undefined Behavior Sanitizer
 
-The undefined behavior sanitizer is a wonderful tool provided by the llvm project. It allows you to compile code witha runtime checker to make sure that you don’t do undefined behavior for various categories. We will try to include it into our projects, but requires support form all the external libraries that we use so we may not get around to all of them. <https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html>
+The undefined behavior sanitizer is a wonderful tool provided by the
+llvm project. It allows you to compile code witha runtime checker to
+make sure that you don’t do undefined behavior for various categories.
+We will try to include it into our projects, but requires support form
+all the external libraries that we use so we may not get around to all
+of them. <https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html>
 
 #### Undefined behavior - why we can’t solve it in general
 
-Also please please read Chris Lattner’s 3 Part blog post on undefined behavior. It can shed light on debug builds and the mystery of compiler optimization.
+Also please please read Chris Lattner’s 3 Part blog post on undefined
+behavior. It can shed light on debug builds and the mystery of compiler
+optimization.
 
 <http://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html>
 
@@ -462,9 +706,18 @@ Also please please read Chris Lattner’s 3 Part blog post on undefined behavior
 
 ### printfs
 
-When all else fails, print! Each of your functions should have an idea of what it is going to do (ie find\_min better find the minimum element). You want to test that each of your functions is doing what it set out to do and see exactly where your code breaks. In the case with race conditions, tsan may be able to help, but having each thread print out data at certain times could help you identify the race condition.
+When all else fails, print\! Each of your functions should have an idea
+of what it is going to do (ie find\_min better find the minimum
+element). You want to test that each of your functions is doing what it
+set out to do and see exactly where your code breaks. In the case with
+race conditions, tsan may be able to help, but having each thread print
+out data at certain times could help you identify the race condition.
 
-To make printfs useful, try to have a macro that fills in the context by which the printf was called – a log statement if you will. A simple useful but untested log statement could be as follows. Try to make a test and figure out something that is going wrong, then log the state of your variables.
+To make printfs useful, try to have a macro that fills in the context by
+which the printf was called – a log statement if you will. A simple
+useful but untested log statement could be as follows. Try to make a
+test and figure out something that is going wrong, then log the state of
+your variables.
 
 ``` c
   #include <execinfo.h>
@@ -511,10 +764,10 @@ To make printfs useful, try to have a macro that fills in the context by which t
   }
 ```
 
-And then use as such.
+And then use as
+such.
 
-Homework 0
-----------
+## Homework 0
 
 ``` c
 // First, can you guess which lyrics have been transformed into this C-like system code?
@@ -559,93 +812,121 @@ int main(int argc, char** argv) {
 
 ### Watch the videos and write up your answers to the following questions
 
-**Important!**
+**Important\!**
 
-The virtual machine-in-your-browser and the videos you need for HW0 are here:
+The virtual machine-in-your-browser and the videos you need for HW0 are
+here:
 
 <http://cs-education.github.io/sys/>
 
-Questions? Comments? Use the current semester’s CS241 Piazza: <https://piazza.com/>
+Questions? Comments? Use the current semester’s CS241 Piazza:
+<https://piazza.com/>
 
-The in-browser virtual machine runs entirely in Javascript and is fastest in Chrome. Note the VM and any code you write is reset when you reload the page, **so copy your code to a separate document.** The post-video challenges are not part of homework 0 but you learn the most by doing rather than just passively watching - so we suggest you have some fun with each end-of-video challenge.
+The in-browser virtual machine runs entirely in Javascript and is
+fastest in Chrome. Note the VM and any code you write is reset when you
+reload the page, **so copy your code to a separate document.** The
+post-video challenges are not part of homework 0 but you learn the most
+by doing rather than just passively watching - so we suggest you have
+some fun with each end-of-video challenge.
 
-HW0 questions are below. Copy your answers into a text document sd you’ll need to submit them later in the course.
+HW0 questions are below. Copy your answers into a text document sd
+you’ll need to submit them later in the course.
 
 ### Chapter 1
 
-In which our intrepid hero battles standard out, standard error, file descriptors and writing to files
+In which our intrepid hero battles standard out, standard error, file
+descriptors and writing to files
 
-1.  **Hello, World! (system call style)** Write a program that uses <span>`write()`</span> to print out “Hi! My name is &lt;Your Name&gt;”.
+1.  **Hello, World\! (system call style)** Write a program that uses
+    `write()` to print out "Hi\! My name is \<Your Name\>".
 
-2.  **Hello, Standard Error Stream!** Write a function to print out a triangle of height <span>`n`</span> to standard error. Your function should have the signature <span>`void write_triangle(int n)`</span> and should use <span>`write()`</span>. The triangle should look like this, for n = 3:
-
+2.  **Hello, Standard Error Stream\!** Write a function to print out a
+    triangle of height `n` to standard error. Your function should have
+    the signature `void write_triangle(int n)` and should use `write()`.
+    The triangle should look like this, for n = 3:
+    
     ``` c
     *
     **
     ***
     ```
 
-3.  **Writing to files** Take your program from “Hello, World!” modify it write to a file called <span>`hello_world.txt`</span>. Make sure to to use correct flags and a correct mode for <span>`open()`</span> (<span>`man 2 open`</span> is your friend).
+3.  **Writing to files** Take your program from "Hello, World\!" modify
+    it write to a file called `hello_world.txt`. Make sure to to use
+    correct flags and a correct mode for `open()` (`man 2 open` is your
+    friend).
 
-4.  **Not everything is a system call** Take your program from “Writing to files” and replace <span>`write()`</span> with <span>`printf()`</span>. *Make sure to print to the file instead of standard out!*
+4.  **Not everything is a system call** Take your program from "Writing
+    to files" and replace `write()` with `printf()`. *Make sure to print
+    to the file instead of standard out\!*
 
-5.  What are some differences between <span>`write()`</span> and <span>`printf()`</span>?
+5.  What are some differences between `write()` and `printf()`?
 
 ### Chapter 2
 
-Sizing up C types and their limits, <span>`int`</span> and <span>`char`</span> arrays, and incrementing pointers
+Sizing up C types and their limits, `int` and `char` arrays, and
+incrementing pointers
 
 1.  How many bits are there in a byte?
 
-2.  How many bytes are there in a <span>`char`</span>?
+2.  How many bytes are there in a `char`?
 
-3.  How many bytes the following are on your machine? <span>`int`</span>, <span>`double`</span>, <span>`float`</span>, <span>`long`</span>, and <span>`long long`</span>
+3.  How many bytes the following are on your machine? `int`, `double`,
+    `float`, `long`, and `long long`
 
-4.  On a machine with 8 byte integers, the declaration for the variable <span>`data`</span> is <span>`int data[8]`</span>. If the address of data is <span>`0x7fbd9d40`</span>, then what is the address of <span>`data+2`</span>?
+4.  On a machine with 8 byte integers, the declaration for the variable
+    `data` is `int data[8]`. If the address of data is `0x7fbd9d40`,
+    then what is the address of `data+2`?
 
-5.  What is <span>`data[3]`</span> equivalent to in C? Hint: what does C convert <span>`data[3]`</span> to before dereferencing the address? Remember, the type of a string constant <span>`abc`</span> is an array.
+5.  What is `data[3]` equivalent to in C? Hint: what does C convert
+    `data[3]` to before dereferencing the address? Remember, the type of
+    a string constant `"abc"` is an array.
 
 6.  Why does this segfault?
-
+    
     ``` c
     char *ptr = "hello";
     *ptr = 'J';
     ```
 
-7.  What is the value of the variable <span>`str_size`</span>?
-
+7.  What is the value of the variable `str_size`?
+    
     ``` c
     ssize_t str_size = sizeof("Hello\0World")
     ```
 
-8.  What is the value of the variable <span>`str_len`</span>
-
+8.  What is the value of the variable `str_len`
+    
     ``` c
     ssize_t str_len = strlen("Hello\0World")
     ```
 
-9.  Give an example of X such that <span>`sizeof(X)`</span> is 3.
+9.  Give an example of X such that `sizeof(X)` is 3.
 
-10. Give an example of Y such that <span>`sizeof(Y)`</span> might be 4 or 8 depending on the machine.
+10. Give an example of Y such that `sizeof(Y)` might be 4 or 8 depending
+    on the machine.
 
 ### Chapter 3
 
-Program arguments, environment variables, and working with character arrays (strings)
+Program arguments, environment variables, and working with character
+arrays (strings)
 
-1.  What are two ways to find the length of <span>`argv`</span>?
+1.  What are two ways to find the length of `argv`?
 
-2.  What does <span>`argv[0]`</span> represent?
+2.  What does `argv[0]` represent?
 
-3.  Where are the pointers to environment variables stored (on the stack, the heap, somewhere else)?
+3.  Where are the pointers to environment variables stored (on the
+    stack, the heap, somewhere else)?
 
-4.  On a machine where pointers are 8 bytes, and with the following code:
-
+4.  On a machine where pointers are 8 bytes, and with the following
+    code:
+    
     ``` c
     char *ptr = "Hello";
     char array[] = "Hello";
     ```
-
-    What are the values of <span>`sizeof(ptr)`</span> and <span>`sizeof(array)`</span>? Why?
+    
+    What are the values of `sizeof(ptr)` and `sizeof(array)`? Why?
 
 5.  What data structure manages the lifetime of automatic variables?
 
@@ -653,27 +934,29 @@ Program arguments, environment variables, and working with character arrays (str
 
 Heap and stack memory, and working with structs
 
-1.  If I want to use data after the lifetime of the function it was created in ends, where should I put it? How do I put it there?
+1.  If I want to use data after the lifetime of the function it was
+    created in ends, where should I put it? How do I put it there?
 
 2.  What are the differences between heap and stack memory?
 
 3.  Are there other kinds of memory in a process?
 
-4.  Fill in the blank: “In a good C program, for every malloc, there is a \_\_\_”.
+4.  Fill in the blank: "In a good C program, for every malloc, there is
+    a \_\_\_".
 
-5.  What is one reason <span>`malloc`</span> can fail?
+5.  What is one reason `malloc` can fail?
 
-6.  What are some differences between <span>`time()`</span> and <span>`ctime()`</span>?
+6.  What are some differences between `time()` and `ctime()`?
 
 7.  What is wrong with this code snippet?
-
+    
     ``` c
     free(ptr);
     free(ptr);
     ```
 
 8.  What is wrong with this code snippet?
-
+    
     ``` c
     free(ptr);
     printf("%s\n", ptr);
@@ -681,64 +964,93 @@ Heap and stack memory, and working with structs
 
 9.  How can one avoid the previous two mistakes?
 
-10. Create a <span>`struct`</span> that represents a <span>`Person`</span>. Then make a <span>`typedef`</span>, so that <span>`struct Person`</span> can be replaced with a single word. A person should contain the following information: their name (a string), their age (an integer), and a list of their friends (stored as a pointer to an array of pointers to <span>`Person`</span>s).
+10. Create a `struct` that represents a `Person`. Then make a `typedef`,
+    so that `struct Person` can be replaced with a single word. A person
+    should contain the following information: their name (a string),
+    their age (an integer), and a list of their friends (stored as a
+    pointer to an array of pointers to `Person`s).
 
-11. Now, make two persons on the heap, “Agent Smith” and “Sonny Moore”, who are 128 and 256 years old respectively and are friends with each other. Create functions to create and destroy a Person (Person’s and their names should live on the heap).
+11. Now, make two persons on the heap, "Agent Smith" and "Sonny Moore",
+    who are 128 and 256 years old respectively and are friends with each
+    other. Create functions to create and destroy a Person (Person’s and
+    their names should live on the heap).
 
-12. <span>`create()`</span> should take a name and age. The name should be copied onto the heap. Use malloc to reserve sufficient memory for everyone having up to ten friends. Be sure initialize all fields (why?).
+12. `create()` should take a name and age. The name should be copied
+    onto the heap. Use malloc to reserve sufficient memory for everyone
+    having up to ten friends. Be sure initialize all fields (why?).
 
-13. <span>`destroy()`</span> should free up not only the memory of the person struct, but also free all of its attributes that are stored on the heap. Destroying one person should not destroy any others.
+13. `destroy()` should free up not only the memory of the person struct,
+    but also free all of its attributes that are stored on the heap.
+    Destroying one person should not destroy any others.
 
 ### Chapter 5
 
-Text input and output and parsing using <span>`getchar`</span>, <span>`gets`</span>, and <span>`getline`</span>.
+Text input and output and parsing using `getchar`, `gets`, and
+`getline`.
 
-1.  What functions can be used for getting characters from <span>`stdin`</span> and writing them to <span>`stdout`</span>?
+1.  What functions can be used for getting characters from `stdin` and
+    writing them to `stdout`?
 
-2.  Name one issue with <span>`gets()`</span>.
+2.  Name one issue with `gets()`.
 
-3.  Write code that parses the string “Hello 5 World” and initializes 3 variables to “Hello”, 5, and “World”.
+3.  Write code that parses the string "Hello 5 World" and initializes 3
+    variables to "Hello", 5, and "World".
 
-4.  What does one need to define before including <span>`getline()`</span>?
+4.  What does one need to define before including `getline()`?
 
-5.  Write a C program to print out the content of a file line-by-line using <span>`getline()`</span>.
+5.  Write a C program to print out the content of a file line-by-line
+    using `getline()`.
 
 ### C Development
 
-These are general tips for compiling and developing using a compiler and git. Some web searches will be useful here
+These are general tips for compiling and developing using a compiler and
+git. Some web searches will be useful here
 
 1.  What compiler flag is used to generate a debug build?
 
-2.  You fix a problem in the Makefile and type <span>`make`</span> again. Explain why this may be insufficient to generate a new build.
+2.  You fix a problem in the Makefile and type `make` again. Explain why
+    this may be insufficient to generate a new build.
 
-3.  Are tabs or spaces used to indent the commands after the rule in a Makefile?
+3.  Are tabs or spaces used to indent the commands after the rule in a
+    Makefile?
 
-4.  What does <span>`git commit`</span> do? What’s a <span>`sha`</span> in the context of git?
+4.  What does `git commit` do? What’s a `sha` in the context of git?
 
-5.  What does <span>`git log`</span> show you?
+5.  What does `git log` show you?
 
-6.  What does <span>`git status`</span> tell you and how would the contents of <span>`.gitignore`</span> change its output?
+6.  What does `git status` tell you and how would the contents of
+    `.gitignore` change its output?
 
-7.  What does <span>`git push`</span> do? Why is it not just sufficient to commit with <span>`git commit -m ’fixed all bugs’ `</span>?
+7.  What does `git push` do? Why is it not just sufficient to commit
+    with ` git commit -m ’fixed all bugs’  `?
 
-8.  What does a non-fast-forward error <span>`git push`</span> reject mean? What is the most common way of dealing with this?
+8.  What does a non-fast-forward error `git push` reject mean? What is
+    the most common way of dealing with this?
 
 ### Optional: Just for fun
 
--   Convert your a song lyrics into System Programming and C code covered in this wiki book and share on Piazza.
+  - Convert your a song lyrics into System Programming and C code
+    covered in this wiki book and share on Piazza.
 
--   Find, in your opinion, the best and worst C code on the web and post the link to Piazza.
+  - Find, in your opinion, the best and worst C code on the web and post
+    the link to Piazza.
 
--   Write a short C program with a deliberate subtle C bug and post it on Piazza to see if others can spot your bug.
+  - Write a short C program with a deliberate subtle C bug and post it
+    on Piazza to see if others can spot your bug.
 
--   Do you have any cool/disastrous system programming bugs you’ve heard about? Feel free to share with your peers and the course staff on piazza.
+  - Do you have any cool/disastrous system programming bugs you’ve heard
+    about? Feel free to share with your peers and the course staff on
+    piazza.
 
-UIUC Specific Guidlines
------------------------
+## UIUC Specific Guidlines
 
 ### Piazza
 
-TAs and student assistants get a ton of questions. Some are well-researched, and some...are not. This is a handy guide that’ll help you move away from the latter and towards the former. Oh, and did I mention that this is an easy way to score points with your internship managers? Ask yourself...
+TAs and student assistants get a ton of questions. Some are
+well-researched, and some...are not. This is a handy guide that’ll help
+you move away from the latter and towards the former. Oh, and did I
+mention that this is an easy way to score points with your internship
+managers? Ask yourself...
 
 1.  Am I running on EWS?
 
@@ -750,14 +1062,19 @@ TAs and student assistants get a ton of questions. Some are well-researched, and
 
 5.  Have I watched all of the videos?
 
-6.  Did I Google the error message and a few permutations thereof if necessary?
+6.  Did I Google the error message and a few permutations thereof if
+    necessary?
 
-7.  Did I try commenting out, printlining, and/or stepping through parts of the code bit by bit to find out precisely where the error occurs?
+7.  Did I try commenting out, printlining, and/or stepping through parts
+    of the code bit by bit to find out precisely where the error occurs?
 
 8.  **Did I commit my code to git in case the TAs need more context?**
 
-9.  Did I include the console/GDB/Valgrind output \*\*AND\*\* code surrounding the bug in my Piazza post?
+9.  Did I include the console/GDB/Valgrind output \*\*AND\*\* code
+    surrounding the bug in my Piazza post?
 
-10. Have I fixed other segmentation faults not related to the issue I’m having?
+10. Have I fixed other segmentation faults not related to the issue I’m
+    having?
 
-11. Am I following good programming practice? (i.e. encapsulation, functions to limit repetition, etc)
+11. Am I following good programming practice? (i.e. encapsulation,
+    functions to limit repetition, etc)

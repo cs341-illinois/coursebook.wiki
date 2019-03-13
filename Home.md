@@ -148,7 +148,8 @@ This book is an introduction to programming in C, and system programming (proces
 5. [Processes](./Review#processes)
 6. [Mapped Memory](./Review#mapped-memory)
 7. [Networking](./Review#networking)
-8. [Signals](./Review#signals)
+8. [Coding questions](./Review#coding-questions)
+9. [Signals](./Review#signals)
 
 ## 15. [Honors topics](./Honors)
 1. [The Linux Kernel](./Honors#the-linux-kernel)

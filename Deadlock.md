@@ -316,7 +316,7 @@ much I’ve given to each person \(l<sub>i</sub>\), and I have some amount
 of principle \(p\) at any given time. For people to request money, they
 do the following. Consider the state of the system
 \((A=\{a<sub>1</sub>, a<sub>2</sub>, ...\}, L=\{l<sub>1</sub>, l<sub>2</sub>, ...\}, p)\).
-An assumption of this system is that we have \(p > \inf a<sub>i</sub>\),
+An assumption of this system is that we have \(p > infa<sub>i</sub>\),
 or we have enough money to satisfy one person. Also, each person will
 work for a finite period of time and give back our money.
 

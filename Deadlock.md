@@ -129,8 +129,10 @@ the Coffman Conditions **Citation In Book**.
 
   - No pre-emption: nothing can force the process to give up a resource.
 
-**(Optional) Proof:** Deadlock can happen if and only if the four
-coffman conditions are satisified.
+  
+**(Optional) Proof:  
+** Deadlock can happen if and only if the four coffman conditions are
+satisified.
 
 \(→\) If the system is deadlocked, the four coffman conditions are
 apparent.
@@ -194,21 +196,26 @@ If all processes have been surveyed and none updates the system,
 consider it deadlocked. More formally, this system is deadlocked means
 if
 \(∃t<sub>0</sub>, ∀t ≥t<sub>0</sub>, ∀p ∈P, w<sub>t</sub>(p) ≠satisfied  and  ∃q, q ≠p →h<sub>t</sub>(w<sub>t</sub>(p)) = q\)
-(which is what we need to prove). **(Optional) Proof:** These conditions
-imply deadlock. Deadlock for a system is defined as no work can be done
-now or later. Work can be done if a process is satisfied, or we can
-release a resource to a process. No process is satisfied by definition.
-Since the system can’t preempt and release resources (by no preemption),
-the processes have to do it themselves. If the processes has a resource,
-it will not let it go until after it is satisfied by hold and wait. All
-resources requested by the processes are owned by other processes
-meaning that no process will let any resource go. Since we have shown no
-processes will give up a resource and no process is satisfied, the
-system is in deadlock. TODO: **Formalize Subproof** **(Optional) End
-Proof** The last condition to address is circular wait. Circular wait
-means that there exists
+(which is what we need to prove).  
+**(Optional) Proof:  
+** These conditions imply deadlock. Deadlock for a system is defined as
+no work can be done now or later. Work can be done if a process is
+satisfied, or we can release a resource to a process. No process is
+satisfied by definition. Since the system can’t preempt and release
+resources (by no preemption), the processes have to do it themselves. If
+the processes has a resource, it will not let it go until after it is
+satisfied by hold and wait. All resources requested by the processes are
+owned by other processes meaning that no process will let any resource
+go. Since we have shown no processes will give up a resource and no
+process is satisfied, the system is in deadlock. TODO: **Formalize
+Subproof**  
+**(Optional) End Proof  
+** The last condition to address is circular wait. Circular wait means
+that there exists
 \(∀p ∈P, w<sub>t</sub>(p) ≠satisfied  and  ∃q, q ≠p →h<sub>t</sub>(w<sub>t</sub>(p)) = q\).
-Which is what we needed to show. **(Optional) End Proof**
+Which is what we needed to show.  
+**(Optional) End Proof  
+**
 
 If you break any of them, you cannot have deadlock\! Consider the
 scenario where two students need to write both pen and paper and there
@@ -502,7 +509,9 @@ this solution can be low in the worst case. This works best with
 timeouts (or forced context switches) in order to ensure bounded wait
 times.
 
-**(Optional) Proof:** Stallings’ Solution Doesn’t Deadlock.
+  
+**(Optional) Proof:  
+** Stallings’ Solution Doesn’t Deadlock.
 
 Let’s number the philosophers
 \(\{p<sub>0</sub>, p<sub>1</sub>, .., p_{n-1}\}\) and the resources
@@ -519,7 +528,9 @@ can request them. Since there is no way to generate a cycle otherwise,
 circular wait cannot hold. Since circular wait cannot hold, deadlock
 cannot happen.
 
-**(Optional) End Proof**
+  
+**(Optional) End Proof  
+**
 
 ### Partial Ordering (Dijkstra’s Solution)
 

@@ -249,7 +249,8 @@ Here is how the CFS schedules
   - The kernel chooses the lowest one based on this metric and schedules
     that process to run next, taking it off the queue. Since the
     red-black tree is self balancing this operation is guaranteed
-    \(O(log(n))\) (selecting the min process is the same runtime)
+    \(<sup>O</sup>(log(n))\) (selecting the min process is the same
+    runtime)
 
 Although it is called the Fair Scheduler there are a fair bit of
 problems.

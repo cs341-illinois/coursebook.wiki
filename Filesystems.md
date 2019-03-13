@@ -1291,14 +1291,15 @@ entire filesystem. Since we want to be able to read this block before we
 know anything else about the data on disk, this needs to be in a
 well-known location so the very start of the disk is a good choice.
 After the superblock, we’ll keep a map of which inodes are being used.
-The n’th bit is set if the n’th inode – \(0\) being the inode root – is
-being used. Similarly, we store a map recording which datablocks are
-used. Finally, we have an array of inodes followed by the rest of the
-disk - implicitly partitioned into datablocks. It’s important to note
-that there may not be any real distinction from one datablock to the
-next from the perspective of the hardware components of the disk.
-Thinking about the disk as an array of datablocks is simply something we
-do so that we have a way to describe where files live on disk.
+The n’th bit is set if the n’th inode – \(<sup>0</sup>\) being the inode
+root – is being used. Similarly, we store a map recording which
+datablocks are used. Finally, we have an array of inodes followed by the
+rest of the disk - implicitly partitioned into datablocks. It’s
+important to note that there may not be any real distinction from one
+datablock to the next from the perspective of the hardware components of
+the disk. Thinking about the disk as an array of datablocks is simply
+something we do so that we have a way to describe where files live on
+disk.
 
 Below, we have an example of how an inode that describes a file may
 look. Note that for the sake of simplicity, we have drawn arrows mapping
@@ -1327,7 +1328,7 @@ of what is in a file. That data is considered the user’s. However, we
 can compute an upper bound by looking at how many blocks the file uses.
 
 There are two full direct blocks, which together store
-\(2*sizeof(data\_block)=2*4KB=8KB\).
+\(<sup>2</sup>*sizeof(data\_block)=2*4KB=8KB\).
 
 There are two used blocks referenced by the indirect block, which can
 store up to \(8KB\) as calculated above.
@@ -1339,7 +1340,7 @@ What about a lower bound? We know that we must use the two direct
 blocks, one block referenced by the indirect block and at least 1 byte
 of a second block referenced by the indirect block. With this
 information, we can work out the lower bound to be
-\(2*4KB+4KB+1=12KB+1B\).
+\(<sup>2</sup>*4KB+4KB+1=12KB+1B\).
 
 Note that our calculations so far have been to determine how much data
 the user is storing on disk. We have not considered the *overhead* of
@@ -1368,23 +1369,24 @@ We do the same for data block \#4 and we stop after because we exceed
 the size of the inode
 
 Now, let’s think about the edge cases. How would you start the read
-starting at an arbitrary offset of \(n\) bytes given that block sizes
-are \(4 KBs\). How many indirect blocks should there be if the
-filesystem is correct (hint: *think about using the size of the inode*)
+starting at an arbitrary offset of \(<sup>n</sup>\) bytes given that
+block sizes are \(<sup>4</sup> KBs\). How many indirect blocks should
+there be if the filesystem is correct (hint: *think about using the size
+of the inode*)
 
 ### Performing Writes
 
 Performing writes fall into two categories, writes to files and writes
 to directories. First we’ll focus on files and assume that we are
-writing a byte to the \(6\)th KB of our file. To perform a write on a
-file at a particular offset, first you must go to the data block would
-start at that offset. For this particular example we would have to go to
-the 2nd or indexed number 1 inode to perform our write. We would once
-again fetch this number from the inode, go to the root of the data
-blocks, go to the \(5\)th data block and perform our write at the
-\(2\)KB offset from this block because we skipped the first four
-kilobytes of the file in block 7. We perform our write and go on our
-merry way
+writing a byte to the \(<sup>6</sup>\)th KB of our file. To perform a
+write on a file at a particular offset, first you must go to the data
+block would start at that offset. For this particular example we would
+have to go to the 2nd or indexed number 1 inode to perform our write. We
+would once again fetch this number from the inode, go to the root of the
+data blocks, go to the \(<sup>5</sup>\)th data block and perform our
+write at the \(<sup>2</sup>\)KB offset from this block because we
+skipped the first four kilobytes of the file in block 7. We perform our
+write and go on our merry way
 
 Some questions for you. How would you consider performing a write that
 would go across data block boundaries? How would you consider performing

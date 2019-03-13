@@ -163,21 +163,25 @@ apparent.
 will prove that if the system is not deadlocked, the four conditions are
 not apparent. Though this proof is not formal, let us build a system
 with the three requirements not including circular wait. Let assume that
-there is a set of processes \(P = \{p_1, p_2, ..., p_n\}\) and there is
-a set of resources \(R = \{r_1, r_2, ..., r_m\}\). For simplicity, a
-process can only request one resource at a time but the proof can be
-generalized to multiple. Let assume that the system is at different
-states at different times \(t\). Let us assume that the state of the
-system is a tuple \((h_t, w_t)\) where there are two function
-\(h_t: R →P ∪\{unassigned\}\) that maps resources to the processes
-that own them (this is a function, meaning that we have mutual
-exclusion) and or unassigned and \(w_t: P →R ∪\{satisfied\}\) that maps
-the requests that each process makes to a resource or if the process is
-satisfied. Let \(L_t ⊆P ×R\) be a set of list of requests that a process
-uses to release a resource at any given time. The evolution of the
-system is at each step at every time.
+there is a set of processes
+\(<sup>P</sup> = \{p<sub>1</sub>, p<sub>2</sub>, ..., p<sub>n</sub>\}\)
+and there is a set of resources
+\(<sup>R</sup> = \{r<sub>1</sub>, r<sub>2</sub>, ..., r<sub>m</sub>\}\).
+For simplicity, a process can only request one resource at a time but
+the proof can be generalized to multiple. Let assume that the system is
+at different states at different times \(<sup>t</sup>\). Let us assume
+that the state of the system is a tuple
+\((h<sub>t</sub>, w<sub>t</sub>)\) where there are two function
+\(<sup>h</sup><sub>t</sub>: R →P ∪\{unassigned\}\) that maps resources
+to the processes that own them (this is a function, meaning that we have
+mutual exclusion) and or unassigned and
+\(<sup>w</sup><sub>t</sub>: P →R ∪\{satisfied\}\) that maps the
+requests that each process makes to a resource or if the process is
+satisfied. Let \(<sup>L</sup><sub>t</sub> ⊆P ×R\) be a set of list of
+requests that a process uses to release a resource at any given time.
+The evolution of the system is at each step at every time.
 
-  - Release all resources in \(L_t\).
+  - Release all resources in \(<sup>L</sup><sub>t</sub>\).
 
   - Find a process that is requesting a resource
 
@@ -190,7 +194,7 @@ system is at each step at every time.
 If all processes have been surveyed and none updates the system,
 consider it deadlocked. More formally, this system is deadlocked means
 if
-\(∃t_0, ∀t ≥t_0, ∀p ∈P, w_t(p) ≠satisfied  and  ∃q, q ≠p →h_t(w_t(p)) = q\)
+\(∃t<sub>0</sub>, ∀t ≥t<sub>0</sub>, ∀p ∈P, w<sub>t</sub>(p) ≠satisfied  and  ∃q, q ≠p →h<sub>t</sub>(w<sub>t</sub>(p)) = q\)
 (which is what we need to prove). **(Optional) Proof:** These conditions
 imply deadlock. Deadlock for a system is defined as no work can be done
 now or later. Work can be done if a process is satisfied, or we can
@@ -204,7 +208,7 @@ processes will give up a resource and no process is satisfied, the
 system is in deadlock. TODO: **Formalize Subproof** **(Optional) End
 Proof** The last condition to address is circular wait. Circular wait
 means that there exists
-\(∀p ∈P, w_t(p) ≠satisfied  and  ∃q, q ≠p →h_t(w_t(p)) = q\).
+\(∀p ∈P, w<sub>t</sub>(p) ≠satisfied  and  ∃q, q ≠p →h<sub>t</sub>(w<sub>t</sub>(p)) = q\).
 Which is what we needed to show. **(Optional) End Proof**
 
 If you break any of them, you cannot have deadlock\! Consider the
@@ -242,7 +246,8 @@ enumerate each of the steps of a system and if each of the steps
 eventually (after some finite number of steps) leads to forward
 progress, the system is not livelocked. There are even better systems
 that prove bounded waits; a system can only be livelocked for at most
-\(n\) cycles which may be important for something like stock exchanges.
+\(<sup>n</sup>\) cycles which may be important for something like stock
+exchanges.
 
 ## Approaches to solving deadlock
 
@@ -306,31 +311,35 @@ The banker algorithm is actually not too complicated. We can start out
 with the single resource solution. Let’s say that I’m a banker. As a
 banker I have a finite amount of money. As having a finite amount of
 money, I want to make loans and eventually get my money back. Let’s say
-that we have a set of \(n\) people where each of them have a set amount
-or a limit \(a_i\) (\(i\) being the \(i\)th process) that they need to
-obtain before they can do any work. I keep track in my book how much
-I’ve given to each person \(l_i\), and I have some amount of principle
-\(p\) at any given time. For people to request money, they do the
-following. Consider the state of the system
-\((A=\{a_1, a_2, ...\}, L=\{l_1, l_2, ...\}, p)\). An assumption of this
-system is that we have \(p > \inf a_i\), or we have enough money to
+that we have a set of \(<sup>n</sup>\) people where each of them have a
+set amount or a limit \(<sup>a</sup><sub>i</sub>\) (\(<sup>i</sup>\)
+being the \(<sup>i</sup>\)th process) that they need to obtain before
+they can do any work. I keep track in my book how much I’ve given to
+each person \(<sup>l</sup><sub>i</sub>\), and I have some amount of
+principle \(<sup>p</sup>\) at any given time. For people to request
+money, they do the following. Consider the state of the system
+\((A=\{a<sub>1</sub>, a<sub>2</sub>, ...\}, L=\{l<sub>1</sub>, l<sub>2</sub>, ...\}, p)\).
+An assumption of this system is that we have
+\(<sup>p</sup> > \inf a<sub>i</sub>\), or we have enough money to
 satisfy one person. Also, each person will work for a finite period of
 time and give back our money.
 
-  - A person \(j\) requests \(m\) from me
+  - A person \(<sup>j</sup>\) requests \(<sup>m</sup>\) from me
     
-      - if \(m < p\), they are denied.
+      - if \(<sup>m</sup> < p\), they are denied.
     
-      - if \(m + l_j > a_i\) they are denied
+      - if \(<sup>m</sup> + l<sub>j</sub> > a<sub>i</sub>\) they are
+        denied
     
       - Pretend we are in a new state
-        \((A=\{..., a_j, ...\}, L=\{.., l_j + m, ...\}, p - m)\) where
-        the process is granted the resource.
+        \((A=\{..., a<sub>j</sub>, ...\}, L=\{.., l<sub>j</sub> + m, ...\}, p - m)\)
+        where the process is granted the resource.
 
-  - if now person \(j\) is either satisfied (\(l_j == a_j\)) or
-    \(∃i, a_j - l_j < p\). In other words we have enough money to
-    satisfy one other person. If either, consider the transaction safe
-    and give them the money.
+  - if now person \(<sup>j</sup>\) is either satisfied
+    (\(<sup>l</sup><sub>j</sub> == a<sub>j</sub>\)) or
+    \(∃i, a<sub>j</sub> - l<sub>j</sub> < p\). In other words we have
+    enough money to satisfy one other person. If either, consider the
+    transaction safe and give them the money.
 
 Why does this work? Well at the start we are in a safe state – defined
 by we have enough money to satisfy at least one person. Each of these
@@ -366,13 +375,13 @@ but nothing too bad. There are a fair bit of downsides to this
 ## Dining Philosophers
 
 The Dining Philosophers problem is a classic synchronization problem.
-Imagine I invite \(n\) (let’s say 5) philosophers to a meal. We will sit
-them at a table with 5 chopsticks, one between each philosopher. A
-philosopher alternates between wanting to eat or think. To eat the
-philosopher must pick up the two chopsticks either side of their
-position. The original problem required each philosopher to have two
-forks, but one can eat with a single fork so we rule this out. However
-these chopsticks are shared with his
+Imagine I invite \(<sup>n</sup>\) (let’s say 5) philosophers to a meal.
+We will sit them at a table with 5 chopsticks, one between each
+philosopher. A philosopher alternates between wanting to eat or think.
+To eat the philosopher must pick up the two chopsticks either side of
+their position. The original problem required each philosopher to have
+two forks, but one can eat with a single fork so we rule this out.
+However these chopsticks are shared with his
 neighbor.
 
 <span>r</span><span>.3</span>
@@ -473,10 +482,10 @@ TODO: **Prove arbitrator’s doesn’t deadlock**
 
 ### Leaving the Table (Stallings’ Solution)
 
-Why does the first solution deadlock? Well there are \(n\) philosophers
-and \(n\) chopsticks. What if there is only 1 philsopher at the table?
-Can we deadlock? No. How about 2 philsophers? 3? … You can see where
-this is going. Stallings’ **Citation In Book**P.
+Why does the first solution deadlock? Well there are \(<sup>n</sup>\)
+philosophers and \(<sup>n</sup>\) chopsticks. What if there is only 1
+philsopher at the table? Can we deadlock? No. How about 2 philsophers?
+3? … You can see where this is going. Stallings’ **Citation In Book**P.
 280\]<span>stalling</span> solutions says to remove philosophers from
 the table until deadlock is not possible – think about what the magic
 number of philosophers at the table. The way to do this in actual system
@@ -500,10 +509,12 @@ times.
 
 **(Optional) Proof:** Stallings’ Solution Doesn’t Deadlock.
 
-Let’s number the philosophers \(\{p_0, p_1, .., p_{n-1}\}\) and the
-resources \(\{r_0, r_1, .., r_{n-1}\}\). A philosopher \(p_i\) needs
-resource \(r_{i-1 \mod n}\) and \(r_{i + 1 \mod n}\). Without loss of
-generality, let us take \(p_i\) out of the picture. Each resource had
+Let’s number the philosophers
+\(\{p<sub>0</sub>, p<sub>1</sub>, .., p_{n-1}\}\) and the resources
+\(\{r<sub>0</sub>, r<sub>1</sub>, .., r_{n-1}\}\). A philosopher
+\(<sup>p</sup><sub>i</sub>\) needs resource \(r_{i-1 \mod n}\) and
+\(r_{i + 1 \mod n}\). Without loss of generality, let us take
+\(<sup>p</sup><sub>i</sub>\) out of the picture. Each resource had
 exactly two philosophers that could use it. Now resources
 \(r_{i-1 \mod n}\) and \(r_{i + 1 \mod n}\) only have on philosopher
 waiting on it. Even if hold and wait, no preemption, and mutual
@@ -522,13 +533,15 @@ This is Dijkstra’s solution **Citation In Book**P.
 an exam. Why does the first solution deadlock? Dijkstra thought that the
 last philosopher who picks up his left fork (causing the solution to
 deadlock) should pick up his right. He accomplishes it by number the
-forks \(1..n\), and tells each of the philosopher to pick up his lower
-number fork. Let’s run through the deadlock condition again. Everyone
-tries to pick up their lower number fork first. Philosopher \(1\) gets
-fork \(1\), Philosopher \(2\) gets fork \(2\), and so on until we get to
-Philosopher \(n\). They have to choose between fork \(1\) and \(n\).
-fork \(1\) is already held up by philosopher \(1\), so they can’t pick
-up that fork, meaning he won’t pick up fork \(n\). We have broken
+forks \(<sup>1</sup>..n\), and tells each of the philosopher to pick up
+his lower number fork. Let’s run through the deadlock condition again.
+Everyone tries to pick up their lower number fork first. Philosopher
+\(<sup>1</sup>\) gets fork \(<sup>1</sup>\), Philosopher
+\(<sup>2</sup>\) gets fork \(<sup>2</sup>\), and so on until we get to
+Philosopher \(<sup>n</sup>\). They have to choose between fork
+\(<sup>1</sup>\) and \(<sup>n</sup>\). fork \(<sup>1</sup>\) is already
+held up by philosopher \(<sup>1</sup>\), so they can’t pick up that
+fork, meaning he won’t pick up fork \(<sup>n</sup>\). We have broken
 circular wait\! Meaning deadlock isn’t possible.
 
 The problems to this is that an entity either needs to know the finite

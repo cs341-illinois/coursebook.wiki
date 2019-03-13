@@ -451,8 +451,8 @@ thread for the left half, and one for the right half. Given that your
 CPU has multiple real cores, you will see a speedup in accordance with
 [Amdahl’s Law](https://en.wikipedia.org/wiki/Amdahl's_law). The time
 complexity analysis gets interesting here as well. The parallel
-algorithm runs in \(O(\log^3(n))\) running time because we the analysis
-assumes that we have a lot of cores.
+algorithm runs in \(<sup>O</sup>(\log^3(n))\) running time because we
+the analysis assumes that we have a lot of cores.
 
 In practice though, we typically do two changes. One, once the array
 gets small enough, we ditch the parallel mergesort algorithm and do a

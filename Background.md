@@ -349,12 +349,12 @@ editor. In the editor war that spans decades, we have come to the battle
 of vim vs emacs.
 
 Vim is a text editor and unix-like utilty. You enter vim by typing `vim
-<file>`. This takes you into the editor. You start off in normal mode.
-In this mode you can move around with many keys with the most common
-ones being `jklh`. To exit vim from this mode, you need to type `:q`
-which quits. If you have any unsaved edits, you must either save them
-`:w`, save and quit `:wq`, or discard changes `:q!`. To make edits you
-can either type `i` to change you into insert mode or `a` to change to
+file`. This takes you into the editor. You start off in normal mode. In
+this mode you can move around with many keys with the most common ones
+being `jklh`. To exit vim from this mode, you need to type `:q` which
+quits. If you have any unsaved edits, you must either save them `:w`,
+save and quit `:wq`, or discard changes `:q!`. To make edits you can
+either type `i` to change you into insert mode or `a` to change to
 insert mode **a**fter the cursor. This is the very basics when it comes
 to vim
 

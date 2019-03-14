@@ -15,10 +15,8 @@
 
 # Signals
 
-**What is that? It’s ridiculous\! \[Jerry bobs agreeingly\] You don’t
-even know, what hotel she’s staying at, you can’t call her. That’s a
-signal, Jerry, that’s a signal\! \[snaps his fingers again\] Signal\!**
-- **George Costanza (Seinfeld)**
+**That’s a signal, Jerry, that’s a signal\! \[snaps his fingers again\]
+Signal\!** - **George Costanza (Seinfeld)**
 
 Signals have been a unix construct since the beginning. They are a
 convenient way to deliver low-priority information and for users to

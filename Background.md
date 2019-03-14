@@ -582,25 +582,23 @@ We can see that there is a race condition on the variable `global`. Both
 the main thread and the thread created with will try to change the value
 at the same time. But, does ThreadSantizer catch it?
 
-``` c
-$ ./a.out
-==================
-WARNING: ThreadSanitizer: data race (pid=28888)
-  Read of size 4 at 0x7f73ed91c078 by thread T1:
-    #0 Thread1 /home/zmick2/simple_race.c:7 (exe+0x000000000a50)
-    #1  :0 (libtsan.so.0+0x00000001b459)
-
-  Previous write of size 4 at 0x7f73ed91c078 by main thread:
-    #0 main /home/zmick2/simple_race.c:14 (exe+0x000000000ac8)
-
-  Thread T1 (tid=28889, running) created by main thread at:
-    #0  :0 (libtsan.so.0+0x00000001f6ab)
-    #1 main /home/zmick2/simple_race.c:13 (exe+0x000000000ab8)
-
-SUMMARY: ThreadSanitizer: data race /home/zmick2/simple_race.c:7 Thread1
-==================
-ThreadSanitizer: reported 1 warnings
-```
+    $ ./a.out
+    ==================
+    WARNING: ThreadSanitizer: data race (pid=28888)
+      Read of size 4 at 0x7f73ed91c078 by thread T1:
+        #0 Thread1 /home/zmick2/simple_race.c:7 (exe+0x000000000a50)
+        #1  :0 (libtsan.so.0+0x00000001b459)
+    
+      Previous write of size 4 at 0x7f73ed91c078 by main thread:
+        #0 main /home/zmick2/simple_race.c:14 (exe+0x000000000ac8)
+    
+      Thread T1 (tid=28889, running) created by main thread at:
+        #0  :0 (libtsan.so.0+0x00000001f6ab)
+        #1 main /home/zmick2/simple_race.c:13 (exe+0x000000000ab8)
+    
+    SUMMARY: ThreadSanitizer: data race /home/zmick2/simple_race.c:7 Thread1
+    ==================
+    ThreadSanitizer: reported 1 warnings
 
 If we compiled with the debug flag, then it would give us the variable
 name as well.

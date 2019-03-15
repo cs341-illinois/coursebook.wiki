@@ -256,15 +256,16 @@ other structure in a well known location with a constant amount of
 space, indirection allows exponential increases in the amount of space
 an inode can keep track of.
 
-As a worked example, suppose we divide the disk into 4KB blocks and we
-want to address up to 2^32 blocks. The maximum disk size is 4KB \*2^32 =
-16TB (remember 2^10 = 1024). A disk block can store 4KB / 4B (each
+As a worked example, suppose we divide the disk into 4KiB blocks and we
+want to address up to 2^32 blocks. The maximum disk size is 4KiB \*2^32
+= 16TB (remember 2^10 = 1024). A disk block can store 4KiB / 4B (each
 pointer needs to be 32 bits) = 1024 pointers. Each pointer refers to a
-4KB disk block - so you can refer up to 1024\*4KB = 4MB of data. For the
-same disk configuration, a double indirect block stores 1024 pointers to
-1024 indirection tables. Thus a double-indirect block can refer up to
-1024 \* 4MB = 4GB of data. Similarly, a triple indirect block can refer
-up to 4TB of data. Naturally though, this is three times as slow.
+4KiB disk block - so you can refer up to 1024\*4KiB = 4MiB of data. For
+the same disk configuration, a double indirect block stores 1024
+pointers to 1024 indirection tables. Thus a double-indirect block can
+refer up to 1024 \* 4MiB = 4GB of data. Similarly, a triple indirect
+block can refer up to 4TB of data. Naturally though, this is three times
+as slow.
 
 ### Directory Implementation
 
@@ -934,7 +935,7 @@ for repetition (lower entropy threshold), thus wont block.
 ### Copying Files
 
 Use the versatile `dd` command. For example, the following command
-copies 1 MB of data from the file `/dev/urandom` to the file
+copies 1 MiB of data from the file `/dev/urandom` to the file
 `/dev/null`. The data is copied as 1024 blocks of blocksize 1024 bytes.
 
     $ dd if=/dev/urandom of=/dev/null bs=1k count=1024
@@ -1309,7 +1310,7 @@ pointers so much as indicies into an array.
 ![Sample file filling
 up](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/sample_file.png)
 
-We will assume that a data block is 4 KB.
+We will assume that a data block is 4 KiB.
 
 Note that a file will fill up each of its data blocks completely before
 requesting an additional data block. We will refer to this property as
@@ -1328,19 +1329,19 @@ of what is in a file. That data is considered the user’s. However, we
 can compute an upper bound by looking at how many blocks the file uses.
 
 There are two full direct blocks, which together store
-\(2*sizeof(data\_block)=2*4KB=8KB\).
+\(2*sizeof(data\_block)=2*4KiB=8KiB\).
 
 There are two used blocks referenced by the indirect block, which can
-store up to \(8KB\) as calculated above.
+store up to \(8KiB\) as calculated above.
 
 We can now add these values to get an upper bound on the file size of
-\(16KB\).
+\(16KiB\).
 
 What about a lower bound? We know that we must use the two direct
 blocks, one block referenced by the indirect block and at least 1 byte
 of a second block referenced by the indirect block. With this
 information, we can work out the lower bound to be
-\(2*4KB+4KB+1=12KB+1B\).
+\(2*4KiB+4KiB+1=12KiB+1B\).
 
 Note that our calculations so far have been to determine how much data
 the user is storing on disk. We have not considered the *overhead* of
@@ -1350,7 +1351,7 @@ used beyond the two direct blocks. While doing our above calculations,
 we did not take this block into account while computing the filesize.
 This would instead be counted as the overhead of the file, and thus the
 total overhead of storing this file on disk is
-\(sizeof(indirect\_block)=4KB)\).
+\(sizeof(indirect\_block)=4KiB)\).
 
 ### Performing Reads
 
@@ -1370,20 +1371,20 @@ the size of the inode
 
 Now, let’s think about the edge cases. How would you start the read
 starting at an arbitrary offset of \(n\) bytes given that block sizes
-are \(4 KBs\). How many indirect blocks should there be if the
+are \(4 KiBs\). How many indirect blocks should there be if the
 filesystem is correct (hint: *think about using the size of the inode*)
 
 ### Performing Writes
 
 Performing writes fall into two categories, writes to files and writes
 to directories. First we’ll focus on files and assume that we are
-writing a byte to the \(6\)th KB of our file. To perform a write on a
+writing a byte to the \(6\)th KiB of our file. To perform a write on a
 file at a particular offset, first you must go to the data block would
 start at that offset. For this particular example we would have to go to
 the 2nd or indexed number 1 inode to perform our write. We would once
 again fetch this number from the inode, go to the root of the data
 blocks, go to the \(5\)th data block and perform our write at the
-\(2\)KB offset from this block because we skipped the first four
+\(2\)KiB offset from this block because we skipped the first four
 kilobytes of the file in block 7. We perform our write and go on our
 merry way
 

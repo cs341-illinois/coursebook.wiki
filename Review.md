@@ -735,7 +735,7 @@ in the root directory and all inodes are already in memory.
 
 ### Q4
 
-In an `ext2` filesystem with 32 bit addresses and 4KB disk blocks, an
+In an `ext2` filesystem with 32 bit addresses and 4KiB disk blocks, an
 inodes that can store 10 direct disk block numbers. What is the minimum
 file size required to require an single indirection table? ii) a double
 direction table?

@@ -44,7 +44,7 @@ What the kernel does is the following, abbreviated
     [bootstrap](https://en.wikipedia.org/wiki/Bootstrapping) itself from
     nothing
 
-5.  The kernel executes start up scripts
+5.  The kernel executes startup scripts
 
 6.  The kernel executes userland scripts, and you get to use your
     computer\!
@@ -127,14 +127,14 @@ want the average user to be able to bring down the entire system either
 on purpose or accidentally by modifying a process.
 
 ``` c
-  int secrets;
-  secrets++;
-  printf("%d\n", secrets);
+int secrets;
+secrets++;
+printf("%d\n", secrets);
 ```
 
 On two different terminals, as you would guess they would both print out
 1 not 2. Even if we changed the code to do something really hacky, there
-would be no way to change another process’ state (Okay, check out the
+would be no way to change another process’ state. Okay, check out the
 Post-Mortems chapter if you want to break some things).
 
 ## Process Contents
@@ -168,13 +168,12 @@ the following.
     the amount of globals is known at compile time. There are two areas
     to the data usually the **IBSS** and the **UBSS** which stand for
     the initialized basic service set and the uninitialized data segment
-    respectively. This section is Writable but not Executable and there
-    isn’t anything else too fancy here.
+    respectively. This section is writable but not executable.
 
   - **A Text Segment**. This is where all your code is stored – all the
     1’s and 0’s. The program counter moves through this segment
     executing instructions and moving down the next instruction. It is
-    important to note that this is the only Executable section of the
+    important to note that this is the only executable section of the
     code created by default. If you try to change the code while it’s
     running, most likely you will segfauls. There are ways around it,
     but we won’t be exploring those in this course. Why doesn’t it start
@@ -398,7 +397,7 @@ exec so in case exec fails we won’t end up fork bombing our machine.**
 POSIX determines what the standards of fork are. The commonly expected
 standards are detailed [in the posix fork
 page](https://pubs.opengroup.org/onlinepubs/009695399/functions/fork.html)
-Here are a summary of what gets inherirted
+Here are a summary of what gets inherited
 
 1.  Fork will return a non-negative integer on success
 
@@ -478,7 +477,7 @@ WCONTINUED - Wait for continued children
 
 It is generally poor programming practice to use signals in program
 logic. Signals have no timeframe of delivery and no assurance that they
-will be deliverd. If you need to communicate between two processes,
+will be delivered. If you need to communicate between two processes,
 there are other ways of doing so.
 
 Exit statuses or the value stored in the integer pointer for both of the
@@ -602,7 +601,7 @@ The above example however misses a couple of subtle points.
 2.  SIGCHLD signals can be sent for other reasons (e.g. a child process
     is temporarily stopped)
 
-3.  It uses the depricated `signal` code
+3.  It uses the deprecated `signal` code
 
 A more robust code to reap zombies is shown below.
 
@@ -812,7 +811,7 @@ Environment variables are important because they are inherited between
 processes and can be used the specify [A standard set of
 behaviors](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap08.html)
 Another security related concern is that environment variables cannot be
-read by an outside process wheras argv can be.
+read by an outside process whereas argv can be.
 
 ## Further Reading
 

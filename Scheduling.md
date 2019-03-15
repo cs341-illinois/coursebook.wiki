@@ -391,7 +391,7 @@ convoy effect for P5.
 
   - Context switches infrequent when there are long running processes
 
-  - No starvation if all processes are guarenteed to terminate
+  - No starvation if all processes are guaranteed to terminate
 
 **Disadvantages**
 

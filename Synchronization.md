@@ -120,7 +120,7 @@ copy. Both threads write back the value (124). If the threads had
 accessed the sum at different times then the count would have been 125.
 A few of the possible different orderings are below.
 
-Permittable Pattern
+Permissible Pattern
 
 | Thread 1                       |                       Thread 2 |
 | :----------------------------- | -----------------------------: |
@@ -347,7 +347,7 @@ Other possible problems with synchronization.
 
   - Resource leak (not calling `pthread_mutex_destroy`)
 
-  - Using an unitialized mutex or using a mutex that has already been
+  - Using an uninitialized mutex or using a mutex that has already been
     destroyed
 
   - Locking a mutex twice on a thread without unlocking first
@@ -722,7 +722,7 @@ To turn this into a thread-safe data structure we need to identify the
 only have one thread at a time. In the above example the `push`,`pop`
 and `is_empty` functions access the same variables (i.e. memory) and all
 critical sections for the stack. While `push` (and `pop`) is executing,
-the datastructure is an inconsistent state (for example the count may
+the data structure is an inconsistent state (for example the count may
 not have been written to, so may still contain the original value). By
 wrapping these methods with a mutex we can ensure that only one thread
 at a time can update (or read) the stack. A candidate ‘solution’ is
@@ -812,7 +812,7 @@ the critical sections. There are a few things to note.
   - `is_empty` is thread-safe but its result may already be out-of date
     i.e. the stack may no longer be empty by the time the thread gets
     the result\! This is usually why in thread safe data structures,
-    functions that return sizes are removed or depricated.
+    functions that return sizes are removed or deprecated.
 
   - There is no protection against underflow (popping on an empty stack)
     or overflow (pushing onto an already-full stack)
@@ -879,7 +879,7 @@ int main() {
 
 We can also use a counting semaphore to keep track of how many spaces
 remain and another semaphore to keep to track the number of items in the
-stack. We will call these two semaphores ‘sremain’ and ‘sitems’.
+stack. We will call these two semaphores `sremain` and `sitems`.
 Remember `sem_wait` will wait if the semaphore’s count has been
 decremented to zero (by another thread calling sem\_post).
 
@@ -1185,7 +1185,7 @@ the Mutual Exclusion Problem”, Information Processing Letters 12(3)
 
 ### Was Peterson’s solution the first solution?
 
-No, Dekkers Algorithm (1962) was the first provably correct solution. A
+No, Dekker’s Algorithm (1962) was the first provably correct solution. A
 version of the algorithm is below.
 
     raise my flag
@@ -1497,7 +1497,7 @@ will check the while loop condition and re-enter wait if necessary.
 any old calculation loop there is a good chance that the code will
 encounter a condition where the barrier either deadlocks or a thread
 races ahead one iteration faster. Think about how you can make the above
-barrier reusable, meaning that if mutliple threads call `barrier_wait`
+barrier reusable, meaning that if multiple threads call `barrier_wait`
 in a loop then one can guarantee that they are on the same iteration.
 
 ### What is the Reader Writer Problem?
@@ -1557,7 +1557,7 @@ void write() {
 Our second attempt suffers from a race condition - imagine if two
 threads both called `read` and `write` (or both called write) at the
 same time. Both threads would be able to proceed\! Secondly, we can have
-multiple readers and multiple writers, so lets keep track of the total
+multiple readers and multiple writers, so let’s keep track of the total
 number of readers or writers. Which brings us to attempt \#3.
 
 ### Attempt \#3
@@ -1867,7 +1867,7 @@ Before reading on, see how many mistakes you can find. Then determine
 what would happen if threads called the enqueue and dequeue methods.
 
   - The enqueue method waits and posts on the same semaphore (s1) and
-    similarly with equeue and (s2) i.e. we decrement the value and then
+    similarly with enqueue and (s2) i.e. we decrement the value and then
     immediately increment the value, so by the end of the function the
     semaphore value is unchanged\!
 
@@ -2343,4 +2343,4 @@ Examples were adapted from
 
   - A writer must wait until the current active readers have finished
 
-  - Todo: Analyzing mulithreaded code snippets
+  - TODO: **Analyzing multithreaded code snippets**

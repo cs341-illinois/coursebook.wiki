@@ -114,7 +114,7 @@ This book is an introduction to programming in C, and system programming (proces
 4. [Layer 4: TCP Server](./Networking#layer-4:-tcp-server)
 5. [Layer 4: UDP](./Networking#layer-4:-udp)
 6. [Layer 7: HTTP](./Networking#layer-7:-http)
-7. [Nonblocking IO](./Networking#nonblocking-io)
+7. [Non Blocking IO](./Networking#non-blocking-io)
 8. [Remote Procedure Calls](./Networking#remote-procedure-calls)
 9. [Topics](./Networking#topics)
 10. [Questions](./Networking#questions)

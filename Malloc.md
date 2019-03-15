@@ -4,8 +4,8 @@
           - [Heaps and sbrk](#heaps-and-sbrk)
       - [Intro to Allocating](#intro-to-allocating)
           - [Placement Strategies](#placement-strategies)
-          - [Placement Startegy pros and
-            cons](#placement-startegy-pros-and-cons)
+          - [Placement Strategy pros and
+            cons](#placement-strategy-pros-and-cons)
       - [Memory Allocator Tutorial](#memory-allocator-tutorial)
           - [Implementing malloc](#implementing-malloc)
           - [Alignment and rounding up
@@ -52,7 +52,7 @@ methods like `jemalloc`.
     `malloc` succeeds and it does not, then your program will likely
     crash (segfault) when it tries to write to address 0. Also, malloc
     may not zero out memory because of performance – check your code to
-    make sure that you are not using unitialized values.
+    make sure that you are not using uninitialized values.
 
   - `realloc(void *space, size_t bytes)` allows you to resize an
     existing memory allocation that was previously allocated on the heap
@@ -200,7 +200,7 @@ void* malloc(size_t size)
 void free() {/* Do nothing */}
 ```
 
-Above is the simpliest implementation of malloc, there are a few
+Above is the simplest implementation of malloc, there are a few
 drawbacks though.
 
   - System calls are slow (compared to library calls). We should reserve
@@ -279,7 +279,7 @@ heap memory is fragmented into smaller pieces.
 
   
 
-### Placement Startegy pros and cons
+### Placement Strategy pros and cons
 
 The challenges of writing a heap allocator are
 

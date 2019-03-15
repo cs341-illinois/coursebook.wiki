@@ -19,7 +19,7 @@
           - [UDP Client](#udp-client)
           - [UDP Server](#udp-server)
       - [Layer 7: HTTP](#layer-7-http)
-      - [Nonblocking IO](#nonblocking-io)
+      - [Non Blocking IO](#non-blocking-io)
           - [epoll](#epoll)
           - [Epoll Code Exploration](#epoll-code-exploration)
       - [Remote Procedure Calls](#remote-procedure-calls)
@@ -64,8 +64,9 @@ model is as follows
 
 1.  Layer 1: The physical layer. These are the actual waves that carry
     the bauds across the wire. As an aside, bits don’t cross the wire
-    because in most mediums you can alter two characterstics of a wave –
-    the amplitude and the frequency – and get more bits per clock cycle.
+    because in most mediums you can alter two characteristics of a wave
+    – the amplitude and the frequency – and get more bits per clock
+    cycle.
 
 2.  Layer 2: The link layer. This is how each of the agents react to
     certain events (error detection, noisy channels, etc). This is where
@@ -105,7 +106,7 @@ something with the internet, which at some point in your career you will
 be. As for another definition, a protocol is a set of specifications put
 forward by the Internet Engineering Task Force that govern how
 implementers of protocol have their program or circuit behave under
-specific circumastnces.
+specific circumstances.
 
 ## Layer 3: The Internet Protocol
 
@@ -283,7 +284,7 @@ multicast. Multicasts can also be configured with groups, so one can
 efficiently slice up all connected routers and send a piece of
 information to all of them efficiently. To access this in a higher
 protocol, you need to use UDP and specify a few more options. Note that
-this will cause undo stress on the network, so a series of multicasts
+this will cause undue stress on the network, so a series of multicasts
 could flood the network fast.
 
 ### What’s the deal with IPv6?
@@ -345,9 +346,9 @@ The complete code is shown below.
         }
 ```
 
-To get your IP Address from the command line use `ifconfig` (or
-Windows’s `ipconfig`) However this command generates a lot of output
-for each interface, so we can filter the output using grep
+To get your IP Address from the command line use `ifconfig` (or Windows’
+`ipconfig`) However this command generates a lot of output for each
+interface, so we can filter the output using grep
 
     ifconfig | grep inet
     
@@ -467,7 +468,7 @@ protocol UDP.
     may be done so that a slow receiver doesn’t get overwhelmed with
     packets. Servers especially that may handle 10000 or 10 million
     concurrent connection may need to tell receivers to slow down, but
-    not disconnect due to load. There are also other prorblem of making
+    not disconnect due to load. There are also other problem of making
     sure the local network is not overwhelmed
 
 7.  Congestion control. Congestion control is performed on the sender
@@ -481,8 +482,8 @@ protocol UDP.
     limiting a computer to a single TCP connection will yield the same
     result.
 
-8.  Connection oriented/lifecycle oriented. You can really imagine a TCP
-    connection as a series of bytes sent through a pipe. There is a
+8.  Connection oriented/life cycle oriented. You can really imagine a
+    TCP connection as a series of bytes sent through a pipe. There is a
     “lifecycle” to a TCP connection though. What this means is that a
     TCP connection has a series of states and certain packets received
     can or not received can move it to another state. TCP handles
@@ -512,8 +513,8 @@ There are a list of things that TCP doesn’t provide though
     passwords could easily be skimmed by servers and regularly are.
 
 3.  Session Reconnection. This is handled by a higher protocols, but if
-    a TCP connection dies then a whole new one hast to be created and
-    the transmission has to be started over again.
+    a TCP connection dies then a whole new one must be created and the
+    transmission has to be started over again.
 
 4.  Delimiting Requests. TCP is naturally connection oriented.
     Applications that are communicating over TCP need to find a unique
@@ -838,8 +839,8 @@ the following request:
     GET / HTTP/1.0
 
 There are four parts the method e.g. GET,POST,…); the resource (e.g. /
-/index.html /image.png); the proctocol “HTTP/1.0” and two new lines (` 
-r n r n `)
+/index.html /image.png); the protocol “HTTP/1.0” and two new lines (`  r
+n r n `)
 
 The server’s first response line describes the HTTP version used and
 whether the request is successful using a 3 digit response code:
@@ -895,7 +896,7 @@ called in roughly the above order
     lead to significant confusion during development because the timeout
     can make valid networking code appear to fail.
     
-    To be able to immediately re-use a port, specify `SO_REUSEPORT`
+    To be able to immediately reuse a port, specify `SO_REUSEPORT`
     before binding to the port.
     
     ``` c
@@ -984,7 +985,7 @@ called in roughly the above order
     
     If you `fork`-ed after creating a socket file descriptor, all
     processes need to close the socket before the socket resources can
-    be re-used. If you shutdown a socket for further read then all
+    be reused. If you shutdown a socket for further read then all
     process are be affected because you’ve changed the socket, not just
     the file descriptor.
     
@@ -1105,8 +1106,7 @@ streaming video signal may send picture updates using UDP
     and congestion control which is a double edged sword. On one hand
     you have full control over everything, but on the other hand TCP has
     *decades* of optimization, meaning your protocol for its use cases
-    needs to be more efficient that that to be more beneficial to use
-    it.
+    needs to be more efficient that to be more beneficial to use it.
 
   - Multicast This is one thing that you can only do with UDP. This
     means that you can send a message to every peer connected to a
@@ -1210,10 +1210,9 @@ int main(int argc, char **argv) {
 
 There are a variety of function calls available to send UDP sockets. We
 will use the newer getaddrinfo to help set up a socket structure.
-Remember that UDP is a simple packet-based (‘data-gram’) protocol ;
-there is no connection to set up between the two hosts. First,
-initialize the hints addrinfo struct to request an IPv6, passive
-datagram socket.
+Remember that UDP is a simple packet-based (‘datagram’) protocol ; there
+is no connection to set up between the two hosts. First, initialize the
+hints addrinfo struct to request an IPv6, passive datagram socket.
 
 ``` c
 memset(&hints, 0, sizeof(hints));
@@ -1308,7 +1307,7 @@ internet as a way of communicating with another computer than can be
 secure and the session may reconnect. Common layer 7 protocols are the
 following
 
-1.  HTTP(S) - Hyper Text Transfer Protocol. Sends arbitrary data and
+1.  HTTP(S) - Hypertext Transfer Protocol. Sends arbitrary data and
     executes remote actions on a web server.
 
 2.  FTP - File Transfer Protocol. Transfers a file from one computer to
@@ -1324,7 +1323,7 @@ following
 6.  SSH - Secure SHell. Allows one computer to connect to another
     computer and execute commands remotely.
 
-7.  Bitcoin - Decentralized crypto currency
+7.  Bitcoin - Decentralized cryptocurrency
 
 8.  BitTorrent - Peer to peer file sharing protocol
 
@@ -1358,7 +1357,7 @@ DNS works like this in a nutshell
 4.  If either packet is not answered from within a guessed timeout,
     resend the request.
 
-## Nonblocking IO
+## Non Blocking IO
 
 Normally, when you call `read()`, if the data is not available yet it
 will wait until the data is ready before the function returns. When
@@ -1370,10 +1369,10 @@ POSIX lets you set a flag on a file descriptor such that any call to
 `read()` on that file descriptor will return immediately, whether it has
 finished or not. With your file descriptor in this mode, your call to
 `read()` will start the read operation, and while it’s working you can
-do other useful work. This is called “nonblocking” mode, since the call
+do other useful work. This is called “non-blocking” mode, since the call
 to `read()` doesn’t block.
 
-To set a file descriptor to be nonblocking:
+To set a file descriptor to be non-blocking:
 
 ``` c
 // fd is my file descriptor
@@ -1381,15 +1380,15 @@ int flags = fcntl(fd, F_GETFL, 0);
 fcntl(fd, F_SETFL, flags | O_NONBLOCK);
 ```
 
-For a socket, you can create it in nonblocking mode by adding
+For a socket, you can create it in non-blocking mode by adding
 `SOCK_NONBLOCK` to the second argument to `socket()`:
 
 ``` c
 fd = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);
 ```
 
-When a file is in nonblocking mode and you call `read()`, it will return
-immediately with whatever bytes are available. Say 100 bytes have
+When a file is in non-blocking mode and you call `read()`, it will
+return immediately with whatever bytes are available. Say 100 bytes have
 arrived from the server at the other end of your socket and you call
 `read(fd, buf, 150)`. Read will return immediately with a value of 100,
 meaning it read 100 of the 150 bytes you asked for. Say you tried to
@@ -1398,10 +1397,10 @@ last 50 bytes still hadn’t arrived yet. `read()` would return -1 and set
 the global error variable **errno** to either EAGAIN or EWOULDBLOCK.
 That’s the system’s way of telling you the data isn’t ready yet.
 
-`write()` also works in nonblocking mode. Say you want to send 40,000
+`write()` also works in non-blocking mode. Say you want to send 40,000
 bytes to a remote server using a socket. The system can only send so
 many bytes at a time. Common systems can send about 23,000 bytes at a
-time. In nonblocking mode, `write(fd, buf, 40000)` would return the
+time. In non-blocking mode, `write(fd, buf, 40000)` would return the
 number of bytes it was able to send immediately, or about 23,000. If you
 called `write()` right away again, it would return -1 and set errno to
 EAGAIN or EWOULDBLOCK. That’s the system’s way of telling you it’s still
@@ -1542,8 +1541,8 @@ To shut down an epoll instance, close its file descriptor.
 close(epfd);
 ```
 
-In addition to nonblocking `read()` and `write()`, any calls to
-`connect()` on a nonblocking socket will also be nonblocking. To wait
+In addition to non-blocking `read()` and `write()`, any calls to
+`connect()` on a non-blocking socket will also be non-blocking. To wait
 for the connection to complete, use `select()` or epoll to wait for the
 socket to be writable. There are definitely reasons to use epoll over
 select but due to to interface, there are fundamental problems with
@@ -1800,15 +1799,15 @@ information.
   - What is TCP? UDP? Give me advantages and disadvantages of both of
     them. When would I use one and not the other?
 
-  - Which protocol is connection less and which one is connection based?
+  - Which protocol is connectionless and which one is connection based?
 
   - What is DNS? What is the route that DNS takes?
 
   - What does socket do?
 
-  - What are the calls to set up a TCP client?
+  - What are the calls to setup a TCP client?
 
-  - What are the calls to set up a TCP server?
+  - What are the calls to setup a TCP server?
 
   - What is the difference between a socket shutdown and closing?
 

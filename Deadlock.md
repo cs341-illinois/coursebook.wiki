@@ -25,7 +25,7 @@
 You can’t always get what you want  
 You can’t always get what you want  
 But if you try sometime you find  
-You get what you need** - **The philosphers Jagger & Richards**
+You get what you need** - **The philosophers Jagger & Richards**
 
 Deadlock is defined as when a system cannot make and forward progress.
 We define a system for the rest of the chapter as a set of rules by
@@ -42,7 +42,7 @@ you need a system that tracks deadlock and breaks it or better yet
 prevents it entirely. Apollo 13 may have not failed because of deadlock,
 but probably wouldn’t be good to restart the system on liftoff.
 
-Mission critical operating systems need this guarentee formally because
+Mission critical operating systems need this guarantee formally because
 playing the odds with people’s lives isn’t a good idea. Okay so how do
 we do this? We model the problem. Even though it is a common statistical
 phrase that all models are wrong, the more accurate the model is to the
@@ -131,12 +131,12 @@ the Coffman Conditions (Coffman, Elphick, and Shoshani 1971).
   
 **(Optional) Proof:**  
 Deadlock can happen if and only if the four coffman conditions are
-satisified.
+satisfied.
 
 \(→\) If the system is deadlocked, the four coffman conditions are
 apparent.
 
-  - For the purposes of contradiction, assume that there is no cicular
+  - For the purposes of contradiction, assume that there is no circular
     wait. If not then that means the resource allocation graph is
     acyclic, meaning that there is at least one one process that is not
     waiting on any resource to be freed. Since the system can move
@@ -156,7 +156,7 @@ apparent.
 
   - For the purposes of contradiction, assume that we have preemption,
     but the system cannot be un-deadlocked. Have one process, or create
-    one process, that recognizes the circular wait that must be apprent
+    one process, that recognizes the circular wait that must be apparent
     from above and break on the of the links. By the first branch, we
     must not have deadlock.
 
@@ -239,9 +239,9 @@ again in the exact same pattern, neither of us will get any writing
 done. More generally, livelock happens when the process looks like it is
 executing but no meaningful work is done. Livelock is generally harder
 to detect because the processes generally look like they are working to
-the outside operating system wheras in deadlock the operating system
+the outside operating system whereas in deadlock the operating system
 generally knows when two processes are waiting on a system wide
-resource. Another problem is that there are nessisary conditions for
+resource. Another problem is that there are necessary conditions for
 livelock (i.e. deadlock does not occur) but not sufficient conditions –
 meaning there is no set of rules where livelock has to occur. You must
 formally prove in a system by what is known as an invariant. One has to
@@ -294,7 +294,7 @@ doesn’t happen as often on machines that run programs in practice or the
 livelock that does happen happens for a couple of cycles. These kind of
 systems are good for products that need to maintain a non-deadlocked
 state but can tolerate a small chance of livelock for a short period of
-time. The following proof **is not required for our 241 related puproses
+time. The following proof **is not required for our 241 related purposes
 but is included for concreteness**.
 
 Deadlock prevention is making sure that deadlock cannot happen, meaning
@@ -345,7 +345,7 @@ by we have enough money to satisfy at least one person. Each of these
 person is working and will give us money greater than or equal to our
 previous "loan", thus putting us in a safe state again. Since we always
 have the ability to make one additional move the system can never
-deadlock. Now, there is no guarentee that the system won’t livelock. If
+deadlock. Now, there is no guarantee that the system won’t livelock. If
 the process we hope to request something never does, no work will be
 done – but not due to deadlock. This analogy expands to higher orders of
 magnitude but requires that either a process can do its work entirely or
@@ -355,7 +355,7 @@ but nothing too bad. There are a fair bit of downsides to this
 
   - The program first needs to know how much of each resource a process
     needs. A lot of times that is impossible or the process requests the
-    wrong amount because the programmer didn’t forsee it.
+    wrong amount because the programmer didn’t foresee it.
 
   - The system could livelock.
 
@@ -463,12 +463,12 @@ There are a lot of problems with these solutions. One is that they are
 slow and have a single point of failure or the arbitrator. Assuming that
 all the philosophers are good-willed, the arbitrator needs to be fair
 and be able to determine if a transaction would cause deadlock in the
-multi-arbitrator case. Further more in practical systems, the arbitrator
+multi-arbitrator case. Furthermore in practical systems, the arbitrator
 tends to give forks to the same processes because of scheduling or
 pseudorandomness. Another important thing to note is that this prevents
 deadlock for the entire system. But in our model of dining philosophers,
 the philosopher has to release the lock themselves. Then you can
-consider the case of the malicious philosopher (let’s say Decartes
+consider the case of the malicious philosopher (let’s say Descartes
 because of his Evil Demons) could hold on to the arbitrator forever. He
 would make forward progress and the system would make forward progress
 but there is no way of ensuring that each process makes forward progress
@@ -481,8 +481,8 @@ TODO: **Prove arbitrator’s doesn’t deadlock**
 ### Leaving the Table (Stallings’ Solution)
 
 Why does the first solution deadlock? Well there are \(n\) philosophers
-and \(n\) chopsticks. What if there is only 1 philsopher at the table?
-Can we deadlock? No. How about 2 philsophers? 3? … You can see where
+and \(n\) chopsticks. What if there is only 1 philosopher at the table?
+Can we deadlock? No. How about 2 philosophers? 3? … You can see where
 this is going. Stallings’ (Stallings 2011 P. 280) solutions says to
 remove philosophers from the table until deadlock is not possible –
 think about what the magic number of philosophers at the table. The way
@@ -587,7 +587,7 @@ TODO: **Detail the Actor Model, and cite**
     definition of each one)
 
   - Give a real life example of breaking each Coffman condition in turn.
-    A situation to consider: Painters, Paint, Paintbrushes etc. How
+    A situation to consider: Painters, Paint, Paint Brushes etc. How
     would you assure that work would get done?
 
   - Be able to identify when Dining Philosophers code causes a deadlock

@@ -25,7 +25,7 @@ available like using standard input. Signals allow a program to cleanup
 or perform an action in the case of an event. Some time, a program can
 choose to ignore events and that is completely fine and even supported
 by the standard. Crafting a program that uses signals well is tricky due
-ot all the rules with inheritance. As such, signals are usually kept as
+to all the rules with inheritance. As such, signals are usually kept as
 cleanup or termination measures.
 
 This chapter will go over how to first read information from a process
@@ -54,8 +54,8 @@ kernel sends a signal as well as common use cases are below.
     from various places below. The signal is now in what we call the
     generated state.
 
-4.  As soon as the signal starts to get deliverd by the kernel, it is in
-    the pending state.
+4.  As soon as the signal starts to get delivered by the kernel, it is
+    in the pending state.
 
 5.  The kernel then checks the signals `disposition`, which in layperson
     terms is whether the process is willing to accept that signal at
@@ -84,7 +84,7 @@ delivered.
 
 ## Sending Signals
 
-Signals can be genrated multiple ways. The user can send a signal. For
+Signals can be generated multiple ways. The user can send a signal. For
 example, you are at the terminal, and you send `CTRL-C` this is rarely
 the case in operating systems but is included in user programs for
 convenience. Another way is when a system event happens. For example, if
@@ -126,22 +126,18 @@ We will first start the process in the background (notice the & at the
 end). Then send it a signal from the shell process by using the kill
 command.
 
-``` c
->./program &
-My pid is 403
-...
->kill -SIGSTOP 403
->kill -SIGCONT 403
-```
+    >./program &
+    My pid is 403
+    ...
+    >kill -SIGSTOP 403
+    >kill -SIGCONT 403
 
 In C, you can send a signal to the child using `kill` POSIX call,
 
-``` c
-kill(child, SIGUSR1); // Send a user-defined signal
-kill(child, SIGSTOP); // Stop the child process (the child cannot prevent this)
-kill(child, SIGTERM); // Terminate the child process (the child can prevent this)
-kill(child, SIGINT); // Equivalent to CTRL-C (by default closes the process)
-```
+    kill(child, SIGUSR1); // Send a user-defined signal
+    kill(child, SIGSTOP); // Stop the child process (the child cannot prevent this)
+    kill(child, SIGTERM); // Terminate the child process (the child can prevent this)
+    kill(child, SIGINT); // Equivalent to CTRL-C (by default closes the process)
 
 As we saw above there is also a `kill` command available in the shell.
 Another command `killall` works the exact same way but instead of
@@ -180,7 +176,7 @@ There are strict limitations on the executable code inside a signal
 handler. Most library and system calls are not `async-signal-safe` -
 they may not be used inside a signal handler because they are not
 re-entrant safe. Re-entrant safe means that imagine that your function
-can be frozen at any point and executed again, can you guarentee that
+can be frozen at any point and executed again, can you guarantee that
 your function wouldn’t fail? Let’s take the following
 
 ``` c
@@ -196,7 +192,7 @@ int func(const char *str) {
 2.  The string gets copied over to the buffer completely (strcmp(buffer,
     "Hello") == 0)
 
-3.  A signal is deliverd and the function state freezes, we also stop
+3.  A signal is delivered and the function state freezes, we also stop
     accepting any new signals until after the handler (we do this for
     convenience)
 
@@ -209,21 +205,21 @@ int func(const char *str) {
     again "World" instead of what the function call originally intended
     "Hello"
 
-Guarenteeing that your functions are signal handler safe are not as
+Guaranteeing that your functions are signal handler safe are not as
 simple as not having shared buffers. You must also think about
 multithreading and synchronization i.e. what happens when I double lock
-a mutex? You also have to make sure that each subfunction call is
-re-entrant safe. Suppose your original program was interrupted while
-executing the library code of `malloc` ; the memory structures used by
-malloc will not be in a consistent state. Calling `printf` (which uses
-`malloc`) as part of the signal handler is unsafe and will result in
-`undefined behavior` i.e. it is no longer a useful,predictable program.
-In practice your program might crash, compute or generate incorrect
-results or stop functioning (`deadlock`), depending on exactly what your
-program was executing when it was interrupted to execute the signal
-handler code. One common use of signal handlers is to set a boolean flag
-that is occasionally polled (read) as part of the normal running of the
-program. For example,
+a mutex? You also have to make sure that each function call is reentrant
+safe. Suppose your original program was interrupted while executing the
+library code of `malloc` ; the memory structures used by malloc will not
+be in a consistent state. Calling `printf` (which uses `malloc`) as part
+of the signal handler is unsafe and will result in `undefined behavior`
+i.e. it is no longer a useful,predictable program. In practice your
+program might crash, compute or generate incorrect results or stop
+functioning (`deadlock`), depending on exactly what your program was
+executing when it was interrupted to execute the signal handler code.
+One common use of signal handlers is to set a boolean flag that is
+occasionally polled (read) as part of the normal running of the program.
+For example,
 
 ``` c
 int pleaseStop ; // See notes on why "volatile sig_atomic_t" is better
@@ -250,7 +246,7 @@ be true forever, so can be simplified to `true`. Secondly, we need to
 ensure that the value of `pleaseStop` is not cached using a CPU register
 and instead always read from and written to main memory. The
 `sig_atomic_t` type implies that all the bits of the variable can be
-read or modified as an `atomic operation` - a single uninterruptable
+read or modified as an `atomic operation` - a single uninterruptible
 operation. It is impossible to read a value that is composed of some new
 bit values and old bit values.
 
@@ -407,7 +403,7 @@ terminate the process and also dump a ‘core’ file. Note a core file is a
 representation of the processes’ memory state that can be inspected
 using a debugger.
 
-Multiple signals connot be queued. However it is possible to have
+Multiple signals cannot be queued. However it is possible to have
 signals that are in a pending state. If a signal is pending, it means it
 has not yet been delivered to the process. The most common reason for a
 signal to be pending is that the process (or thread) has currently
@@ -418,8 +414,8 @@ pending state. For example SIGINT and SIGTERM signals may be pending
 (i.e. not yet delivered to the target process)
 
 Signals can be blocked (meaning they will stay in the pending state) by
-setting the process signal mask or, when you are writing a
-multi-threaded program, the thread signal mask.
+setting the process signal mask or, when you are writing a multithreaded
+program, the thread signal mask.
 
 ## Disposition in Child Processes (No Threads)
 

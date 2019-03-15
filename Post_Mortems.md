@@ -19,7 +19,7 @@
 
 # Post Mortems
 
-**Hindsight is 20-20** - ****
+**Hindsight is 20-20** - **Unknown**
 
 This chapter is meant to serve as a big "why are we learning all of
 this". In all of your previous classes, you were learning what to do.
@@ -108,7 +108,7 @@ Required sections: Synchronization and a bit of Scheduling
 Link](https://www.microsoft.com/en-us/research/people/mbj/#!just-for-fun)
 
 The mars pathfinder was a mission that tried to collect climate data on
-Mars. The finder use a signle bus to communicate with different parts.
+Mars. The finder uses a single bus to communicate with different parts.
 Since this was 1997, the hardware itself didn’t have advanced features
 like efficient locking so it was up to the operating system developers
 to regulate that with mutexes. The architecture was pretty simple. There
@@ -143,7 +143,7 @@ out of memory, disk space, and swap space. The moral of the story? Make
 sure to write code that can handle file failures and can handle files
 when they close and go out of memory, so the operating system can
 hotswap file to free up memory. Also clean up files, assume that your
-tmp directory is roughly a hundreth or a thousandth of the total size
+tmp directory is roughly a hundredth or a thousandth of the total size
 and use that.
 
 ## Year 2038
@@ -210,7 +210,7 @@ some pretty crazy site names.
 
 Lessons Learned: Always bracket if statements, use gotos sparingly.
 Chances are if you need to use a goto, write another function or a
-switch statement with fallthroughs (still bad).
+switch statement with fall throughs (still bad).
 
 ## Sony Rootkit Installation
 
@@ -228,20 +228,19 @@ million Music CDs, they required users to install a rootkit on their
 operating system, so Sony can monitor the device for unethical
 activities.
 
-Privacy concerns aside, and believe me there are a lot fof them, the big
+Privacy concerns aside, and believe me there are a lot of them, the big
 problem was that this rootkit is a backdoor for everyone’s systems if
 not programmed correctly. A rootkit is a piece of code usually installed
 kernel-side that keeps track of almost anything that a user does. What
 websites visited, what clicks or keys typed etc etc. If a hacker finds
 out about this and there is a way to access that API from the user space
 level, that means any program has the ability to find out important
-information about your device. Needless to say, people where not
-pleased.
+information about your device. Needless to say, people were not pleased.
 
 Lessons Learned: Get an antivirus and/or apparmor and make sure that an
 application is only requesting permissions that make sense. If you are
 really torn, try something like Windows sandbox or keep a Sacrificial VM
-around to see if installing it makese your compute horrible. Don’t trust
+around to see if installing it makes your computer horrible. Don’t trust
 certificates trust code.
 
 ## Civilization and Ghandi
@@ -258,10 +257,10 @@ unsigned integer. During the course of the game the integer could be
 decremented and then the problem ensued because Ghandi was already at 0.
 This caused him to become the most aggressive character in the game.
 
-Lessons Learned: The takeway from this is **Never** use unsigned numbers
-unless you have an express written reason for it (reasons include you
-need to know about the overflow behavior, you are bit shifting, you are
-bit masking). In ever other case, cast it.
+Lessons Learned: The takeaway from this is **Never** use unsigned
+numbers unless you have an express written reason for it (reasons
+include you need to know about the overflow behavior, you are bit
+shifting, you are bit masking). In every other case, cast it.
 
 ## The Woes of Shell Scripting
 

@@ -82,8 +82,8 @@ filesystem, let’s take a look at some examples.
 2.  `procfs` Usually mounted at /proc, provides information and control
     over processes.
 
-3.  `sysfs` Usually mounted at /sys, a more mordern version of /proc
-    that also allows control over various other hardware such as network
+3.  `sysfs` Usually mounted at /sys, a more modern version of /proc that
+    also allows control over various other hardware such as network
     sockets.
 
 4.  `tmpfs` Mounted at /tmp in some systems, an in-memory filesystem to
@@ -100,7 +100,7 @@ subsystem.
 
 As you may have noticed, some of these filesystems provide an interface
 to things that aren’t a "file" as you might colloquially refer to them.
-Filesystems such as `procfs` are usually refered to as *virtual*
+Filesystems such as `procfs` are usually referred to as *virtual*
 filesystems, since they don’t provide data access in the same sense as a
 traditional filesystem would. Technically, all filesystems in the kernel
 are represented by virtual filesystem, but in our class we will
@@ -129,7 +129,8 @@ Not every filesystem supports all the possible callback functions. For
 example many filesystems do not implement `ioctl` or `link`. In this
 chapter, we will not be examining each filesystem callback. If you would
 like to learn more about this interface, try looking at the
-documentation for FUSE, the source code for glibc or the linux manpages.
+documentation for FUSE, the source code for glibc or the linux man
+pages.
 
 ## Storing data on disk
 
@@ -161,7 +162,7 @@ able to make sense of every part of the filesystem.
 In order to reason about data on some form of storage (spinning disks,
 solid state drives, magnetic tape, etc.), it is common practice to first
 consider the medium of storage as a collection of *blocks*. A block can
-be thought of as a continguous region on disk, and while it’s size is
+be thought of as a contiguous region on disk, and while it’s size is
 sometimes determined by some property of the underlying hardware, it is
 more frequently determined based off of the size of a page of memory for
 a given system, so that data from the disk can be cached in memory for
@@ -234,7 +235,7 @@ bytes. Writing follows the same process. If you want to read the entire
 file, keep reading direct blocks until you’ve read a number of bytes
 equal to the size of the file. If the total size of the file is less
 than that of the number of direct blocks multiplied by the size of a
-block, then unsued block pointers will be undefined. Similarly, if the
+block, then unused block pointers will be undefined. Similarly, if the
 size of a file is not a multiple of the size of a block, data past the
 end of the last byte in the last block will be garbage.
 
@@ -251,7 +252,7 @@ block is a block that store pointers to more data blocks. Similarly a
 double indirect block stores pointers to indirect blocks and the concept
 can be generalized to arbitrary levels of indirection. This is a very
 important concept, since as inodes are stored in the superblock, or some
-other strucutre in a well known location with a constant amount of
+other structure in a well known location with a constant amount of
 space, indirection allows exponential increases in the amount of space
 an inode can keep track of.
 
@@ -509,7 +510,7 @@ files and directories. When the links contents are read, they must be
 interpreted as a new path to the target file, resulting in an additional
 call to open and read since the real file must be opened and read.
 Another disadvantage is that POSIX will not let you hard link
-directories whereas softlinks are allowed. The `ln` command will only
+directories whereas soft links are allowed. The `ln` command will only
 allow root to do this and only if you provide the `-d` option. However
 even root may not be able to perform this because most filesystems
 prevent it\!
@@ -528,7 +529,7 @@ inode reference from a directory. However the inode may still be
 referenced from other directories. In order to determine if the contents
 of the file are still required, each inode keeps a reference count that
 is updated whenever a new link is created or destroyed. This count only
-tracks hard links, symlinks are allowed to refer to a non-existant file
+tracks hard links, symlinks are allowed to refer to a non-existent file
 and thus, do not matter.
 
 An example use of hard-links is to efficiently create multiple archives
@@ -650,12 +651,12 @@ stat` contains more than just the file type. It also contains the mode,
 a description detailing what a user can and can’t do with a given file.
 There are usually three sets of permissions for any file. Permissions
 for the *user*, the *group* and *other*. For each of the three
-catagories we need to keep track of whether or not the user is allowed
+categories we need to keep track of whether or not the user is allowed
 to read the file, write to the file, and execute the file. Since there
 are three categories and three permissions, permissions are usually
 represented as a 3-digit octal number. For each digit the least
-significant byte corresponds to read privilages, the middle one to write
-privilages and the final byte to execute privilages. They are always
+significant byte corresponds to read privileges, the middle one to write
+privileges and the final byte to execute privileges. They are always
 presented as *User*, *Group*, *Other* (*UGO*). Below are some common
 examples:
 
@@ -684,7 +685,7 @@ can, however, list the contents of the directory.
 
 There are several command line utilities for interacting with a file’s
 mode. `mknod` changes the type of the file. `chmod` takes a number and a
-file and changes the permission bits. However, before we can dicuss
+file and changes the permission bits. However, before we can discuss
 chmod in detail, we must also understand the user id (`uid`) and group
 id (`gid`) as well.
 
@@ -697,7 +698,7 @@ have a variety of uses on UNIX systems. They can be assigned
 capabilities - a way of describing the level of control a user has over
 a system. For example, a group you may have run into is the `sudoers`
 group, a set of trusted users who are allowed to use the command `sudo`
-to temporarily gain higher privilages. (We’ll talk more about how `sudo`
+to temporarily gain higher privileges. (We’ll talk more about how `sudo`
 works in this chapter). Every file, upon creation, an owner, the creator
 of the file. This owner’s user id (`uid`) can be found inside the
 `st_mode` file of a `struct stat` with a call to `stat`. Similarly the
@@ -804,9 +805,9 @@ executor to the gid of the owner. The canonical example of a program
 with `setuid` set is `sudo`.
 
 `sudo` is usually a program that is owned by the root user - a user that
-has all capabilities. By using `sudo` an otherwise unprivilaged user can
+has all capabilities. By using `sudo` an otherwise unprivileged user can
 gain access to most parts of the system. This is useful for running
-programs that may require elevated privilages, such as using `chown` to
+programs that may require elevated privileges, such as using `chown` to
 change ownership of a file, or to use `mount` to mount or unmount
 filesystems (an action we will discuss later in this chapter). Here are
 some examples:
@@ -830,13 +831,13 @@ described below.
     e.g. due to the setuid flag set on a program)
 
 These functions can allow one to write a program that can only be run by
-a privilaged user by checking `geteuid` or go a step further and ensure
+a privileged user by checking `geteuid` or go a step further and ensure
 that the only user who can run the code is root by using `getuid`.
 
 ### The ‘sticky’ bit
 
 Sticky bits as we use them today do not serve the same purpose as their
-intial introduction. Sticky bits were a bit that could be set on an
+initial introduction. Sticky bits were a bit that could be set on an
 executable file that would allow a program’s text segment to remain in
 swap even after the end of the program’s execution. This made subsequent
 executions of the same program faster. Today, this behavior is no longer
@@ -892,7 +893,7 @@ discard standard output. For example,
 
 ### Managing files and filesystems
 
-Given the multitude of operations that are availible to you from the
+Given the multitude of operations that are available to you from the
 filesystem, let’s explore some tools and techniques that can be used to
 manage files and filesystems.
 
@@ -907,7 +908,7 @@ There is a window of opportunity between when the directory is created
 and when it’s permissions are changed. This leads to several
 vulnerabilities that are based on a race condition.
 
-Another user replaces `mystuff` with a hardlink to an existing file or
+Another user replaces `mystuff` with a hard link to an existing file or
 directory owned by the second user, then they would be able to read and
 control the contents of the `mystuff` directory. Oh no - our secrets are
 no longer secret\!
@@ -966,7 +967,7 @@ example, we can make a new private file with the current
 
 An example use of touch is to force make to recompile a file that is
 unchanged after modifying the compiler options inside the makefile.
-Remeber that make is ‘lazy’ - it will compare the modified time of the
+Remember that make is ‘lazy’ - it will compare the modified time of the
 source file with the corresponding output file to see if the file needs
 to be recompiled
 
@@ -1051,8 +1052,8 @@ explore `mmap` as a filesystem operation.
 
 `mmap` takes a file and maps its contents into memory. This allows a
 user to treat the entire file as a buffer in memory for easier semantics
-while programming, and to avoid having to read a file as discreete
-chunks explicitly.
+while programming, and to avoid having to read a file as discrete chunks
+explicitly.
 
 Not all filesystems support using `mmap` for IO, but amongst those that
 do, not all have the same behavior. Some will simply implement `mmap` as
@@ -1068,7 +1069,7 @@ memory can be shared between multiple processes.
 
 The process to map a file into memory is simple:
 
-1.  `mmap` requires a filedescriptor, so we need to `open` the file
+1.  `mmap` requires a file descriptor, so we need to `open` the file
     first
 
 2.  We seek to our desired size and write one byte to ensure that the
@@ -1121,11 +1122,11 @@ int main() {
 ```
 
 The careful reader may notice that our integers were written in
-least-significant-byte format (because that is the endianess of the CPU)
-and that we allocated a file that is one byte too many\! The `PROT_READ
-| PROT_WRITE` options specify the virtual memory protection. The option
-`PROT_EXEC` (not used here) can be set to allow CPU execution of
-instructions in memory (e.g. this would be useful if you mapped an
+least-significant-byte format (because that is the endianness of the
+CPU) and that we allocated a file that is one byte too many\! The
+`PROT_READ | PROT_WRITE` options specify the virtual memory protection.
+The option `PROT_EXEC` (not used here) can be set to allow CPU execution
+of instructions in memory (e.g. this would be useful if you mapped an
 executable or library).
 
 ## Reliable Single Disk Filesystems
@@ -1176,8 +1177,8 @@ journal and see which files are corrupt and fix them. This is a way to
 salvage hard disks in cases there is critical data and there is no
 apparent backup.
 
-Even though it is unlikely for your computer, programming for
-datacenters means that disks fail every few seconds. Disk failures are
+Even though it is unlikely for your computer, programming for data
+centers means that disks fail every few seconds. Disk failures are
 measured using “Mean-Time-Failure”. For large arrays, the mean failure
 time can be surprisingly short. For example if the MTTF(single disk) =
 30,000 hours, then the MTTF(1000 disks)= 30000/1000=30 hours or about a
@@ -1196,7 +1197,7 @@ write commands need to be issued for every disk block write. Compared to
 using a single disk, the cost of storage per byte has doubled.
 
 Another common RAID scheme is RAID-0, meaning that a file could be split
-up amoung two disks, but if any one of the disks fail then the files are
+up among two disks, but if any one of the disks fail then the files are
 irrecoverable. This has the benefit of halving write times because one
 part of the file could be writing to hard disk one and another part to
 hard disk two.
@@ -1277,7 +1278,7 @@ Software developers need to implement filesystems all the time. Don’t
 believe me? Take a look at Hadoop, GlusterFS, Qumulo, etc. Filesystems
 are hot areas of research now because people have realized that the
 software models that we devised don’t take full advantage of our current
-hardware. Addtionally, the hardware that we use for storing information
+hardware. Additionally, the hardware that we use for storing information
 is getting better and better all the time. As such, you may end up
 designing a filesystem yourself someday. In this section we will go over
 one of our fake filesystems that we talk about in class and “walk
@@ -1285,7 +1286,7 @@ through” some examples of how things work.
 
 So what does our hypothetical filesystem look like? We will base it off
 of the , a very simple filesystem that happens to be the first
-filesystem that Linux ran on. Laid out sequentually on disk, we first
+filesystem that Linux ran on. Laid out sequentially on disk, we first
 have our superblock. The superblock stores important metadata about the
 entire filesystem. Since we want to be able to read this block before we
 know anything else about the data on disk, this needs to be in a
@@ -1310,7 +1311,7 @@ up](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesyste
 
 We will assume that a data block is 4 KB.
 
-Note that a file will fill up each of it’s data blocks completely before
+Note that a file will fill up each of its data blocks completely before
 requesting an additional data block. We will refer to this property as
 as the file being *compact*. The file presented above is interesting
 since it uses all of it’s direct blocks, one of the entries for it’s

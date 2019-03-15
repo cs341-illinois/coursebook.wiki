@@ -33,9 +33,9 @@ examples pertain to the linux kernel unless otherwise specified.
 
 ### What kinds of kernels are there?
 
-As it stands, most of you are probably familar with the linux kernel, at
-least in terms of interacting with it via system calls. Some of you may
-also have explored the windows kernel (which we won’t talk about too
+As it stands, most of you are probably familiar with the linux kernel,
+at least in terms of interacting with it via system calls. Some of you
+may also have explored the windows kernel (which we won’t talk about too
 much in this chapter) or `Darwin`, the UNIX-like kernel for macOS (a
 derivative of BSD). Those of you who might have done a bit more digging
 might have also encountered projects such a `GNU HURD` or `zircon`.
@@ -44,9 +44,9 @@ Kernels can generally be classified into one of two categories, a
 monolithic kernel or a micro-kernel. A monolithic kernel is essentially
 a kernel and all of it’s associated services as a single program. A
 micro-kernel on the other hand is designed to have a *main* component
-which provides the bare-minimum functionallity that a kernel needs. This
+which provides the bare-minimum functionality that a kernel needs. This
 involves setting up important device drivers, the root filesystem,
-paging or other functionality that is imperitive for other higher-level
+paging or other functionality that is imperative for other higher-level
 features to be implemented. The higher-level features (such as a
 networking stack, other filesystems, and non-critical device drivers)
 are then implemented as separate programs that can interact with the
@@ -54,9 +54,9 @@ kernel by some form of IPC, typically RPC. As a result of this design,
 micro-kernels have traditionally been slower than monolithic kernels due
 to the IPC overhead.
 
-We will devote our discution from here onwards to focusing on monolithic
-kernels and unless specified otherwise, **specifically** the linux
-kernel.
+We will devote our discussion from here onwards to focusing on
+monolithic kernels and unless specified otherwise, **specifically** the
+linux kernel.
 
 ### System Calls Demystified
 
@@ -65,7 +65,7 @@ be run by a program operating in userspace that *traps* to the kernel
 (by use of a signal) to perform behavior that the user is not allowed to
 do directly. This includes actions such as writing data to disk,
 interacting directly with hardware in general or operations related to
-gaining or relinquishing privliages (e.g. becoming the root user and
+gaining or relinquishing privileges (e.g. becoming the root user and
 gaining all capabilities).
 
 In order to fulfill a user’s request, the kernel will rely on `kernel
@@ -111,13 +111,13 @@ complete.
 
 As we enter an era of unprecedented scale with around 20 billion devices
 connected to the internet in 2018, we need technologies that help us
-develop and maintain software capable of scaling upwards. Addtionally,
+develop and maintain software capable of scaling upwards. Additionally,
 as software increases in complexity, and designing secure software
 becomes harder, we find that we have new constraints imposed on us as we
 develop applications. As if that wasn’t enough, efforts to simplify
 software distribution and development, like package manager systems can
 often lead to headaches of their own, leading to broken packages,
-dependecies that are impossible to resolve and other such environmental
+dependencies that are impossible to resolve and other such environmental
 nightmares that have become all to common today. While these seem like
 disjoint problems at first, all of these and more can be solved by
 throwing `containerization` at the problem.

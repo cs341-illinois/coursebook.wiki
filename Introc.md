@@ -59,14 +59,14 @@ programmers. Most of you have some experience with C++, but C is a
 different beast entirely. You don’t have nice abstractions like classes
 and RAII to clean up memory. You are going to have to do that yourself.
 C gives you much more of an opportunity to shoot yourself in the foot
-but lets you do thinks at a much finer grain level.
+but lets you do things at a much finer grain level.
 
 ## History of C
 
 C was developed by Dennis Ritchie and Ken Thompson at Bell Labs back in
 1973 (Ritchie 1993). Back then, we had gems of programming languages
 like Fortran, ALGOL, and LISP. The goal of C was two fold. One, to
-target the most popular computers at the time liek the PDP-7. Two, try
+target the most popular computers at the time like the PDP-7. Two, try
 and remove some of the lower level constructs like managing registers,
 programming assembly for jumps and instead create a language that had
 the power to express programs procedurally (as opposed to mathematically
@@ -75,17 +75,17 @@ interface with the operating system. It sounded like a tough feat. At
 first, it was only used internally at Bell Labs along with the UNIX
 operating system.
 
-The first "real" standardization is with Brian Kerninghan and Dennis
-Ritchies book (Kernighan and Ritchie 1988a). It is still widely regarded
-today as the only portable set of C instructions. The K\&R book is known
-as the de-facto standard for learning C. There were different standards
-of C from ANSI to ISO after the Unix guides. The one that we will be
-mainly focusing on is the POSIX C library. Now to get the elephant out
-of the room, the Linux kernel is not entirely POSIX compliant. Mostly,
-it is because they didn’t want to pay the fee for compliance but also it
-doesn’t want to be completely compliant with a bunch of different
-standards because then it has to ensue increasing development costs to
-maintain compliance.
+The first "real" standardization is with Brian Kernighan and Dennis
+Ritchie’s book (Kernighan and Ritchie 1988a). It is still widely
+regarded today as the only portable set of C instructions. The K\&R book
+is known as the de-facto standard for learning C. There were different
+standards of C from ANSI to ISO after the Unix guides. The one that we
+will be mainly focusing on is the POSIX C library. Now to get the
+elephant out of the room, the Linux kernel is not entirely POSIX
+compliant. Mostly, it is because they didn’t want to pay the fee for
+compliance but also it doesn’t want to be completely compliant with a
+bunch of different standards because then it has to ensue increasing
+development costs to maintain compliance.
 
 Fast forward however many years, and we are at the current C standard
 put forth by ISO: C11. Not all the code that we us in this class will be
@@ -134,7 +134,7 @@ int main(void) {
     before the parens (`main`) is the function name. In C, no two
     functions can have the same name in a single compiled program,
     shared libraries are a different touchy subject. Then, what comes
-    after is the paramater list. When we give the parameter list for
+    after is the parameter list. When we give the parameter list for
     regular functions `(void)` that means that the compiler should error
     if the function is called with any arguments. For regular functions
     having a declaration like `void func()` means that you are allowed
@@ -175,7 +175,7 @@ int main(void) {
 
 What is the preprocessor? Preprocessing is an operation that the
 compiler performs **before** actually compiling the program. It is a
-copy and paste command. Meaning the following susbtitution is performed.
+copy and paste command. Meaning the following substitution is performed.
 
 ``` c
 #define MAX_LENGTH 10
@@ -186,7 +186,7 @@ char buffer[10]
 
 There are side effects to the preprocessor though. One problem is that
 the preprocessor needs to be able to tokenize properly, meaning trying
-to redefine the interals of the C language with a preprocessor may be
+to redefine the internals of the C language with a preprocessor may be
 impossible. Another problem is that they can’t be nested infinitely –
 there is an unbounded depth where they need to stop. Macros are also
 just simple text substitutions.
@@ -612,7 +612,7 @@ should know briefly as of C99.
     ```
 
 13. `signed` is a modifier which is rarely used, but it forces an type
-    to be signed instead of unsigned. The reasont that this is so rarely
+    to be signed instead of unsigned. The reason that this is so rarely
     used is because types are signed by default and need to have the
     `unsigned` modifier to make them unsigned but it may be useful in
     cases where you want the compiler to default a signed type like.
@@ -774,7 +774,7 @@ should know briefly as of C99.
 19. `union` is a new type specifier. A union is one piece of memory that
     a bunch of variables occupy. It is used to maintain consistency
     while having the flexibility to switch between types without
-    mainting functions to keep track of the bits. Consider an example
+    maintaining functions to keep track of the bits. Consider an example
     where we have different pixel values.
     
     ``` c
@@ -799,8 +799,8 @@ should know briefly as of C99.
 20. `unsigned` is a type modifier that forces `unsigned` behavior in the
     variables they modify. Unsigned can only be on primitive int types
     (like `int` and `long`). There is a lot of behavior associated with
-    unsigned arthmetic and whatnot, just know for the most part unless
-    you need to do bit shifting you probably won’t need it.
+    unsigned arithmetic, just know for the most part unless you need to
+    do bit shifting you probably won’t need it.
 
 21. `void` is a two folded keyword. When used in terms of function or
     parameter definition then it means that it returns no value or
@@ -844,7 +844,7 @@ should know briefly as of C99.
     
     If you put the volatile keyword then it forces the compiler to keep
     the variable in and perform that check. This is particularly useful
-    for cases where you are doing multi-process or multi-threading
+    for cases where you are doing multi-process or multi-threaded
     programs so that we can
 
 23. ` while  ` represents the traditional `while` loop. There is a
@@ -860,7 +860,8 @@ should know briefly as of C99.
     assume 8 bits in a byte.
 
 2.  `short (short int)` must be at least two bytes. This is aligned on a
-    two byte boundary, meaning that the address must be divisble by two.
+    two byte boundary, meaning that the address must be divisible by
+    two.
 
 3.  `int` must be at least two bytes. Again aligned to a two byte
     boundary (“ISO C Standard” 2005 P. 34). On most machines this will
@@ -872,12 +873,12 @@ should know briefly as of C99.
 5.  `long long` must be at least eight bytes, aligned to an eight byte
     boundary.
 
-6.  `float` represents an IEEE-754 single percision floating point
+6.  `float` represents an IEEE-754 single precision floating point
     number tightly specified by IEEE (“IEEE Standard for Floating-Point
     Arithmetic” 2008). This will be four bytes aligned to a four byte
     boundary on most machines.
 
-7.  `double` represents an IEEE-754 double percision floating point
+7.  `double` represents an IEEE-754 double precision floating point
     number specified by the same standard, which is aligned to the
     nearest eight byte boundary.
 
@@ -924,7 +925,7 @@ grammar of the language.
     operators. If the operands are both number types, then the
     operations are plus, minus, times, modulo, and division
     respectively. If the left operand is a pointer and the right operand
-    is an integer type, then only plus or minux may be used and the
+    is an integer type, then only plus or minus may be used and the
     rules for pointer arithmetic are invoked.
 
 11. `>>/<<` are the bit shift operators. The operand on the right has to
@@ -983,8 +984,8 @@ grammar of the language.
 20. `  ` If a bit is set in the input, it will not be set in the output
     and vice versa.
 
-21. `?:` is the tertinary operator. You put a boolean condition before
-    the and if it evaluates to non-zero the element before the colon is
+21. `?:` is the ternary operator. You put a boolean condition before the
+    and if it evaluates to non-zero the element before the colon is
     returned otherwise the element after is. `1 ? a : b === a` and `0 ?
     a : b === b`.
 
@@ -1018,9 +1019,9 @@ printf("Debug: The string and int are stored at: %p and %p\n", name, &score );
 ```
 
 `printf` calls the system call `write`. `printf` includes an internal
-buffer so, to increase performance `printf` may not call `write`
-everytime you call `printf`. `printf` is a C library function. `write`
-is a system call and as we know system calls are expensive. On the other
+buffer so, to increase performance `printf` may not call `write` every
+time you call `printf`. `printf` is a C library function. `write` is a
+system call and as we know system calls are expensive. On the other
 hand, `printf` uses a buffer which suits our needs better at that point
 
 To print strings and single characters use `puts( name )` and
@@ -1158,7 +1159,7 @@ sure to pass one less than the size of the buffer.
 
 ``` c
 char buffer[10];
-scanf("%9s", buffer); // reads up to 9 charactes from input (leave room for the 10th byte to be the terminating byte)
+scanf("%9s", buffer); // reads up to 9 characters from input (leave room for the 10th byte to be the terminating byte)
 ```
 
 ### string.h
@@ -1183,7 +1184,7 @@ docs like passing `strlen(NULL)` is considered undefined behavior.
     there is enough space for `src` at the end of destination including
     the NULL byte**
 
-  - `char *strdup(const char *dest)` Returns a `malloc`’ed copy of the
+  - `char *strdup(const char *dest)` Returns a `malloc`’d copy of the
     string.
 
   - `char *strchr(const char *haystack, int needle)` Returns a pointer
@@ -1193,7 +1194,7 @@ docs like passing `strlen(NULL)` is considered undefined behavior.
   - `char *strstr(const char *haystack, const char *needle)` Same as
     above but this time a string\!
 
-  - `char *strtock(const char *str, const char *delims)`
+  - `char *strtok(const char *str, const char *delims)`
     
     A dangerous but useful function strtok takes a string and tokenizes
     it. Meaning that it will transform the strings into separate
@@ -1246,8 +1247,8 @@ docs like passing `strlen(NULL)` is considered undefined behavior.
     
     Be careful though\! Error handling is tricky because the function
     won’t return an error code. If you give it a string that is not a
-    number it will return 0. This means you cant differentiate between a
-    valid “0” and an invalid string. See the man page for more details
+    number it will return 0. This means you can’t differentiate between
+    a valid “0” and an invalid string. See the man page for more details
     on strol behavior with invalid and out of bounds values. A safer
     alternative is use to `sscanf` (and check the return value).
     
@@ -1397,7 +1398,7 @@ struct picture{
     int height;
     pixel** data;
     int width;
-    char* enconding;
+    char* encoding;
 }
 // You think picture looks like this. One box is four bytes
 | h   data    w   encod |
@@ -1414,7 +1415,7 @@ struct picture{
     pixel** data;
     int width;
     char slop2[4];
-    char* enconding;
+    char* encoding;
 }
 
 | h   ?   data    w   ?   encod |
@@ -1431,7 +1432,7 @@ struct __attribute__((packed, aligned(4))) picture{
     int height;
     pixel** data;
     int width;
-    char* enconding;
+    char* encoding;
 }
 // Will look like this
 | h   data    w   encod |
@@ -1475,8 +1476,8 @@ modify the string will cause a segfault.
 
 If one, however, `malloc`’s space, one can change that string to be
 whatever they want. Forgetting to NULL terminate a string is a big
-affect on the strings\! Bounds checking is important. The heart bleed
-bug mentioned earlier in the wiki book is partially because of this.
+effect on the strings\! Bounds checking is important. The heartbleed bug
+mentioned earlier in the wiki book is partially because of this.
 
 Strings in C are represented as characters in memory. The end of the
 string includes a NULL (0) byte. So “ABC” requires four(4) bytes
@@ -1569,7 +1570,7 @@ piece of memory,
 ``` c
 ptr = "World"; // OK!
 ptr = ary; // OK!
-ary = (..anything..) ; // WONT COMPILE
+ary = (..anything..) ; // NO won't compile
 // ary is doomed to always refer to the original array.
 printf("%p : %s\n", ptr, ptr);
 strcpy(ptr, "World"); // OK because now ptr is pointing to mutable memory (the array)
@@ -1920,7 +1921,7 @@ on to the next statement
 
   - Calls to heap allocation
 
-  - Deferencing pointers
+  - Dereferencing pointers
 
   - Address-of operator
 
@@ -2026,9 +2027,9 @@ on to the next statement
     out the file 40 bytes at a time but every other print reverses the
     string (try using POSIX API for this).
 
-  - What are some differences between the POSIX filedescriptor model and
-    C’s `FILE*` (ie what function calls are used and which is buffered)?
-    Does POSIX use C’s `FILE*` internally or vice versa?
+  - What are some differences between the POSIX file descriptor model
+    and C’s `FILE*` (ie what function calls are used and which is
+    buffered)? Does POSIX use C’s `FILE*` internally or vice versa?
 
 ## Rapid Fire: Pointer Arithmetic
 

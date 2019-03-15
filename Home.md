@@ -16,7 +16,7 @@ This book is an introduction to programming in C, and system programming (proces
 3. [Valgrind](./Background#valgrind)
 4. [GDB](./Background#gdb)
 5. [Homework 0](./Background#homework-0)
-6. [UIUC Specific Guidlines](./Background#uiuc-specific-guidlines)
+6. [UIUC Specific Guidelines](./Background#uiuc-specific-guidelines)
 
 ## 3. [C Programming Language](./Introc)
 1. [History of C](./Introc#history-of-c)

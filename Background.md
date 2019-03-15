@@ -37,7 +37,7 @@
           - [Chapter 5](#chapter-5)
           - [C Development](#c-development)
           - [Optional: Just for fun](#optional-just-for-fun)
-      - [UIUC Specific Guidlines](#uiuc-specific-guidlines)
+      - [UIUC Specific Guidelines](#uiuc-specific-guidelines)
           - [Piazza](#piazza)
 
 
@@ -53,7 +53,7 @@ need for System Programming.
 
 ### Assembly
 
-What is assembly? Assumbly is the lowest that you’ll get to machine
+What is assembly? Assembly is the lowest that you’ll get to machine
 language without writing 1’s and 0’s. Each computer has an architecture,
 and that architecture has an associated assembly language. Each assembly
 command has a 1:1 mapping to a set of 1’s and 0’s that tell the computer
@@ -204,7 +204,7 @@ many virtual cores to the operating system The operating system can then
 schedule processes on these virtual cores and one core will execute
 them. Each core interleaves processes. While the core is waiting for one
 memory access to complete, it may perform a few instructions of another
-process. The overal result is more instructions executed in a shorter
+process. The overall result is more instructions executed in a shorter
 time. This is also potentially means that you can divide the number of
 cores you need to power smaller devices.
 
@@ -273,8 +273,8 @@ tutorial**.
 
     $ git clone https://github-dev.cs.illinois.edu/cs241-fa18/<netid>.git
 
-This will create a local repsitory. The workflow is you make a change on
-your local repository, add the changes to a current commit, actually
+This will create a local repository. The workflow is you make a change
+on your local repository, add the changes to a current commit, actually
 commit, and push the changes to the server.
 
     $ # edit the file, maybe using vim
@@ -348,7 +348,7 @@ not so much. The first part is those of you who want to learn a new
 editor. In the editor war that spans decades, we have come to the battle
 of vim vs emacs.
 
-Vim is a text editor and unix-like utilty. You enter vim by typing `vim
+Vim is a text editor and unix-like utility. You enter vim by typing `vim
 file`. This takes you into the editor. You start off in normal mode. In
 this mode you can move around with many keys with the most common ones
 being `jklh`. To exit vim from this mode, you need to type `:q` which
@@ -396,13 +396,13 @@ experience the learning curve along with this course may be too much.
     automatic static analyzing, etc etc.
 
 2.  Most of the good parts from vim and emacs. Emacs is really good at
-    doing everything buy being a fast editor. Vim is really good at
+    doing everything by being a fast editor. Vim is really good at
     making fast edits and moving around. Spacemacs is the best of both
     worlds allowing vim keybindings with all the emacs goodness
     underneath.
 
 3.  Lots of preconfiguration done. As opposed with a fresh emacs
-    install, a lot of the configurations with langauge and projects are
+    install, a lot of the configurations with language and projects are
     done for you like neotree, helm, various language layers. All they
     you have to do is navigate neotree to the base of your project and
     emacs will turn into an IDE for that programming language.
@@ -684,7 +684,7 @@ here nor there.
 ### Undefined Behavior Sanitizer
 
 The undefined behavior sanitizer is a wonderful tool provided by the
-llvm project. It allows you to compile code witha runtime checker to
+llvm project. It allows you to compile code with a runtime checker to
 make sure that you don’t do undefined behavior for various categories.
 We will try to include it into our projects, but requires support form
 all the external libraries that we use so we may not get around to all
@@ -1040,7 +1040,7 @@ git. Some web searches will be useful here
     about? Feel free to share with your peers and the course staff on
     piazza.
 
-## UIUC Specific Guidlines
+## UIUC Specific Guidelines
 
 ### Piazza
 

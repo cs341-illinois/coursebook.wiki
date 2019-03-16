@@ -53,7 +53,7 @@
         Synchronization](#extra-higher-order-models-of-synchronization)
           - [Sequentially Consistent](#sequentially-consistent)
           - [Relaxed](#relaxed)
-          - [Acquire/Relaxed](#acquirerelaxed)
+          - [Acquire/Release](#acquirerelease)
           - [Consume](#consume)
       - [External Resources](#external-resources)
       - [Topics](#topics)
@@ -2130,7 +2130,9 @@ primitives can be shared across processes and some of the benefits.
 
 When using atomics, you need to specify the right model of
 synchronization in order to make sure you have the correct behavior for
-your program.
+your program. You can read more about them [On the gcc
+wiki](https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync) These examples
+are adapted from those.
 
 ### Sequentially Consistent
 
@@ -2139,29 +2141,47 @@ expensive model. This model says that any change that happens, all
 changes before it will be synchronized between all threads.
 
 ``` 
-    -Thread 1-              -Thread 2-
-    y = 1                   if (atomic_load(x) == 2)
-    atomic_store(x, 2);         y != 1 && *NULL = 1;
+    Thread 1                    Thread 2
+    1.0 atomic_store(x, 1)
+    1.1 y = 10                  2.1 if (atomic_load(x) == 0)
+    1.2 atomic_store(x, 0);     2.2    y != 10 && abort();
 ```
 
-Will never segfault. This is because either the store happens before the
-if statement in thread 2 and y == 1 or the store happens after and x
-does not equal 2.
+Will never quit. This is because either the store happens before the if
+statement in thread 2 and y == 1 or the store happens after and x does
+not equal 2.
 
 ### Relaxed
 
-TODO: **Relaxed**
+Relaxed is a simple memory order providing for more optimizations. This
+means that only a particular operation needs to be atomic. One can have
+stale reads and writes, but after reading the new value, it won’t become
+old.
 
-### Acquire/Relaxed
+``` 
+    -Thread 1-              -Thread 2-
+    atomic_store(x, 1);     printf("%d\n", x) // 1
+    atomic_store(x, 0);     printf("%d\n", x) // could be 1 or 0
+                            printf("%d\n", x) // could be 1 or 0
+```
 
-TODO: **Acquire/Relaxed**
+But that maeans that previous loads and stores don’t need to effect
+other threads. In the previous example, the code can now fail.
+
+### Acquire/Release
+
+The simplest way I can explain it is the order of atomic variables don’t
+need to be consistent – meaning if I assign atomic var y to be 10 then
+atomic var x to be 0 those don’t need to propogate and you could get
+stale reads. Non-atomic variables have to get updated in all threads
+though.
 
 ### Consume
 
-TODO: **Consume**
-
-Examples were adapted from
-<https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync>
+Imagine the same as above except non-atomic variables don’t need to get
+updated in all threads. This model was introduced so that there can be
+an Acquire/Release/Consume model without mixing in Relaxed because
+Consume is similar to relax.
 
 ## External Resources
 

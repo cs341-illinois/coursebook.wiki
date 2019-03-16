@@ -92,7 +92,7 @@ methods like `jemalloc`.
     zero and also takes two arguments: the number of items and the size
     in bytes of each item. An advanced discussion of these limitations
     is
-    [ http://locklessinc.com/articles/calloc/](http://locklessinc.com/articles/calloc/).
+    [⁣http://locklessinc.com/articles/calloc/](http://locklessinc.com/articles/calloc/).
     Programmers often use `calloc` rather than explicitly calling
     `memset` after `malloc`, to set the memory contents to zero. Note
     `calloc(x,y)` is identical to `calloc(y,x)`, but you should follow
@@ -298,7 +298,7 @@ The challenges of writing a heap allocator are
 
   - The allocator doesn’t know the program’s memory allocation requests
     in advance. Even if we did, this is the
-    [ http://en.wikipedia.org/wiki/Knapsack\_problem](http://en.wikipedia.org/wiki/Knapsack_problem)
+    [⁣http://en.wikipedia.org/wiki/Knapsack\_problem](http://en.wikipedia.org/wiki/Knapsack_problem)
     which is known to be NP hard\!
 
 Different strategies affect the fragmentation of heap memory in
@@ -393,7 +393,7 @@ boundary for example starting at an odd address then the performance can
 be significantly impacted because it may require two memory read
 requests instead of one. On some architectures the penalty is even
 greater - the program will crash with a
-[ http://en.wikipedia.org/wiki/Bus\_error\#Unaligned\_access](http://en.wikipedia.org/wiki/Bus_error#Unaligned_access).
+[⁣http://en.wikipedia.org/wiki/Bus\_error\#Unaligned\_access](http://en.wikipedia.org/wiki/Bus_error#Unaligned_access).
 Most of you experienced this in your architecture classes if there was
 no memory protection.
 
@@ -419,7 +419,7 @@ real code is more likely to symbol sizes e.g. `sizeof(x) - 1`, rather
 than coding numerical constant
 15.
 
-[ http://www.ibm.com/developerworks/library/pa-dalign/](http://www.ibm.com/developerworks/library/pa-dalign/)
+[⁣http://www.ibm.com/developerworks/library/pa-dalign/](http://www.ibm.com/developerworks/library/pa-dalign/)
 
 Another added effect is could be internal fragmentation happens when the
 block you give them is larger than their allocation size. Let’s say that
@@ -521,7 +521,7 @@ maintains its own free list.
 
 A well known allocator of this type is the buddy allocator (Rangan,
 Raman, and Ramanujam
-[ \#ref-rangan1999foundations](#ref-rangan1999foundations) P. 85).
+[⁣\#ref-rangan1999foundations](#ref-rangan1999foundations) P. 85).
 We’ll discuss the binary buddy allocator which splits allocation into
 blocks of size 2^n (n = 1, 2, 3, …) times some base unit number of
 bytes, but others also exist (e.g. Fibonacci split). The basic concept
@@ -545,17 +545,17 @@ nearest block size. For example, a 68-byte allocation will require a
 
 There are many other allocation schemes. One of three allocators used
 internally by the Linux Kernel. See
-[ http://man7.org/linux/man-pages/man3/malloc.3.html](http://man7.org/linux/man-pages/man3/malloc.3.html)\!
+[⁣http://man7.org/linux/man-pages/man3/malloc.3.html](http://man7.org/linux/man-pages/man3/malloc.3.html)\!
 
-  - [ http://en.wikipedia.org/wiki/SLUB\_%28software%29](http://en.wikipedia.org/wiki/SLUB_%28software%29)
+  - [⁣http://en.wikipedia.org/wiki/SLUB\_%28software%29](http://en.wikipedia.org/wiki/SLUB_%28software%29)
     (wikipedia)
 
   - See
-    [ http://books.google.com/books?id=0uHME7EfjQEC\&lpg=PP1\&pg=PA85\#v=onepage\&q\&f=false](http://books.google.com/books?id=0uHME7EfjQEC&lpg=PP1&pg=PA85#v=onepage&q&f=false)
+    [⁣http://books.google.com/books?id=0uHME7EfjQEC\&lpg=PP1\&pg=PA85\#v=onepage\&q\&f=false](http://books.google.com/books?id=0uHME7EfjQEC&lpg=PP1&pg=PA85#v=onepage&q&f=false)
     (Google books,page
     85)
 
-  - [ http://en.wikipedia.org/wiki/Buddy\_memory\_allocation](http://en.wikipedia.org/wiki/Buddy_memory_allocation)
+  - [⁣http://en.wikipedia.org/wiki/Buddy\_memory\_allocation](http://en.wikipedia.org/wiki/Buddy_memory_allocation)
 
 ## Topics
 
@@ -619,7 +619,7 @@ Rangan, C.P., V. Raman, and R. Ramanujam. 1999. *Foundations of Software
 Technology and Theoretical Computer Science: 19th Conference, Chennai,
 India, December 13-15, 1999 Proceedings*. FOUNDATIONS of Computer
 software Technology and Theoretical Computer Science. Springer.
-[ https://books.google.com/books?id=0uHME7EfjQEC](https://books.google.com/books?id=0uHME7EfjQEC).
+[⁣https://books.google.com/books?id=0uHME7EfjQEC](https://books.google.com/books?id=0uHME7EfjQEC).
 
 </div>
 

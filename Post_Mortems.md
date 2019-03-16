@@ -70,7 +70,7 @@ and the second server is supposed to send the string of the length back.
 The problem is someone can maliciously change the size of the request to
 larger than what they sent (i.e. send “cat” but request 500 bytes) and
 get crucial information like passwords, SSL keys etc from the server.
-There is a [ https://xkcd.com/1354/](https://xkcd.com/1354/) on it.
+There is a [⁣https://xkcd.com/1354/](https://xkcd.com/1354/) on it.
 
 Lessons Learned: Check your buffers\! Know the difference between a
 buffer and a string.
@@ -80,7 +80,7 @@ buffer and a string.
 Required: Processes/Virtual
 Memory
 
-[ https://en.wikipedia.org/wiki/Dirty\_COW](https://en.wikipedia.org/wiki/Dirty_COW)
+[⁣https://en.wikipedia.org/wiki/Dirty\_COW](https://en.wikipedia.org/wiki/Dirty_COW)
 
 A process usually has access to a set of read-only mappings of memory
 that if they try to write to they get a segfault. Dirty COW is a
@@ -106,7 +106,7 @@ Same here
 Required sections: Synchronization and a bit of
 Scheduling
 
-[ https://www.microsoft.com/en-us/research/people/mbj/\#\!just-for-fun](https://www.microsoft.com/en-us/research/people/mbj/#!just-for-fun)
+[⁣https://www.microsoft.com/en-us/research/people/mbj/\#\!just-for-fun](https://www.microsoft.com/en-us/research/people/mbj/#!just-for-fun)
 
 The mars pathfinder was a mission that tried to collect climate data on
 Mars. The finder uses a single bus to communicate with different parts.
@@ -137,7 +137,7 @@ module communicate with each others through files, IPC, etc etc.
 Required Sections:
 Malloc
 
-[ https://www.computerworld.com/article/2574759/data-storage-solutions/out-of-memory-problem-caused-mars-rover-s-glitch.html](https://www.computerworld.com/article/2574759/data-storage-solutions/out-of-memory-problem-caused-mars-rover-s-glitch.html)
+[⁣https://www.computerworld.com/article/2574759/data-storage-solutions/out-of-memory-problem-caused-mars-rover-s-glitch.html](https://www.computerworld.com/article/2574759/data-storage-solutions/out-of-memory-problem-caused-mars-rover-s-glitch.html)
 
 The short of it is they ran out of memory. The long of it is they ran
 out of memory, disk space, and swap space. The moral of the story? Make
@@ -152,7 +152,7 @@ and use that.
 Required sections: Intro to
 C
 
-[ https://en.wikipedia.org/wiki/Year\_2038\_problem](https://en.wikipedia.org/wiki/Year_2038_problem)
+[⁣https://en.wikipedia.org/wiki/Year\_2038\_problem](https://en.wikipedia.org/wiki/Year_2038_problem)
 
 This is actual a fundamental problem that hasn’t happened yet. Unix time
 stamps are kept as the number of seconds from a particular day (Jan 1st
@@ -169,7 +169,7 @@ Lessons learned: Plan like your application will be huge one day.
 Required Sections:
 Synchronization
 
-[ https://en.wikipedia.org/wiki/Northeast\_blackout\_of\_2003](https://en.wikipedia.org/wiki/Northeast_blackout_of_2003)
+[⁣https://en.wikipedia.org/wiki/Northeast\_blackout\_of\_2003](https://en.wikipedia.org/wiki/Northeast_blackout_of_2003)
 
 Very simply put a race condition triggered a series of undefined events
 in a system that cause the blackout of most of the northeastern part of
@@ -188,7 +188,7 @@ interlaced with your system.
 Required Sections: Intro to
 C
 
-[ http://appleinsider.com/articles/15/05/26/bug-in-ios-notifications-handling-crashes-iphones-with-a-simple-text](http://appleinsider.com/articles/15/05/26/bug-in-ios-notifications-handling-crashes-iphones-with-a-simple-text)
+[⁣http://appleinsider.com/articles/15/05/26/bug-in-ios-notifications-handling-crashes-iphones-with-a-simple-text](http://appleinsider.com/articles/15/05/26/bug-in-ios-notifications-handling-crashes-iphones-with-a-simple-text)
 
 Wonder why we teach string parsing? Because it is hard thing to do even
 for professional software developers. This bug allowed a lot of
@@ -206,7 +206,7 @@ Lessons Learned: Fuzz your kernel
 Required Sections: Intro to
 C
 
-[ https://en.wikipedia.org/wiki/Unreachable\_code\#Examples](https://en.wikipedia.org/wiki/Unreachable_code#Examples)
+[⁣https://en.wikipedia.org/wiki/Unreachable\_code\#Examples](https://en.wikipedia.org/wiki/Unreachable_code#Examples)
 
 Due to a stray goto in Apple’s code, a function always returned that an
 SSL certificate was valid. Naturally hackers were able to get away with
@@ -221,7 +221,7 @@ switch statement with fall throughs (still bad).
 Required Sections: Intro to
 C/Processes
 
-[ https://en.wikipedia.org/wiki/Sony\_BMG\_copy\_protection\_rootkit\_scandal](https://en.wikipedia.org/wiki/Sony_BMG_copy_protection_rootkit_scandal)
+[⁣https://en.wikipedia.org/wiki/Sony\_BMG\_copy\_protection\_rootkit\_scandal](https://en.wikipedia.org/wiki/Sony_BMG_copy_protection_rootkit_scandal)
 
 Picture this. It’s 2005, limewire came a few years prior, the internet
 was a growing pool of illegal activities – not to say that is fixed now.
@@ -252,7 +252,7 @@ certificates trust code.
 Required Sections: Intro to
 C
 
-[ https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/](https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/)
+[⁣https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/](https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/)
 
 This is probably well known to gamers why someone as (in real life)
 non-violent as Ghandi was uber aggressive in the video game
@@ -271,7 +271,7 @@ shifting, you are bit masking). In every other case, cast it.
 Required Sections: Intro to
 C/Appending
 
-[ https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html](https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html)
+[⁣https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html](https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html)
 
 There was a simple bug in steam that caused steam to remove all of your
 files in the form of something like this
@@ -293,7 +293,7 @@ can also alias rm to mv and then delete the trash later.
 Required Sections: Intro to
 C/Malloc
 
-[ https://techblog.appnexus.com/2013-09-17-outage-postmortem-586b19ae4307](https://techblog.appnexus.com/2013-09-17-outage-postmortem-586b19ae4307)
+[⁣https://techblog.appnexus.com/2013-09-17-outage-postmortem-586b19ae4307](https://techblog.appnexus.com/2013-09-17-outage-postmortem-586b19ae4307)
 
 It may not be as simple as it sounds. Appnexus uses an asynchronous
 garbage collector that reclaims different parts of the heap as it
@@ -316,7 +316,7 @@ some nudges if you want to get performance out of them.
 Required Sections: Intro to
 C
 
-[ http://users.csc.calpoly.edu/\~jdalbey/SWE/Papers/att\_collapse.html](http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html)
+[⁣http://users.csc.calpoly.edu/\~jdalbey/SWE/Papers/att\_collapse.html](http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html)
 
 To be honest the explanation of the bug is really good at the link
 above, I recommend reading that. Basically it was a series of network

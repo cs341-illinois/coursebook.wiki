@@ -262,7 +262,7 @@ volatile sig_atomic_t pleaseStop;
 ```
 
 Two examples of this pattern can be found in `COMP` a terminal based 1Hz
-4bit computer (Šorn [ \#ref-Sorn\_2015](#ref-Sorn_2015)). Two boolean
+4bit computer (Šorn [⁣\#ref-Sorn\_2015](#ref-Sorn_2015)). Two boolean
 flags are used. One to mark the delivery of `SIGINT` (CTRL-C), and
 gracefully shutdown the program, and the other to mark `SIGWINCH` signal
 to detect terminal resize and redraw the entire display.
@@ -346,7 +346,7 @@ example below) rather than a callback function is that you can now use
 many more C library and system functions that otherwise could not be
 safely used in a signal handler because they are not async signal-safe.
 
-Based on Sigmask Code([ \#ref-pthread\_sigmask](#ref-pthread_sigmask))
+Based on Sigmask Code([⁣\#ref-pthread\_sigmask](#ref-pthread_sigmask))
 
 ``` c
 static sigset_t   signal_mask;  /* signals to block         */
@@ -427,8 +427,8 @@ child. Also if `SIGINT` is blocked in the parent, it will be blocked in
 the child too. Note pending signals for the child are *not* inherited
 during forking. But after `exec`, both the signal mask and the signal
 disposition carries over to the exec-ed program (“Executing a File,”
-[ \#ref-execute](#ref-execute)). Pending signals are preserved as well.
-Signal handlers are reset, because the original handler code has
+[⁣\#ref-execute](#ref-execute)). Pending signals are preserved as
+well. Signal handlers are reset, because the original handler code has
 disappeared along with the old process.
 
 To block signals use `sigprocmask`\! With sigprocmask you can set the
@@ -590,21 +590,21 @@ man -s7 signal
 
 “Executing a File.” n.d. *Executing a File (the GNU C Library)*. GNU
 Project.
-[ https://www.gnu.org/software/libc/manual/html\_node/Executing-a-File.html\#Executing-a-File](https://www.gnu.org/software/libc/manual/html_node/Executing-a-File.html#Executing-a-File).
+[⁣https://www.gnu.org/software/libc/manual/html\_node/Executing-a-File.html\#Executing-a-File](https://www.gnu.org/software/libc/manual/html_node/Executing-a-File.html#Executing-a-File).
 
 </div>
 
 <div id="ref-Sorn_2015">
 
 Šorn, Jure. 2015. “Gto76/Comp-Cpp.” *GitHub*.
-[ https://github.com/gto76/comp-cpp/blob/1bf9a77eaf8f57f7358a316e5bbada97f2dc8987/src/output.c](https://github.com/gto76/comp-cpp/blob/1bf9a77eaf8f57f7358a316e5bbada97f2dc8987/src/output.c).
+[⁣https://github.com/gto76/comp-cpp/blob/1bf9a77eaf8f57f7358a316e5bbada97f2dc8987/src/output.c](https://github.com/gto76/comp-cpp/blob/1bf9a77eaf8f57f7358a316e5bbada97f2dc8987/src/output.c).
 
 </div>
 
 <div id="ref-pthread_sigmask">
 
 n.d. IEEE.
-[ http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread\_sigmask.html](http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread_sigmask.html).
+[⁣http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread\_sigmask.html](http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread_sigmask.html).
 
 </div>
 

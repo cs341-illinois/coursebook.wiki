@@ -44,7 +44,7 @@ adopt virtual memory because virtual memory required the whole fetch
 cycle to be altered through hardware – a change many manufacturers still
 thought was expensive. In the PDP-10, a workaround was used by using
 different registers for each process and then virtual memory was added
-later (“DEC Pdp-10 Ka10 Control Panel,” [ \#ref-ricm](#ref-ricm)). In
+later (“DEC Pdp-10 Ka10 Control Panel,” [⁣\#ref-ricm](#ref-ricm)). In
 modern systems, this is no longer the case. Instead each process is
 isolated, and there is a translation process between the address of a
 particular CPU instruction or piece of data of a process and the actual
@@ -295,11 +295,11 @@ and deem a page either writable or executable. This bit is useful
 because it prevents stack overflow or code injection attacks when
 writing user data into the heap or the stack because those are not read
 only and thus not executable. Further reading:
-[ http://en.wikipedia.org/wiki/NX\_bit\#Hardware\_background](http://en.wikipedia.org/wiki/NX_bit#Hardware_background)
+[⁣http://en.wikipedia.org/wiki/NX\_bit\#Hardware\_background](http://en.wikipedia.org/wiki/NX_bit#Hardware_background)
 
 #### Dirty bit
 
-[ http://en.wikipedia.org/wiki/Page\_table\#Page\_table\_data](http://en.wikipedia.org/wiki/Page_table#Page_table_data)
+[⁣http://en.wikipedia.org/wiki/Page\_table\#Page\_table\_data](http://en.wikipedia.org/wiki/Page_table#Page_table_data)
 The dirty bit allows for a performance optimization. A page on disk that
 is paged in to physical memory, then read from, and subsequently paged
 out again does not need to be written back to disk, since the page
@@ -377,9 +377,10 @@ take control of how much you use your files.
 `mmap` does more than just take a file and map it to memory. It is the
 general interface for creating shared memory among processes. Currently
 it only supports regular files and posix shmem (“Mmap”
-[ \#ref-mmap\_2018](#ref-mmap_2018)). Naturally, you can read all about
-it in the citation above, which references the current working group
-posix standard. Some other options to note in the page will follow.
+[⁣\#ref-mmap\_2018](#ref-mmap_2018)). Naturally, you can read all
+about it in the citation above, which references the current working
+group posix standard. Some other options to note in the page will
+follow.
 
 The first option is that the `flags` argument of mmap can take many
 options.
@@ -537,7 +538,7 @@ create small, portable programs that did one thing very well and could
 be composed. As such, pipes were invented to take the output of one
 program and feed it to the input of another program though they have
 other uses today – you can read more
-[ https://en.wikipedia.org/wiki/Pipeline\_%28Unix%29](https://en.wikipedia.org/wiki/Pipeline_%28Unix%29)
+[⁣https://en.wikipedia.org/wiki/Pipeline\_%28Unix%29](https://en.wikipedia.org/wiki/Pipeline_%28Unix%29)
 Consider if you type the following into your terminal.
 
     $ ls -1 | cut -d'.' -f1 | sort | uniq | tee dir_contents
@@ -1261,7 +1262,7 @@ the time to utilize copy on write semantics.
 <div id="ref-ricm">
 
 “DEC Pdp-10 Ka10 Control Panel.” n.d. *RICM*. RICM.
-[ http://www.ricomputermuseum.org/Home/interesting\_computer\_items/dec-pdp-ka10](http://www.ricomputermuseum.org/Home/interesting_computer_items/dec-pdp-ka10).
+[⁣http://www.ricomputermuseum.org/Home/interesting\_computer\_items/dec-pdp-ka10](http://www.ricomputermuseum.org/Home/interesting_computer_items/dec-pdp-ka10).
 
 </div>
 
@@ -1270,14 +1271,14 @@ the time to utilize copy on write semantics.
 (IBM), International Business Machines Corporation. August 1958. *IBM
 709 Data Processing System Reference Manual*. International Business
 Machines Corporation (IBM).
-[ http://archive.computerhistory.org/resources/text/Fortran/102653991.05.01.acc.pdf](http://archive.computerhistory.org/resources/text/Fortran/102653991.05.01.acc.pdf).
+[⁣http://archive.computerhistory.org/resources/text/Fortran/102653991.05.01.acc.pdf](http://archive.computerhistory.org/resources/text/Fortran/102653991.05.01.acc.pdf).
 
 </div>
 
 <div id="ref-mmap_2018">
 
 “Mmap.” 2018. *Mmap*. The Open Group.
-[ http://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html](http://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html).
+[⁣http://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html](http://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html).
 
 </div>
 

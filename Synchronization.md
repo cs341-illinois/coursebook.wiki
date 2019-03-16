@@ -225,7 +225,7 @@ independent of the other. Advanced note: There are advanced options
 using shared memory that allow a child and parent to share a mutex if
 it’s created with the correct options and uses a shared memory
 segment. See
-[ http://stackoverflow.com/questions/19172541/procs-fork-and-mutexes](http://stackoverflow.com/questions/19172541/procs-fork-and-mutexes)
+[⁣http://stackoverflow.com/questions/19172541/procs-fork-and-mutexes](http://stackoverflow.com/questions/19172541/procs-fork-and-mutexes)
 
 As some other notes, the thread that locks a mutex is the only thread
 that can unlock it. Each program can have multiple mutex locks, usually
@@ -392,7 +392,7 @@ work how to prevent the race-condition?
 
 We can use C11 Atomics to do that perfectly\! A complete solution is
 detailed here. This is a spinlock mutex,
-[ https://locklessinc.com/articles/mutex\_cv\_futex/](https://locklessinc.com/articles/mutex_cv_futex/)
+[⁣https://locklessinc.com/articles/mutex\_cv\_futex/](https://locklessinc.com/articles/mutex_cv_futex/)
 implementations can be found online.
 
 ``` c
@@ -438,7 +438,7 @@ int mutex_lock(mutex* mtx){
 
 What does this code do? Well to start it it initializes a variable that
 we will keep as the unlocked state.
-[ https://en.wikipedia.org/wiki/Compare-and-swap](https://en.wikipedia.org/wiki/Compare-and-swap)
+[⁣https://en.wikipedia.org/wiki/Compare-and-swap](https://en.wikipedia.org/wiki/Compare-and-swap)
 is an instruction supported by most modern architectures (on x86 it’s
 `lock cmpxchg`). The pseudocode for this operation looks like this
 
@@ -478,7 +478,7 @@ implement unlock?
 What is this memory order business? We were talking about memory fences
 earlier, here it is\! We won’t go into detail because it is outside the
 scope of this course but not the scope of
-[ https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync](https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync).
+[⁣https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync](https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync).
 
 ``` c
 int mutex_unlock(mutex* mtx){
@@ -1179,7 +1179,7 @@ section. Thread \#1 arrives, *sets the turn back to 1* and now waits
 until thread 2 lowers the flag.
 
 Link to Peterson’s original article pdf:
-[ http://dl.acm.org/citation.cfm?id=945527](http://dl.acm.org/citation.cfm?id=945527)
+[⁣http://dl.acm.org/citation.cfm?id=945527](http://dl.acm.org/citation.cfm?id=945527)
 
 ### Was Peterson’s solution the first solution?
 
@@ -1208,7 +1208,7 @@ wait.
 Yes - and with a bit searching it is possible even today to find it in
 production for specific simple mobile processors: Peterson’s algorithm
 is used to implement low-level Linux Kernel locks for the Tegra mobile
-processor (a system-on-chip ARM process and GPU core by Nvidia) [ Link
+processor (a system-on-chip ARM process and GPU core by Nvidia) [⁣Link
 to Lock Source](Link%20to%20Lock%20Source)
 
 However in general, CPUs and C compilers can re-order CPU instructions
@@ -1255,9 +1255,9 @@ Further reading: we suggest the following web post that discusses
 implementing Peterson’s algorithm on an x86 process and the linux
 documentation on memory barriers.
 
-1.  [ Memory Fences](Memory%20Fences)
+1.  [⁣Memory Fences](Memory%20Fences)
 
-2.  [ Memory Barriers](Memory%20Barriers)
+2.  [⁣Memory Barriers](Memory%20Barriers)
 
 ## Implementing Counting Semaphore
 
@@ -1373,7 +1373,7 @@ Pthreads has a function `pthread_barrier_wait()` that implements this.
 You’ll need to declare a `pthread_barrier_t` variable and initialize it
 with `pthread_barrier_init()`. `pthread_barrier_init()` takes the number
 of threads that will be participating in the barrier as an argument.
-[ https://github.com/angrave/SystemProgramming/wiki/Sample-program-using-pthread-barriers](https://github.com/angrave/SystemProgramming/wiki/Sample-program-using-pthread-barriers)
+[⁣https://github.com/angrave/SystemProgramming/wiki/Sample-program-using-pthread-barriers](https://github.com/angrave/SystemProgramming/wiki/Sample-program-using-pthread-barriers)
 
 Now let’s implement our own barrier and use it to keep all the threads
 in sync in a large calculation.
@@ -2128,7 +2128,7 @@ primitives can be shared across processes and some of the benefits.
 When using atomics, you need to specify the right model of
 synchronization in order to make sure you have the correct behavior for
 your program. You can read more about them
-[ https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync](https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync)
+[⁣https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync](https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync)
 These examples are adapted from those.
 
 ### Sequentially Consistent
@@ -2183,21 +2183,21 @@ Consume is similar to
 
 ## External Resources
 
-  - [ http://linux.die.net/man/3/pthread\_mutex\_lock](http://linux.die.net/man/3/pthread_mutex_lock)
+  - [⁣http://linux.die.net/man/3/pthread\_mutex\_lock](http://linux.die.net/man/3/pthread_mutex_lock)
 
-  - [ http://linux.die.net/man/3/pthread\_mutex\_unlock](http://linux.die.net/man/3/pthread_mutex_unlock)
+  - [⁣http://linux.die.net/man/3/pthread\_mutex\_unlock](http://linux.die.net/man/3/pthread_mutex_unlock)
 
-  - [ http://linux.die.net/man/3/pthread\_mutex\_init](http://linux.die.net/man/3/pthread_mutex_init)
+  - [⁣http://linux.die.net/man/3/pthread\_mutex\_init](http://linux.die.net/man/3/pthread_mutex_init)
 
-  - [ http://linux.die.net/man/3/pthread\_mutex\_destroy](http://linux.die.net/man/3/pthread_mutex_destroy)
+  - [⁣http://linux.die.net/man/3/pthread\_mutex\_destroy](http://linux.die.net/man/3/pthread_mutex_destroy)
 
-  - [ http://man7.org/linux/man-pages/man3/sem\_init.3.html](http://man7.org/linux/man-pages/man3/sem_init.3.html)
+  - [⁣http://man7.org/linux/man-pages/man3/sem\_init.3.html](http://man7.org/linux/man-pages/man3/sem_init.3.html)
 
-  - [ http://man7.org/linux/man-pages/man3/sem\_wait.3.html](http://man7.org/linux/man-pages/man3/sem_wait.3.html)
+  - [⁣http://man7.org/linux/man-pages/man3/sem\_wait.3.html](http://man7.org/linux/man-pages/man3/sem_wait.3.html)
 
-  - [ http://man7.org/linux/man-pages/man3/sem\_post.3.html](http://man7.org/linux/man-pages/man3/sem_post.3.html)
+  - [⁣http://man7.org/linux/man-pages/man3/sem\_post.3.html](http://man7.org/linux/man-pages/man3/sem_post.3.html)
 
-  - [ http://man7.org/linux/man-pages/man3/sem\_destroy.3.html](http://man7.org/linux/man-pages/man3/sem_destroy.3.html)
+  - [⁣http://man7.org/linux/man-pages/man3/sem\_destroy.3.html](http://man7.org/linux/man-pages/man3/sem_destroy.3.html)
 
 ## Topics
 

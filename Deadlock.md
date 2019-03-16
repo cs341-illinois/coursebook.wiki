@@ -35,7 +35,7 @@ progress is defined as if there is at least one process working or we
 can award a process waiting for a resource that resource. In a lot of
 systems, Deadlock is just avoided by ignore the entire concept
 (Silberschatz, Galvin, and Gagne
-[ \#ref-silberschatz2006operating](#ref-silberschatz2006operating),
+[⁣\#ref-silberschatz2006operating](#ref-silberschatz2006operating),
 P.237). Have you heard about turn it on and off again? For products
 where the stakes are low (User Operating Systems, Phones), it may be
 more efficient not prevent deadlock. But in the cases where "failure is
@@ -69,7 +69,7 @@ Allocation Graph and each resource in the cycle provides only one
 instance, then the processes will deadlock. For example, if process 1
 holds resource A, process 2 holds resource B and process 1 is waiting
 for B and process 2 is waiting for A, then process 1 and 2 process will
-be deadlocked [ \#ragfigure](#ragfigure). We can detect a deadlock by
+be deadlocked [⁣\#ragfigure](#ragfigure). We can detect a deadlock by
 traversing the graph and searching for a cycle using graph traversal
 algorithm, such as the Depth First Search (DFS). This graph is
 considered as a directed graph and we can treat both the processes and
@@ -117,7 +117,7 @@ There are four *necessary* and *sufficient* conditions for deadlock –
 meaning if these conditions hold then there is a non-zero probability
 that the system will deadlock at any given iteration. These are known as
 the Coffman Conditions (Coffman, Elphick, and Shoshani
-[ \#ref-coffman1971system](#ref-coffman1971system)).
+[⁣\#ref-coffman1971system](#ref-coffman1971system)).
 
   - Mutual Exclusion: no two processes can obtain a resource at the same
     time.
@@ -287,7 +287,7 @@ operating system file descriptor table it may break one process’ hold
 through scheduling for example and let the system proceed. Why this is a
 popular choice in this realm is that there is no way of knowing which
 resources a program will select without running the program. This is an
-extension of Rice’s theorem (Rice [ \#ref-rice](#ref-rice)) that says
+extension of Rice’s theorem (Rice [⁣\#ref-rice](#ref-rice)) that says
 that we cannot know any semantic feature without running the program
 (semantic meaning like what files it tries to open). So theoretically,
 it is sound. The problem then gets introduced that we could reach a
@@ -306,12 +306,12 @@ concreteness**.
 Deadlock prevention is making sure that deadlock cannot happen, meaning
 that you break a Coffman condition. This works the best inside a single
 program and the software engineer making the choice to break a certain
-coffman condition. Consider the [ https://en.
+coffman condition. Consider the [⁣https://en.
 wikipedia.org/wiki/Banker's\_algorithm](https://en.
 %20%20wikipedia.org/wiki/Banker's_algorithm) (Dijkstra
-[ \#ref-Dijkstra:1965:CSP:1102034](#ref-Dijkstra:1965:CSP:1102034)). It
-is another algorithm for deadlock avoidance. The whole implementation is
-outside the scope of this class, just know that there are more
+[⁣\#ref-Dijkstra:1965:CSP:1102034](#ref-Dijkstra:1965:CSP:1102034)).
+It is another algorithm for deadlock avoidance. The whole implementation
+is outside the scope of this class, just know that there are more
 generalized algorithms for operating systems.
 
 ### Extra: Banker’s Algorithm
@@ -502,7 +502,7 @@ we needed to show.
 Why does the first solution deadlock? Well there are \(n\) philosophers
 and \(n\) chopsticks. What if there is only 1 philosopher at the table?
 Can we deadlock? No. How about 2 philosophers? 3? … You can see where
-this is going. Stallings’ (Stallings [ \#ref-stalling](#ref-stalling) P.
+this is going. Stallings’ (Stallings [⁣\#ref-stalling](#ref-stalling) P.
 280) solutions says to remove philosophers from the table until deadlock
 is not possible – think about what the magic number of philosophers at
 the table. The way to do this in actual system is through semaphores and
@@ -549,7 +549,7 @@ cannot happen.
 ### Partial Ordering (Dijkstra’s Solution)
 
 This is Dijkstra’s solution (Dijkstra,
-[ \#ref-EWD:EWD310](#ref-EWD:EWD310) P. 20). He was the one to propose
+[⁣\#ref-EWD:EWD310](#ref-EWD:EWD310) P. 20). He was the one to propose
 this problem on an exam. Why does the first solution deadlock? Dijkstra
 thought that the last philosopher who picks up his left fork (causing
 the solution to deadlock) should pick up his right. He accomplishes it
@@ -607,7 +607,7 @@ show.
 
 There are many more advanced solutions. One such solution is by Chandy
 and Misra (Chandy and Misra
-[ \#ref-Chandy:1984:DPP:1780.1804](#ref-Chandy:1984:DPP:1780.1804)).
+[⁣\#ref-Chandy:1984:DPP:1780.1804](#ref-Chandy:1984:DPP:1780.1804)).
 This is not a true solution to the dining philosophers problem because
 it has the requirement the philosophers can speak to each other.
 Basically though, it is a solution that ensures fairness. It in essence
@@ -644,13 +644,13 @@ that an actore could take an arbitrary long time to respond to a
 message, spurring the need for shadow actors who service the same job.
 
 As mentioned, there are frameworks like
-[ https://en.wikipedia.org/wiki/Message\_Passing\_Interface](https://en.wikipedia.org/wiki/Message_Passing_Interface)
+[⁣https://en.wikipedia.org/wiki/Message\_Passing\_Interface](https://en.wikipedia.org/wiki/Message_Passing_Interface)
 that is somewhat based on the actor model and allows distributed systems
 in high performance computing to work effectively, but your mileage my
 vary You don’t need to know *any* of the specifics of the model, just
 the high level description given above. If you want to read further on
 the model, feel free to glance over the wikipedia page listed below.
-[ https://en.wikipedia.org/wiki/Actor\_model](https://en.wikipedia.org/wiki/Actor_model)
+[⁣https://en.wikipedia.org/wiki/Actor\_model](https://en.wikipedia.org/wiki/Actor_model)
 
 ## Topics
 
@@ -667,7 +667,7 @@ the model, feel free to glance over the wikipedia page listed below.
   - Working DP Solutions:
     Benefits/Drawbacks
 
-  - [ http://adit.io/posts/2013-05-11-The-Dining-Philosophers-Problem-With-Ron-Swanson.html](http://adit.io/posts/2013-05-11-The-Dining-Philosophers-Problem-With-Ron-Swanson.html)
+  - [⁣http://adit.io/posts/2013-05-11-The-Dining-Philosophers-Problem-With-Ron-Swanson.html](http://adit.io/posts/2013-05-11-The-Dining-Philosophers-Problem-With-Ron-Swanson.html)
 
 ## Questions
 
@@ -735,7 +735,7 @@ Draw out the resource graph\!
 
 Chandy, K. M., and J. Misra. 1984. “The Drinking Philosophers Problem.”
 *ACM Trans. Program. Lang. Syst.* 6 (4): 632–46.
-[ https://doi.org/10.1145/1780.1804](https://doi.org/10.1145/1780.1804).
+[⁣https://doi.org/10.1145/1780.1804](https://doi.org/10.1145/1780.1804).
 
 </div>
 
@@ -750,7 +750,7 @@ Deadlocks.” *ACM Computing Surveys (CSUR)* 3 (2): 67–78.
 
 Dijkstra, Edsger W. n.d. “Hierarchical Ordering of Sequential
 Processes.”
-[ http://www.cs.utexas.edu/users/EWD/ewd03xx/EWD310.PDF](http://www.cs.utexas.edu/users/EWD/ewd03xx/EWD310.PDF).
+[⁣http://www.cs.utexas.edu/users/EWD/ewd03xx/EWD310.PDF](http://www.cs.utexas.edu/users/EWD/ewd03xx/EWD310.PDF).
 
 </div>
 
@@ -766,7 +766,7 @@ Technical Report Ewd-123.”
 Rice, H. G. 1953. “Classes of Recursively Enumerable Sets and Their
 Decision Problems.” *Transactions of the American Mathematical Society*
 74 (2): 358–66.
-[ http://www.jstor.org/stable/1990888](http://www.jstor.org/stable/1990888).
+[⁣http://www.jstor.org/stable/1990888](http://www.jstor.org/stable/1990888).
 
 </div>
 
@@ -774,7 +774,7 @@ Decision Problems.” *Transactions of the American Mathematical Society*
 
 Silberschatz, A., P.B. Galvin, and G. Gagne. 2006. *OPERATING System
 Principles, 7TH Ed*. Wiley Student Ed. Wiley India Pvt. Limited.
-[ https://books.google.com/books?id=WjvX0HmVTlMC](https://books.google.com/books?id=WjvX0HmVTlMC).
+[⁣https://books.google.com/books?id=WjvX0HmVTlMC](https://books.google.com/books?id=WjvX0HmVTlMC).
 
 </div>
 
@@ -782,7 +782,7 @@ Principles, 7TH Ed*. Wiley Student Ed. Wiley India Pvt. Limited.
 
 Stallings, William. 2011. *Operating Systems: Internals and Design
 Principles 7th Ed. By Stallings (International Economy Edition)*. PE.
-[ https://www.amazon.com/Operating-Systems-Internals-Principles-International/dp/9332518807?SubscriptionId=0JYN1NVW651KCA56C102\&tag=techkie-20\&linkCode=xm2\&camp=2025\&creative=165953\&creativeASIN=9332518807](https://www.amazon.com/Operating-Systems-Internals-Principles-International/dp/9332518807?SubscriptionId=0JYN1NVW651KCA56C102&tag=techkie-20&linkCode=xm2&camp=2025&creative=165953&creativeASIN=9332518807).
+[⁣https://www.amazon.com/Operating-Systems-Internals-Principles-International/dp/9332518807?SubscriptionId=0JYN1NVW651KCA56C102\&tag=techkie-20\&linkCode=xm2\&camp=2025\&creative=165953\&creativeASIN=9332518807](https://www.amazon.com/Operating-Systems-Internals-Principles-International/dp/9332518807?SubscriptionId=0JYN1NVW651KCA56C102&tag=techkie-20&linkCode=xm2&camp=2025&creative=165953&creativeASIN=9332518807).
 
 </div>
 

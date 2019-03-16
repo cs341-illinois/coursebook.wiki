@@ -52,8 +52,8 @@ endless C.** - **Antoine de Saint-Exupéry (With edits from Bhuvy)**
 
 C is the de-facto programming language to do serious system serious
 programming. Why? Most kernels are written in largely in C. The linux
-kernel (Love [ \#ref-Love](#ref-Love)) and the XNU kernel Inc.
-([ \#ref-xnukernel](#ref-xnukernel)) of which Mac OS X is based off.
+kernel (Love [⁣\#ref-Love](#ref-Love)) and the XNU kernel Inc.
+([⁣\#ref-xnukernel](#ref-xnukernel)) of which Mac OS X is based off.
 The Windows Kernel uses C++, but doing system programming on that is
 much harder on windows that UNIX for beginner system programmers. Most
 of you have some experience with C++, but C is a different beast
@@ -66,7 +66,7 @@ do things at a much finer grain level.
 
 C was developed by Dennis Ritchie and Ken Thompson at Bell Labs back in
 1973 (Ritchie
-[ \#ref-Ritchie:1993:DCL:155360.155580](#ref-Ritchie:1993:DCL:155360.155580)).
+[⁣\#ref-Ritchie:1993:DCL:155360.155580](#ref-Ritchie:1993:DCL:155360.155580)).
 Back then, we had gems of programming languages like Fortran, ALGOL, and
 LISP. The goal of C was two fold. One, to target the most popular
 computers at the time like the PDP-7. Two, try and remove some of the
@@ -79,7 +79,7 @@ used internally at Bell Labs along with the UNIX operating system.
 
 The first "real" standardization is with Brian Kernighan and Dennis
 Ritchie’s book (Kernighan and Ritchie
-[ \#ref-kernighan1988c](#ref-kernighan1988c)[ \#ref-kernighan1988c](#ref-kernighan1988c)).
+[⁣\#ref-kernighan1988c](#ref-kernighan1988c)[⁣\#ref-kernighan1988c](#ref-kernighan1988c)).
 It is still widely regarded today as the only portable set of C
 instructions. The K\&R book is known as the de-facto standard for
 learning C. There were different standards of C from ANSI to ISO after
@@ -143,7 +143,7 @@ int main(void) {
     having a declaration like `void func()` means that you are allowed
     to call the function like `func(1, 2, 3)` because there is no
     delimiter (Kernighan and Ritchie
-    [ \#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED)[ \#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED)).
+    [⁣\#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED)[⁣\#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED)).
     In the case of `main`, it is a special function. There are many ways
     of declaring `main` but the ones that you will be familiar with are
     `int main(void)`, `int main()`, and `int main(int argc, char
@@ -156,12 +156,12 @@ int main(void) {
     parameters (a string literal `"Hello World"`). If you don’t have the
     newline, the buffer will not be flushed. It is by convention that
     buffered IO is not flushed until a newline. (Kernighan and Ritchie
-    [ \#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED)[ \#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED))
+    [⁣\#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED)[⁣\#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED))
 
 4.  `return 0;`. `main` has to return an integer. By convention,
     `return 0` means success and anything else means failure (Kernighan
     and Ritchie
-    [ \#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED)[ \#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED)).
+    [⁣\#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED)[⁣\#ref-CITATION\_NEEDED](#ref-CITATION_NEEDED)).
 
 <!-- end list -->
 
@@ -870,7 +870,7 @@ should know briefly as of C99.
     two.
 
 3.  `int` must be at least two bytes. Again aligned to a two byte
-    boundary (“ISO C Standard” [ \#ref-ISON1124](#ref-ISON1124) P. 34).
+    boundary (“ISO C Standard” [⁣\#ref-ISON1124](#ref-ISON1124) P. 34).
     On most machines this will be 4 bytes.
 
 4.  `long (long int)` must be at least four bytes, which are aligned to
@@ -881,7 +881,7 @@ should know briefly as of C99.
 
 6.  `float` represents an IEEE-754 single precision floating point
     number tightly specified by IEEE (“IEEE Standard for Floating-Point
-    Arithmetic” [ \#ref-4610935](#ref-4610935)). This will be four bytes
+    Arithmetic” [⁣\#ref-4610935](#ref-4610935)). This will be four bytes
     aligned to a four byte boundary on most machines.
 
 7.  `double` represents an IEEE-754 double precision floating point
@@ -1170,7 +1170,7 @@ scanf("%9s", buffer); // reads up to 9 characters from input (leave room for the
 
 ### string.h
 
-[ https://linux.die.net/man/3/string](https://linux.die.net/man/3/string).
+[⁣https://linux.die.net/man/3/string](https://linux.die.net/man/3/string).
 Any behavior not in the docs like passing `strlen(NULL)` is considered
 undefined behavior.
 
@@ -1392,7 +1392,7 @@ strcmp(bhuvan_name->c_str, "bhuvan") == 0 //The strings are equal!
 #### Extra: Struct packing
 
 Structs may require something called
-[ http://www.catb.org/esr/structure-packing/](http://www.catb.org/esr/structure-packing/)
+[⁣http://www.catb.org/esr/structure-packing/](http://www.catb.org/esr/structure-packing/)
 (tutorial). **We do not expect you to pack structs in this course, just
 know that it is there** This is because in the early days (and even now)
 when you have to an address from memory you have to do it in 32bit or
@@ -1466,9 +1466,9 @@ struct picture{
 ### Strings in C
 
 In C we have
-[ https://en.wikipedia.org/wiki/Null-terminated\_string](https://en.wikipedia.org/wiki/Null-terminated_string)
+[⁣https://en.wikipedia.org/wiki/Null-terminated\_string](https://en.wikipedia.org/wiki/Null-terminated_string)
 strings rather than
-[ https://en.wikipedia.org/wiki/String\_(computer\_science)\#Length-prefixed](https://en.wikipedia.org/wiki/String_\(computer_science\)#Length-prefixed)
+[⁣https://en.wikipedia.org/wiki/String\_(computer\_science)\#Length-prefixed](https://en.wikipedia.org/wiki/String_\(computer_science\)#Length-prefixed)
 for historical reasons. What that means for your average everyday
 programming is that you need to remember the null character\! A string
 in C is defined as a bunch of bytes until you reach ‘’ or the Null Byte.
@@ -2089,14 +2089,14 @@ How many bytes are moved over from the following additions?
 
 “IEEE Standard for Floating-Point Arithmetic.” 2008. *IEEE Std
 754-2008*, August, 1–70.
-[ https://doi.org/10.1109/IEEESTD.2008.4610935](https://doi.org/10.1109/IEEESTD.2008.4610935).
+[⁣https://doi.org/10.1109/IEEESTD.2008.4610935](https://doi.org/10.1109/IEEESTD.2008.4610935).
 
 </div>
 
 <div id="ref-xnukernel">
 
 Inc., Apple. 2017. “XNU Kernel.” *GitHub Repository*.
-[ https://github.com/apple/darwin-xnu](https://github.com/apple/darwin-xnu);
+[⁣https://github.com/apple/darwin-xnu](https://github.com/apple/darwin-xnu);
 GitHub.
 
 </div>
@@ -2105,7 +2105,7 @@ GitHub.
 
 “ISO C Standard.” 2005. Standard. Geneva, CH: International Organization
 for Standardization.
-[ http://www.open-std.org/jtc1/sc22/wg14/www/docs/n1124.pdf](http://www.open-std.org/jtc1/sc22/wg14/www/docs/n1124.pdf).
+[⁣http://www.open-std.org/jtc1/sc22/wg14/www/docs/n1124.pdf](http://www.open-std.org/jtc1/sc22/wg14/www/docs/n1124.pdf).
 
 </div>
 
@@ -2113,7 +2113,7 @@ for Standardization.
 
 Kernighan, B.W., and D.M. Ritchie. 1988a. *The c Programming Language*.
 Prentice-Hall Computer software Series. Prentice Hall.
-[ https://books.google.com/books?id=161QAAAAMAAJ](https://books.google.com/books?id=161QAAAAMAAJ).
+[⁣https://books.google.com/books?id=161QAAAAMAAJ](https://books.google.com/books?id=161QAAAAMAAJ).
 
 </div>
 
@@ -2121,7 +2121,7 @@ Prentice-Hall Computer software Series. Prentice Hall.
 
 ———. 1988b. *The c Programming Language*. Prentice-Hall Computer
 software Series. Prentice Hall.
-[ https://books.google.com/books?id=161QAAAAMAAJ](https://books.google.com/books?id=161QAAAAMAAJ).
+[⁣https://books.google.com/books?id=161QAAAAMAAJ](https://books.google.com/books?id=161QAAAAMAAJ).
 
 </div>
 
@@ -2136,7 +2136,7 @@ Professional.
 
 Ritchie, Dennis M. 1993. “The Development of the c Language.” *SIGPLAN
 Not.* 28 (3): 201–8.
-[ https://doi.org/10.1145/155360.155580](https://doi.org/10.1145/155360.155580).
+[⁣https://doi.org/10.1145/155360.155580](https://doi.org/10.1145/155360.155580).
 
 </div>
 

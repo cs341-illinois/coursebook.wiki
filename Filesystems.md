@@ -23,13 +23,12 @@
             filesystems](#managing-files-and-filesystems)
           - [Obtaining random data](#obtaining-random-data)
           - [Copying Files](#copying-files)
-          - [Updating Modification
-            Time](#what-happens-when-i-touch-a-file)
+          - [Updating Modification Time](#updating-modification-time)
           - [Managing Filesystems](#managing-filesystems)
       - [Memory Mapped IO](#memory-mapped-io)
       - [Reliable Single Disk
         Filesystems](#reliable-single-disk-filesystems)
-          - [RAID](#redundancy)
+          - [RAID](#raid)
           - [Higher Level Raids](#higher-level-raids)
       - [Simple Filesystem Model](#simple-filesystem-model)
           - [How big is our file?](#how-big-is-our-file)

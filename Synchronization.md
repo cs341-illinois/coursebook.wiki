@@ -12,7 +12,7 @@
       - [Thread Safe Data Structures](#thread-safe-data-structures)
           - [Using semaphores](#using-semaphores)
       - [Candidate Solutions to the Critical
-        Section](#candidate-solutions)
+        Section](#candidate-solutions-to-the-critical-section)
           - [Turn-based solutions](#turn-based-solutions)
           - [Desired properties for solutions to the Critical Section
             Problem](#desired-properties-for-solutions-to-the-critical-section-problem)
@@ -38,16 +38,15 @@
           - [Attempt \#3](#attempt-3)
           - [Starving writers](#starving-writers)
           - [Attempt \#4](#attempt-4)
-      - [Ring Buffer](#Ring%20Buffer)
+      - [Ring Buffer](#ring-buffer)
           - [What are gotchas of implementing a Ring
             Buffer?](#what-are-gotchas-of-implementing-a-ring-buffer)
-          - [Multithreaded
-            Correctness](#checking-a-multi-threaded-implementation-for-correctness-example-1)
+          - [Multithreaded Correctness](#multithreaded-correctness)
           - [Analysis](#analysis)
           - [Correct implementation of a ring
             buffer](#correct-implementation-of-a-ring-buffer)
           - [Food for thought](#food-for-thought)
-      - [Extra: Process Synchronization](#process-synchronization)
+      - [Extra: Process Synchronization](#extra-process-synchronization)
           - [Interruption](#interruption)
           - [Solution](#solution)
       - [Extra: Higher Order Models of

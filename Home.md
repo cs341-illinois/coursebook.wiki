@@ -144,11 +144,8 @@ This book is an introduction to programming in C, and system programming (proces
 2. [Threading](./Review#threading)
 3. [Deadlock](./Review#deadlock)
 4. [IPC](./Review#ipc)
-5. [Processes](./Review#processes)
-6. [Mapped Memory](./Review#mapped-memory)
-7. [Networking](./Review#networking)
-8. [Coding questions](./Review#coding-questions)
-9. [Signals](./Review#signals)
+5. [Filesystems](./Review#filesystems)
+6. [Signals](./Review#signals)
 
 ## 15. [Honors topics](./Honors)
 1. [The Linux Kernel](./Honors#the-linux-kernel)

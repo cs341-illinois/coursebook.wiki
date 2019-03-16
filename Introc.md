@@ -34,7 +34,7 @@
             zeroed](#assuming-uninitialized-memory-will-be-zeroed)
       - [Logic and Program flow
         mistakes](#logic-and-program-flow-mistakes)
-          - [Equal vs. equality](#equal-vs.equality)
+          - [Equal vs. equality](#equal-vs.-equality)
           - [Undeclared or incorrectly prototyped
             functions](#undeclared-or-incorrectly-prototyped-functions)
           - [Extra Semicolons](#extra-semicolons)

@@ -2,11 +2,11 @@
       - [Processes vs threads](#processes-vs-threads)
       - [Thread Internals](#thread-internals)
       - [Simple Usage](#simple-usage)
-      - [Pthread Functions](#more-pthread-functions)
+      - [Pthread Functions](#pthread-functions)
       - [Race Conditions](#race-conditions)
           - [Embarrassingly Parallel
             Problems](#embarrassingly-parallel-problems)
-          - [Extra: Scheduling](#scheduling)
+          - [Extra: Scheduling](#extra-scheduling)
           - [Other Problems](#other-problems)
           - [Further Reading](#further-reading)
       - [Topics](#topics)

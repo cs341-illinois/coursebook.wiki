@@ -1024,8 +1024,6 @@ However this implementation *does not satisfy Mutual Exclusion*. Let’s
 take a close look at this ‘implementation’ from the point of view of two
 threads running around the same time.
 
-TODO: **Thread ascii art or x86**
-
 To simplify the discussion we consider only two threads. Note, these
 arguments work for threads and processes and the classic CS literature
 discusses these problem in terms of two processes that need exclusive
@@ -2355,5 +2353,3 @@ Consume is similar to
     zero
 
   - A writer must wait until the current active readers have finished
-
-  - TODO: **Analyzing multithreaded code snippets**

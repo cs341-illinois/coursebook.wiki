@@ -8,7 +8,6 @@
           - [What are environment
             variables?](#what-are-environment-variables)
       - [Stack Smashing](#stack-smashing)
-      - [Assorted Man Pages](#assorted-man-pages)
       - [System Programming Jokes](#system-programming-jokes)
           - [Light bulb jokes](#light-bulb-jokes)
           - [Groaners](#groaners)
@@ -251,10 +250,6 @@ int main() {
 There are
 [⁣https://en.wikipedia.org/wiki/Stack\_buffer\_overflow](https://en.wikipedia.org/wiki/Stack_buffer_overflow)
 of ways that computers tend to get around this.
-
-## Assorted Man Pages
-
-TODO: **Put in man pages and other discussions**
 
 ## System Programming Jokes
 

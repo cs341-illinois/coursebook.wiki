@@ -12,8 +12,6 @@
       - [Common C Functions](#common-c-functions)
           - [Input/Output](#inputoutput)
           - [string.h](#string.h)
-          - [Conventions/Errno](#conventionserrno)
-      - [System Calls](#system-calls)
       - [C Memory Model](#c-memory-model)
           - [Structs](#structs)
           - [Strings in C](#strings-in-c)
@@ -1284,16 +1282,6 @@ undefined behavior.
     guaranteed that all the bytes will get copied over correctly.
     `memcpy` and `memmove` both in `<string.h>`? Because strings are
     essentially raw memory with a null byte at the end of them\!
-
-### Conventions/Errno
-
-TODO: **Conventions and errno, talk about what the unix conventions are
-for processes and what the errno conventions are**
-
-## System Calls
-
-TODO: **System Calls, talk about what a system call is and an aside for
-the practicalities of system calls and what actually happens**
 
 ## C Memory Model
 

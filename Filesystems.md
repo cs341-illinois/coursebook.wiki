@@ -196,7 +196,8 @@ information we need to have a usable file:
 ![Inode with
 contents](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/inode_with_signatures.jpg)
 
-From [Wikipedia](http://en.wikipedia.org/wiki/Inode):
+From
+[ http://en.wikipedia.org/wiki/Inode](http://en.wikipedia.org/wiki/Inode):
 
 > *In a Unix-style file system, an index node, informally referred to as
 > an inode, is a data structure used to represent a filesystem object,
@@ -1005,7 +1006,7 @@ filesystem and mount point. To reduce this output we can pipe it into
 #### Filesystem Mounting
 
 Suppose you had downloaded a bootable linux disk image from the
-[URL](http://cosmos.cites.illinois.edu/pub/archlinux/iso/2015.04.01/archlinux-2015.04.01-dual.iso)
+[ http://cosmos.cites.illinois.edu/pub/archlinux/iso/2015.04.01/archlinux-2015.04.01-dual.iso](http://cosmos.cites.illinois.edu/pub/archlinux/iso/2015.04.01/archlinux-2015.04.01-dual.iso)
 
     wget $URL
 
@@ -1269,7 +1270,7 @@ failure of not just a disk, but a rack of servers or a whole data center
 
 Solutions Simple redundancy (2 or 3 copies of each file) e.g., Google
 GFS (2001) More efficient redundancy (analogous to RAID 3++) e.g.,
-[Google Colossus filesystem](http://goo.gl/LwFIy) (\~2010): customizable
+[ http://goo.gl/LwFIy](http://goo.gl/LwFIy) (\~2010): customizable
 replication including Reed-Solomon codes with 1.5x redundancy
 
 ## Simple Filesystem Model

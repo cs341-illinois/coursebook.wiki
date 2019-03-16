@@ -91,7 +91,8 @@ methods like `jemalloc`.
   - `calloc(size_t nmemb, size_t size)` initializes memory contents to
     zero and also takes two arguments: the number of items and the size
     in bytes of each item. An advanced discussion of these limitations
-    is [in this article](http://locklessinc.com/articles/calloc/).
+    is
+    [ http://locklessinc.com/articles/calloc/](http://locklessinc.com/articles/calloc/).
     Programmers often use `calloc` rather than explicitly calling
     `memset` after `malloc`, to set the memory contents to zero. Note
     `calloc(x,y)` is identical to `calloc(y,x)`, but you should follow
@@ -296,9 +297,9 @@ The challenges of writing a heap allocator are
     allocator can often out-perform a general purpose implementation.
 
   - The allocator doesn’t know the program’s memory allocation requests
-    in advance. Even if we did, this is the [Knapsack
-    problem](http://en.wikipedia.org/wiki/Knapsack_problem) which is
-    known to be NP hard\!
+    in advance. Even if we did, this is the
+    [ http://en.wikipedia.org/wiki/Knapsack\_problem](http://en.wikipedia.org/wiki/Knapsack_problem)
+    which is known to be NP hard\!
 
 Different strategies affect the fragmentation of heap memory in
 non-obvious ways, which only are discovered by mathematical analysis or
@@ -391,10 +392,10 @@ boundaries. If multi-byte primitives are not stored on a reasonable
 boundary for example starting at an odd address then the performance can
 be significantly impacted because it may require two memory read
 requests instead of one. On some architectures the penalty is even
-greater - the program will crash with a [bus
-error](http://en.wikipedia.org/wiki/Bus_error#Unaligned_access). Most of
-you experienced this in your architecture classes if there was no memory
-protection.
+greater - the program will crash with a
+[ http://en.wikipedia.org/wiki/Bus\_error\#Unaligned\_access](http://en.wikipedia.org/wiki/Bus_error#Unaligned_access).
+Most of you experienced this in your architecture classes if there was
+no memory protection.
 
 As `malloc` does not know how the user will use the allocated memory,
 the pointer returned to the program needs to be aligned for the worst
@@ -415,10 +416,10 @@ int s = (requested_bytes + tag_overhead_bytes + 15) / 16
 
 The additional constant ensures incomplete units are rounded up. Note,
 real code is more likely to symbol sizes e.g. `sizeof(x) - 1`, rather
-than coding numerical constant 15.
+than coding numerical constant
+15.
 
-[Here’s a great article on memory alignment, if you are further
-interested](http://www.ibm.com/developerworks/library/pa-dalign/)
+[ http://www.ibm.com/developerworks/library/pa-dalign/](http://www.ibm.com/developerworks/library/pa-dalign/)
 
 Another added effect is could be internal fragmentation happens when the
 block you give them is larger than their allocation size. Let’s say that
@@ -519,14 +520,15 @@ two) and each size is handled by a different sub-allocator and each size
 maintains its own free list.
 
 A well known allocator of this type is the buddy allocator (Rangan,
-Raman, and Ramanujam 1999 P. 85). We’ll discuss the binary buddy
-allocator which splits allocation into blocks of size 2^n (n = 1, 2, 3,
-…) times some base unit number of bytes, but others also exist
-(e.g. Fibonacci split). The basic concept is simple: If there are no
-free blocks of size 2^n, go to the next level and steal that block and
-split it into two. If two neighboring blocks of the same size become
-unallocated, they can be coalesced back together into a single large
-block of twice the size.
+Raman, and Ramanujam
+[ \#ref-rangan1999foundations](#ref-rangan1999foundations) P. 85).
+We’ll discuss the binary buddy allocator which splits allocation into
+blocks of size 2^n (n = 1, 2, 3, …) times some base unit number of
+bytes, but others also exist (e.g. Fibonacci split). The basic concept
+is simple: If there are no free blocks of size 2^n, go to the next level
+and steal that block and split it into two. If two neighboring blocks of
+the same size become unallocated, they can be coalesced back together
+into a single large block of twice the size.
 
 Buddy allocators are fast because the neighboring blocks to coalesce
 with can be calculated from the free’d block’s address, rather than
@@ -542,18 +544,18 @@ nearest block size. For example, a 68-byte allocation will require a
 ## Further Reading
 
 There are many other allocation schemes. One of three allocators used
-internally by the Linux Kernel. See [the man
-page](http://man7.org/linux/man-pages/man3/malloc.3.html)\!
+internally by the Linux Kernel. See
+[ http://man7.org/linux/man-pages/man3/malloc.3.html](http://man7.org/linux/man-pages/man3/malloc.3.html)\!
 
-  - [SLUB](http://en.wikipedia.org/wiki/SLUB_%28software%29) (wikipedia)
+  - [ http://en.wikipedia.org/wiki/SLUB\_%28software%29](http://en.wikipedia.org/wiki/SLUB_%28software%29)
+    (wikipedia)
 
-  - See [Foundations of Software Technology and Theoretical Computer
-    Science 1999
-    proceedings](http://books.google.com/books?id=0uHME7EfjQEC&lpg=PP1&pg=PA85#v=onepage&q&f=false)
-    (Google books,page 85)
+  - See
+    [ http://books.google.com/books?id=0uHME7EfjQEC\&lpg=PP1\&pg=PA85\#v=onepage\&q\&f=false](http://books.google.com/books?id=0uHME7EfjQEC&lpg=PP1&pg=PA85#v=onepage&q&f=false)
+    (Google books,page
+    85)
 
-  - [Wikipedia’s buddy memory allocation
-    page](http://en.wikipedia.org/wiki/Buddy_memory_allocation)
+  - [ http://en.wikipedia.org/wiki/Buddy\_memory\_allocation](http://en.wikipedia.org/wiki/Buddy_memory_allocation)
 
 ## Topics
 
@@ -617,7 +619,7 @@ Rangan, C.P., V. Raman, and R. Ramanujam. 1999. *Foundations of Software
 Technology and Theoretical Computer Science: 19th Conference, Chennai,
 India, December 13-15, 1999 Proceedings*. FOUNDATIONS of Computer
 software Technology and Theoretical Computer Science. Springer.
-<https://books.google.com/books?id=0uHME7EfjQEC>.
+[ https://books.google.com/books?id=0uHME7EfjQEC](https://books.google.com/books?id=0uHME7EfjQEC).
 
 </div>
 

@@ -27,12 +27,12 @@ variables and parameters a thread uses a stack. A thread is a process
 process to share the same address space, variables, heap, file
 descriptors and etc. The actual system call to create a thread is
 similar to `fork`; it’s `clone`. We won’t go into the specifics but you
-can read the [man
-pages](http://man7.org/linux/man-pages/man2/clone.2.html) keeping in
-mind that it is outside the direct scope of this course. LWP or threads
-are preferred to forking for a lot of scenarios because there is a lot
-less overhead creating them. But in some cases (notably python uses
-this) multiprocessing is the way to make your code faster.
+can read the
+[ http://man7.org/linux/man-pages/man2/clone.2.html](http://man7.org/linux/man-pages/man2/clone.2.html)
+keeping in mind that it is outside the direct scope of this course. LWP
+or threads are preferred to forking for a lot of scenarios because there
+is a lot less overhead creating them. But in some cases (notably python
+uses this) multiprocessing is the way to make your code faster.
 
 ## Processes vs threads
 
@@ -449,8 +449,8 @@ void merge_sort(int *arr, size_t len){
 With your new understanding of threads, all you need to do is create a
 thread for the left half, and one for the right half. Given that your
 CPU has multiple real cores, you will see a speedup in accordance with
-[Amdahl’s Law](https://en.wikipedia.org/wiki/Amdahl's_law). The time
-complexity analysis gets interesting here as well. The parallel
+[ https://en.wikipedia.org/wiki/Amdahl's\_law](https://en.wikipedia.org/wiki/Amdahl's_law).
+The time complexity analysis gets interesting here as well. The parallel
 algorithm runs in \(O(\log<sup>3</sup>(n))\) running time because we the
 analysis assumes that we have a lot of cores.
 
@@ -502,7 +502,7 @@ There are a few ways to split up the work.
     program decide what to
 do\!
 
-[source](https://software.intel.com/en-us/articles/openmp-loop-scheduling),
+[ https://software.intel.com/en-us/articles/openmp-loop-scheduling](https://software.intel.com/en-us/articles/openmp-loop-scheduling),
 but no need to memorize.
 
 The above link references openmp. Openmp is a standard that is an
@@ -525,7 +525,8 @@ Dynamic with chunks Runtime is a whole bag of worms.
 
 ### Other Problems
 
-From [Wikipedia](https://en.wikipedia.org/wiki/Embarrassingly_parallel)
+From
+[ https://en.wikipedia.org/wiki/Embarrassingly\_parallel](https://en.wikipedia.org/wiki/Embarrassingly_parallel)
 
   - Serving static files on a webserver to multiple users at once.
 
@@ -568,14 +569,11 @@ From [Wikipedia](https://en.wikipedia.org/wiki/Embarrassingly_parallel)
 
 ### Further Reading
 
-  - [man
-    page](http://man7.org/linux/man-pages/man3/pthread_create.3.html)
+  - [ http://man7.org/linux/man-pages/man3/pthread\_create.3.html](http://man7.org/linux/man-pages/man3/pthread_create.3.html)
 
-  - [pthread reference
-    guide](http://man7.org/linux/man-pages/man7/pthreads.7.html)
+  - [ http://man7.org/linux/man-pages/man7/pthreads.7.html](http://man7.org/linux/man-pages/man7/pthreads.7.html)
 
-  - [Concise third party sample code explaining create, join and
-    exit](http://www.thegeekstuff.com/2012/04/terminate-c-thread/)
+  - [ http://www.thegeekstuff.com/2012/04/terminate-c-thread/](http://www.thegeekstuff.com/2012/04/terminate-c-thread/)
 
 ## Topics
 

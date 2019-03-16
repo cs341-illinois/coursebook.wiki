@@ -41,8 +41,8 @@ What the kernel does is the following, abbreviated
 3.  The boot\_loader loads your kernels
 
 4.  Your kernel executes `init` to
-    [bootstrap](https://en.wikipedia.org/wiki/Bootstrapping) itself from
-    nothing
+    [ https://en.wikipedia.org/wiki/Bootstrapping](https://en.wikipedia.org/wiki/Bootstrapping)
+    itself from nothing
 
 5.  The kernel executes startup scripts
 
@@ -177,8 +177,8 @@ the following.
     code created by default. If you try to change the code while it’s
     running, most likely you will segfauls. There are ways around it,
     but we won’t be exploring those in this course. Why doesn’t it start
-    at zero? Because of [Address Space Layout
-    Randomization](https://en.wikipedia.org/wiki/Address_space_layout_randomization).
+    at zero? Because of
+    [ https://en.wikipedia.org/wiki/Address\_space\_layout\_randomization](https://en.wikipedia.org/wiki/Address_space_layout_randomization).
     It is outside the scope of this class but know that it exists.
 
 ### Other Contents
@@ -242,9 +242,9 @@ after the `fork()` just as the parent process does. Just as a side
 remark, in older UNIX systems, the entire address space of the parent
 process was directly copied (regardless of whether the resource was
 modified or not). These days, kernel performs
-[copy-on-write](https://en.wikipedia.org/wiki/Copy-on-write), which
-saves a lot of resources, while being very time efficient. Here’s a very
-simple example
+[ https://en.wikipedia.org/wiki/Copy-on-write](https://en.wikipedia.org/wiki/Copy-on-write),
+which saves a lot of resources, while being very time efficient. Here’s
+a very simple example
 
 ``` c
   printf("I'm printed once!\n");
@@ -322,9 +322,9 @@ multiple arguments to your program.
 ```
 
 Another example is below. This is the amazing parallel apparent-O(N)
-*sleepsort* is today’s silly winner. First published on [4chan
-in 2011](https://dis.4chan.org/read/prog/1295544154). A version of this
-awful but amusing sorting algorithm is shown below.
+*sleepsort* is today’s silly winner. First published on
+[ https://dis.4chan.org/read/prog/1295544154](https://dis.4chan.org/read/prog/1295544154).
+A version of this awful but amusing sorting algorithm is shown below.
 
 ``` c
   int main(int c, char **v) {
@@ -395,8 +395,8 @@ exec so in case exec fails we won’t end up fork bombing our machine.**
 ### POSIX Fork Detailings
 
 POSIX determines what the standards of fork are. The commonly expected
-standards are detailed [in the posix fork
-page](https://pubs.opengroup.org/onlinepubs/009695399/functions/fork.html)
+standards are detailed
+[ https://pubs.opengroup.org/onlinepubs/009695399/functions/fork.html](https://pubs.opengroup.org/onlinepubs/009695399/functions/fork.html)
 Here are a summary of what gets inherited
 
 1.  Fork will return a non-negative integer on success
@@ -433,8 +433,8 @@ Key differences include:
     finishes but not vice versa.
 
   - The child does not inherit pending signals or timer alarms. For a
-    complete list see the [fork man
-    page](http://man7.org/linux/man-pages/man2/fork.2.html)
+    complete list see the
+    [ http://man7.org/linux/man-pages/man2/fork.2.html](http://man7.org/linux/man-pages/man2/fork.2.html)
 
   - The child has its own set of environment variables
 
@@ -518,7 +518,8 @@ above, you should use the `WIFSTOPPED` to check if a process was stopped
 and then the `WSTOPSIG` to find the signal that stopped it. As such
 there is no need to memorize the following, this is just a high level
 overview of how information is stored inside the status variables. From
-`sys/wait.h` of an old Berkeley kernel(“Source to Sys/Wait.h,” n.d.):
+`sys/wait.h` of an old Berkeley kernel(“Source to Sys/Wait.h,”
+[ \#ref-sys/wait.h](#ref-sys/wait.h)):
 
 ``` c
 [language=C]
@@ -617,13 +618,13 @@ A more robust code to reap zombies is shown below.
 ## exec
 
 To make the child process execute another program, use one of the
-[`exec`](http://man7.org/linux/man-pages/man3/exec.3.html) functions
-after forking. The `exec` set of functions replaces the process image
-with the the process image of what is being called. This means that any
-lines of code after the `exec` call are replaced. Any other work you
-want the child process to do should be done before the `exec` call. The
-[Wikipedia
-article](https://en.wikipedia.org/wiki/Exec_\(system_call\)#C_language_prototypes)
+[ http://man7.org/linux/man-pages/man3/exec.3.html](http://man7.org/linux/man-pages/man3/exec.3.html)
+functions after forking. The `exec` set of functions replaces the
+process image with the the process image of what is being called. This
+means that any lines of code after the `exec` call are replaced. Any
+other work you want the child process to do should be done before the
+`exec` call. The
+[ https://en.wikipedia.org/wiki/Exec\_(system\_call)\#C\_language\_prototypes](https://en.wikipedia.org/wiki/Exec_\(system_call\)#C_language_prototypes)
 does a great job helping you make sense of the names of the exec family.
 The naming schemes can be shortened mnemonically.
 
@@ -699,12 +700,12 @@ etc works as expected).
 3.  `execl` – Replace the program image with /bin/ls and call its main()
     method
 
-4.  `perror` – We don’t expect to get here - if we did then exec failed.
+4.  `perror` – We don’t expect to get here - if we did then exec
+failed.
 
 ### Deeper Semantics
 
-[Here is the full POSIX standard for
-Exec](https://pubs.opengroup.org/onlinepubs/009695399/functions/exec.html)
+[ https://pubs.opengroup.org/onlinepubs/009695399/functions/exec.html](https://pubs.opengroup.org/onlinepubs/009695399/functions/exec.html)
 What you need to know is the following bullet points (in addition to
 above).
 
@@ -808,20 +809,21 @@ function
 ```
 
 Environment variables are important because they are inherited between
-processes and can be used the specify [A standard set of
-behaviors](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap08.html)
+processes and can be used the specify
+[ https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1\_chap08.html](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap08.html)
 Another security related concern is that environment variables cannot be
 read by an outside process whereas argv can be.
 
 ## Further Reading
 
-Read the man pages\!
+Read the man
+    pages\!
 
-  - [fork](http://man7.org/linux/man-pages/man2/fork.2.html)
+  - [ http://man7.org/linux/man-pages/man2/fork.2.html](http://man7.org/linux/man-pages/man2/fork.2.html)
 
-  - [exec](http://man7.org/linux/man-pages/man3/exec.3.html)
+  - [ http://man7.org/linux/man-pages/man3/exec.3.html](http://man7.org/linux/man-pages/man3/exec.3.html)
 
-  - [wait](http://man7.org/linux/man-pages/man2/wait.2.html)
+  - [ http://man7.org/linux/man-pages/man2/wait.2.html](http://man7.org/linux/man-pages/man2/wait.2.html)
 
 ### Topics
 
@@ -898,7 +900,7 @@ Read the man pages\!
 <div id="ref-sys/wait.h">
 
 “Source to Sys/Wait.h.” n.d. *Sys/Wait.h Source*. superglobalmegacorp.
-<http://unix.superglobalmegacorp.com/Net2/newsrc/sys/wait.h.html>.
+[ http://unix.superglobalmegacorp.com/Net2/newsrc/sys/wait.h.html](http://unix.superglobalmegacorp.com/Net2/newsrc/sys/wait.h.html).
 
 </div>
 

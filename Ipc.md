@@ -44,16 +44,17 @@ adopt virtual memory because virtual memory required the whole fetch
 cycle to be altered through hardware – a change many manufacturers still
 thought was expensive. In the PDP-10, a workaround was used by using
 different registers for each process and then virtual memory was added
-later (“DEC Pdp-10 Ka10 Control Panel,” n.d.). In modern systems, this
-is no longer the case. Instead each process is isolated, and there is a
-translation process between the address of a particular CPU instruction
-or piece of data of a process and the actual byte of physical memory
-(“RAM”). Memory addresses no longer map to physical addresses; the
-process runs inside virtual memory. Virtual memory not only keeps
-processes safe because one process cannot directly read or modify
-another process’s memory. Virtual memory also allows the system to
-efficiently allocate and re-allocate portions of memory to different
-processes. The modern process of translating memory is as follows.
+later (“DEC Pdp-10 Ka10 Control Panel,” [ \#ref-ricm](#ref-ricm)). In
+modern systems, this is no longer the case. Instead each process is
+isolated, and there is a translation process between the address of a
+particular CPU instruction or piece of data of a process and the actual
+byte of physical memory (“RAM”). Memory addresses no longer map to
+physical addresses; the process runs inside virtual memory. Virtual
+memory not only keeps processes safe because one process cannot directly
+read or modify another process’s memory. Virtual memory also allows the
+system to efficiently allocate and re-allocate portions of memory to
+different processes. The modern process of translating memory is as
+follows.
 
 1.  A process makes a memory request
 
@@ -104,8 +105,8 @@ associated with the MMU.
             most likely send a SIGSEGV to the process.
 
 Imagine you had a 32 bit machine, meaning pointers are 32 bits. They can
-address \(2^{32}\) different locations or 4GB of memory where one
-address is one byte. Imagine we had a large table for every possible
+address \(2<sup>32</sup>\) different locations or 4GB of memory where
+one address is one byte. Imagine we had a large table for every possible
 address where we will store the ‘real’ i.e.  physical address. Each
 physical address will need 4 bytes – to hold the 32 bits. Naturally,
 This scheme would require 16 billion bytes to store all of entries. It
@@ -117,17 +118,17 @@ solution is to chunk memory into small regions called ‘pages’ and
 ‘frames’ and use a lookup table for each page.
 
 A **page** is a block of virtual memory. A typical block size on Linux
-operating system is 4KiB or \(2^{12}\) addresses, though you can find
-examples of larger blocks. So rather than talking about individual bytes
-we can talk about blocks of 4KiBs, each block is called a page. We can
-also number our pages (“Page 0” “Page 1” etc). Let’s do a sample
+operating system is 4KiB or \(2<sup>12</sup>\) addresses, though you can
+find examples of larger blocks. So rather than talking about individual
+bytes we can talk about blocks of 4KiBs, each block is called a page. We
+can also number our pages (“Page 0” “Page 1” etc). Let’s do a sample
 calculation of how many pages are there assume page size of 4KiB.
 
-For a 32 bit machine, \(2^{32}\) address / \(2^{12}\) (address/page) =
-\(2^{20}\) pages.
+For a 32 bit machine, \(2<sup>32</sup>\) address / \(2<sup>12</sup>\)
+(address/page) = \(2<sup>20</sup>\) pages.
 
-For a 64 bit machine, \(2^{64}\) / \(2^{12}\) = \(2^{52}\), which is
-roughly \(10^{15}\) pages.
+For a 64 bit machine, \(2<sup>64</sup>\) / \(2<sup>12</sup>\) =
+\(2<sup>52</sup>\), which is roughly \(10<sup>15</sup>\) pages.
 
 ### Terminology
 
@@ -159,12 +160,13 @@ start of the table as the entry number.
 
 Now to go through the actual calculations. We will assume that a 32 bit
 machine has 4KiB pages Naturally to address all the possible entries
-there are \(2^{20}\) frames. Since there are \(2^{20}\) possible frames,
-we will need 20 bits to number all of the possible frames meaning
-frame\_num must be 2.5 bytes. In practice, we’ll round that up to 4
-bytes and do something interesting with the rest of the bits. With 4
-bytes per entry x \(2^{20}\) entries = 4 MiB of physical memory are
-required to hold the entire page table for a process.
+there are \(2<sup>20</sup>\) frames. Since there are \(2<sup>20</sup>\)
+possible frames, we will need 20 bits to number all of the possible
+frames meaning frame\_num must be 2.5 bytes. In practice, we’ll round
+that up to 4 bytes and do something interesting with the rest of the
+bits. With 4 bytes per entry x \(2<sup>20</sup>\) entries = 4 MiB of
+physical memory are required to hold the entire page table for a
+process.
 
 This sounds like a perfect solution. Take each address and map it to a
 virtual address in sequential order. The process will believe that the
@@ -187,12 +189,12 @@ number and is added to the start of the frame when we get it.
 
 We do a have a problem with 64 bit operating systems. For a 64 bit
 machine with 4KiB pages, each entry needs 52 bits. Meaning we need
-roughly With \(2^{52}\) entries thats \(2^{55}\) bytes (roughly 40
-petabytes). So our page table is too large. In 64 bit architectures
-memory addresses are sparse, so we need a mechanism to reduce the page
-table size, given that most of the entries will never be used. We’ll
-take about this below. There is one last piece of terminology that needs
-to be covered.
+roughly With \(2<sup>52</sup>\) entries thats \(2<sup>55</sup>\) bytes
+(roughly 40 petabytes). So our page table is too large. In 64 bit
+architectures memory addresses are sparse, so we need a mechanism to
+reduce the page table size, given that most of the entries will never be
+used. We’ll take about this below. There is one last piece of
+terminology that needs to be covered.
 
 ### Multi-level page tables
 
@@ -215,16 +217,16 @@ number. This is the good old fashioned 4KiB RAM that we were talking
 about earlier. Then you add the offset and do the read or write.
 
 Now some calculations on size concerns. Each directory index is 10 bits
-wide because there are only \(2^{10}\) possible `sub-tables`, so we need
-10 bits to store each directory index. We’ll round up to 2 bytes for the
-sake of reasoning. If 2 bytes are used for each entry in the top level
-table and there are only \(2^{10}\) entries, we only need 2KiB to store
-this entire first level page table. Each subtable will point to physical
-frames, and each of their entries need to be the required 4 bytes to be
-able to address all the frames as mentioned earlier. However, for
-processes with only tiny memory needs, we only need to specify entries
-for low memory address for the heap and program code and high memory
-addresses for the stack.
+wide because there are only \(2<sup>10</sup>\) possible `sub-tables`, so
+we need 10 bits to store each directory index. We’ll round up to 2 bytes
+for the sake of reasoning. If 2 bytes are used for each entry in the top
+level table and there are only \(2<sup>10</sup>\) entries, we only need
+2KiB to store this entire first level page table. Each subtable will
+point to physical frames, and each of their entries need to be the
+required 4 bytes to be able to address all the frames as mentioned
+earlier. However, for processes with only tiny memory needs, we only
+need to specify entries for low memory address for the heap and program
+code and high memory addresses for the stack.
 
 Thus the total memory overhead for our multi-level page table has shrunk
 from 4MiB for the single level implementation to 3 page tables of memory
@@ -293,11 +295,11 @@ and deem a page either writable or executable. This bit is useful
 because it prevents stack overflow or code injection attacks when
 writing user data into the heap or the stack because those are not read
 only and thus not executable. Further reading:
-[background](http://en.wikipedia.org/wiki/NX_bit#Hardware_background)
+[ http://en.wikipedia.org/wiki/NX\_bit\#Hardware\_background](http://en.wikipedia.org/wiki/NX_bit#Hardware_background)
 
 #### Dirty bit
 
-[Page Table](http://en.wikipedia.org/wiki/Page_table#Page_table_data)
+[ http://en.wikipedia.org/wiki/Page\_table\#Page\_table\_data](http://en.wikipedia.org/wiki/Page_table#Page_table_data)
 The dirty bit allows for a performance optimization. A page on disk that
 is paged in to physical memory, then read from, and subsequently paged
 out again does not need to be written back to disk, since the page
@@ -374,10 +376,10 @@ take control of how much you use your files.
 
 `mmap` does more than just take a file and map it to memory. It is the
 general interface for creating shared memory among processes. Currently
-it only supports regular files and posix shmem (“Mmap” 2018). Naturally,
-you can read all about it in the citation above, which references the
-current working group posix standard. Some other options to note in the
-page will follow.
+it only supports regular files and posix shmem (“Mmap”
+[ \#ref-mmap\_2018](#ref-mmap_2018)). Naturally, you can read all about
+it in the citation above, which references the current working group
+posix standard. Some other options to note in the page will follow.
 
 The first option is that the `flags` argument of mmap can take many
 options.
@@ -534,9 +536,9 @@ as it may have to be printed out. The Unix programmers still wanted to
 create small, portable programs that did one thing very well and could
 be composed. As such, pipes were invented to take the output of one
 program and feed it to the input of another program though they have
-other uses today – you can read more [At the wikipedia
-page](https://en.wikipedia.org/wiki/Pipeline_%28Unix%29) Consider if you
-type the following into your terminal.
+other uses today – you can read more
+[ https://en.wikipedia.org/wiki/Pipeline\_%28Unix%29](https://en.wikipedia.org/wiki/Pipeline_%28Unix%29)
+Consider if you type the following into your terminal.
 
     $ ls -1 | cut -d'.' -f1 | sort | uniq | tee dir_contents
 
@@ -1259,7 +1261,7 @@ the time to utilize copy on write semantics.
 <div id="ref-ricm">
 
 “DEC Pdp-10 Ka10 Control Panel.” n.d. *RICM*. RICM.
-<http://www.ricomputermuseum.org/Home/interesting_computer_items/dec-pdp-ka10>.
+[ http://www.ricomputermuseum.org/Home/interesting\_computer\_items/dec-pdp-ka10](http://www.ricomputermuseum.org/Home/interesting_computer_items/dec-pdp-ka10).
 
 </div>
 
@@ -1268,14 +1270,14 @@ the time to utilize copy on write semantics.
 (IBM), International Business Machines Corporation. August 1958. *IBM
 709 Data Processing System Reference Manual*. International Business
 Machines Corporation (IBM).
-<http://archive.computerhistory.org/resources/text/Fortran/102653991.05.01.acc.pdf>.
+[ http://archive.computerhistory.org/resources/text/Fortran/102653991.05.01.acc.pdf](http://archive.computerhistory.org/resources/text/Fortran/102653991.05.01.acc.pdf).
 
 </div>
 
 <div id="ref-mmap_2018">
 
 “Mmap.” 2018. *Mmap*. The Open Group.
-<http://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html>.
+[ http://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html](http://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html).
 
 </div>
 

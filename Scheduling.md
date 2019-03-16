@@ -148,8 +148,8 @@ Any scheduler that doesn’t use some form of pre-emption can result in
 starvation because earlier processes may never be scheduled to run
 (assigned a CPU). For example with SJF, longer jobs may never be
 scheduled if the system continues to have many short jobs to schedule.
-It all depends on the [type of
-scheduler](https://en.wikipedia.org/wiki/Scheduling_\(computing\)#Types_of_operating_system_schedulers).
+It all depends on the
+[ https://en.wikipedia.org/wiki/Scheduling\_(computing)\#Types\_of\_operating\_system\_schedulers](https://en.wikipedia.org/wiki/Scheduling_\(computing\)#Types_of_operating_system_schedulers).
 
 ### Why might a process (or thread) be placed on the ready queue?
 
@@ -235,7 +235,8 @@ I/O scheduling. Appropriate scheduling can have a significant impact on
 throughput and latency. Latency is particularly important for
 interactive and soft-real time applications such as audio and video
 streaming. See the discussion and comparative benchmarks
-[here](https://lkml.org/lkml/2014/5/27/314) for more information.
+[ https://lkml.org/lkml/2014/5/27/314](https://lkml.org/lkml/2014/5/27/314)
+for more information.
 
 Here is how the CFS schedules
 
@@ -272,7 +273,7 @@ problems.
     wasting opportunities to use other idle cores.
 
   - To read more on the problems of the Fair Scheduler, read
-    [here](https://blog.acolyer.org/2016/04/26/the-linux-scheduler-a-decade-of-wasted-cores).
+    [ https://blog.acolyer.org/2016/04/26/the-linux-scheduler-a-decade-of-wasted-cores](https://blog.acolyer.org/2016/04/26/the-linux-scheduler-a-decade-of-wasted-cores).
 
 ## Scheduling Algorithms
 

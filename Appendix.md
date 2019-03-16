@@ -209,13 +209,13 @@ with a little investigative work we can learn how to deliberately smash
 the stack for a particular architecture.
 
 The example below demonstrates how the return address is stored on the
-stack. For a particular 32 bit architecture [Live Linux
-Machine](http://cs-education.github.io/sys/), we determine that the
-return address is stored at an address two pointers (8 bytes) above the
-address of the automatic variable. The code deliberately changes the
-stack value so that when the input function returns, rather than
-continuing on inside the main method, it jumps to the exploit function
-instead.
+stack. For a particular 32 bit architecture
+[ http://cs-education.github.io/sys/](http://cs-education.github.io/sys/),
+we determine that the return address is stored at an address two
+pointers (8 bytes) above the address of the automatic variable. The code
+deliberately changes the stack value so that when the input function
+returns, rather than continuing on inside the main method, it jumps to
+the exploit function instead.
 
 ``` c
 // Overwrites the return address on the following machine:
@@ -248,7 +248,8 @@ int main() {
 }
 ```
 
-There are [a lot](https://en.wikipedia.org/wiki/Stack_buffer_overflow)
+There are
+[ https://en.wikipedia.org/wiki/Stack\_buffer\_overflow](https://en.wikipedia.org/wiki/Stack_buffer_overflow)
 of ways that computers tend to get around this.
 
 ## Assorted Man Pages

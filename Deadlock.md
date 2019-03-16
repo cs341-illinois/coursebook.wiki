@@ -11,8 +11,8 @@
             Solution)](#leaving-the-table-stallings-solution)
           - [Partial Ordering (Dijkstra’s
             Solution)](#partial-ordering-dijkstras-solution)
-          - [Extra: Clean/Dirty Forks (Chandra/Misra
-            Solution)](#extra-cleandirty-forks-chandramisra-solution)
+          - [Extra: Clean/Dirty Forks (Chandy/Misra
+            Solution)](#extra-cleandirty-forks-chandymisra-solution)
           - [Advanced Solutions: Actor Model (other Message passing
             models)](#advanced-solutions-actor-model-other-message-passing-models)
       - [Topics](#topics)
@@ -195,7 +195,9 @@ If all processes have been surveyed and none updates the system,
 consider it deadlocked. More formally, this system is deadlocked means
 if
 \(∃t<sub>0</sub>, ∀t ≥t<sub>0</sub>, ∀p ∈P, w<sub>t</sub>(p) ≠satisfied  and  ∃q, q ≠p →h<sub>t</sub>(w<sub>t</sub>(p)) = q\)
-(which is what we need to prove).  
+(which is what we need to prove).
+
+  
 **(Optional) Proof:**  
 These conditions imply deadlock. Deadlock for a system is defined as no
 work can be done now or later. Work can be done if a process is
@@ -246,7 +248,7 @@ livelock (i.e. deadlock does not occur) but not sufficient conditions –
 meaning there is no set of rules where livelock has to occur. You must
 formally prove in a system by what is known as an invariant. One has to
 enumerate each of the steps of a system and if each of the steps
-eventually (after some finite number of steps) leads to forward
+eventually – after some finite number of steps – leads to forward
 progress, the system is not livelocked. There are even better systems
 that prove bounded waits; a system can only be livelocked for at most
 \(n\) cycles which may be important for something like stock exchanges.
@@ -300,11 +302,11 @@ but is included for concreteness**.
 Deadlock prevention is making sure that deadlock cannot happen, meaning
 that you break a Coffman condition. This works the best inside a single
 program and the software engineer making the choice to break a certain
-coffman condition. Consider the [Banker’s
-Algorithm](https://en.wikipedia.org/wiki/Banker's_algorithm) (Dijkstra
-1965). It is another algorithm for deadlock avoidance. The whole
-implementation is outside the scope of this class, just know that there
-are more generalized algorithms for operating systems.
+coffman condition. Consider the [Banker’s Algorithm](https://en.
+%20%20wikipedia.org/wiki/Banker's_algorithm) (Dijkstra 1965). It is
+another algorithm for deadlock avoidance. The whole implementation is
+outside the scope of this class, just know that there are more
+generalized algorithms for operating systems.
 
 ### Extra: Banker’s Algorithm
 
@@ -351,7 +353,7 @@ done – but not due to deadlock. This analogy expands to higher orders of
 magnitude but requires that either a process can do its work entirely or
 there exists a process whose combination of resources can be satisfied,
 which makes the algorithm a little more tricky (an additional for loop)
-but nothing too bad. There are a fair bit of downsides to this
+but nothing too bad. There are a fair bit of downsides to this though
 
   - The program first needs to know how much of each resource a process
     needs. A lot of times that is impossible or the process requests the
@@ -447,17 +449,17 @@ still starving, so let’s give them some proper solutions.
 
 ## Viable Solutions
 
-The naive arbitrator solution is have one arbitrator (a mutex for
-example). Have each of the philosopher ask the arbitrator for permission
-to eat (i.e. trylock the mutex). This solution allows one philosopher to
-eat at a time. When they are done, another philosopher can ask for
-permission to eat. This prevents deadlock because there is no circular
-wait\! No philosopher has to wait on any other philosopher. The advanced
-arbitrator solution is to implement a class that determines if the
-philosopher’s forks are in the arbitrator’s possession. If they are,
-they give them to the philosopher, let him eat, and take the forks back.
-This has the added bonus of being able to have multiple philosopher eat
-at the same time.
+The naive arbitrator solution is have one arbitrator a mutex for
+example. Have each of the philosopher ask the arbitrator for permission
+to eat or trylock an arbitrator mutex. This solution allows one
+philosopher to eat at a time. When they are done, another philosopher
+can ask for permission to eat. This prevents deadlock because there is
+no circular wait\! No philosopher has to wait on any other philosopher.
+The advanced arbitrator solution is to implement a class that determines
+if the philosopher’s forks are in the arbitrator’s possession. If they
+are, they give them to the philosopher, let him eat, and take the forks
+back. This has the added bonus of being able to have multiple
+philosopher eat at the same time.
 
 There are a lot of problems with these solutions. One is that they are
 slow and have a single point of failure or the arbitrator. Assuming that
@@ -476,7 +478,18 @@ without assuming something about the processes or having true preemption
 – meaning that a higher authority (let’s say Steve Jobs) tells them to
 stop eating forcibly.
 
-TODO: **Prove arbitrator’s doesn’t deadlock**
+  
+**(Optional) Proof:**  
+Arbitrator doesn’t deadlock
+
+The proof is about as simple as it gets. For number of philosophers
+\(n >= 2\) only one philosopher can request resources at a time. There
+is no way to make a cycle in the resource allocation graph with only one
+philsopher acting in pickup the left then the right fork which is what
+we needed to show.
+
+  
+**(Optional) ■**  
 
 ### Leaving the Table (Stallings’ Solution)
 
@@ -502,7 +515,7 @@ again. Now if a philosopher becomes evil, then the problem becomes that
 there is no preemption. A philosopher can eat for as long as they want
 and the system will continue to function but that means the fairness of
 this solution can be low in the worst case. This works best with
-timeouts (or forced context switches) in order to ensure bounded wait
+timeouts or forced context switches in order to ensure bounded wait
 times.
 
   
@@ -553,17 +566,84 @@ relies on context switching so this prioritizes philosophers that have
 already eaten but can be made more fair by introducing random sleeps and
 waits.
 
-TODO: **Prove dijkstra’s doesn’t deadlock**
+  
+**(Optional) Proof:**  
+Dijkstra’s Solution Doesn’t Deadlock
 
-### Extra: Clean/Dirty Forks (Chandra/Misra Solution)
+The proof is very similar to the previous proof. Let’s number the
+philosophers \(\{p<sub>0</sub>, p<sub>1</sub>, .., p_{n-1}\}\) and the
+resources \(\{r<sub>0</sub>, r<sub>1</sub>, .., r_{n-1}\}\). A
+philosopher \(p<sub>i</sub>\) needs resource \(r_{i-1 \mod n}\) and
+\(r_{i + 1 \mod n}\). Each philosopher will grab \(r_{i-1 \mod n}\) then
+\(r_{i + 1 \mod n}\) but the last philosopher will grab in the reverse
+order. Even if hold and wait, no preemption, and mutual exclusion or
+present. Since the last philosopher will grab \(r_{n-1}\) then
+\(r<sub>0</sub>\) there are two cases either the philosopher has the
+first lock or the philosopher doesn’t.
 
-There are many more advanced solutions.
+If the last philosopher \(p_{n-1}\) holds the first lock that means that
+the previous philosopher \(p_{n-2}\) is waiting on \(r_{n-1}\) meaning
+\(r_{n-2}\) is available. Since no other blockers, the philosopher
+previous \(p_{n-3}\) will grab her first lock. This is now a reduction
+to the previous proof of stalling because we now have \(n\) resources
+but only \(n-1\) philosophers, meaning this cannot deadlock.
 
-TODO: **Detail the Clean/Dirty Solution, and cite**
+If the philosopher doesn’t obtain that first lock, then we have a
+reduction to stalling’s proof above because now have \(n-1\)
+philosophers vying for \(n\) resources. Since we can’t reach deadlock in
+either case, this solution cannot deadlock which is what we needed to
+show.
+
+  
+**(Optional) ■**  
+
+### Extra: Clean/Dirty Forks (Chandy/Misra Solution)
+
+There are many more advanced solutions. One such solution is by Chandy
+and Misra (Chandy and Misra 1984). This is not a true solution to the
+dining philosophers problem because it has the requirement the
+philosophers can speak to each other. Basically though, it is a solution
+that ensures fairness. It in essence defines a series of rounds that a
+philosopher must eat in a given round before going to the next one.
+
+We won’t detain the proof here because it is a little more involved, but
+feel free to read at the citation.
 
 ### Advanced Solutions: Actor Model (other Message passing models)
 
-TODO: **Detail the Actor Model, and cite**
+The actor model is another form of synchronization that doesn’t have to
+do anything with negotiating locks or waiting. The idea is very simple.
+Each actor can either perform work, create more actors, send messages,
+or respond to messages. Any time an actor needs something from another
+actor, it sends a message. Most importantly, an actor is only
+responsible for one things. If we were implementing a real world
+application, we may have an actor that handles the database, one that
+handles the incoming connections, one that services the connections, etc
+etc. These actors would pass messages to each other like “there is a new
+connection” from the incoming connection actor to the servicing actor.
+The servicing actor may send a data request message the database actor
+and a data response message comes back.
+
+While this seems like the perfect solution there are drawbacks. The
+first is the actual library of communication needs to be synchronized.
+If you don’t have a framework that does this already – like the Message
+Passing Interface or MPI for High Performance Computing – then the
+framework will have to be built and would most likely be as much work to
+build efficiently compared to direct synchronization. In addition the
+messages now encounter additional overhead for serializing and
+deserializing or at the very least ordering. And a final drawback is
+that an actore could take an arbitrary long time to respond to a
+message, spurring the need for shadow actors who service the same job.
+
+As mentioned, there are frameworks like [Message passing
+interface](https://en.wikipedia.org/wiki/Message_Passing_Interface) that
+is somewhat based on the actor model and allows distributed systems in
+high performance computing to work effectively, but your mileage my vary
+You don’t need to know *any* of the specifics of the model, just the
+high level description given above. If you want to read further on the
+model, feel free to glance over the wikipedia page listed below.
+[Further reading on the actor
+model](https://en.wikipedia.org/wiki/Actor_model)
 
 ## Topics
 
@@ -578,6 +658,9 @@ TODO: **Detail the Actor Model, and cite**
   - Livelocking DP Solutions
 
   - Working DP Solutions: Benefits/Drawbacks
+
+  - [Ron Swanson
+    Deadlock](http://adit.io/posts/2013-05-11-The-Dining-Philosophers-Problem-With-Ron-Swanson.html)
 
 ## Questions
 
@@ -637,9 +720,17 @@ TODO: **Detail the Actor Model, and cite**
     
       - P5 waits for R1
 
-(Draw out the resource graph\!)
+Draw out the resource graph\!
 
 <div id="refs" class="references">
+
+<div id="ref-Chandy:1984:DPP:1780.1804">
+
+Chandy, K. M., and J. Misra. 1984. “The Drinking Philosophers Problem.”
+*ACM Trans. Program. Lang. Syst.* 6 (4): 632–46.
+<https://doi.org/10.1145/1780.1804>.
+
+</div>
 
 <div id="ref-coffman1971system">
 

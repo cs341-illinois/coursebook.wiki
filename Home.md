@@ -147,7 +147,8 @@ This book is an introduction to programming in C, and system programming (proces
 3. [Deadlock](./Review#deadlock)
 4. [IPC](./Review#ipc)
 5. [Filesystems](./Review#filesystems)
-6. [Signals](./Review#signals)
+6. [Networking](./Review#networking)
+7. [Signals](./Review#signals)
 
 ## 15. [Honors topics](./Honors)
 1. [The Linux Kernel](./Honors#the-linux-kernel)

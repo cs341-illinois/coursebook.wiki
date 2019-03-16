@@ -7,6 +7,7 @@
       - [Deadlock](#deadlock)
       - [IPC](#ipc)
       - [Filesystems](#filesystems)
+      - [Networking](#networking)
       - [Signals](#signals)
 
 
@@ -652,95 +653,112 @@ A non-comprehensive list of topics is below.
     `secret.txt` so that the owner can read,write,and execute
     permissions the group can read and everyone else has no access.
     
+        $ chmod 000 secret.txt
+
+## Networking
+
+1.  What is a socket?
+
+2.  What is special about listening on port 1000 vs port 2000?
+    
+      - Port 2000 is twice as slow as port 1000
+    
+      - Port 2000 is twice as fast as port 1000
+    
+      - Port 1000 requires root privileges
+    
+      - Nothing
+
+3.  Describe one significant difference between IPv4 and IPv6
+
+4.  When and why would you use ntohs?
+
+5.  If a host address is 32 bits which IP scheme am I most likely using?
+    128 bits?
+
+6.  Which common network protocol is packet based and may not
+    successfully deliver the data?
+
+7.  Which common protocol is stream-based and will resend data if
+    packets are lost?
+
+8.  What is the SYN ACK ACK-SYN handshake?
+
+9.  Which one of the following is NOT a feature of TCP?
+    
+    1.  Packet re-ordering
+    
+    2.  Flow control
+    
+    3.  Packet re-tranmission
+    
+    4.  Simple error detection
+    
+    5.  Encryption
+
+10. What protocol uses sequence numbers? What is their initial value?
+    And why?
+
+11. What are the minimum network calls are required to build a TCP
+    server? What is their correct order?
+
+12. What are the minimum network calls are required to build a TCP
+    client? What is their correct order?
+
+13. When would you call bind on a TCP client?
+
+14. What is the purpose of socket bind listen accept ?
+
+15. Which of the above calls can block, waiting for a new client to
+    connect?
+
+16. What is DNS? What does it do for you? Which of the CS241 network
+    calls will use it for you?
+
+17. For getaddrinfo, how do you specify a server socket?
+
+18. Why may getaddrinfo generate network packets?
+
+19. Which network call specifies the size of the allowed backlog?
+
+20. Which network call returns a new file descriptor?
+
+21. When are passive sockets used?
+
+22. When is epoll a better choice than select? When is select a better
+    choice than epoll?
+
+23. Will `write(fd, data, 5000)` always send 5000 bytes of data? When
+    can it fail?
+
+24. How does Network Address Translation (NAT) work?
+
+25. Assuming a network has a 20ms One Way Transit Time between Client
+    and Server, how much time would it take to establish a TCP
+    Connection?
+    
+    1.  20ms
+    
+    2.  40ms
+    
+    3.  100ms
+    
+    4.  60ms
+
+26. What are some of the differences between HTTP 1.0 and HTTP 1.1? How
+    many ms will it take to transmit 3 files from server to client if
+    the network has a 20ms transmit time? How does the time taken differ
+    between HTTP 1.0 and HTTP 1.1?
+
+27. Writing to a network socket may not send all of the bytes and may be
+    interrupted due to a signal. Check the return value of `write` to
+    implement `write_all` that will repeatedly call `write` with any
+    remaining data. If `write` returns -1 then immediately return -1
+    unless the `errno` is `EINTR` - in which case repeat the last
+    `write` attempt. You will need to use pointer
+    arithmetic.
+    
     ``` c
-    chmod 000 secret.txt
-    
-    \end{enumerate}
-    
-    \section{Networking}
-    
-    \begin{enumerate}
-    
-    \item What is a socket?
-    
-    \item What is special about listening on port 1000 vs port 2000?
-    
-    \begin{itemize}
-    \tightlist
-    \item
-      Port 2000 is twice as slow as port 1000
-    \item
-      Port 2000 is twice as fast as port 1000
-    \item
-      Port 1000 requires root privileges
-    \item
-      Nothing
-    \end{itemize}
-    
-    \item Describe one significant difference between IPv4 and IPv6
-    
-    \item When and why would you use ntohs?
-    
-    \item If a host address is 32 bits which IP scheme am I most likely using? 128 bits?
-    
-    \item Which common network protocol is packet based and may not successfully deliver the data?
-    
-    \item Which common protocol is stream-based and will resend data if packets are lost?
-    
-    \item What is the SYN ACK ACK-SYN handshake?
-    
-    \item Which one of the following is NOT a feature of TCP?
-      \begin{enumerate}
-      \item Packet re-ordering
-      \item Flow control
-      \item Packet re-tranmission
-      \item Simple error detection
-      \item Encryption
-      \end{enumerate}
-      
-    \item What protocol uses sequence numbers? What is their initial value? And why?
-    
-    \item What are the minimum network calls are required to build a TCP server? What is their correct order?
-    
-    \item What are the minimum network calls are required to build a TCP client? What is their correct order?
-    
-    \item When would you call bind on a TCP client?
-    
-    \item What is the purpose of socket bind listen accept ?
-    
-    \item Which of the above calls can block, waiting for a new client to connect?
-    
-    \item What is DNS? What does it do for you? Which of the CS241 network calls will use it for you?
-    
-    \item For getaddrinfo, how do you specify a server socket?
-    
-    \item Why may getaddrinfo generate network packets?
-    
-    \item Which network call specifies the size of the allowed backlog?
-    
-    \item Which network call returns a new file descriptor?
-    
-    \item When are passive sockets used?
-    
-    \item When is epoll a better choice than select? When is select a better choice than epoll?
-    
-    \item Will \texttt{write(fd,\ data,\ 5000)} always send 5000 bytes of data? When can it fail?
-    
-    \item How does Network Address Translation (NAT) work?
-    
-    \item Assuming a network has a 20ms One Way Transit Time between Client and Server, how much time would it take to establish a TCP Connection?
-      \begin{enumerate}
-      \item 20ms
-      \item 40ms
-      \item 100ms
-      \item 60ms
-      \end{enumerate}
-    
-    \item What are some of the differences between HTTP 1.0 and HTTP 1.1? How many ms will it take to transmit 3 files from server to client if the network has a 20ms transmit time? How does the time taken differ between HTTP 1.0 and HTTP 1.1?
-    
-    \item Writing to a network socket may not send all of the bytes and may be interrupted due to a signal. Check the return value of \texttt{write} to implement \texttt{write\_all} that will repeatedly call \texttt{write} with any remaining data. If \texttt{write} returns -1 then immediately return -1 unless the \texttt{errno} is \texttt{EINTR} - in which case repeat the last \texttt{write} attempt. You will need to use pointer arithmetic.
-    
-    \begin{lstlisting}[language=C]
     // Returns -1 if write fails (unless EINTR in which case it recalls write
     // Repeated calls write until all of the buffer is written.
     ssize_t write_all(int fd, const char *buf, size_t nbyte) {
@@ -749,12 +767,12 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-5.  Implement a multithreaded TCP server that listens on port 2000. Each
+28. Implement a multithreaded TCP server that listens on port 2000. Each
     thread should read 128 bytes from the client file descriptor and
     echo it back to the client, before closing the connection and ending
     the thread.
 
-6.  Implement a UDP server that listens on port 2000. Reserve a buffer
+29. Implement a UDP server that listens on port 2000. Reserve a buffer
     of 200 bytes. Listen for an arriving packet. Valid packets are 200
     bytes or less and start with four bytes 0x65 0x66 0x67 0x68. Ignore
     invalid packets. For valid packets add the value of the fifth byte

@@ -44,18 +44,16 @@ adopt virtual memory because virtual memory required the whole fetch
 cycle to be altered through hardware – a change many manufacturers still
 thought was expensive. In the PDP-10, a workaround was used by using
 different registers for each process and then virtual memory was added
-later
-(<span class="citeproc-not-found" data-reference-id="ricm">**???**</span>).
-In modern systems, this is no longer the case. Instead each process is
-isolated, and there is a translation process between the address of a
-particular CPU instruction or piece of data of a process and the actual
-byte of physical memory (“RAM”). Memory addresses no longer map to
-physical addresses; the process runs inside virtual memory. Virtual
-memory not only keeps processes safe because one process cannot directly
-read or modify another process’s memory. Virtual memory also allows the
-system to efficiently allocate and re-allocate portions of memory to
-different processes. The modern process of translating memory is as
-follows.
+later (“DEC Pdp-10 Ka10 Control Panel,” n.d.). In modern systems, this
+is no longer the case. Instead each process is isolated, and there is a
+translation process between the address of a particular CPU instruction
+or piece of data of a process and the actual byte of physical memory
+(“RAM”). Memory addresses no longer map to physical addresses; the
+process runs inside virtual memory. Virtual memory not only keeps
+processes safe because one process cannot directly read or modify
+another process’s memory. Virtual memory also allows the system to
+efficiently allocate and re-allocate portions of memory to different
+processes. The modern process of translating memory is as follows.
 
 1.  A process makes a memory request
 
@@ -1257,6 +1255,13 @@ the time to utilize copy on write semantics.
     you do it instead?
 
 <div id="refs" class="references">
+
+<div id="ref-ricm">
+
+“DEC Pdp-10 Ka10 Control Panel.” n.d. *RICM*. RICM.
+<http://www.ricomputermuseum.org/Home/interesting_computer_items/dec-pdp-ka10>.
+
+</div>
 
 <div id="ref-ibm709">
 

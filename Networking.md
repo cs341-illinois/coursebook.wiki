@@ -110,18 +110,19 @@ specific circumstances.
 
 ## Layer 3: The Internet Protocol
 
-The following is the 30 second introduction to internet protocol (IP),
-the primary way to send datagrams of information from one machine to
+The following is a short introduction to internet protocol (IP), the
+primary way to send datagrams of information from one machine to
 another. “IP4”, or more precisely, IPv4 is version 4 of the Internet
 Protocol that describes how to send packets of information across a
-network from one machine to another. Roughly 95% of all packets on the
-Internet today are IPv4 packets. TODO: **Citation Needed** A significant
-limitation of IPv4 is that source and destination addresses are limited
-to 32 bits. IPv4 was designed at a time when the idea of 4 billion
-devices connected to the same network was unthinkable or at least not
-worth making the packet size larger. IPv4 address are written typically
-in a sequence of four octets delimited by periods "255.255.255.0" for
-example.
+network from one machine to another. Even as of 2018, IPv4 still
+dominats internet traffic, but google reports that 24 countries now
+supply 15% of their traffic through IPv6 (“State of Ipv6 Deployment
+2018” 2018). A significant limitation of IPv4 is that source and
+destination addresses are limited to 32 bits. IPv4 was designed at a
+time when the idea of 4 billion devices connected to the same network
+was unthinkable or at least not worth making the packet size larger.
+IPv4 address are written typically in a sequence of four octets
+delimited by periods "255.255.255.0" for example.
 
 Each IPv4 datagram includes a very small header - typically 20 octets,
 that includes a source and destination address. Conceptually the source
@@ -130,9 +131,10 @@ upper bits and the lower bits represent a particular host number on that
 network.
 
 A newer packet protocol IPv6 solves many of the limitations of IPv4 like
-making routing tables simpler and 128 bit addresses. However, less than
-5% of web traffic is IPv6 based. TODO: **Citation Needed** We write IPv6
-addresses in a sequence of eight, four hexadecimal delimiters like
+making routing tables simpler and 128 bit addresses. However, very
+little web traffic is IPv6 based by comparison (“State of Ipv6
+Deployment 2018” 2018) We write IPv6 addresses in a sequence of eight,
+four hexadecimal delimiters like
 "1F45:0000:0000:0000:0000:0000:0000:0000". Since that can get unruly, we
 can omit the zeros "1F45::". A machine can have an IPv6 address and an
 IPv4 address.
@@ -961,16 +963,20 @@ called in roughly the above order
     ``` c
       socklen_t clientaddrsize = sizeof(clientaddr);
       int client_id = accept(sock_id, (struct sockaddr *) &clientaddr, &clientaddrsize);
-      char host[256], port[256];
+      char host[NI_MAXHOST], port[NI_MAXSERV];
       getnameinfo((struct sockaddr *) &clientaddr,
             clientaddrsize, host, sizeof(host), port, sizeof(port),
             NI_NUMERICHOST | NI_NUMERICSERV);
     ```
     
-    TODO: **Discuss NI\_MAXHOST and NI\_MAXSERV, and NI\_NUMERICHOST**
+    One can use the macros `NI_MAXHOST` to denote the maximum length of
+    a hostname, and to denote the maximum length of a port.
+    `NI_NUMERICHOST` gets the hostname as a numeric IP address and
+    similarly for `NI_NUMERICSERV` though the port is usually numeric to
+    begin with. The [Open BSD man pages have
+    more](https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST)
 
-5.  (optional but highly recommended) `int close(int fd)` and `int
-    shutdown(int fd, int how)`
+5.  `int close(int fd)` and `int shutdown(int fd, int how)`
     
     Use the `shutdown` call when you no longer need to read any more
     data from the socket, write more data, or have finished doing both.
@@ -1079,11 +1085,10 @@ whether the packets will arrive. Packets (aka Datagrams) may be dropped
 if the network is congested. Packets may be duplicated or arrive out of
 order.
 
-Between two distant data-centers it’s typical to see 3% packet loss.
-TODO: **Citation Needed** A typical use case for UDP is when receiving
-up to date data is more important than receiving all of the data. For
-example, a game may send continuous updates of player positions. A
-streaming video signal may send picture updates using UDP
+A typical use case for UDP is when receiving up to date data is more
+important than receiving all of the data. For example, a game may send
+continuous updates of player positions. A streaming video signal may
+send picture updates using UDP
 
 ### UDP Attributes
 
@@ -1820,3 +1825,15 @@ information.
   - What is a remote procedure call? When should I use it?
 
   - What is marshalling/unmarshalling? Why is HTTP *not* an RPC?
+
+<div id="refs" class="references">
+
+<div id="ref-internet_society_2018">
+
+“State of Ipv6 Deployment 2018.” 2018. *Internet Society*. Internet
+Society.
+<https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/>.
+
+</div>
+
+</div>

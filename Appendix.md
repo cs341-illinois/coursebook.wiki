@@ -5,7 +5,6 @@
             terminal?](#alright-then-whats-a-terminal)
           - [Common Utilities](#common-utilities)
           - [Syntactic](#syntactic)
-          - [Tips and tricks](#tips-and-tricks)
           - [What are environment
             variables?](#what-are-environment-variables)
       - [Stack Smashing](#stack-smashing)
@@ -63,7 +62,24 @@ your shell executes `<current_dir>/exe` which is a valid command.
 
   - `ctrl-c` will interrupt your shell’s process
 
-  - Add more\!
+  - `!!` will execute the last command
+
+  - `!<num>` goes back that many commands and runs that
+
+  - `!<prefix>` runs the last command that has that prefix
+
+  - `!$` is the last arg of the previous command
+
+  - `!*` is all args of the previous command
+
+  - `p̂atŝub` takes the last command and substitutes the pattern pat for
+    the substitution sub
+
+  - `cd -` goes to the previous directory
+
+  - `pushd <dir>` pushes the current directory on a stack and cds
+
+  - `popd` cds to the directory at the top of the stack
 
 ### Alright then what’s a terminal?
 
@@ -164,12 +180,6 @@ succeeds, and `||` always executes the next command.
     $ false && echo "Hello!"
     $ true && echo "Hello!"
     $ false || echo "Hello!"
-
-TODO: **Shell Tricks**
-
-### Tips and tricks
-
-TODO: **Shell Tricks**
 
 ### What are environment variables?
 

@@ -118,9 +118,9 @@ the hello world hasn’t changed that much.
 
 ``` c
 #include <stdio.h>
-int main(void) { 
+int main(void) {
     printf("Hello World\n");
-    return 0; 
+    return 0;
 }
 ```
 
@@ -404,13 +404,13 @@ should know briefly as of C99.
     not to break it.
     
     ``` c
-    enum day{ 
-      monday = 0, 
-      tuesday = 0, 
+    enum day{
+      monday = 0,
+      tuesday = 0,
       wednesday = 0,
-      thursday = 1, 
-      friday = 10, 
-      saturday = 10, 
+      thursday = 1,
+      friday = 10,
+      saturday = 10,
       sunday = 0};
     
     void process_day(enum day foo) {
@@ -470,7 +470,7 @@ should know briefly as of C99.
     
     ``` c
     for(int i = 0; i < 10; ++i) {
-      
+    
     }
     ```
     
@@ -503,11 +503,11 @@ should know briefly as of C99.
     
       if (!setupdoe(deer)) {
         goto finish;
-      } 
+      }
     
       if (!setupray(drop)) {
         goto cleanupdoe;
-      } 
+      }
     
       if (!setupmi(myself)) {
         goto cleanupray;
@@ -521,7 +521,7 @@ should know briefly as of C99.
       cleanup(deer);
     finish:
       return;
-    } 
+    }
     ```
 
 9.  `if else else-if` are control flow keywords. There are a few ways to
@@ -746,13 +746,13 @@ should know briefly as of C99.
     type.
     
     ``` c
-    typedef float real; 
+    typedef float real;
     real gravity = 10;
-    // Also typedef gives us an abstraction over the underlying type used. 
+    // Also typedef gives us an abstraction over the underlying type used.
     // In the future, we only need to change this typedef if we
     // wanted our physics library to use doubles instead of floats.
     
-    typedef struct link link_t; 
+    typedef struct link link_t;
     //With structs, include the keyword 'struct' as part of the original types
     ```
     
@@ -1014,7 +1014,7 @@ printed.
 char *name = ... ; int score = ...;
 printf("Hello %s, your result is %d\n", name, score);
 printf("Debug: The string and int are stored at: %p and %p\n", name, &score );
-// name already is a char pointer and points to the start of the array. 
+// name already is a char pointer and points to the start of the array.
 // We need "&" to get the address of the int variable
 ```
 
@@ -1078,7 +1078,7 @@ in C99 standard and has been removed from the latest C standard (C11).
 Programs should use `fgets` or `getline` instead.
 
 ``` c
-char *fgets (char *str, int num, FILE *stream); 
+char *fgets (char *str, int num, FILE *stream);
 
 ssize_t getline(char **lineptr, size_t *n, FILE *stream);
 
@@ -1103,7 +1103,7 @@ size_t size = 0;
 ssize_t chars = getline(&buffer, &size, stdin);
 
 // Discard newline character if it is present,
-if (chars > 0 && buffer[chars-1] == '\n') 
+if (chars > 0 && buffer[chars-1] == '\n')
     buffer[chars-1] = '\0';
 
 // Read another line.
@@ -1357,7 +1357,7 @@ bhuvan_name = malloc(sizeof(string) + length+1);
 Currently, our memory looks like this with junk in those black spaces
                 ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___
  bhuvan_name = |___|___|___|___|___|___|___|___|___|___|___|
-                                                           
+
 */
 
 
@@ -1367,7 +1367,7 @@ This writes the following values to the first four bytes
 The rest is still garbage
                 ___ ___ ___ ___ ___ ___ ___ ___ ___ ___ ___
  bhuvan_name = | 0 | 0 | 0 | 6 |___|___|___|___|___|___|___|
-                                                           
+
 */
 
 
@@ -1493,7 +1493,7 @@ the memory address of the first character in the string.
 #### String constants are constant
 
 ``` c
-char array[] = "Hi!"; // array contains a mutable copy 
+char array[] = "Hi!"; // array contains a mutable copy
 strcpy(array, "OK");
 
 char *ptr = "Can't change me"; // ptr points to some immutable memory
@@ -1714,9 +1714,9 @@ Look in the appendix for Life in the Terminal\!
 ## Common Bugs
 
 ``` c
-void mystrcpy(char*dest, char* src) { 
-  // void means no return value   
-  while( *src ) { dest = src; src ++; dest++; }  
+void mystrcpy(char*dest, char* src) {
+  // void means no return value
+  while( *src ) { dest = src; src ++; dest++; }
 }
 ```
 
@@ -1724,7 +1724,7 @@ In the above code it simply changes the dest pointer to point to source
 string. Also the nuls bytes are not copied. Here’s a better version -
 
 ``` c
-  while( *src ) { *dest = *src; src ++; dest++; } 
+  while( *src ) { *dest = *src; src ++; dest++; }
   *dest = *src;
 ```
 

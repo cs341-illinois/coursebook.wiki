@@ -355,10 +355,10 @@ interface, so we can filter the output using grep
     ifconfig | grep inet
     
     Example output:
-        inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1 
-        inet 127.0.0.1 netmask 0xff000000 
-        inet6 ::1 prefixlen 128 
-        inet6 fe80::7256:81ff:fe9a:9141%en1 prefixlen 64 scopeid 0x5 
+        inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1
+        inet 127.0.0.1 netmask 0xff000000
+        inet6 ::1 prefixlen 128
+        inet6 fe80::7256:81ff:fe9a:9141%en1 prefixlen 64 scopeid 0x5
         inet 192.168.1.100 netmask 0xffffff00 broadcast 192.168.1.255
 
 To actually grab the IP Address of a remote website. The function
@@ -595,8 +595,8 @@ machine:
     
     ``` c
     int result = getaddrinfo(...);
-    if(result) { 
-       const char *mesg = gai_strerror(result); 
+    if(result) {
+       const char *mesg = gai_strerror(result);
        ...
     }
     ```
@@ -674,8 +674,8 @@ URL is below.
 #include <stdlib.h>
 #include <unistd.h>
 #include <string.h>
-#include <sys/types.h> 
-#include <sys/socket.h> 
+#include <sys/types.h>
+#include <sys/socket.h>
 #include <netdb.h>
 #include <errno.h>
 #include <sys/types.h>
@@ -742,7 +742,7 @@ host_info *get_info(char *uri) {
     host_info *info = malloc(sizeof(*info));
     info->hostname = hostname;
     info->port = port;
-    info->resource = resource;  
+    info->resource = resource;
     return info;
 }
 
@@ -755,10 +755,10 @@ void free_info(host_info *info) {
 
 static void send_get_request(FILE *sock_file, host_info *info) {
     char *buffer;
-    asprintf(&buffer, 
+    asprintf(&buffer,
         "GET %s HTTP/1.0\r\n"
         "Connection: close\r\n"
-        "Accept: */*\r\n\r\n", 
+        "Accept: */*\r\n\r\n",
         info->resource);
     int sock_fd = fileno(sock_file);
     write(sock_fd, buffer, strlen(buffer));
@@ -817,7 +817,7 @@ host_info *send_request(host_info *info) {
 int main(int argc, char *argv[]) {
     if(argc != 2) {
         fprintf(stderr, "Usage: %s http://hostname[:port]/path\n", *argv);
-        return 1;   
+        return 1;
     }
     char *uri = argv[1];
     host_info *info = get_info(uri);
@@ -1056,7 +1056,7 @@ int main(int argc, char **argv)
         perror("listen()");
         exit(1);
     }
-    
+
     struct sockaddr_in *result_addr = (struct sockaddr_in *) result->ai_addr;
     printf("Listening on file descriptor %d, port %d\n", sock_fd, ntohs(result_addr->sin_port));
 
@@ -1134,7 +1134,7 @@ functionality still works pretty well for setting up a client.
   if (!serv) {
     perror("gethostbyname");
     exit(1);
-  } 
+  }
 ```
 
 The previous code grabs an entry `hostent` that matches by hostname.
@@ -1180,7 +1180,7 @@ int connectToUDP(int port, char *hostname, struct sockaddr_in *ipaddr) {
   if (!serv) {
     perror("gethostbyname");
     exit(1);
-  } 
+  }
 
   memcpy(&addr.sin_addr.s_addr, serv->h_addr, serv->h_length);
 
@@ -1202,10 +1202,10 @@ int main(int argc, char **argv) {
   int port = strtoll(argv[2], NULL, 10);
   struct sock_addr_in ipaddr;
 
-  int port_fd = connectToUDP(port, hostname, &ipaddr, 0) 
+  int port_fd = connectToUDP(port, hostname, &ipaddr, 0)
   char *to_send = "Hello!"
-  int send_ret = sendto(port_fd, to_send, packet_size, 0, 
-            (struct sockaddr *)&ipaddr, 
+  int send_ret = sendto(port_fd, to_send, packet_size, 0,
+            (struct sockaddr *)&ipaddr,
             sizeof(ipaddr));
   return 0;
 }
@@ -1415,10 +1415,10 @@ There are a few ways to check that your IO has finished. Let’s see how
 to do it using *select* and *epoll*.
 
 ``` c
-int select(int nfds, 
-           fd_set *readfds, 
+int select(int nfds,
+           fd_set *readfds,
            fd_set *writefds,
-           fd_set *exceptfds, 
+           fd_set *exceptfds,
            struct timeval *timeout);
 ```
 

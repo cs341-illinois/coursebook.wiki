@@ -294,9 +294,9 @@ child process from the return value of `fork`:
 
 ``` c
   pid_t id = fork();
-  if (id == -1) exit(1); // fork failed 
-  if (id > 0) { 
-    // I'm the original parent and 
+  if (id == -1) exit(1); // fork failed
+  if (id > 0) {
+    // I'm the original parent and
     // I just created a child process with id 'id'
     // Use waitpid to wait for the child to finish
   } else { // returned zero
@@ -312,7 +312,7 @@ multiple arguments to your program.
   #include <stdio.h>
   int main(int argc, char **argv) {
     pid_t id;
-    int status; 
+    int status;
     while (--argc && (id=fork())) {
       waitpid(id,&status,0); /* Wait for child*/
     }
@@ -446,9 +446,9 @@ If the parent process wants waits for the child to finish, `waitpid` (or
 ``` c
   pid_t child_id = fork();
   if (child_id == -1) { perror("fork"); exit(EXIT_FAILURE);}
-  if (child_id > 0) { 
+  if (child_id > 0) {
     // We have a child! Get their exit code
-    int status; 
+    int status;
     waitpid( child_id, &status, 0 );
     // code not shown to get exit status from child
   } else { // In child ...
@@ -584,13 +584,13 @@ version is shown below.
     if (child == -1) { exit(EXIT_FAILURE);}
 
     if (child == 0) { /* I am the child!*/
-      // Do background stuff e.g. call exec   
+      // Do background stuff e.g. call exec
     } else { /* I'm the parent! */
       sleep(4); // so we can see the cleanup
       puts("Parent is done");
     }
     return 0;
-  } 
+  }
 ```
 
 The above example however misses a couple of subtle points.
@@ -643,7 +643,7 @@ An example of this code is below. This code executes `ls`
 
 ``` c
   #include <unistd.h>
-  #include <sys/types.h> 
+  #include <sys/types.h>
   #include <sys/wait.h>
   #include <stdlib.h>
   #include <stdio.h>
@@ -752,7 +752,7 @@ environment, you can reach all sorts of problems
 
 ``` c
   int main(int argc, char**argv) {
-    char *to_exec = asprintf("ls %s", argv[1]); 
+    char *to_exec = asprintf("ls %s", argv[1]);
     system(to_exec);
   }
 ```

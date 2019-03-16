@@ -154,7 +154,7 @@ is a bug where instructions that otherwise wouldn’t be executed are due
 to out of order instruction execution. Here is an example
 
 ``` c
-  char *a[10]; 
+  char *a[10];
   for (int i = 10; i != 1; --i) {
     a[i] = calloc(1, 1);
   }
@@ -511,7 +511,7 @@ will output.
 ==29515== Copyright (C) 2002-2015, and GNU GPL'd, by Julian Seward et al.
 ==29515== Using Valgrind-3.11.0 and LibVEX; rerun with -h for copyright info
 ==29515== Command: ./a
-==29515== 
+==29515==
 ==29515== Invalid write of size 4
 ==29515==    at 0x400544: dummy_function (in /home/rafi/projects/exocpp/a)
 ==29515==    by 0x40055A: main (in /home/rafi/projects/exocpp/a)
@@ -519,12 +519,12 @@ will output.
 ==29515==    at 0x4C2DB8F: malloc (in /usr/lib/valgrind/vgpreload_memcheck-amd64-linux.so)
 ==29515==    by 0x400537: dummy_function (in /home/rafi/projects/exocpp/a)
 ==29515==    by 0x40055A: main (in /home/rafi/projects/exocpp/a)
-==29515== 
-==29515== 
+==29515==
+==29515==
 ==29515== HEAP SUMMARY:
 ==29515==     in use at exit: 40 bytes in 1 blocks
 ==29515==   total heap usage: 1 allocs, 0 frees, 40 bytes allocated
-==29515== 
+==29515==
 ==29515== LEAK SUMMARY:
 ==29515==    definitely lost: 40 bytes in 1 blocks
 ==29515==    indirectly lost: 0 bytes in 0 blocks
@@ -532,7 +532,7 @@ will output.
 ==29515==    still reachable: 0 bytes in 0 blocks
 ==29515==         suppressed: 0 bytes in 0 blocks
 ==29515== Rerun with --leak-check=full to see details of leaked memory
-==29515== 
+==29515==
 ==29515== For counts of detected and suppressed errors, rerun with: -v
 ==29515== ERROR SUMMARY: 1 errors from 1 contexts (suppressed: 0 from 0)
 ```
@@ -723,7 +723,7 @@ your variables.
   #include <stdlib.h>
   #include <stdarg.h>
   #include <unistd.h>
-  
+
   // bt is print backtrace
   const int num_stack = 10;
   int __log(int line, const char *file, int bt, const char *fmt, ...) {
@@ -735,11 +735,11 @@ your variables.
       for(ssize_t i = 0; i < size; i++) {
         fprintf(stderr, "|%s:%d| %s\n", file, line, syms[i]);
       }
-      free(syms); 
+      free(syms);
     }
     int ret = fprintf(stderr, "|%s:%d| ", file, line);
     va_list args;
-    va_start(args, fmt); 
+    va_start(args, fmt);
     ret += vfprintf(stderr, fmt, args);
     va_end(args);
     ret += fprintf(stderr, "\n");
@@ -792,7 +792,7 @@ int main(int argc, char** argv) {
     puts(" be an active learner and learn how to solve problems and debug code.");
     puts("Bring your near-completed answers the problems below");
     puts(" to the first lab to show that you've been working on this.");
-    printf("A few \"don't knows\" or \"unsure\" is fine for lab 1.\n"); 
+    printf("A few \"don't knows\" or \"unsure\" is fine for lab 1.\n");
     puts("Warning: you and your peers will work hard in this class.");
     puts("This is not CS225; you will be pushed much harder to");
     puts(" work things out on your own.");

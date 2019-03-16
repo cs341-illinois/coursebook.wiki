@@ -100,11 +100,11 @@ int main() {
     pthread_t tid1, tid2;
     pthread_create(&tid1, NULL, countgold, NULL);
     pthread_create(&tid2, NULL, countgold, NULL);
-    
+
     //Wait for both threads to finish:
     pthread_join(tid1, NULL);
     pthread_join(tid2, NULL);
-    
+
     printf("ARRRRG sum is %d\n", sum);
     return 0;
 }
@@ -171,7 +171,7 @@ options. You can also call the init function inside of a program for a
 mutex located on the heap.
 
 ``` c
-pthread_mutex_t *lock = malloc(sizeof(pthread_mutex_t)); 
+pthread_mutex_t *lock = malloc(sizeof(pthread_mutex_t));
 pthread_mutex_init(lock, NULL);
 //later
 pthread_mutex_destroy(lock);
@@ -256,12 +256,12 @@ int sum = 0;
 
 void *countgold(void *param) {
     int i;
-    
+
     //Same thread that locks the mutex must unlock it
     //Critical section is just 'sum += 1'
     //However locking and unlocking a million times
     //has significant overhead
-    
+
     pthread_mutex_lock(&m);
 
     // Other threads that call lock will have to wait until we call unlock
@@ -334,7 +334,7 @@ while(not_stop){
          continue;
     }
     pthread_mutex_unlock(&m);
-    
+
     process_line(line);
 }
 ```
@@ -422,8 +422,8 @@ the mutex to unlocked and set the owner to locked.
 int mutex_lock(mutex* mtx){
     int_least8_t zero = UNLOCKED;
     while(!atomic_compare_exchange_weak_explicit
-            (&mtx->lock, 
-             &zero, 
+            (&mtx->lock,
+             &zero,
              LOCKED,
              memory_order_relaxed,
              memory_order_relaxed)){
@@ -489,8 +489,8 @@ int mutex_unlock(mutex* mtx){
     //Critical section ends after this atomic
     mtx->owner = UNASSIGNED_OWNER;
     if(!atomic_compare_exchange_strong_explicit(
-                &mtx->lock, 
-                &one, 
+                &mtx->lock,
+                &one,
                 UNLOCKED,
                 memory_order_relaxed,
                 memory_order_relaxed)){
@@ -580,7 +580,7 @@ void *singsong(void *param) {
 }
 
 int main() {
-    int ok = sem_init(&s, 0, 0 /* Initial value of zero*/); 
+    int ok = sem_init(&s, 0, 0 /* Initial value of zero*/);
     if (ok == -1) {
        perror("Could not create unnamed semaphore");
        return 1;
@@ -649,7 +649,7 @@ count = 0;
 
 pthread_mutex_lock(&m);
 while (count < 10) {
-   pthread_cond_wait(&cv, &m); 
+   pthread_cond_wait(&cv, &m);
   /* Remember that cond_wait unlocks the mutex before blocking (waiting)! */
   /* After unlocking, other threads can claim the mutex. */
   /* When this thread is later woken it will */
@@ -657,7 +657,7 @@ while (count < 10) {
 }
 pthread_mutex_unlock(&m);
 
-//later clean up with pthread_cond_destroy(&cv); and mutex_destroy 
+//later clean up with pthread_cond_destroy(&cv); and mutex_destroy
 
 
 // In another thread increment count:
@@ -697,8 +697,8 @@ following non thread-safe stack.
 int count;
 double values[STACK_SIZE];
 
-void push(double v) { 
-    values[count++] = v; 
+void push(double v) {
+    values[count++] = v;
 }
 
 double pop() {
@@ -736,7 +736,7 @@ double values[STACK_SIZE];
 pthread_mutex_t m1 = PTHREAD_MUTEX_INITIALIZER;
 pthread_mutex_t m2 = PTHREAD_MUTEX_INITIALIZER;
 
-void push(double v) { 
+void push(double v) {
     pthread_mutex_lock(&m1);
     values[count++] = v;
     pthread_mutex_unlock(&m1);
@@ -786,8 +786,8 @@ int count;
 double values[count];
 pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
 
-void push(double v) { 
-  pthread_mutex_lock(&m); 
+void push(double v) {
+  pthread_mutex_lock(&m);
   values[count++] = v;
   pthread_mutex_unlock(&m);
 }
@@ -825,7 +825,7 @@ might include the mutex as part of the memory struct and use
 // Support for multiple stacks (each one has a mutex)
 typedef struct stack {
     int count;
-    pthread_mutex_t m; 
+    pthread_mutex_t m;
     double *values;
 } stack_t;
 
@@ -844,22 +844,22 @@ void stack_destroy(stack_t *s) {
 
 // Warning no underflow or overflow checks!
 
-void push(stack_t *s, double v) { 
-    pthread_mutex_lock(&s->m); 
-    s->values[(s->count)++] = v; 
+void push(stack_t *s, double v) {
+    pthread_mutex_lock(&s->m);
+    s->values[(s->count)++] = v;
     pthread_mutex_unlock(&s->m);
 }
 
-double pop(stack_t *s) { 
-    pthread_mutex_lock(&s->m); 
-    double v = s->values[--(s->count)]; 
-    pthread_mutex_unlock(&s->m); 
+double pop(stack_t *s) {
+    pthread_mutex_lock(&s->m);
+    double v = s->values[--(s->count)];
+    pthread_mutex_unlock(&s->m);
     return v;
 }
 
-int is_empty(stack_t *s) { 
-    pthread_mutex_lock(&s->m); 
-    int result = s->count == 0; 
+int is_empty(stack_t *s) {
+    pthread_mutex_lock(&s->m);
+    int result = s->count == 0;
     pthread_mutex_unlock(&s->m);
     return result;
 }
@@ -943,7 +943,7 @@ void push(double v) {
   // Wait until there's at least one space
   sem_wait(&sremain);
   values[count++] = v;
-  sem_post(&sitems); 
+  sem_post(&sitems);
 }
 ```
 
@@ -960,7 +960,7 @@ section:
 
 // PTHREAD_MUTEX_INITIALIZER for statics (use pthread_mutex_init() for stack/heap memory)
 
-pthread_mutex_t m= PTHREAD_MUTEX_INITIALIZER; 
+pthread_mutex_t m= PTHREAD_MUTEX_INITIALIZER;
 int count = 0;
 double values[10];
 sem_t sitems, sremain;
@@ -1045,7 +1045,7 @@ Is there anything wrong with candidate solution described below?
     wait until your flag is lowered
     raise my flag
     // Do Critical Section stuff
-    lower my flag 
+    lower my flag
 
 Answer: Candidate solution \#1 also suffers a race condition i.e. it
 does not satisfy Mutual Exclusion because both threads/processes could
@@ -1058,7 +1058,7 @@ thread’s flag - which is candidate solution \#2 below.
     raise my flag
     wait until your flag is lowered
     // Do Critical Section stuff
-    lower my flag 
+    lower my flag
 
 Candidate \#2 satisfies mutual exclusion - it is impossible for two
 threads to be inside the critical section at the same time. However this
@@ -1269,7 +1269,7 @@ documentation on memory
     
     ``` c
     typedef struct sem_t {
-      int count; 
+      int count;
       pthread_mutex_t m;
       pthread_condition_t cv;
     } sem_t;
@@ -1279,8 +1279,8 @@ Implement `sem_init` to initialize the mutex and condition variable
 
 ``` c
 int sem_init(sem_t *s, int pshared, int value) {
-    if (pshared) { 
-        errno = ENOSYS /* 'Not implemented'*/; 
+    if (pshared) {
+        errno = ENOSYS /* 'Not implemented'*/;
         return -1;
     }
 
@@ -1413,7 +1413,7 @@ it to a void pointer.
 double data[256][8192] ;
 int main() {
     pthread_t ids[N];
-    for(int i = 0; i < N; i++)  
+    for(int i = 0; i < N; i++)
         pthread_create(&ids[i], NULL, calc, (void *) i);
 ```
 
@@ -1424,7 +1424,7 @@ location - we will just cast it straight back to an integer:
 void *calc(void *ptr) {
 // Thread 0 will work on rows 0..15, thread 1 on rows 16..31
   int x, y, start = N * (int) ptr;
-  int end = start + N; 
+  int end = start + N;
   for(x = start; x < end; x++) for (y = 0; y < 8192; y++) { /* do calc #1 */ }
 ```
 
@@ -1433,7 +1433,7 @@ After calculation 1 completes, we need to wait for the slower threads
 threads that have arrived at our barrier aka ‘checkpoint’:
 
 ``` c
-// Global: 
+// Global:
 int remain = N;
 
 
@@ -1478,7 +1478,7 @@ threads - so we will use `pthread_cond_broadcast(&cv)` not
 
 ``` c
 pthread_mutex_lock(&m);
-remain--; 
+remain--;
 if (remain == 0) { pthread_cond_broadcast(&cv); }
 else {
   while(remain != 0) { pthread_cond_wait(&cv, &m); }
@@ -1688,7 +1688,7 @@ read() {
 
     // readers that arrive while there is an active writer
     // will also wait.
-    while (writing) 
+    while (writing)
         cond_wait(&cv,&m)
     reading++
     unlock
@@ -1734,18 +1734,18 @@ reader() {
 }
 
 writer() {
-    lock(&m)  
-    writers++  
-    while (reading || writing)   
-        cond_wait(&turn, &m)  
-    writing++  
-    unlock(&m)  
-    // perform writing here  
-    lock(&m)  
-    writing--  
-    writers--  
-    cond_broadcast(&turn)  
-    unlock(&m)  
+    lock(&m)
+    writers++
+    while (reading || writing)
+        cond_wait(&turn, &m)
+    writing++
+    unlock(&m)
+    // perform writing here
+    lock(&m)
+    writing--
+    writers--
+    cond_broadcast(&turn)
+    unlock(&m)
 }
 ```
 
@@ -1832,7 +1832,7 @@ void *b[N]
 int in = 0, out = 0
 p_m_t lock
 sem_t s1,s2
-void init() { 
+void init() {
     p_m_init(&lock, NULL)
     sem_init(&s1, 0, 16)
     sem_init(&s2, 0, 0)
@@ -1842,12 +1842,12 @@ enqueue(void *value) {
     p_m_lock(&lock)
 
     // Hint: Wait while zero. Decrement and return
-    sem_wait( &s1 ) 
- 
+    sem_wait( &s1 )
+
     b[ (in++) & (N-1) ] = value
 
-    // Hint: Increment. Will wake up a waiting thread 
-    sem_post(&s1) 
+    // Hint: Increment. Will wake up a waiting thread
+    sem_post(&s1)
     p_m_unlock(&lock)
 }
 void *dequeue(){
@@ -2081,14 +2081,14 @@ void write_string(const char *data) {
 int main() {
     pthread_mutexattr_init(&attr);
     pthread_mutexattr_setpshared(&attr, PTHREAD_PROCESS_SHARED);
-    pmutex = mmap (NULL, sizeof(pthread_mutex_t), 
+    pmutex = mmap (NULL, sizeof(pthread_mutex_t),
                 PROT_READ|PROT_WRITE, MAP_SHARED|MAP_ANON, -1, 0);
     pthread_mutex_init(pmutex, &attrmutex);
     if(!fork()) {
         write_string("key1: value1");
         wait(NULL);
         pthread_mutex_destroy(pmutex);
-        pthread_mutexattr_destroy(&attrmutex); 
+        pthread_mutexattr_destroy(&attrmutex);
         munmap((void *)pmutex, sizeof(*pmutex));
     } else {
         write_string("key2: value2");
@@ -2245,18 +2245,18 @@ Examples were adapted from
     void add_linked_list(linked_list *ll, void* elem){
         node* packaged = new_node(elem);
         if(ll->head){
-             ll->head = 
+             ll->head =
         }else{
              packaged->next = ll->head;
              ll->head = packaged;
              ll->size++;
         }
-        
+    
     }
     
     void* pop_elem(linked_list *ll, size_t index){
         if(index >= ll->size) return NULL;
-        
+    
         node *i, *prev;
         for(i = ll->head; i && index; i = i->next, index--){
             prev = i;

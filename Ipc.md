@@ -570,7 +570,7 @@ pid_t child = fork();
 if (child > 0) { /* I must be the parent */
     char buffer[80];
     int bytesread = read(filedes[0], buffer, sizeof(buffer));
-    // do something with the bytes read    
+    // do something with the bytes read
 } else {
     write(filedes[1], "done", 4);
 }
@@ -600,12 +600,12 @@ int main() {
     printf("Writing...\n");
     fprintf(writer,"%d %d %d\n", 10, 20, 30);
     fflush(writer);
-    
+
     printf("Reading...\n");
     int results[3];
     int ok = fscanf(reader,"%d %d %d", results, results + 1, results + 2);
     printf("%d values parsed: %d %d %d\n", ok, results[0], results[1], results[2]);
-    
+
     return 0;
 }
 ```
@@ -692,7 +692,7 @@ left?
 
 ``` c
 If all file descriptors referring to the read end of a pipe have been closed,
-then a write(2) will cause a SIGPIPE signal to be generated for the calling process. 
+then a write(2) will cause a SIGPIPE signal to be generated for the calling process.
 ```
 
 Tip: Notice only the writer (not a reader) can use this signal. To
@@ -715,10 +715,10 @@ void no_one_listening(int signal) {
 int main() {
     signal(SIGPIPE, no_one_listening);
     int filedes[2];
-    
+
     pipe(filedes);
     pid_t child = fork();
-    if (child > 0) { 
+    if (child > 0) {
         /* I must be the parent. Close the listening end of the pipe */
         /* I'm not listening anymore!*/
         close(filedes[0]);
@@ -1093,7 +1093,7 @@ length of the file\!
 `fseek` can also be used to set the absolute position.
 
 ``` c
-fseek(f, 0, SEEK_SET); // Move to the start of the file 
+fseek(f, 0, SEEK_SET); // Move to the start of the file
 fseek(f, posn, SEEK_SET);  // Move to 'posn' in the file.
 ```
 

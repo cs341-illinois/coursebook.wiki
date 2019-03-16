@@ -198,7 +198,7 @@ returned `null`. We need to pass the address-of result because
       pthread_create(&tid1, NULL, myfunc, "Jabberwocky");
       pthread_create(&tid2, NULL, myfunc, "Vorpel");
       if (keep_threads_going) {
-        pthread_exit(NULL); 
+        pthread_exit(NULL);
       } else {
         exit(42); //or return 42;
       }
@@ -221,7 +221,7 @@ returned `null`. We need to pass the address-of result because
     // ...
       void* result;
       pthread_join(tid1, &result);
-      pthread_join(tid2, &result); 
+      pthread_join(tid2, &result);
       return 42;
     // ...
     ```
@@ -394,19 +394,19 @@ void *sleepnprint(void *arg) {
 
   printf("%d:%s finishing...\n",getpid(), (char*)arg);
 
-  return NULL;  
+  return NULL;
 }
 int main() {
   pthread_t tid1, tid2;
   pthread_create(&tid1,NULL, sleepnprint, "New Thread One");
   pthread_create(&tid2,NULL, sleepnprint, "New Thread Two");
-  
+
   child = fork();
   printf("%d:%s\n",getpid(), "fork()ing complete");
   sleep(3);
-    
+
   printf("%d:%s\n",getpid(), "Main thread finished");
-  
+
   pthread_exit(NULL);
   return 0; /* Never executes */
 }
@@ -510,7 +510,7 @@ alternative to pthreads. For example here is how to parallelize a for
 loop
 
 ``` c
-#pragma omp parallel for 
+#pragma omp parallel for
   for (int i = 0; i < n; i++) {
      // Do stuff
   }

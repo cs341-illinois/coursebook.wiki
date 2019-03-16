@@ -66,7 +66,7 @@ methods like `jemalloc`.
     void * realloc(void * ptr, size_t newsize) {
       // Simple implementation always reserves more memory
       // and has no error checking
-      void *result = malloc(newsize); 
+      void *result = malloc(newsize);
       size_t oldsize =  ... //(depends on allocator's internal data structure)
       if (ptr) memcpy(result, ptr, newsize < oldsize ? newsize : oldsize);
       free(ptr);
@@ -79,8 +79,8 @@ methods like `jemalloc`.
       array[0] = 10; array[1] = 20;
       // Ooops need a bigger array - so use realloc..
       array = realloc(array, 3 * sizeof(int));
-      array[2] = 30; 
-      
+      array[2] = 30;
+    
     }
     ```
     
@@ -102,10 +102,10 @@ methods like `jemalloc`.
     void *calloc(size_t n, size_t size) {
       size_t total = n * size; // Does not check for overflow!
       void *result = malloc(total);
-      
+    
       if (!result) return NULL;
-        
-      // If we're using new memory pages 
+    
+      // If we're using new memory pages
       // just allocated from the system by calling sbrk
       // then they will be zero so zero-ing out is unnecessary,
     
@@ -191,9 +191,9 @@ version.
 
 ``` c
 void* malloc(size_t size)
-// Ask the system for more bytes by extending the heap space. 
+// Ask the system for more bytes by extending the heap space.
 // sbrk Returns -1 on failure
-   void *p = sbrk(size); 
+   void *p = sbrk(size);
    if(p == (void *) -1) return NULL; // No space left
    return p;
 }
@@ -439,7 +439,7 @@ storing the block allocation status in the lowest size bit, then we just
 need to clear the bit:
 
 ``` c
-*p = (*p) & ~1; // Clear lowest bit 
+*p = (*p) & ~1; // Clear lowest bit
 ```
 
 However, we have a bit more work to do: If the current block and the

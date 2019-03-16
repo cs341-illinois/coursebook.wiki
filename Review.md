@@ -166,7 +166,7 @@ A non-comprehensive list of topics is below.
        int* ptr2 = realloc(NULL, sizeof(int) );
        int* ptr3 = calloc( 1, sizeof(int) );
        int* ptr4 = calloc( sizeof(int) , 1);
-       
+    
        printf("%d %d %d %d\n",*ptr1,*ptr2,*ptr3,*ptr4);
     }
     ```
@@ -175,8 +175,8 @@ A non-comprehensive list of topics is below.
     
     ``` c
     char* copy(char*src) {
-     char*result = malloc( strlen(src) ); 
-     strcpy(result, src); 
+     char*result = malloc( strlen(src) );
+     strcpy(result, src);
      return result;
     }
     ```
@@ -186,8 +186,8 @@ A non-comprehensive list of topics is below.
     
     ``` c
     char* copy(char*src) {
-     char*result = malloc( strlen(src) +1 ); 
-     strcat(result, src); 
+     char*result = malloc( strlen(src) +1 );
+     strcat(result, src);
      return result;
     }
     ```
@@ -197,8 +197,8 @@ A non-comprehensive list of topics is below.
     
     ``` c
     char* copy(char*src) {
-     char result[sizeof(src)]; 
-     strcpy(result, src); 
+     char result[sizeof(src)];
+     strcpy(result, src);
      return result;
     }
     ```
@@ -363,10 +363,10 @@ A non-comprehensive list of topics is below.
     
     int main(int argv, char** argc) {
       sem_init(s,0, a);
-      while(b--) pthread_create(&tid, NULL, func, "W"); 
-      while(c--) pthread_create(&tid, NULL, func, "P"); 
-      while(d--) pthread_create(&tid, NULL, func, "W"); 
-      pthread_exit(NULL); 
+      while(b--) pthread_create(&tid, NULL, func, "W");
+      while(c--) pthread_create(&tid, NULL, func, "P");
+      while(d--) pthread_create(&tid, NULL, func, "W");
+      pthread_exit(NULL);
       /*Process will finish when all threads have exited */
     }
     ```
@@ -388,14 +388,14 @@ A non-comprehensive list of topics is below.
       while(1) {
     // Add mutex lock and condition variable calls ...
     
-        while(turn == mesg) { 
-            /* poll again ... Change me - This busy loop burns CPU time! */ 
+        while(turn == mesg) {
+            /* poll again ... Change me - This busy loop burns CPU time! */
         }
     
         /* Do stuff on this thread */
         puts( (char*) mesg);
         turn = mesg;
-        
+    
       }
       return 0;
     }
@@ -450,11 +450,10 @@ A non-comprehensive list of topics is below.
     graph_t* create_graph(char* filename); // called once
     
     // returns a new heap object that is the shortest path from vertex i to j
-    path_t* shortest(graph_t* graph, int i, int j); 
+    path_t* shortest(graph_t* graph, int i, int j);
     
     // updates edge from vertex i to j
-    void set_edge(graph_t* graph, int i, int j, double time); 
-      
+    void set_edge(graph_t* graph, int i, int j, double time);
     ```
     
     For performance, multiple threads must be able to call `shortest` at

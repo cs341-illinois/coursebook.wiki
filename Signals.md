@@ -113,7 +113,7 @@ dot every second, up to 59 dots.
 int main() {
   printf("My pid is %d\n", getpid() );
   int i = 60;
-  while(--i) { 
+  while(--i) {
     write(1, ".",1);
     sleep(1);
   }
@@ -231,8 +231,8 @@ void handle_sigint(int signal) {
 int main() {
   signal(SIGINT, handle_sigint);
   pleaseStop = 0;
-  while ( ! pleaseStop) { 
-     /* application logic here */ 
+  while ( ! pleaseStop) {
+     /* application logic here */
    }
   /* cleanup code here */
 }
@@ -298,7 +298,7 @@ struct sigaction {
                void     (*sa_sigaction)(int, siginfo_t *, void *);
                sigset_t   sa_mask;
                int        sa_flags;
-}; 
+};
 ```
 
 Suppose you installed a signal handler for the alarm signal,
@@ -310,10 +310,10 @@ signal(SIGALRM, myhandler);
 The equivalent `sigaction` code is:
 
 ``` c
-struct sigaction sa; 
+struct sigaction sa;
 sa.sa_handler = myhandler;
 sigemptyset(&sa.sa_mask);
-sa.sa_flags = 0; 
+sa.sa_flags = 0;
 sigaction(SIGALRM, &sa, NULL)
 ```
 
@@ -326,7 +326,7 @@ because a restart loop may no longer be required.
 
 ``` c
 sigfillset(&sa.sa_mask);
-sa.sa_flags = SA_RESTART; /* Restart functions if  interrupted by handler */     
+sa.sa_flags = SA_RESTART; /* Restart functions if  interrupted by handler */
 ```
 
 ### Sigwait
@@ -443,9 +443,9 @@ int sigprocmask(int how, const sigset_t *set, sigset_t *oldset);`
 From the Linux man page of
     sigprocmask,
 
-    SIG_BLOCK: The set of blocked signals is the union of the current set and the 
+    SIG_BLOCK: The set of blocked signals is the union of the current set and the
       set argument.
-    SIG_UNBLOCK: The signals in set are removed from the current set of blocked 
+    SIG_UNBLOCK: The signals in set are removed from the current set of blocked
       signals. It is permissible to attempt to unblock a signal which is not blocked.
     SIG_SETMASK: The set of blocked signals is set to the argument set.
 
@@ -467,7 +467,7 @@ sigfillset(&set); // all signals
 sigprocmask(SIG_SETMASK, &set, NULL); // Block all the signals!
 // (Actually SIGKILL or SIGSTOP cannot be blocked...)
 
-sigemptyset(&set); // no signals 
+sigemptyset(&set); // no signals
 sigprocmask(SIG_SETMASK, &set, NULL); // set the mask to be empty again
 ```
 

@@ -75,7 +75,7 @@ resources as nodes.
 
 ``` c
 typedef struct {
-    int node_id; // Node in this particular graph 
+    int node_id; // Node in this particular graph
     Graph **reachable_nodes; // List of nodes that can be reached from this node
     int size_reachable_nodes; // Size of the List
 } Graph;
@@ -85,10 +85,10 @@ typedef struct {
 // G points to a node in a graph, can be either a resource or a process
 // is_visited is an array indexed with node_id and initialized with zeroes(false) to record whether a particular node has been visited
 int isCyclic(Graph *G, int* is_visited) {
-    if (this graph has been visited) { 
+    if (this graph has been visited) {
         // Oh! the cycle is found
         return true;
-    } else { 
+    } else {
         1. Mark this node as visited
         2. Traverse through all nodes in the reachable_nodes
         3. Call isCyclic() for each nodes

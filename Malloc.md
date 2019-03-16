@@ -141,7 +141,7 @@ architectures the heap will grow upwards and the stack grows downwards.
 
 Truthiness: Modern operating system memory allocators no longer need
 `sbrk` - instead they can request independent regions of virtual memory
-and maintain multiple memory regions. For example, gigabyte requests may
+and maintain multiple memory regions. For example, gibibyte requests may
 be placed in a different memory region than small allocation requests.
 However this detail is an unwanted complexity. The problems of
 fragmentation and allocating memory efficiently still apply, so we will

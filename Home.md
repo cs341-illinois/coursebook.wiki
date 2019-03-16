@@ -98,14 +98,13 @@ This book is an introduction to programming in C, and system programming (proces
 
 ## 10. [Interprocess Communication](./Ipc)
 1. [MMU and Translating Addresses](./Ipc#mmu-and-translating-addresses)
-2. [Advanced Frames and Page Protections](./Ipc#advanced-frames-and-page-protections)
+2. [mmap](./Ipc#mmap)
 3. [Pipes](./Ipc#pipes)
 4. [Named Pipes](./Ipc#named-pipes)
 5. [Files](./Ipc#files)
-6. [mmap](./Ipc#mmap)
-7. [So what now?](./Ipc#so-what-now?)
-8. [Topics](./Ipc#topics)
-9. [Questions](./Ipc#questions)
+6. [So Many IPC Options](./Ipc#so-many-ipc-options)
+7. [Topics](./Ipc#topics)
+8. [Questions](./Ipc#questions)
 
 ## 11. [Networking](./Networking)
 1. [The OSI Model](./Networking#the-osi-model)

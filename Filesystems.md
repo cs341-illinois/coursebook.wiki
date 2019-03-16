@@ -1385,7 +1385,7 @@ the 2nd or indexed number 1 inode to perform our write. We would once
 again fetch this number from the inode, go to the root of the data
 blocks, go to the \(5\)th data block and perform our write at the
 \(2\)KiB offset from this block because we skipped the first four
-kilobytes of the file in block 7. We perform our write and go on our
+kibibytes of the file in block 7. We perform our write and go on our
 merry way
 
 Some questions for you. How would you consider performing a write that

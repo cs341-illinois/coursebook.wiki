@@ -117,7 +117,8 @@ Protocol that describes how to send packets of information across a
 network from one machine to another. Even as of 2018, IPv4 still
 dominats internet traffic, but google reports that 24 countries now
 supply 15% of their traffic through IPv6 (“State of Ipv6 Deployment
-2018” [⁣\#ref-internet\_society\_2018](#ref-internet_society_2018)). A
+2018”
+<a href="#ref-internet_society_2018">#ref-internet_society_2018</a>). A
 significant limitation of IPv4 is that source and destination addresses
 are limited to 32 bits. IPv4 was designed at a time when the idea of 4
 billion devices connected to the same network was unthinkable or at
@@ -135,11 +136,11 @@ A newer packet protocol IPv6 solves many of the limitations of IPv4 like
 making routing tables simpler and 128 bit addresses. However, very
 little web traffic is IPv6 based by comparison (“State of Ipv6
 Deployment 2018”
-[⁣\#ref-internet\_society\_2018](#ref-internet_society_2018)) We write
-IPv6 addresses in a sequence of eight, four hexadecimal delimiters like
-"1F45:0000:0000:0000:0000:0000:0000:0000". Since that can get unruly, we
-can omit the zeros "1F45::". A machine can have an IPv6 address and an
-IPv4 address.
+<a href="#ref-internet_society_2018">#ref-internet_society_2018</a>) We
+write IPv6 addresses in a sequence of eight, four hexadecimal delimiters
+like "1F45:0000:0000:0000:0000:0000:0000:0000". Since that can get
+unruly, we can omit the zeros "1F45::". A machine can have an IPv6
+address and an IPv4 address.
 
 There are special IP Addresses. One such in IPv4 is `127.0.0.1`, IPv6 as
 `0:0:0:0:0:0:0:1` or `::1` also known as localhost. Packets sent to
@@ -251,7 +252,7 @@ these two protocols need to be fair so the end result works
 
 If you want to read more about this, look at the wikipedia page for
 routing here
-[⁣https://en.wikipedia.org/wiki/Routing](https://en.wikipedia.org/wiki/Routing).
+<a href="https://en.wikipedia.org/wiki/Routing">https://en.wikipedia.org/wiki/Routing</a>.
 
 ### Fragmentation/Reassembly
 
@@ -559,10 +560,10 @@ high performance systems – it may be worth it to negotiate if they are
 on similar endians to send in little endian order.
 
 Why is network order defined to be big endian? The simple answer is that
-[⁣https://tools.ietf.org/html/rfc1700](https://tools.ietf.org/html/rfc1700)
+<a href="https://tools.ietf.org/html/rfc1700">https://tools.ietf.org/html/rfc1700</a>
 RFC1700 says so. If you want more information, we’ll cite the famous
 article located
-[⁣https://www.ietf.org/rfc/ien/ien137.txt](https://www.ietf.org/rfc/ien/ien137.txt)
+<a href="https://www.ietf.org/rfc/ien/ien137.txt">https://www.ietf.org/rfc/ien/ien137.txt</a>
 that argued for a particular version. The most important part is that it
 is standard. What happens when we don’t have one standard? We have 4
 different USB standards that don’t interact well with each other.
@@ -659,7 +660,7 @@ network communications offers many different levels of abstraction and
 several attributes and options that can be set at each level of
 abstraction. For example we haven’t talked about `setsockopt` which can
 manipulate options for the socket. For more information see this
-[⁣http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html](http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html).
+<a href="http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html">http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html</a>.
 
 ### Sending some data
 
@@ -913,7 +914,7 @@ called in roughly the above order
     ```
     
     Here’s
-    [⁣http://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t](http://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t).
+    <a href="http://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t">http://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t</a>.
 
 3.  `int listen(int sockfd, int backlog);`
     
@@ -978,7 +979,7 @@ called in roughly the above order
     `NI_NUMERICHOST` gets the hostname as a numeric IP address and
     similarly for `NI_NUMERICSERV` though the port is usually numeric to
     begin with. The
-    [⁣https://man.openbsd.org/getnameinfo.3\#NI\_NUMERICHOST](https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST)
+    <a href="https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST">https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST</a>
 
 5.  `int close(int fd)` and `int shutdown(int fd, int how)`
     
@@ -1478,7 +1479,7 @@ if (num_ready < 0) {
 }
 ```
 
-[⁣http://pubs.opengroup.org/onlinepubs/9699919799/functions/select.html](http://pubs.opengroup.org/onlinepubs/9699919799/functions/select.html)
+<a href="http://pubs.opengroup.org/onlinepubs/9699919799/functions/select.html">http://pubs.opengroup.org/onlinepubs/9699919799/functions/select.html</a>
 
 ### epoll
 
@@ -1490,7 +1491,7 @@ pointer, making it easier to access your data associated with that
 descriptor.
 
 To use epoll, first you must create a special file descriptor with
-[⁣http://linux.die.net/man/2/epoll\_create](http://linux.die.net/man/2/epoll_create).
+<a href="http://linux.die.net/man/2/epoll_create">http://linux.die.net/man/2/epoll_create</a>.
 You won’t read or write to this file descriptor; you’ll just pass it to
 the other epoll\_xxx functions and call close() on it at the end.
 
@@ -1500,7 +1501,7 @@ the other epoll\_xxx functions and call close() on it at the end.
 
 For each file descriptor you want to monitor with epoll, you’ll need to
 add it to the epoll data structures using
-[⁣http://linux.die.net/man/2/epoll\_ctl](http://linux.die.net/man/2/epoll_ctl)
+<a href="http://linux.die.net/man/2/epoll_ctl">http://linux.die.net/man/2/epoll_ctl</a>
 with the `EPOLL_CTL_ADD` option. You can add any number of file
 descriptors to it.
 
@@ -1512,7 +1513,7 @@ epoll_ctl(epfd, EPOLL_CTL_ADD, mypointer->fd, &event)
 ```
 
 To wait for some of the file descriptors to become ready, use
-[⁣http://linux.die.net/man/2/epoll\_wait](http://linux.die.net/man/2/epoll_wait).
+<a href="http://linux.die.net/man/2/epoll_wait">http://linux.die.net/man/2/epoll_wait</a>.
 The epoll\_event struct that it fills out will contain the data you
 provided in event.data when you added this file descriptor. This makes
 it easy for you to look up your own data associated with this file
@@ -1558,7 +1559,7 @@ select but due to to interface, there are fundamental problems with
 doing
 so.
 
-[⁣https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/](https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/)
+<a href="https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/">https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/</a>
 
 ### Epoll Code Exploration
 
@@ -1772,7 +1773,7 @@ in multiple languages can be generated from the .proto specification
 file to marshall data to and from a binary
 stream.
 
-[⁣https://developers.google.com/protocol-buffers/docs/overview](https://developers.google.com/protocol-buffers/docs/overview)
+<a href="https://developers.google.com/protocol-buffers/docs/overview">https://developers.google.com/protocol-buffers/docs/overview</a>
 reduces the versioning problem by ignoring unknown fields that are
 present in a message. See the introduction to Protocol Buffers for more
 information.
@@ -1836,7 +1837,7 @@ information.
 
 “State of Ipv6 Deployment 2018.” 2018. *Internet Society*. Internet
 Society.
-[⁣https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/](https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/).
+<a href="https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/">https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/</a>.
 
 </div>
 

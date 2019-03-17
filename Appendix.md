@@ -209,7 +209,7 @@ the stack for a particular architecture.
 
 The example below demonstrates how the return address is stored on the
 stack. For a particular 32 bit architecture
-[⁣http://cs-education.github.io/sys/](http://cs-education.github.io/sys/),
+<a href="http://cs-education.github.io/sys/">http://cs-education.github.io/sys/</a>,
 we determine that the return address is stored at an address two
 pointers (8 bytes) above the address of the automatic variable. The code
 deliberately changes the stack value so that when the input function
@@ -248,7 +248,7 @@ int main() {
 ```
 
 There are
-[⁣https://en.wikipedia.org/wiki/Stack\_buffer\_overflow](https://en.wikipedia.org/wiki/Stack_buffer_overflow)
+<a href="https://en.wikipedia.org/wiki/Stack_buffer_overflow">https://en.wikipedia.org/wiki/Stack_buffer_overflow</a>
 of ways that computers tend to get around this.
 
 ## System Programming Jokes

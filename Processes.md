@@ -41,7 +41,7 @@ What the kernel does is the following, abbreviated
 3.  The boot\_loader loads your kernels
 
 4.  Your kernel executes `init` to
-    [⁣https://en.wikipedia.org/wiki/Bootstrapping](https://en.wikipedia.org/wiki/Bootstrapping)
+    <a href="https://en.wikipedia.org/wiki/Bootstrapping">https://en.wikipedia.org/wiki/Bootstrapping</a>
     itself from nothing
 
 5.  The kernel executes startup scripts
@@ -178,7 +178,7 @@ the following.
     running, most likely you will segfauls. There are ways around it,
     but we won’t be exploring those in this course. Why doesn’t it start
     at zero? Because of
-    [⁣https://en.wikipedia.org/wiki/Address\_space\_layout\_randomization](https://en.wikipedia.org/wiki/Address_space_layout_randomization).
+    <a href="https://en.wikipedia.org/wiki/Address_space_layout_randomization">https://en.wikipedia.org/wiki/Address_space_layout_randomization</a>.
     It is outside the scope of this class but know that it exists.
 
 ### Other Contents
@@ -242,7 +242,7 @@ after the `fork()` just as the parent process does. Just as a side
 remark, in older UNIX systems, the entire address space of the parent
 process was directly copied (regardless of whether the resource was
 modified or not). These days, kernel performs
-[⁣https://en.wikipedia.org/wiki/Copy-on-write](https://en.wikipedia.org/wiki/Copy-on-write),
+<a href="https://en.wikipedia.org/wiki/Copy-on-write">https://en.wikipedia.org/wiki/Copy-on-write</a>,
 which saves a lot of resources, while being very time efficient. Here’s
 a very simple example
 
@@ -323,7 +323,7 @@ multiple arguments to your program.
 
 Another example is below. This is the amazing parallel apparent-O(N)
 *sleepsort* is today’s silly winner. First published on
-[⁣https://dis.4chan.org/read/prog/1295544154](https://dis.4chan.org/read/prog/1295544154).
+<a href="https://dis.4chan.org/read/prog/1295544154">https://dis.4chan.org/read/prog/1295544154</a>.
 A version of this awful but amusing sorting algorithm is shown below.
 
 ``` c
@@ -396,7 +396,7 @@ exec so in case exec fails we won’t end up fork bombing our machine.**
 
 POSIX determines what the standards of fork are. The commonly expected
 standards are detailed
-[⁣https://pubs.opengroup.org/onlinepubs/009695399/functions/fork.html](https://pubs.opengroup.org/onlinepubs/009695399/functions/fork.html)
+<a href="https://pubs.opengroup.org/onlinepubs/009695399/functions/fork.html">https://pubs.opengroup.org/onlinepubs/009695399/functions/fork.html</a>
 Here are a summary of what gets inherited
 
 1.  Fork will return a non-negative integer on success
@@ -434,7 +434,7 @@ Key differences include:
 
   - The child does not inherit pending signals or timer alarms. For a
     complete list see the
-    [⁣http://man7.org/linux/man-pages/man2/fork.2.html](http://man7.org/linux/man-pages/man2/fork.2.html)
+    <a href="http://man7.org/linux/man-pages/man2/fork.2.html">http://man7.org/linux/man-pages/man2/fork.2.html</a>
 
   - The child has its own set of environment variables
 
@@ -519,7 +519,7 @@ and then the `WSTOPSIG` to find the signal that stopped it. As such
 there is no need to memorize the following, this is just a high level
 overview of how information is stored inside the status variables. From
 `sys/wait.h` of an old Berkeley kernel(“Source to Sys/Wait.h,”
-[⁣\#ref-sys/wait.h](#ref-sys/wait.h)):
+<a href="#ref-sys/wait.h">#ref-sys/wait.h</a>):
 
 ``` c
 [language=C]
@@ -618,13 +618,13 @@ A more robust code to reap zombies is shown below.
 ## exec
 
 To make the child process execute another program, use one of the
-[⁣http://man7.org/linux/man-pages/man3/exec.3.html](http://man7.org/linux/man-pages/man3/exec.3.html)
+<a href="http://man7.org/linux/man-pages/man3/exec.3.html">http://man7.org/linux/man-pages/man3/exec.3.html</a>
 functions after forking. The `exec` set of functions replaces the
 process image with the the process image of what is being called. This
 means that any lines of code after the `exec` call are replaced. Any
 other work you want the child process to do should be done before the
 `exec` call. The
-[⁣https://en.wikipedia.org/wiki/Exec\_(system\_call)\#C\_language\_prototypes](https://en.wikipedia.org/wiki/Exec_\(system_call\)#C_language_prototypes)
+<a href="https://en.wikipedia.org/wiki/Exec_(system_call)#C_language_prototypes">https://en.wikipedia.org/wiki/Exec_(system_call)#C_language_prototypes</a>
 does a great job helping you make sense of the names of the exec family.
 The naming schemes can be shortened mnemonically.
 
@@ -705,7 +705,7 @@ failed.
 
 ### Deeper Semantics
 
-[⁣https://pubs.opengroup.org/onlinepubs/009695399/functions/exec.html](https://pubs.opengroup.org/onlinepubs/009695399/functions/exec.html)
+<a href="https://pubs.opengroup.org/onlinepubs/009695399/functions/exec.html">https://pubs.opengroup.org/onlinepubs/009695399/functions/exec.html</a>
 What you need to know is the following bullet points (in addition to
 above).
 
@@ -810,7 +810,7 @@ function
 
 Environment variables are important because they are inherited between
 processes and can be used the specify
-[⁣https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1\_chap08.html](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap08.html)
+<a href="https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap08.html">https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap08.html</a>
 Another security related concern is that environment variables cannot be
 read by an outside process whereas argv can be.
 
@@ -819,11 +819,11 @@ read by an outside process whereas argv can be.
 Read the man
     pages\!
 
-  - [⁣http://man7.org/linux/man-pages/man2/fork.2.html](http://man7.org/linux/man-pages/man2/fork.2.html)
+  - <a href="http://man7.org/linux/man-pages/man2/fork.2.html">http://man7.org/linux/man-pages/man2/fork.2.html</a>
 
-  - [⁣http://man7.org/linux/man-pages/man3/exec.3.html](http://man7.org/linux/man-pages/man3/exec.3.html)
+  - <a href="http://man7.org/linux/man-pages/man3/exec.3.html">http://man7.org/linux/man-pages/man3/exec.3.html</a>
 
-  - [⁣http://man7.org/linux/man-pages/man2/wait.2.html](http://man7.org/linux/man-pages/man2/wait.2.html)
+  - <a href="http://man7.org/linux/man-pages/man2/wait.2.html">http://man7.org/linux/man-pages/man2/wait.2.html</a>
 
 ### Topics
 
@@ -900,7 +900,7 @@ Read the man
 <div id="ref-sys/wait.h">
 
 “Source to Sys/Wait.h.” n.d. *Sys/Wait.h Source*. superglobalmegacorp.
-[⁣http://unix.superglobalmegacorp.com/Net2/newsrc/sys/wait.h.html](http://unix.superglobalmegacorp.com/Net2/newsrc/sys/wait.h.html).
+<a href="http://unix.superglobalmegacorp.com/Net2/newsrc/sys/wait.h.html">http://unix.superglobalmegacorp.com/Net2/newsrc/sys/wait.h.html</a>.
 
 </div>
 

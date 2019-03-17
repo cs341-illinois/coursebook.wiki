@@ -17,7 +17,7 @@ semesters. A few things to note
     comments, suggestions, and fixes: please let us know\!
 
 This work is based off of the original coursebook located at
-[⁣https://github.com/angrave/SystemProgramming/wiki](https://github.com/angrave/SystemProgramming/wiki).
+<a href="https://github.com/angrave/SystemProgramming/wiki">https://github.com/angrave/SystemProgramming/wiki</a>.
 Though we don’t really know the line count number major contributors are
 listed on the front cover and minor contributors are listed on the site
 repo under the /AUTHORS file. All copyrights belong respectively to

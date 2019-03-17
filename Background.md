@@ -214,7 +214,7 @@ if at least two processes was scheduled on a physical core, using
 specific registers, in a tight loop. The actual problem is better
 explained through an architecture lens. But, the actual application was
 found through systems programmers working on OCaml’s mainline.
-[⁣http://gallium.inria.fr/blog/intel-skylake-bug/](http://gallium.inria.fr/blog/intel-skylake-bug/)
+<a href="http://gallium.inria.fr/blog/intel-skylake-bug/">http://gallium.inria.fr/blog/intel-skylake-bug/</a>
 
 ## Debugging and Environments
 
@@ -364,35 +364,35 @@ a powerful operating system lacking a decent text editor. This means
 emacs can house a terminal, gdb session, ssh session, code and a whole
 lot more. It would not be fitting any other way to introduce you the
 gnu-emacs any other way than the gnu-docs
-[⁣https://www.gnu.org/software/emacs/tour/](https://www.gnu.org/software/emacs/tour/).
+<a href="https://www.gnu.org/software/emacs/tour/">https://www.gnu.org/software/emacs/tour/</a>.
 Just note that emacs is *insanely* powerful. You can do almost anything
 with it. There are a fair number of students who like the IDE-aspect of
 other programming languages, just know you can set up emacs to be an
 IDE, but you have to learn a bit of lisp
-[⁣http://martinsosic.com/development/emacs/2017/12/09/emacs-cpp-ide.html](http://martinsosic.com/development/emacs/2017/12/09/emacs-cpp-ide.html).
+<a href="http://martinsosic.com/development/emacs/2017/12/09/emacs-cpp-ide.html">http://martinsosic.com/development/emacs/2017/12/09/emacs-cpp-ide.html</a>.
 
 Then there are those of you who like to use your own editors. That is
 completely fine. For this we require sshfs which has ports on many
 different machines
 
 1.  Windows
-    [⁣https://github.com/billziss-gh/sshfs-win](https://github.com/billziss-gh/sshfs-win)
+    <a href="https://github.com/billziss-gh/sshfs-win">https://github.com/billziss-gh/sshfs-win</a>
 
 2.  Mac
-    [⁣https://github.com/osxfuse/osxfuse/wiki/SSHFS](https://github.com/osxfuse/osxfuse/wiki/SSHFS)
+    <a href="https://github.com/osxfuse/osxfuse/wiki/SSHFS">https://github.com/osxfuse/osxfuse/wiki/SSHFS</a>
 
 3.  Linux
-    [⁣https://help.ubuntu.com/community/SSHFS](https://help.ubuntu.com/community/SSHFS)
+    <a href="https://help.ubuntu.com/community/SSHFS">https://help.ubuntu.com/community/SSHFS</a>
 
 At that point the files on your VM are synced with the files on your
 machine and edits can be made and will be sync’ed
 
 At the time of writing, Bhuvy (That’s me\!) really likes to use
-spacemacs [⁣http://spacemacs.org/](http://spacemacs.org/) which marries
-both vim and emacs and both of their difficulties. I’ll give my soapbox
-for why I like it, but be warned that if you are starting from
-absolutely no vim or emacs experience the learning curve along with this
-course may be too much.
+spacemacs <a href="http://spacemacs.org/">http://spacemacs.org/</a>
+which marries both vim and emacs and both of their difficulties. I’ll
+give my soapbox for why I like it, but be warned that if you are
+starting from absolutely no vim or emacs experience the learning curve
+along with this course may be too much.
 
 1.  Extensible. Spacemacs has a clean design written in lisp. There are
     100s of packages ready to be installed by editing your spacemacs
@@ -462,7 +462,7 @@ pointer to the current node. You can also check the pointer is pointing
 to an expected range of memory address, not null, -\>size is reasonable
 etc. The `NDEBUG` macro will disable all assertions, so don’t forget to
 set that once you finish debugging.
-[⁣http://www.cplusplus.com/reference/cassert/assert/](http://www.cplusplus.com/reference/cassert/assert/)
+<a href="http://www.cplusplus.com/reference/cassert/assert/">http://www.cplusplus.com/reference/cassert/assert/</a>
 
 Here’s a quick example with assert. Let’s say that I’m writing code
 using memcpy
@@ -553,7 +553,7 @@ program you can use Valgrind to fix errors that your compiler may not
 catch and that usually happen when your program is running.
 
 For more information, you can refer to the
-[⁣http://valgrind.org/docs/manual/quick-start.html](http://valgrind.org/docs/manual/quick-start.html).
+<a href="http://valgrind.org/docs/manual/quick-start.html">http://valgrind.org/docs/manual/quick-start.html</a>.
 
 ### TSAN
 
@@ -610,7 +610,7 @@ well.
 
 ## GDB
 
-[⁣http://www.cs.cmu.edu/\~gilpin/tutorial/](http://www.cs.cmu.edu/~gilpin/tutorial/)
+<a href="http://www.cs.cmu.edu/~gilpin/tutorial/">http://www.cs.cmu.edu/~gilpin/tutorial/</a>
 
 ##### Setting breakpoints programmatically
 
@@ -639,7 +639,7 @@ $1 = 42
 
 ##### Checking memory content
 
-[⁣http://www.delorie.com/gnu/docs/gdb/gdb\_56.html](http://www.delorie.com/gnu/docs/gdb/gdb_56.html)
+<a href="http://www.delorie.com/gnu/docs/gdb/gdb_56.html">http://www.delorie.com/gnu/docs/gdb/gdb_56.html</a>
 
 For example,
 
@@ -694,7 +694,7 @@ make sure that you don’t do undefined behavior for various categories.
 We will try to include it into our projects, but requires support form
 all the external libraries that we use so we may not get around to all
 of them.
-[⁣https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html](https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html)
+<a href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html">https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html</a>
 
 #### Undefined behavior - why we can’t solve it in general
 
@@ -702,7 +702,7 @@ Also please please read Chris Lattner’s 3 Part blog post on undefined
 behavior. It can shed light on debug builds and the mystery of compiler
 optimization.
 
-[⁣http://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html](http://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html)
+<a href="http://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html">http://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html</a>
 
 ### Clang Static Build Tools
 
@@ -821,10 +821,10 @@ int main(int argc, char** argv) {
 The virtual machine-in-your-browser and the videos you need for HW0 are
 here:
 
-[⁣http://cs-education.github.io/sys/](http://cs-education.github.io/sys/)
+<a href="http://cs-education.github.io/sys/">http://cs-education.github.io/sys/</a>
 
 Questions? Comments? Use the current semester’s CS241 Piazza:
-[⁣https://piazza.com/](https://piazza.com/)
+<a href="https://piazza.com/">https://piazza.com/</a>
 
 The in-browser virtual machine runs entirely in Javascript and is
 fastest in Chrome. Note the VM and any code you write is reset when you

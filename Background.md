@@ -11,7 +11,7 @@
           - [ssh](#ssh)
           - [git](#git)
           - [Editors](#editors)
-          - [clean code](#clean-code)
+          - [Clean Code](#clean-code)
           - [Asserts](#asserts)
       - [Valgrind](#valgrind)
           - [TSAN](#tsan)
@@ -19,6 +19,8 @@
           - [Setting breakpoints
             programmatically](#setting-breakpoints-programmatically)
           - [Checking memory content](#checking-memory-content)
+          - [Involved gdb example](#involved-gdb-example)
+          - [Shell](#shell)
           - [Undefined Behavior
             Sanitizer](#undefined-behavior-sanitizer)
           - [Clang Static Build Tools](#clang-static-build-tools)
@@ -58,12 +60,15 @@ language without writing 1’s and 0’s. Each computer has an architecture,
 and that architecture has an associated assembly language. Each assembly
 command has a 1:1 mapping to a set of 1’s and 0’s that tell the computer
 exactly what to do. For example the following in the widely used x86
-Assembly language add one to the memory address 20.
+Assembly language add one to the memory address 20 (Wikibooks
+<a href="#ref-wiki:xxx">#ref-wiki:xxx</a>) – you can also look in (Guide
+<a href="#ref-guide2011intel">#ref-guide2011intel</a>) Section 2A under
+the add instruction though it is more verbose.
 
     add BYTE PTR [0x20], 1
 
 Why do we mention this? Because it is important that although you are
-going to be doing most of this class in C That this is what the code is
+going to be doing most of this class in C. That this is what the code is
 translated into. Serious implications arise for race conditions and
 atomic operations.
 
@@ -74,56 +79,97 @@ for example the above assembly code to add one to a register. In the
 architecture, it may actually have a few different steps on the circuit.
 The operation may start by fetching the value of the memory from the
 stick of ram, then storing it in the cache or a register, and then
-finally writing back. The problem comes in if two processors try to do
-it at the same time. The two processors could (at the same time) copy
-the value of the memory address, add one, and store the same result
+finally writing back (Schweizer, Besta, and Hoefler
+<a href="#ref-schweizer2015evaluating">#ref-schweizer2015evaluating</a>)
+– under the description for *fetch-and-add* though your
+microarchitecture may vary. Or depending on performance operations, it
+may keep that value in cache or in a register which is local to that
+process – try dumping the `-O2` optimized assembly of incrementing a
+variable and printing it out on most modern compilers, which will
+probably just use a register. The problem comes in if two processors try
+to do it at the same time. The two processors could at the same time
+copy the value of the memory address, add one, and store the same result
 back. Resulting in the value only being incremented once. That is why we
 have a special set of instructions on modern systems called atomic
 operations. If an instruction is atomic, it makes sure that only one
 processor or thread performs any intermediate step at a time. With x86
-this is done by the `lock` prefix.
+this is done by the `lock` prefix (Guide
+<a href="#ref-guide2011intel">#ref-guide2011intel</a>, 1120).
 
     lock add BYTE PTR [0x20], 1
 
 Why don’t we do this for everything? It makes commands slower\! If every
 time a computer does something it has to make sure that the other cores
 or processors aren’t doing anything, it’ll be much slower. Most of the
-time we differentiate these.
+time we differentiate these with special consideration. Meaning, we will
+tell you when we use something like this. Most of the time you can
+assume the instructions are not locked.
 
 ### Caching
 
 Ah yes Caching. One of computer science’s greatest problems. Caching
 that we are referring is processor caching. Whenever you do a memory
 access if the particular address is already in the cache then the
-processor will perform the operation on the cache (such as adding) and
-update the actual memory later because updating memory is slow. If it
-isn’t, the processor requests a chunk of memory from the the memory chip
-and stores it in cache, kicking out the least recently used page
-(roughly). This is done because the processor cache is roughly ten times
-faster to reach than the memory in terms of time. Naturally this leads
-to problems because there are two different copies of the same value.
+processor will perform the operation on the cache such as adding and
+update the actual memory later because updating memory is slow (Intel
+<a href="#ref-intel2015improving">#ref-intel2015improving</a> Section
+3.4). If it isn’t, the processor requests a chunk of memory from the the
+memory chip and stores it in cache, kicking out the least recently used
+page – this depends on caching policy, but intel’s does use this. This
+is done because the l3 processor cache is roughly three times faster to
+reach than the memory in terms of time (Levinthal
+<a href="#ref-levinthal2009performance">#ref-levinthal2009performance</a>,
+22) though exact speeds will vary based on clock speed and architecture.
+Naturally this leads to problems because there are two different copies
+of the same value, in the cited paper this refers to an unshared line.
 This isn’t a class about caching, just know how this could impact your
-code.
+code. A short but non complete list could be
+
+1.  Race Conditions\! If a value is stored in two different processor
+    caches, then that value may not be shared.
+
+2.  Speed. With a cache you program may look slower or faster and you
+    may not know why. Just assume that reads and writes that either
+    happened recently or are next to each other in memory are fast.
+
+3.  Side effects. Every read or write effects the cache state. While
+    most of the time this doesn’t help or hurt, it is important to know.
+    Check the intel programmer guide on the lock prefix for more
+    information.
 
 ### Interrupts
 
 Interrupts are a very important part of system programming. An interrupt
 is internally an electrical signal that is delivered to the processor
-when something happens – this is hardware interrupt. Then the hardware
-decides if this is something that it should handle (i.e. handling
-keyboard or mouse input for older keyboard and mouses) or it should pass
-to the operating system. The operating system then decides if this is
-something that it should handle (i.e. paging a memory table from disk)
-or something the application should handle (i.e. a SEGFAULT). The
-application then decides if it is an error (SEGFAULT) or not (SIGPIPE
-for example) and reports to the user. Applications can also send signals
-to the kernel and to the hardware as well.
+when something happens – this is hardware interrupt (“Chapter 3.
+Hardware Interrupts,”
+<a href="#ref-redhat_hardware_int">#ref-redhat_hardware_int</a>). Then
+the hardware decides if this is something that it should handle (i.e.
+handling keyboard or mouse input for older keyboard and mouses) or it
+should pass to the operating system. The operating system then decides
+if this is something that it should handle (i.e. paging a memory table
+from disk) or something the application should handle (i.e. a SEGFAULT).
+If the operating system decides that this is something that the process
+or program should take care of, it sends a **software fault** and that
+software fault is then propogated. The application then decides if it is
+an error (SEGFAULT) or not (SIGPIPE for example) and reports to the
+user. Applications can also send signals to the kernel and to the
+hardware as well. This is an oversimplification because there are
+certain hardware faults that can’t be ignored or masked away, but this
+class isn’t about teaching you to build an operating system.
 
 An important application of this is this is how system calls are
 served\! There is a well established set of registers that the arguments
 go in according to the kernel as well as a system call “number” again
 defined by the kernel. Then the operating system triggers an interrupt
-which the kernel catches and serves the system call.
+which the kernel catches and serves the system call (Garg
+<a href="#ref-garg_2006">#ref-garg_2006</a>).
+
+Operating system developers and instruction set developers alike didn’t
+like the overhead of causing an interrupt on a system call. Now, systems
+use `SYSENTER` and `SYSEXIT` which has a cleaner way of transfering
+control safely to the kernel and safely back. What safely means is
+obvious out of the scope for this class, but it persists.
 
 ### Extra: Out of order instructions
 
@@ -132,26 +178,29 @@ course, you may not have heard about out of order instruction execution.
 Out of order execution is an amazing development by processors recently.
 Processors now instead of executing a sequence of instructions (let’s
 say assigning a variable and then another variable) execute instructions
-before the current one is done. This is because modern processors spend
-a lot of time waiting for memory accesses and other I/O driven
-applications. This means that a processor while it is waiting for an
-operation to complete will execute the next few operations. If any of
-the operations would possibly alter the previous operation or there is a
-barrier, the processor will not reorder the instructions.
+before the current one is done (Guide
+<a href="#ref-guide2011intel">#ref-guide2011intel</a> P. 45). This is
+because modern processors spend a lot of time waiting for memory
+accesses and other I/O driven applications. This means that a processor
+while it is waiting for an operation to complete will execute the next
+few operations. If any of the operations would possibly alter the
+previous operation or there is a barrier, the processor will not reorder
+the instructions (Guide
+<a href="#ref-guide2011intel">#ref-guide2011intel</a> P. 296).
 
 This naturally has allowed CPUs to become more energy efficient while
 executing more instructions in real time but naturally comes with
 security risks and more complex architectures. Where system programmers
-are worried is that (this is discussed in later chapters) operationg
-with mutex locks among threads are out of order – meaning that a
-software implementation of a mutex will not work without copious memory
-barriers. Basically, the programmer has to adopt the mental model of
-updates may not be seen among a series of threads without a barrier on
-modern processors.
+are worried is that, operation with mutex locks among threads are out of
+order – meaning that a pure software implementation of a mutex will not
+work without copious memory barriers. Basically, the programmer has to
+adopt the mental model of updates may not be seen among a series of
+threads without a barrier on modern processors.
 
-One of the most prominent bugs with respect to this is Spectre. Spectre
-is a bug where instructions that otherwise wouldn’t be executed are due
-to out of order instruction execution. Here is an example
+One of the most prominent bugs with respect to this is Spectre (Kocher
+et al. <a href="#ref-kocher2018spectre">#ref-kocher2018spectre</a>).
+Spectre is a bug where instructions that otherwise wouldn’t be executed
+are due to out of order instruction execution. Here is an example
 
 ``` c
   char *a[10];
@@ -189,8 +238,8 @@ result is just discarded.
 
 Now here is the trick. Even though the value of the calculation would’ve
 resulted in a segfault, the bug doesn’t clear the cache that refers to
-the physical memory where 0xCAFE is located (this not an exact
-explanation, but essentially how it works) Since it is still in the
+the physical memory where 0xCAFE is located. This not an exact
+explanation, but essentially how it works. Since it is still in the
 cache, if you again trick the processor to read form the cache using
 `val` then you will read a memory value that you wouldn’t be able to
 read normally. This includes important information like passwords,
@@ -200,21 +249,23 @@ payment info etc etc.
 
 Hyperthreading is a new technology and is in no way shape or form
 multithreading. Hyperthreading is allowing one physical core appear as
-many virtual cores to the operating system The operating system can then
-schedule processes on these virtual cores and one core will execute
-them. Each core interleaves processes. While the core is waiting for one
-memory access to complete, it may perform a few instructions of another
-process. The overall result is more instructions executed in a shorter
-time. This is also potentially means that you can divide the number of
-cores you need to power smaller devices.
+many virtual cores to the operating system (Guide
+<a href="#ref-guide2011intel">#ref-guide2011intel</a>, P.51). The
+operating system can then schedule processes on these virtual cores and
+one core will execute them. Each core interleaves processes or thread.
+While the core is waiting for one memory access to complete, it may
+perform a few instructions of another process thread. The overall result
+is more instructions executed in a shorter time. This is also
+potentially means that you can divide the number of cores you need to
+power smaller devices.
 
 There be dragons here though. With hyperthreading, you must be wary of
 optimizations. A famous hyperthreading bug that caused programs to crash
 if at least two processes was scheduled on a physical core, using
 specific registers, in a tight loop. The actual problem is better
 explained through an architecture lens. But, the actual application was
-found through systems programmers working on OCaml’s mainline.
-<a href="http://gallium.inria.fr/blog/intel-skylake-bug/">http://gallium.inria.fr/blog/intel-skylake-bug/</a>
+found through systems programmers working on OCaml’s mainline (Leroy
+<a href="#ref-leroy_2017">#ref-leroy_2017</a>).
 
 ## Debugging and Environments
 
@@ -227,9 +278,10 @@ and need to be familiar with.
 
 ### ssh
 
-`ssh` is short for the Secure Shell. It is a network protocol that
-allows you to spawn a shell on a remote machine. Most of the times in
-this class you will need to ssh into your VM like this
+`ssh` is short for the Secure Shell (“Ssh(1),”
+<a href="#ref-openbsd_ssh">#ref-openbsd_ssh</a>). It is a network
+protocol that allows you to spawn a shell on a remote machine. Most of
+the times in this class you will need to ssh into your VM like this
 
     > ssh netid@sem-cs241-VM.cs.illinois.edu
 
@@ -341,6 +393,17 @@ above). **This will lose any local uncommitted changes. Make sure to
 copy any files you were working on outside the directory, remove and
 copy them back in**
 
+If you want to learn more about git, there are all but an endless number
+of tutorials and resources online that can help you. Here are some links
+that can help you
+    out
+
+1.  <a href="https://git-scm.com/docs/gittutorial">https://git-scm.com/docs/gittutorial</a>
+
+2.  <a href="https://www.atlassian.com/git/tutorials/what-is-version-control">https://www.atlassian.com/git/tutorials/what-is-version-control</a>
+
+3.  <a href="https://thenewstack.io/tutorial-git-for-absolutely-everyone/">https://thenewstack.io/tutorial-git-for-absolutely-everyone/</a>
+
 ### Editors
 
 Some people take this as an opportunity to learn a new editor, others
@@ -411,7 +474,10 @@ along with this course may be too much.
     you have to do is navigate neotree to the base of your project and
     emacs will turn into an IDE for that programming language.
 
-### clean code
+But obviously to each his or her own. Many people will argue that editor
+gurus spend more time editing their editors and actually editing.
+
+### Clean Code
 
 Make your code modular using helper functions. If there is a repeated
 task (getting the pointers to contiguous blocks in the malloc MP, for
@@ -448,9 +514,9 @@ void selection_sort(int *a, long len);
 
 And the error is specifically in one function. In the end, we are not a
 class about refactoring/debugging your code. In fact, most kernel code
-is so atrocious that you don’t want to read it. But for the sake of
-debugging, it may benefit you in the long run to adopt some of these
-practices.
+is so atrocious that you don’t want to read it – the defense there is
+that it needs to be. But for the sake of debugging, it may benefit you
+in the long run to adopt some of these practices.
 
 ### Asserts
 
@@ -461,11 +527,13 @@ data structure is a doubly linked list, you can do something like
 pointer to the current node. You can also check the pointer is pointing
 to an expected range of memory address, not null, -\>size is reasonable
 etc. The `NDEBUG` macro will disable all assertions, so don’t forget to
-set that once you finish debugging.
-<a href="http://www.cplusplus.com/reference/cassert/assert/">http://www.cplusplus.com/reference/cassert/assert/</a>
+set that once you finish debugging (“Assert,”
+<a href="#ref-cplusplus_assert">#ref-cplusplus_assert</a>).
 
 Here’s a quick example with assert. Let’s say that I’m writing code
-using memcpy
+using memcpy. I’d want to put an assert before that checks whether or
+not my two memory regions overlap. If they do overlap, memcpy runs into
+undefined behavior, so we want to catch that problem than later.
 
 ``` c
 assert(!(src < dest+n && dest < src+n)); //Checks overlap
@@ -478,11 +546,13 @@ of trouble debugging\!
 ## Valgrind
 
 Valgrind is a suite of tools designed to provide debugging and profiling
-tools to make your programs more correct and detect some runtime issues.
-The most used of these tools is Memcheck, which can detect many
-memory-related errors that are common in C and C++ programs and that can
-lead to crashes and unpredictable behaviour (for example, unfreed memory
-buffers). To run Valgrind on your program:
+tools to make your programs more correct and detect some runtime issues
+(“4. Memcheck: A Memory Error Detector,”
+<a href="#ref-valgrind">#ref-valgrind</a>). The most used of these tools
+is Memcheck, which can detect many memory-related errors that are common
+in C and C++ programs and that can lead to crashes and unpredictable
+behaviour (for example, unfreed memory buffers). To run Valgrind on your
+program:
 
 ``` c
 valgrind --leak-check=full --show-leak-kinds=all myprogram arg1 arg2
@@ -490,7 +560,7 @@ valgrind --leak-check=full --show-leak-kinds=all myprogram arg1 arg2
 
 Arguments are optional and the default tool that will run is Memcheck.
 The output will be presented in form of number of allocations, number of
-freed allocations, and the number of errors.Suppose we have a simple
+freed allocations, and the number of errors. Suppose we have a simple
 program like this:
 
 ``` c
@@ -552,15 +622,16 @@ very special when it comes to such behavior, so after compiling your
 program you can use Valgrind to fix errors that your compiler may not
 catch and that usually happen when your program is running.
 
-For more information, you can refer to the
-<a href="http://valgrind.org/docs/manual/quick-start.html">http://valgrind.org/docs/manual/quick-start.html</a>.
+For more information, you can refer to the the manual (“4. Memcheck: A
+Memory Error Detector,” <a href="#ref-valgrind">#ref-valgrind</a>)
 
 ### TSAN
 
 ThreadSanitizer is a tool from Google, built into clang and gcc, to help
-you detect race conditions in your code. For more information about the
-tool, see the Github wiki. Note, that running with tsan will slow your
-code down a bit. Consider the following code.
+you detect race conditions in your code (“ThreadSanitizerCppManual”
+<a href="#ref-threadsanitizercppmanual_2018">#ref-threadsanitizercppmanual_2018</a>).
+Note, that running with tsan will slow your code down a bit. Consider
+the following code.
 
 ``` c
 #include <pthread.h>
@@ -605,17 +676,21 @@ at the same time. But, does ThreadSantizer catch it?
     ThreadSanitizer: reported 1 warnings
 
 If we compiled with the debug flag, then it would give us the variable
-name as
-well.
+name as well.
 
 ## GDB
 
-<a href="http://www.cs.cmu.edu/~gilpin/tutorial/">http://www.cs.cmu.edu/~gilpin/tutorial/</a>
+GDB is short for the GNU Debugger. GDB is a program that helps you track
+down errors by interactively debugging them (“GDB: The Gnu Project
+Debugger” <a href="#ref-gdb">#ref-gdb</a>). It can start and stop your
+program, look around, and put in ad hoc constraints and checks. Here are
+a few examples.
 
 ##### Setting breakpoints programmatically
 
-A very useful trick when debugging complex C programs with GDB is
-setting breakpoints in the source code.
+A breakpoint is a line of code where you want the execution to stop and
+give control back to the debugger. A very useful trick when debugging
+complex C programs with GDB is setting breakpoints in the source code.
 
 ``` c
 int main() {
@@ -626,21 +701,37 @@ int main() {
 }
 ```
 
-``` c
-$ gcc main.c -g -o main && ./main
-(gdb) r
-[...]
-Program received signal SIGTRAP, Trace/breakpoint trap.
-main () at main.c:6
-6     val = 7;
-(gdb) p val
-$1 = 42
-```
+    $ gcc main.c -g -o main
+    $ gdb --args ./main
+    (gdb) r
+    [...]
+    Program received signal SIGTRAP, Trace/breakpoint trap.
+    main () at main.c:6
+    6     val = 7;
+    (gdb) p val
+    $1 = 42
+
+You can also set breakpoints programmatically. Assume that we have no
+optimization and the line numbers are as follows
+
+    1. int main() {
+    2.     int val = 1;
+    3.     val = 42;
+    4.     val = 7;
+    5. }
+
+We can now set the breakpoint before the program starts.
+
+    $ gcc main.c -g -o main
+    $ gdb --args ./main
+    (gdb) break main.c:4
+    [...]
+    (gdb) p val
+    $1 = 42
 
 ##### Checking memory content
 
-<a href="http://www.delorie.com/gnu/docs/gdb/gdb_56.html">http://www.delorie.com/gnu/docs/gdb/gdb_56.html</a>
-
+We can also use gdb to check the content of different pieces of memory.
 For example,
 
 ``` c
@@ -650,8 +741,13 @@ int main() {
 }
 ```
 
+Compiled we get
+
     $ gcc main.c -g -o main && ./main
     $ Cat ZVQ� $
+
+We can now use gdb to look at specific bytes of the string and reason
+about when the program should’ve stopped running
 
     (gdb) l
     1 #include <stdio.h>
@@ -668,13 +764,101 @@ int main() {
     (gdb) x/16xb bad_string
     0x7fff5fbff9cd: 0x63  0x61  0x74  0xe0  0xf9  0xbf  0x5f  0xff
     0x7fff5fbff9d5: 0x7f  0x00  0x00  0xfd  0xb5  0x23  0x89  0xff
-    
     (gdb)
 
 Here, by using the `x` command with parameters `16xb`, we can see that
 starting at memory address `0x7fff5fbff9c` (value of `bad_string`),
 `printf` would actually see the following sequence of bytes as a string
 because we provided a malformed string without a null terminator.
+
+### Involved gdb example
+
+Here is how one of your TAs would go through and debug a simple program
+that is going wrong. First the source code of the program. If you can
+see the error immediately, please bear with us.
+
+``` c
+#include <stdio.h>
+
+double convert_to_radians(int deg);
+
+int main(){
+    for (int deg = 0; deg > 360; ++deg){
+        double radians = convert_to_radians(deg);
+        printf("%d. %f\n", deg, radians);
+    }
+    return 0;
+}
+
+double convert_to_radians(int deg){
+    return ( 31415 / 1000 ) * deg / 180;
+}
+```
+
+How can we use gdb to debug? First we ought to load GDB.
+
+    $ gdb --args ./main
+    (gdb) layout src; #if you want an GUI type
+    (gdb) run
+    (gdb)
+
+Want to take a look at the source?
+
+    (gdb) l
+    1   #include <stdio.h>
+    2   
+    3   double convert_to_radians(int deg);
+    4   
+    5   int main(){
+    6       for (int deg = 0; deg > 360; ++deg){
+    7           double radians = convert_to_radians(deg);
+    8           printf("%d. %f\n", deg, radians);
+    9       }
+    10      return 0;
+    (gdb) break 7 # break <file>:line or break <file>:function
+    (gdb) run
+    (gdb)
+
+From running the code, the breakpoint didn’t even trigger, meaning the
+code never got to that point. That’s because of the comparison\! Okay
+flip the sign it should work now right?
+
+    (gdb) run
+    350. 60.000000
+    351. 60.000000
+    352. 60.000000
+    353. 60.000000
+    354. 60.000000
+    355. 61.000000
+    356. 61.000000
+    357. 61.000000
+    358. 61.000000
+    359. 61.000000
+
+    (gdb) break 14 if deg == 359 # Let's check the last iteration only
+    (gdb) run
+    ...
+    (gdb) print/x deg # print the hex value of degree
+    $1 = 0x167
+    (gdb) print (31415/1000)
+    $2 = 0x31
+    (gdb) print (31415/1000.0)
+    $3 = 201.749
+    (gdb) print (31415.0/10000.0)
+    $4 = 3.1414999999999999
+
+That was only the bare minimum, though most of you will get by with
+that. There is a whole load more resources on the web, here are a few
+specific ones that can help you get
+    started.
+
+1.  <a href="http://www.cs.cmu.edu/~gilpin/tutorial/">http://www.cs.cmu.edu/~gilpin/tutorial/</a>
+
+2.  <a href="http://www.delorie.com/gnu/docs/gdb/gdb_56.html">http://www.delorie.com/gnu/docs/gdb/gdb_56.html</a>
+
+3.  <a href="https://www.youtube.com/watch?v=PorfLSr3DDI">https://www.youtube.com/watch?v=PorfLSr3DDI</a>
+
+### Shell
 
 What do you actually use to run your program? A shell\! A shell is a
 programming language that is running inside your terminal. A terminal is
@@ -706,16 +890,90 @@ optimization.
 
 ### Clang Static Build Tools
 
+Clang provides great drop in replacement tools for compiling programs.
+If you want to see if there is an error that may cause a race condition,
+casting error, etc, all you need to do is type
+
+    $ scan-build make
+
+And in addition to the make output, you will get static build warnings.
+
 ### strace and ltrace
+
+strace and ltrace are two programs that trace the system calls and
+library calls respectively of a running program or command. These may
+not be installed on your system already so to install feel free to do so
+
+    sudo apt install strace ltrace
+
+Debugging with ltrace can be as simple as figuring out what was the
+return call of the last library call that failed.
+
+``` c
+int main() {
+    FILE *fp = fopen("I don't exist", "r");
+    fprintf(fp, "a");
+    fclose(fp);
+    return 0;
+}
+```
+
+    > ltrace ./a.out
+     __libc_start_main(0x8048454, 1, 0xbfc19db4, 0x80484c0, 0x8048530 <unfinished ...>
+     fopen("I don't exist", "r")                          = 0x0
+     fwrite("Invalid Write\n", 1, 14, 0x0 <unfinished ...>
+     --- SIGSEGV (Segmentation fault) ---
+     +++ killed by SIGSEGV +++
+
+ltrace output can clue you in to weird things your program is doing
+live. Unfortunately ltrace can’t be used to inject faults, meaning that
+ltrace can tell you what is happening, but it can’t tamper with what is
+already happening.
+
+strace on the other hand could modify your program. Debugging with
+strace is amazing. A basic usage is just run strace with a program, and
+it’ll get you a complete list of system call parameters.
+
+    > strace head README.md
+    execve("/usr/bin/head", ["head", "README.md"], 0x7ffff28c8fa8 /* 60 vars */) = 0
+    brk(NULL)                               = 0x7ffff5719000
+    access("/etc/ld.so.nohwcap", F_OK)      = -1 ENOENT (No such file or directory)
+    access("/etc/ld.so.preload", R_OK)      = -1 ENOENT (No such file or directory)
+    openat(AT_FDCWD, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3
+    fstat(3, {st_mode=S_IFREG|0644, st_size=32804, ...}) = 0
+    ...
+
+If the output is too verbose, you can use trace= with a command
+delimited list of syscalls to filter all but those calls.
+
+    > strace -e trace=read,write head README.md
+    read(3, "\177ELF\2\1\1\3\0\0\0\0\0\0\0\0\3\0>\0\1\0\0\0\260\34\2\0\0\0\0\0"..., 832) = 832
+    read(3, "# Locale name alias data base.\n#"..., 4096) = 2995
+    read(3, "", 4096)                       = 0
+    read(3, "# C Datastructures\n\n[![Build Sta"..., 8192) = 1250
+    write(1, "# C Datastructures\n", 19# C Datastructures
+
+You can also trace files or targets.
+
+    > strace -e trace=read,write -P README.md head README.md
+    strace: Requested path 'README.md' resolved into '/mnt/c/Users/bhuvy/personal/libds/README.md'
+    read(3, "# C Datastructures\n\n[![Build Sta"..., 8192) = 1250
+
+Newer versions of strace can actually inject faults into your program.
+This is useful when you want to occasionly make reads and writes fail
+for example in a networking application, which your program should
+handle. The problem is as of early 2019, that version is not in any
+ubuntu apt repositories. Meaning that you’ll ahve to install it from
+source.
 
 ### printfs
 
 When all else fails, print\! Each of your functions should have an idea
-of what it is going to do (ie find\_min better find the minimum
-element). You want to test that each of your functions is doing what it
-set out to do and see exactly where your code breaks. In the case with
-race conditions, tsan may be able to help, but having each thread print
-out data at certain times could help you identify the race condition.
+of what it is going to do. You want to test that each of your functions
+is doing what it set out to do and see exactly where your code breaks.
+In the case with race conditions, tsan may be able to help, but having
+each thread print out data at certain times could help you identify the
+race condition.
 
 To make printfs useful, try to have a macro that fills in the context by
 which the printf was called – a log statement if you will. A simple
@@ -769,7 +1027,7 @@ your variables.
 ```
 
 And then use as
-such.
+appropriately.
 
 ## Homework 0
 
@@ -1056,18 +1314,18 @@ you move away from the latter and towards the former. Oh, and did I
 mention that this is an easy way to score points with your internship
 managers? Ask yourself...
 
-1.  Am I running on EWS?
+1.  Am I running on my Virtual Machine?
 
 2.  **Did I check the man pages?**
 
 3.  Have I searched for similar questions/followups on Piazza?
 
-4.  Have I read the MP/DS specification completely?
+4.  Have I read the MP/Lab specification completely?
 
 5.  Have I watched all of the videos?
 
 6.  Did I Google the error message and a few permutations thereof if
-    necessary?
+    necessary? How about stackoverflow.
 
 7.  Did I try commenting out, printlining, and/or stepping through parts
     of the code bit by bit to find out precisely where the error occurs?
@@ -1082,3 +1340,133 @@ managers? Ask yourself...
 
 11. Am I following good programming practice? (i.e. encapsulation,
     functions to limit repetition, etc)
+
+The biggest tip that we can give you when asking a question on piazza if
+you want a swift answer is to **ask your question like you were trying
+to answer it**. Like before you ask a question, try to answer it
+yourself. If you are thinking about
+    posting
+
+    Hi, My code got a 50% on the autograder. I tried testing it a lot, but couldn't get it to fail. Can you give me some hints as to the test cases
+
+Sounds good and curteous, but course staff would much much prefer a post
+resembling the
+    following
+
+    Hi, I recently failed test X, Y, Z which is about half the tests on this current assignments. I noticed that they all have something to do with networking and epoll, but couldn't really figure out what was linking them together, or I may be completely off track. So to test my idea, I tried spawning 1000 clients with various get and put requests and verifying the files matched their originals. I couldn't really get it to fail while running normally, the debug build, or valgrind or tsan. I have no warnings and none of the pre-syntax checks showed me anything. Could you tell me if my understanding of the failure is correct and what I could do to modify my tests to better reflect X, Y, Z? netid: bvenkat2
+
+You don’t need to be as curteous, though we’d appreciate it, but this
+will get a faster response time hand over foot. If you were trying to
+answer this question, you’d have everything you need in the question
+body.
+
+<div id="refs" class="references">
+
+<div id="ref-valgrind">
+
+“4. Memcheck: A Memory Error Detector.” n.d. *Valgrind*.
+<a href="http://valgrind.org/docs/manual/mc-manual.html">http://valgrind.org/docs/manual/mc-manual.html</a>.
+
+</div>
+
+<div id="ref-cplusplus_assert">
+
+“Assert.” n.d. *Cplusplus.com*. cplusplus.com.
+<a href="http://www.cplusplus.com/reference/cassert/assert/">http://www.cplusplus.com/reference/cassert/assert/</a>.
+
+</div>
+
+<div id="ref-redhat_hardware_int">
+
+“Chapter 3. Hardware Interrupts.” n.d. *Chapter 3. Hardware Interrupts*.
+Red Hat.
+<a href="https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_MRG/1.3/html/Realtime_Reference_Guide/chap-Realtime_Reference_Guide-Hardware_interrupts.html">https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_MRG/1.3/html/Realtime_Reference_Guide/chap-Realtime_Reference_Guide-Hardware_interrupts.html</a>.
+
+</div>
+
+<div id="ref-garg_2006">
+
+Garg, Manu. 2006. “Sysenter Based System Call Mechanism in Linux 2.6.”
+*Manu’s Public Articles and Projects*.
+<a href="http://articles.manugarg.com/systemcallinlinux2_6.html">http://articles.manugarg.com/systemcallinlinux2_6.html</a>.
+
+</div>
+
+<div id="ref-gdb">
+
+“GDB: The Gnu Project Debugger.” 2019. *GDB: The GNU Project Debugger*.
+Free Software Foundation.
+<a href="https://www.gnu.org/software/gdb/">https://www.gnu.org/software/gdb/</a>.
+
+</div>
+
+<div id="ref-guide2011intel">
+
+Guide, Part. 2011. “Intel 64 and Ia-32 Architectures Software
+Developer’s Manual.” *Volume 3B: System Programming Guide, Part* 2.
+
+</div>
+
+<div id="ref-intel2015improving">
+
+Intel, CAT. 2015. “Improving Real-Time Performance by Utilizing Cache
+Allocation Technology.” *Intel Corporation, April*.
+
+</div>
+
+<div id="ref-kocher2018spectre">
+
+Kocher, Paul, Daniel Genkin, Daniel Gruss, Werner Haas, Mike Hamburg,
+Moritz Lipp, Stefan Mangard, Thomas Prescher, Michael Schwarz, and Yuval
+Yarom. 2018. “Spectre Attacks: Exploiting Speculative Execution.” *arXiv
+Preprint arXiv:1801.01203*.
+
+</div>
+
+<div id="ref-leroy_2017">
+
+Leroy, Xavier. 2017. “How I Found a Bug in Intel Skylake Processors.”
+*How I Found a Bug in Intel Skylake Processors*.
+<a href="http://gallium.inria.fr/blog/intel-skylake-bug/">http://gallium.inria.fr/blog/intel-skylake-bug/</a>.
+
+</div>
+
+<div id="ref-levinthal2009performance">
+
+Levinthal, David. 2009. “Performance Analysis Guide for Intel Core I7
+Processor and Intel Xeon 5500 Processors.” *Intel Performance Analysis
+Guide* 30: 18.
+
+</div>
+
+<div id="ref-schweizer2015evaluating">
+
+Schweizer, Hermann, Maciej Besta, and Torsten Hoefler. 2015. “Evaluating
+the Cost of Atomic Operations on Modern Architectures.” In *2015
+International Conference on Parallel Architecture and Compilation
+(Pact)*, 445–56. IEEE.
+
+</div>
+
+<div id="ref-openbsd_ssh">
+
+“Ssh(1).” n.d. *OpenBSD Manual Pages*. OpenBSD.
+<a href="https://man.openbsd.org/ssh.1">https://man.openbsd.org/ssh.1</a>.
+
+</div>
+
+<div id="ref-threadsanitizercppmanual_2018">
+
+“ThreadSanitizerCppManual.” 2018. *ThreadSanitizerCppManual*. Google.
+<a href="https://github.com/google/sanitizers/wiki/ThreadSanitizerCppManual">https://github.com/google/sanitizers/wiki/ThreadSanitizerCppManual</a>.
+
+</div>
+
+<div id="ref-wiki:xxx">
+
+Wikibooks. 2018. “X86 Assembly — Wikibooks, the Free Textbook Project.”
+<a href="https://en.wikibooks.org/w/index.php?title=X86_Assembly&oldid=3477563">https://en.wikibooks.org/w/index.php?title=X86_Assembly&oldid=3477563</a>.
+
+</div>
+
+</div>

@@ -1,6 +1,6 @@
   - [Memory Allocators](#memory-allocators)
       - [Introduction](#introduction)
-      - [C Memory Allocation Functions](#c-memory-allocation-functions)
+      - [C Memory Allocation API](#c-memory-allocation-api)
           - [Heaps and sbrk](#heaps-and-sbrk)
       - [Intro to Allocating](#intro-to-allocating)
           - [Placement Strategies](#placement-strategies)
@@ -14,8 +14,8 @@
           - [Performance](#performance)
           - [Explicit Free Lists
             Allocators](#explicit-free-lists-allocators)
-      - [Case study: Buddy Allocator (an example of a segregated
-        list)](#case-study-buddy-allocator-an-example-of-a-segregated-list)
+      - [Case study: Buddy Allocator, an example of a segregated
+        list](#case-study-buddy-allocator-an-example-of-a-segregated-list)
       - [Further Reading](#further-reading)
       - [Topics](#topics)
       - [Questions/Exercises](#questionsexercises)
@@ -31,36 +31,40 @@ really fragmented heap**
 Memory allocation is very important\! Allocating and de-allocating heap
 memory is one of the most common operations in any application. The heap
 at the system level is contiguous series of addresses that the program
-can expand or contract and use as its own accord. In POSIX, this is
-called the system break. We use `sbrk` to move the system break. Most
+can expand or contract and use as its own accord (“Overview of Malloc”
+<a href="#ref-mallocinternals">#ref-mallocinternals</a>). In POSIX, this
+is called the system break. We use `sbrk` to move the system break. Most
 programs don’t interact directly with this call, they use a memory
 allocation system around it to handle chunking up and keeping track of
 which memory is allocated and which is free’d.
 
-We will mainly be looking into how the c standard library does memory
-allocations and that c-api for it. Just know that there are other ways
-of dividing up memory like with `mmap` or other allocation schemes and
-methods like `jemalloc`.
+We will mainly be looking into simple allocators. Just know that there
+are other ways of dividing up memory like with `mmap` or other
+allocation schemes and methods like `jemalloc`.
 
-## C Memory Allocation Functions
+## C Memory Allocation API
 
   - `malloc(size_t bytes)` is a C library call and is used to reserve a
-    contiguous block of memory. Unlike stack memory, the memory remains
-    allocated until `free` is called with the same pointer. If `malloc`
-    fails to reserve any more memory then it returns `NULL`. Robust
-    programs should check the return value. If your code assumes
-    `malloc` succeeds and it does not, then your program will likely
-    crash (segfault) when it tries to write to address 0. Also, malloc
-    may not zero out memory because of performance – check your code to
-    make sure that you are not using uninitialized values.
+    contiguous block of memory that may be uninitialized (Jones
+    <a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 348). Unlike
+    stack memory, the memory remains allocated until `free` is called
+    with the same pointer. If `malloc` can either return a pointer to at
+    least that much free space requested or `NULL`. That means that
+    malloc can return NULL even if there is some spaces. Robust programs
+    should check the return value. If your code assumes `malloc`
+    succeeds, and it does not, then your program will likely crash
+    (segfault) when it tries to write to address 0. Also, malloc may not
+    zero out memory because of performance – check your code to make
+    sure that you are not using uninitialized values.
 
   - `realloc(void *space, size_t bytes)` allows you to resize an
     existing memory allocation that was previously allocated on the heap
-    (via malloc, calloc, or realloc). The most common use of realloc is
-    to resize memory used to hold an array of values. There are two
-    gotchas with realloc. One, a new pointer may be returned. Two, it
-    can fail. A naive but readable version of realloc is suggested below
-    with sample usage.
+    (via malloc, calloc, or realloc) (Jones
+    <a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 349). The
+    most common use of realloc is to resize memory used to hold an array
+    of values. There are two gotchas with realloc. One, a new pointer
+    may be returned. Two, it can fail. A naive but readable version of
+    realloc is suggested below with sample usage.
     
     ``` c
     void * realloc(void * ptr, size_t newsize) {
@@ -87,6 +91,26 @@ methods like `jemalloc`.
     The above code is not robust. If `realloc` fails then the array is a
     memory leak. Robust code checks for the return value and only
     reassigns the original pointer if not null.
+    
+    ``` c
+    int main() {
+      // 1
+      int *array = malloc(sizeof(int) * 2);
+      array[0] = 10; array[1] = 20;
+      void *tmp = realloc(array, 3 * sizeof(int));
+      if (tmp == NULL) {
+        // Nothing I can do here
+      } else if (tmp == array) {
+        // realloc returned same spce
+        array[2] = 30;
+      } else {
+        // realloc returned different space
+        array = tmp;
+        array[2] = 30;
+      }
+    
+    }
+    ```
 
   - `calloc(size_t nmemb, size_t size)` initializes memory contents to
     zero and also takes two arguments: the number of items and the size
@@ -94,7 +118,8 @@ methods like `jemalloc`.
     is
     <a href="http://locklessinc.com/articles/calloc/">http://locklessinc.com/articles/calloc/</a>.
     Programmers often use `calloc` rather than explicitly calling
-    `memset` after `malloc`, to set the memory contents to zero. Note
+    `memset` after `malloc`, to set the memory contents to zero because
+    certain performance considerations are taken into account. Note
     `calloc(x,y)` is identical to `calloc(y,x)`, but you should follow
     the conventions of the manual. A naive implementation of calloc is
     below.
@@ -109,7 +134,7 @@ methods like `jemalloc`.
       // If we're using new memory pages
       // just allocated from the system by calling sbrk
       // then they will be zero so zero-ing out is unnecessary,
-    
+      // We will be non-robust and memset either way.
       return memset(result, 0, total);
     }
     ```
@@ -132,30 +157,26 @@ methods like `jemalloc`.
 
 ### Heaps and sbrk
 
-The heap is part of the process memory and it does not have a fixed
+The heap is part of the process memory, and it does not have a fixed
 size. Heap memory allocation is performed by the C library when you call
 `malloc` (`calloc`, `realloc`) and `free`. By calling `sbrk` the C
 library can increase the size of the heap as your program demands more
-heap memory. As the heap and stack (one for each thread) need to grow,
-we put them at opposite ends of the address space. So for typical
-architectures the heap will grow upwards and the stack grows downwards.
+heap memory. As the heap and stack need to grow, we put them at opposite
+ends of the address space. Stacks don’t grow like a heap, new parts of
+the stack are allocated for new threads. So for typical architectures
+the heap will grow upwards and the stack grows downwards.
 
-Truthiness: Modern operating system memory allocators no longer need
+Nowadays, Modern operating system memory allocators no longer need
 `sbrk` - instead they can request independent regions of virtual memory
 and maintain multiple memory regions. For example, gibibyte requests may
 be placed in a different memory region than small allocation requests.
-However this detail is an unwanted complexity. The problems of
-fragmentation and allocating memory efficiently still apply, so we will
-ignore this implementation nicety here and will write as if the heap is
-a single region. If we write a multi-threaded program (more about that
-later) we will need multiple stacks (one per thread) but there’s only
-ever one heap.
+However this detail is an unwanted complexity.
 
-Programs don’t need to call brk or sbrk typically (though calling
+Programs don’t need to call `brk` or `sbrk` typically, though calling
 `sbrk(0)` can be interesting because it tells you where your heap
-currently ends). Instead programs use `malloc,calloc,realloc` and `free`
-which are part of the C library. The internal implementation of these
-functions may call `sbrk` when additional heap memory is required.
+currently ends. Instead programs use `malloc`,`calloc`,`realloc` and
+`free` which are part of the C library. The internal implementation of
+these functions may call `sbrk` when additional heap memory is required.
 
 ``` c
 void *top_of_heap = sbrk(0);
@@ -167,13 +188,12 @@ printf("The top of heap went from %p to %p \n", top_of_heap, top_of_heap2);
 
 An important fact we just glossed over earlier is memory that was newly
 obtained by the operating system must be zeroed out. If the operating
-system did not zero out contents of physical RAM it might be possible
+system did not zero out contents of physical RAM, it might be possible
 for one process to learn about the memory of another process that had
 previously used the memory. This would be a security leak. Unfortunately
 this means that for `malloc` requests before any memory has been freed
-and simple programs (which end up using newly reserved memory from the
-system) the memory is *often* zero. Then programmers mistaken write C
-programs that assume malloc’d memory will *always* be zero.
+is *often* zero. This is unfortunate because, many programmers mistaken
+write C programs that assume malloc’d memory will *always* be zero.
 
 ``` c
 char* ptr = malloc(300);
@@ -204,8 +224,8 @@ void free() {/* Do nothing */}
 Above is the simplest implementation of malloc, there are a few
 drawbacks though.
 
-  - System calls are slow (compared to library calls). We should reserve
-    a large amount of memory and only occasionally ask for more from the
+  - System calls are slow compared to library calls. We should reserve a
+    large amount of memory and only occasionally ask for more from the
     system.
 
   - No reuse of freed memory. Our program never re-uses heap memory - it
@@ -221,13 +241,13 @@ memory away than it is to do the following placement strategies.
 
 ### Placement Strategies
 
-During program execution, memory is allocated and de-allocated (freed),
-so there will be gaps (holes) in the heap memory that can be re-used for
-future memory requests. The memory allocator needs to keep track of
-which parts of the heap are currently allocated and which are parts are
-available. Suppose our current heap size is 64K, though not all of it is
-in use because some earlier malloc’d memory has already been freed by
-the program:  
+During program execution, memory is allocated and de-allocated, so there
+will be gap in the heap memory that can be re-used for future memory
+requests. The memory allocator needs to keep track of which parts of the
+heap are currently allocated and which are parts are available. Suppose
+our current heap size is 64K, though not all of it is in use because
+some earlier malloc’d memory has already been freed by the program.
+Let’s say that our heap looks like the following table.  
 
 | 16KiB |   10KiB   | 1KiB |   1KiB    | 30KiB |   4KiB    | 2KiB |
 | :---: | :-------: | :--: | :-------: | :---: | :-------: | :--: |
@@ -239,8 +259,8 @@ should `malloc` reserve the memory? It could use the last 2KiB hole,
 which happens to be the perfect size\! Or it could split one of the
 other two free holes. These choices represent different placement
 strategies. Whichever hole is chosen, the allocator will need to split
-the hole into two: The newly allocated space (which will be returned to
-the program) and a smaller hole (if there is spare space left over). A
+the hole into two. The newly allocated space, which will be returned to
+the program and a smaller hole if there is spare space left over. A
 perfect-fit strategy finds the smallest hole that is of sufficient size
 (at least 2KiB):  
 
@@ -250,8 +270,8 @@ perfect-fit strategy finds the smallest hole that is of sufficient size
 
   
 A worst-fit strategy finds the largest hole that is of sufficient size
-(so break the 30KiB hole into
-two):  
+so break the 30KiB hole into
+two:  
 
 | 16KiB |   10KiB   | 1KiB |   1KiB    |  2KiB   | 28KiB |   4KiB    | 2KiB |
 | :---: | :-------: | :--: | :-------: | :-----: | :---: | :-------: | :--: |
@@ -259,8 +279,8 @@ two):
 
   
 A first-fit strategy finds the first available hole that is of
-sufficient size (break the 16KiB hole into
-two):  
+sufficient size so break the 16KiB hole into
+two:  
 
 |  2KiB   | 14KiB |   10KiB   | 1KiB |   1KiB    | 30KiB |   4KiB    | 2KiB |
 | :-----: | :---: | :-------: | :--: | :-------: | :---: | :-------: | :--: |
@@ -288,8 +308,8 @@ The challenges of writing a heap allocator are
 
   - Need high performance
 
-  - Fiddly implementation (lots of pointer manipulation using linked
-    lists and pointer arithmetic)
+  - Fiddly implementation – lots of pointer manipulation using linked
+    lists and pointer arithmetic.
 
   - Both fragmentation and performance depend on the application
     allocation profile, which can be evaluated but not predicted and in
@@ -304,23 +324,89 @@ The challenges of writing a heap allocator are
 Different strategies affect the fragmentation of heap memory in
 non-obvious ways, which only are discovered by mathematical analysis or
 careful simulations under real-world conditions (for example simulating
-the memory allocation requests of a database or webserver). For example,
-best-fit at first glance appears to be an excellent strategy. However,
-if we can not find a perfectly-sized hole then this placement creates
-many tiny unusable holes, leading to high fragmentation. It also
-requires a scan of all possible holes. Since Worst-fit targets the
-largest unallocated space, it is a poor choice if large allocations are
-required. Worst fit also has to scan the entire heap
+the memory allocation requests of a database or webserver).
 
-First fit has the advantage that it will not evaluate all possible
-placements and therefore be faster. In practice first-fit and next-fit
-are often common placement strategy. Hybrid approaches and many other
-alternatives exist.
+First we will have a more mathematical, one-shot approach to each of
+these algorithms (Garey, Graham, and Ullman
+<a href="#ref-Garey:1972:WAM:800152.804907">#ref-Garey:1972:WAM:800152.804907</a>).
+The paper describes a scenario where you have a certain number of bins,
+and a certain number of allocations, and you are trying to fit the
+allocations in as few bins as possible, hence using as little memory as
+possible. The paper discusses theoretical implications and puts a nice
+limit on the ratios in the long run between the ideal memory usage and
+the actual memory usage. For those who are interested, the paper
+concludes that actual memory usage over ideal memory usage as the number
+of bins increases – the bins can have any distribution – is about 1.7
+for first fit and lower bounded by 1.7 for best fit. The problem with
+this analysis is that very few real world applications need this type of
+one-shot allocation. Video game object allocations will typically
+designate a different subheap for each level and fill up that subheap if
+they need a quick memory allocation scheme that they can throw away.
+
+In practice, we’ll be using the result from a more rigorous survey
+conducted in 2005 (Wilson et al.
+<a href="#ref-10.1007/3-540-60368-9_19">#ref-10.1007/3-540-60368-9_19</a>).
+The paper makes sure to note that memory allocation is a moving target.
+A good allocation scheme to one program may not be a good allocation
+scheme to another program. Programs don’t uniformly follow the
+distribution of allocations, so very. The survey talks about all the
+allocation schemes that we have introduced as well as a few extra ones.
+Here are some summarized take aways
+
+1.  Best fit may have problems when a block is chosen that is almost the
+    right size, and the remaining space is split so small that a program
+    probably won’t use it. A way to get around this could be to set a
+    threshold for splitting. This small splitting isn’t observed as
+    frequently under regular work load. In addition, the worst case
+    behavior of best fit is bad, but doesn’t usually happen p. 43.
+
+2.  The paper also talks about an important distinction of first fit.
+    There are multiple notions of first. First could be ordered in terms
+    of time of free, or it could be ordered through the addresses of the
+    start of the block, or it could be ordered by the time of last free
+    – first being least recently used. The survey didn’t go too in
+    depth into the performance of each, but did make a note that address
+    ordered and least recently used lists ended up with better
+    performance than the most recently used first.
+
+3.  The paper concludes by first saying that under simulated random
+    (assuming uniform at random) work loads, best fit and first fit do
+    as well. Even in practice, both best and address ordered first fit
+    do about as equally as well with a splititng threshold and
+    coalescing. The reasons why aren’t entirely known.
+
+Some additional notes we make
+
+1.  Best fit may not require a full scan of the heap. When a block of
+    perfect size or of perfect size within a threshold is found, that
+    can be returned, depending on what edge-case policy you have.
+
+2.  Worst fit may not need to scan the entire heap as well. Depending on
+    how you set up data structures, your heap could represent the data
+    structure max-heap and each allocation call simply needs to pop the
+    top off, reheapify, and possibly insert a split memory block. Using
+    fibonacci heaps, that can be extremely inefficient.
+
+3.  First fit needs to have some sort of ordering. Most of the time
+    people will default to linked lists which is a fine choice. There
+    isn’t too many improvements you can make with a least recently used
+    and most recently used linked list policy, but with address ordered
+    linked lists you can speed up insertion from O(n) to O(log(n)) by
+    using a randomized skip-list in conjunction with your singly linked
+    list. Basically an insert would use the skip list as shortcuts to
+    find the right place to insert the block and a removal would go
+    through the list as normal.
+
+4.  There are many placement strategies that we haven’t talked about,
+    one is next-fit which is first fit on the next fit block. This adds
+    a sort-of deterministic randomness. You won’t be expected to know
+    this algorithm, just know as you are implementing a memory allocator
+    as part of a machine problem, there are more than these.
 
 ## Memory Allocator Tutorial
 
 A memory allocator needs to keep track of which bytes are currently
-allocated and which are available for use. This page introduces the
+allocated and which are available for use. This section introduces the
 implementation and conceptual details of building an allocator, or the
 actual code that implements `malloc` and `free`.
 
@@ -347,7 +433,7 @@ calculated in bytes. The cast to `size_t ` ensures the memory at `p` is
 read as a size value and would be necessarily if `p` was a `void ` or
 `char ` type.
 
-The calling program never sees these values; they are internal to the
+The calling program never sees these values. They are internal to the
 implementation of the memory allocator. As an example, suppose your
 allocator is asked to reserve 80 bytes (`malloc(80)`) and requires 8
 bytes of internal header data. The allocator would need to find an
@@ -361,13 +447,16 @@ bytes\!
 
 ### Implementing malloc
 
-The simplest implementation uses first fit: Start at the first block,
+The simplest implementation uses first fit. Start at the first block,
 assuming it exists, and iterate until a block that represents
 unallocated space of sufficient size is found, or we’ve checked all the
 blocks. If no suitable block is found, it’s time to call `sbrk()` again
-to sufficiently extend the size of the heap. A fast implementation might
-extend it a significant amount so that we will not need to request more
-heap memory in the near future.
+to sufficiently extend the size of the heap. For the purposes of this
+class, we will try to serve every memory request until the operating
+system tells us we are going to run out of heap space. Other
+applications may limit themselves entirely. In addition, a fast
+implementation might extend it a significant amount so that we will not
+need to request more heap memory in the near future.
 
 When a free block is found, it may be larger than the space we need. If
 so, we will create two entries in our implicit list. The first entry is
@@ -402,7 +491,8 @@ the pointer returned to the program needs to be aligned for the worst
 case, which is architecture dependent.
 
 From glibc documentation, the glibc `malloc` uses the following
-heuristic
+heuristic (“Virtual Memory Allocation and Paging”
+<a href="#ref-vma_paging">#ref-vma_paging</a>)
 
 > The block that malloc gives you is guaranteed to be aligned so that it
 > can hold any type of data. On GNU systems, the address is always a
@@ -410,15 +500,15 @@ heuristic
 > systems." For example, if you need to calculate how many 16 byte units
 > are required, don’t forget to round up.
 
+This is what the math would look like in C.
+
 ``` c
 int s = (requested_bytes + tag_overhead_bytes + 15) / 16
 ```
 
 The additional constant ensures incomplete units are rounded up. Note,
 real code is more likely to symbol sizes e.g. `sizeof(x) - 1`, rather
-than coding numerical constant
-15.
-
+than coding numerical constant 15.
 <a href="http://www.ibm.com/developerworks/library/pa-dalign/">http://www.ibm.com/developerworks/library/pa-dalign/</a>
 
 Another added effect is could be internal fragmentation happens when the
@@ -426,10 +516,9 @@ block you give them is larger than their allocation size. Let’s say that
 we have a free block of size 16B (not including metadata). If they
 allocate 7 bytes, you may want to round up to 16B and just return the
 entire block. This gets very sinister when you implementing coalescing
-and splitting (next section). If you don’t implement either, then you
-may end up returning a block of size 64B for a 7B allocation\! There is
-a *lot* of overhead for that allocation which is what we are trying to
-avoid.
+and splitting. If you don’t implement either, then you may end up
+returning a block of size 64B for a 7B allocation\! There is a *lot* of
+overhead for that allocation which is what we are trying to avoid.
 
 ### Implementing free
 
@@ -451,12 +540,13 @@ need to coalesce the blocks into a single large block.
 
 To be able to coalesce a free block with a previous free block we will
 also need to find the previous block, so we store the block’s size at
-the end of the block, too. These are called “boundary tags” (ref
-Knuth73). These are Knuth’s solution to the coalescing problem both
-ways. As the blocks are contiguous, the end of one blocks sits right
-next to the start of the next block. So the current block (apart from
-the first one) can look a few bytes further back to lookup the size of
-the previous block. With this information you can now jump backwards\!
+the end of the block, too. These are called “boundary tags”
+(<span class="citeproc-not-found" data-reference-id="knuth1974art">**???**</span>).
+These are Knuth’s solution to the coalescing problem both ways. As the
+blocks are contiguous, the end of one blocks sits right next to the
+start of the next block. So the current block (apart from the first one)
+can look a few bytes further back to lookup the size of the previous
+block. With this information you can now jump backwards\!
 
 ### Performance
 
@@ -464,31 +554,32 @@ With the above description it’s possible to build a memory allocator.
 It’s main advantage is simplicity - at least simple compared to other
 allocators\! Allocating memory is a worst-case linear time operation –
 search linked lists for a sufficiently large free block. De-allocation
-is constant time (no more than 3 blocks will need to be coalesced into a
-single block). Using this allocator it is possible to experiment with
-different placement strategies. For example, you could start searching
-from where you last free’d a block, or where you last allocated from. If
-you do store pointers to blocks, you need to be very careful that they
-always remain valid Particularly when you malloc, free, calloc, realloc,
-coalesce, split, etc.
+is constant time. No more than 3 blocks will need to be coalesced into a
+single block, and using a most recently used block scheme only one
+linked list entry. Using this allocator it is possible to experiment
+with different placement strategies. For example, you could start
+searching from where you last free’d a block, or where you last
+allocated from. If you do store pointers to blocks, you need to be very
+careful that they always remain valid Particularly when you malloc,
+free, calloc, realloc, coalesce, split, etc.
 
 ### Explicit Free Lists Allocators
 
 Better performance can be achieved by implementing an explicit
 doubly-linked list of free nodes. In that case, we can immediately
 traverse to the next free block and the previous free block. This can
-halve the search time, because the linked list only includes unallocated
-blocks. A second advantage is that we now have some control over the
-ordering of the linked list. For example, when a block is free’d, we
-could choose to insert it into the beginning of the linked list rather
-than always between its neighbors. This is discussed below.
+reduce the search time, because the linked list only includes
+unallocated blocks. A second advantage is that we now have some control
+over the ordering of the linked list. For example, when a block is
+free’d, we could choose to insert it into the beginning of the linked
+list rather than always between its neighbors.
 
 Where do we store the pointers of our linked list? A simple trick is to
 realize that the block itself is not being used and store the next and
-previous pointers as part of the block (though now you have to ensure
-that the free blocks are always sufficiently large to hold two
-pointers). We still need to implement Boundary Tags, so we can correctly
-free blocks and coalesce them with their two neighbors. Consequently,
+previous pointers as part of the block, though now you have to ensure
+that the free blocks are always sufficiently large to hold two pointers.
+We still need to implement Boundary Tags, so we can correctly free
+blocks and coalesce them with their two neighbors. Consequently,
 explicit free lists require more code and complexity. With explicit
 linked lists a fast and simple ‘Find-First’ algorithm is used to find
 the first sufficiently large link. However, since the link order can be
@@ -499,11 +590,11 @@ produces a ‘Worst-Fit’ placement strategy.
 #### Explicit linked list insertion policy
 
 The newly free’d block can be inserted easily into two possible
-positions: at the beginning or in address order (by using the boundary
-tags to first find the neighbors). Inserting at the beginning creates a
-LIFO (last-in, first-out) policy: The most recently free’d spaces will
-be reused. Studies suggest fragmentation is worse than using address
-order.
+positions: at the beginning or in address order. Inserting at the
+beginning creates a LIFO (last-in, first-out) policy. The most recently
+free’d spaces will be reused. Studies suggest fragmentation is worse
+than using address order (Wilson et al.
+<a href="#ref-10.1007/3-540-60368-9_19">#ref-10.1007/3-540-60368-9_19</a>).
 
 Inserting in address order (“Address ordered policy”) inserts free’d
 blocks so that the blocks are visited in increasing address order. This
@@ -511,24 +602,26 @@ policy required more time to free a block because the boundary tags
 (size data) must be used to find the next and previous unallocated
 blocks. However, there is less fragmentation.
 
-## Case study: Buddy Allocator (an example of a segregated list)
+## Case study: Buddy Allocator, an example of a segregated list
 
 A segregated allocator is one that divides the heap into different areas
 that are handled by different sub-allocators dependent on the size of
-the allocation request. Sizes are grouped into classes (e.g. powers of
-two) and each size is handled by a different sub-allocator and each size
-maintains its own free list.
+the allocation request. Sizes are grouped into powers of two and each
+size is handled by a different sub-allocator and each size maintains its
+own free list.
 
 A well known allocator of this type is the buddy allocator (Rangan,
 Raman, and Ramanujam
 <a href="#ref-rangan1999foundations">#ref-rangan1999foundations</a> P.
 85). We’ll discuss the binary buddy allocator which splits allocation
-into blocks of size 2^n (n = 1, 2, 3, …) times some base unit number of
-bytes, but others also exist (e.g. Fibonacci split). The basic concept
-is simple: If there are no free blocks of size 2^n, go to the next level
-and steal that block and split it into two. If two neighboring blocks of
-the same size become unallocated, they can be coalesced back together
-into a single large block of twice the size.
+into blocks of size \(2<sup>n</sup>; n = 1, 2, 3, ...\) times some base
+unit number of bytes, but others also exist like Fibonacci split where
+the allocation is rounded up to the next fibonacci number. The basic
+concept is simple: If there are no free blocks of size
+\(2<sup>n</sup>\), go to the next level and steal that block and split
+it into two. If two neighboring blocks of the same size become
+unallocated, they can be coalesced back together into a single large
+block of twice the size.
 
 Buddy allocators are fast because the neighboring blocks to coalesce
 with can be calculated from the free’d block’s address, rather than
@@ -549,11 +642,6 @@ internally by the Linux Kernel. See
 
   - <a href="http://en.wikipedia.org/wiki/SLUB_%28software%29">http://en.wikipedia.org/wiki/SLUB_%28software%29</a>
     (wikipedia)
-
-  - See
-    <a href="http://books.google.com/books?id=0uHME7EfjQEC&lpg=PP1&pg=PA85#v=onepage&q&f=false">http://books.google.com/books?id=0uHME7EfjQEC&lpg=PP1&pg=PA85#v=onepage&q&f=false</a>
-    (Google books,page
-    85)
 
   - <a href="http://en.wikipedia.org/wiki/Buddy_memory_allocation">http://en.wikipedia.org/wiki/Buddy_memory_allocation</a>
 
@@ -613,6 +701,31 @@ internally by the Linux Kernel. See
 
 <div id="refs" class="references">
 
+<div id="ref-Garey:1972:WAM:800152.804907">
+
+Garey, M. R., R. L. Graham, and J. D. Ullman. 1972. “Worst-Case Analysis
+of Memory Allocation Algorithms.” In *Proceedings of the Fourth Annual
+Acm Symposium on Theory of Computing*, 143–50. STOC ’72. New York, NY,
+USA: ACM.
+<a href="https://doi.org/10.1145/800152.804907">https://doi.org/10.1145/800152.804907</a>.
+
+</div>
+
+<div id="ref-jones2010wg14">
+
+Jones, Larry. 2010. “WG14 N1539 Committee Draft Iso/Iec 9899: 201x.”
+International Standards Organization.
+
+</div>
+
+<div id="ref-mallocinternals">
+
+“Overview of Malloc.” 2018. *MallocInternals - Glibc Wiki*. Free
+Software Foundation.
+<a href="https://sourceware.org/glibc/wiki/MallocInternals">https://sourceware.org/glibc/wiki/MallocInternals</a>.
+
+</div>
+
 <div id="ref-rangan1999foundations">
 
 Rangan, C.P., V. Raman, and R. Ramanujam. 1999. *Foundations of Software
@@ -620,6 +733,23 @@ Technology and Theoretical Computer Science: 19th Conference, Chennai,
 India, December 13-15, 1999 Proceedings*. FOUNDATIONS of Computer
 software Technology and Theoretical Computer Science. Springer.
 <a href="https://books.google.com/books?id=0uHME7EfjQEC">https://books.google.com/books?id=0uHME7EfjQEC</a>.
+
+</div>
+
+<div id="ref-vma_paging">
+
+“Virtual Memory Allocation and Paging.” 2001. *The GNU C Library -
+Virtual Memory Allocation and Paging*. Free Software Foundation.
+<a href="https://ftp.gnu.org/old-gnu/Manuals/glibc-2.2.3/html_chapter/libc_3.html">https://ftp.gnu.org/old-gnu/Manuals/glibc-2.2.3/html_chapter/libc_3.html</a>.
+
+</div>
+
+<div id="ref-10.1007/3-540-60368-9_19">
+
+Wilson, Paul R., Mark S. Johnstone, Michael Neely, and David Boles.
+1995. “Dynamic Storage Allocation: A Survey and Critical Review.” In
+*Memory Management*, edited by Henry G. Baler, 1–116. Berlin,
+Heidelberg: Springer Berlin Heidelberg.
 
 </div>
 

@@ -8,8 +8,6 @@
             cons](#placement-strategy-pros-and-cons)
       - [Memory Allocator Tutorial](#memory-allocator-tutorial)
           - [Implementing malloc](#implementing-malloc)
-          - [Alignment and rounding up
-            considerations](#alignment-and-rounding-up-considerations)
           - [Implementing free](#implementing-free)
           - [Performance](#performance)
           - [Explicit Free Lists
@@ -411,27 +409,61 @@ implementation and conceptual details of building an allocator, or the
 actual code that implements `malloc` and `free`.
 
 Conceptually we are thinking about creating linked lists and lists of
-blocks\! We are writing integers and pointers into memory that we
-already control, so we can later consistently hop from one address to
-the next. This internal information represents some overhead. Even if we
+blocks\! Please enjoy the following ascii art. bt is short for boundary
+tag.
+
+    | I am one block  | I am another   | Tiny block  |
+    |-----------------|----------------|-------------|
+    | meta | space |bt| meta | space|bt| meta |spc|bt|
+    |-----------------|----------------|-------------|
+
+We will have implicit pointers in our next block, meaning that we can
+get from one block to another using addition. This is in contrast to an
+explicit `metadata *next` field in our meta block.
+
+    |-----------------|
+    p                 |
+    |-----------------|----------------|-------------|
+    | meta | space |bt| meta | space|bt| meta |spc|bt|
+    |-----------------|----------------|-------------|
+    
+    If p is char pointer to the start of our block, to get to the next block would be
+    
+    p + sizeof(meta) + p->space + sizeof(boundary_tag)
+
+The actual spacing may be different. The metadata can contain different
+things. A minimal metadata would simply have the size of the block.
+
+Since we write integers and pointers into memory that we already
+control, we can later consistently hop from one address to the next.
+This internal information represents some overhead. Meaning even if we
 had requested 1024 KiB of contiguous memory from the system, we will not
 be able to provide all of it to the running program.
 
-We can think of our heap memory as a list of blocks where each block is
-either allocated or unallocated. Rather than storing an explicit list of
-pointers we store information about the block’s size *as part of the
-block*. Thus there is conceptually a list of free blocks, but it is
-implicit in the form of block size information that we store as part of
-each block.
+Our heap memory is a list of blocks where each block is either allocated
+or unallocated. Thus there is conceptually a list of free blocks, but it
+is implicit in the form of block size information that we store as part
+of each block. Let’s think of it in terms of a simple implementation.
+
+``` c
+  typedef struct {
+    size_t block_size;
+    char data[0];
+  } block;
+  block *p = sbrk(100);
+  p->size = 100 - sizeof(*p) - sizeof(boundary_tag);
+  // Other block allocations
+```
 
 We could navigate from one block to the next block just by adding the
-block’s size. For example if you have a pointer `p` that points to the
-start of a block, then `next_block` with be at
-`((char )p) +  (size_t ) p`, if you are storing the size of the
-blocks in bytes. The cast to `char ` ensures that pointer arithmetic is
-calculated in bytes. The cast to `size_t ` ensures the memory at `p` is
-read as a size value and would be necessarily if `p` was a `void ` or
-`char ` type.
+block’s size.
+
+``` c
+p + sizeof(meta) + p->block_size + sizeof(boundary_tag)
+```
+
+Make sure to get your casting right\! Otherwise you will move an extreme
+amount of bytes over.
 
 The calling program never sees these values. They are internal to the
 implementation of the memory allocator. As an example, suppose your
@@ -454,55 +486,84 @@ blocks. If no suitable block is found, it’s time to call `sbrk()` again
 to sufficiently extend the size of the heap. For the purposes of this
 class, we will try to serve every memory request until the operating
 system tells us we are going to run out of heap space. Other
-applications may limit themselves entirely. In addition, a fast
-implementation might extend it a significant amount so that we will not
-need to request more heap memory in the near future.
+applications may limit themselves to a certain heap size and cause
+requests to intermittenly fail. In addition, a fast implementation might
+extend it a significant amount so that we will not need to request more
+heap memory in the near future.
 
 When a free block is found, it may be larger than the space we need. If
 so, we will create two entries in our implicit list. The first entry is
 the allocated block, the second entry is the remaining space. There are
-two simple ways to note if a block is in use or available. The first is
-to store it as a byte in the header information along with the size and
-the second to encode it as the lowest bit in the size\! Thus block size
-information would be limited to only even values:
+ways to do this if you want to keep the overhead small. We recommend
+first for going with readability.
 
 ``` c
-// Assumes p is a reasonable pointer type, e.g. 'size_t *'.
-isallocated = (*p) & 1;
-realsize = (*p) & ~1;  // mask out the lowest bit
+  typedef struct {
+    size_t block_size;
+    int is_free;
+    char data[0];
+  } block;
+  block *p = sbrk(100);
+  p->size = 100 - sizeof(*p) - sizeof(boundary_tag);
+  // Other block allocations
 ```
 
-### Alignment and rounding up considerations
+If you want certain bits to hold different pieces of information, use
+bitfields\!
 
-Many architectures expect multi-byte primitives to be aligned to some
-multiple of 2 (4, 16, etc). For example, it’s common to require 4-byte
-types to be aligned to 4-byte boundaries and 8-byte types on 8-byte
-boundaries. If multi-byte primitives are not stored on a reasonable
-boundary for example starting at an odd address then the performance can
-be significantly impacted because it may require two memory read
-requests instead of one. On some architectures the penalty is even
-greater - the program will crash with a
-<a href="http://en.wikipedia.org/wiki/Bus_error#Unaligned_access">http://en.wikipedia.org/wiki/Bus_error#Unaligned_access</a>.
-Most of you experienced this in your architecture classes if there was
-no memory protection.
+``` c
+typedef struct {
+   unsigned int block_size : 7;
+   unsigned int is_free : 1;
+} size_free;
 
-As `malloc` does not know how the user will use the allocated memory,
-the pointer returned to the program needs to be aligned for the worst
-case, which is architecture dependent.
+typedef struct {
+    size_free info;
+    char data[0];
+} block;
+\being{lstlisting}
 
-From glibc documentation, the glibc `malloc` uses the following
-heuristic (“Virtual Memory Allocation and Paging”
-<a href="#ref-vma_paging">#ref-vma_paging</a>)
+The compiler will handle it for you.
+After setting up your fields then it becomes simply looping through each of the blocks and checking the appropriate fields
 
-> The block that malloc gives you is guaranteed to be aligned so that it
-> can hold any type of data. On GNU systems, the address is always a
-> multiple of eight on most systems, and a multiple of 16 on 64-bit
-> systems." For example, if you need to calculate how many 16 byte units
-> are required, don’t forget to round up.
+Here is a visual representation of what happens.
+As for some more ascii art, if we assume that we have a block that looks like this, we want to spit if the allocation is let's say 16 bytes
+\begin{verbatim}
+Check if this block is free
+
+|-------------------------------------------------|
+| meta | 40 bytes ---------------------------->|bt|
+|-------------------------------------------------|
+\end{verbatim}
+
+Here is what the heap will look like after
+
+\begin{verbatim}
+|-------------------------|-----------------------|
+| meta | 16 bytes ---->|bt| meta | 12 bytes -->|bt|
+|-------------------------|-----------------------|
+\end{verbatim}
+
+This is before alignment concerns as well.
+
+\subsection{Alignment and rounding up considerations}
+
+Many architectures expect multi-byte primitives to be aligned to some multiple of 2 (4, 16, etc).
+For example, it's common to require 4-byte types to be aligned to 4-byte boundaries and 8-byte types on 8-byte boundaries.
+If multi-byte primitives are not stored on a reasonable boundary for example starting at an odd address then the performance can be significantly impacted because it may require two memory read requests instead of one.
+On some architectures the penalty is even greater - the program will crash with a \href{http://en.wikipedia.org/wiki/Bus_error\#Unaligned_access}{bus error}.
+Most of you experienced this in your architecture classes if there was no memory protection.
+
+As \keyword{malloc} does not know how the user will use the allocated memory, the pointer returned to the program needs to be aligned for the worst case, which is architecture dependent.
+
+From glibc documentation, the glibc \keyword{malloc} uses the following heuristic \cite{vma_paging}
+\begin{quote}
+The block that malloc gives you is guaranteed to be aligned so that it can hold any type of data. On GNU systems, the address is always a multiple of eight on most systems, and a multiple of 16 on 64-bit systems." For example, if you need to calculate how many 16 byte units are required, don't forget to round up.
+\end{quote}
 
 This is what the math would look like in C.
 
-``` c
+\begin{lstlisting}[language=C]
 int s = (requested_bytes + tag_overhead_bytes + 15) / 16
 ```
 
@@ -525,14 +586,14 @@ overhead for that allocation which is what we are trying to avoid.
 When `free` is called we need to re-apply the offset to get back to the
 ‘real’ start of the block – to where we stored the size information. A
 naive implementation would simply mark the block as unused. If we are
-storing the block allocation status in the lowest size bit, then we just
-need to clear the bit:
+storing the block allocation status in a bitfield, then we just need to
+clear the bit:
 
 ``` c
-*p = (*p) & ~1; // Clear lowest bit
+p->info.is_free = 0;
 ```
 
-However, we have a bit more work to do: If the current block and the
+However, we have a bit more work to do. If the current block and the
 next block (if it exists) are both free we need to coalesce these blocks
 into a single block. Similarly, we also need to check the previous
 block, too. If that exists and represents an unallocated memory, then we
@@ -548,6 +609,19 @@ start of the next block. So the current block (apart from the first one)
 can look a few bytes further back to lookup the size of the previous
 block. With this information you can now jump backwards\!
 
+Take for example a double coalesce. If we wanted to free the middle
+block we need to turn the surrounding blocks into one big blocks
+
+    |-----------------|----------------|-------------|
+    | free | space |bt| meta | space|bt| free |spc|bt|
+    |-----------------|----------------|-------------|
+
+Becomes a single free block as below
+
+    |------------------------------------------------|
+    | free | space ------------------------------>|bt|
+    |------------------------------------------------|
+
 ### Performance
 
 With the above description it’s possible to build a memory allocator.
@@ -556,12 +630,14 @@ allocators\! Allocating memory is a worst-case linear time operation –
 search linked lists for a sufficiently large free block. De-allocation
 is constant time. No more than 3 blocks will need to be coalesced into a
 single block, and using a most recently used block scheme only one
-linked list entry. Using this allocator it is possible to experiment
-with different placement strategies. For example, you could start
-searching from where you last free’d a block, or where you last
-allocated from. If you do store pointers to blocks, you need to be very
-careful that they always remain valid Particularly when you malloc,
-free, calloc, realloc, coalesce, split, etc.
+linked list entry.
+
+Using this allocator it is possible to experiment with different
+placement strategies. For example, you could start searching from where
+you last free’d a block, or where you last allocated from. If you do
+store pointers to blocks, you need to be very careful that they always
+remain valid Particularly when you malloc, free, calloc, realloc,
+coalesce, split, etc.
 
 ### Explicit Free Lists Allocators
 
@@ -572,7 +648,31 @@ reduce the search time, because the linked list only includes
 unallocated blocks. A second advantage is that we now have some control
 over the ordering of the linked list. For example, when a block is
 free’d, we could choose to insert it into the beginning of the linked
-list rather than always between its neighbors.
+list rather than always between its neighbors. We may update our struct
+to look like this
+
+``` c
+typedef struct {
+    size_t info;
+    struct block *next;
+    char data[0];
+} block;
+```
+
+Here is what that would look like along with our implicit linked list
+
+    Free list pointers above and below
+    
+    >--++                                ++---------->
+       \/                                /\
+    |-----------------|----------------|-------------|
+    | free | space |bt| meta | space|bt| free |spc|bt|
+    |-----------------|----------------|-------------|
+       \/                                /\
+       ++--------------------------------++
+
+Again apologies for the ascii art, we are really system programmers not
+computer graphics people.
 
 Where do we store the pointers of our linked list? A simple trick is to
 realize that the block itself is not being used and store the next and
@@ -733,14 +833,6 @@ Technology and Theoretical Computer Science: 19th Conference, Chennai,
 India, December 13-15, 1999 Proceedings*. FOUNDATIONS of Computer
 software Technology and Theoretical Computer Science. Springer.
 <a href="https://books.google.com/books?id=0uHME7EfjQEC">https://books.google.com/books?id=0uHME7EfjQEC</a>.
-
-</div>
-
-<div id="ref-vma_paging">
-
-“Virtual Memory Allocation and Paging.” 2001. *The GNU C Library -
-Virtual Memory Allocation and Paging*. Free Software Foundation.
-<a href="https://ftp.gnu.org/old-gnu/Manuals/glibc-2.2.3/html_chapter/libc_3.html">https://ftp.gnu.org/old-gnu/Manuals/glibc-2.2.3/html_chapter/libc_3.html</a>.
 
 </div>
 

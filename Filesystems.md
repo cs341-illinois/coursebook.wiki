@@ -1353,8 +1353,8 @@ entire filesystem. Since we want to be able to read this block before we
 know anything else about the data on disk, this needs to be in a
 well-known location so the very start of the disk is a good choice.
 After the superblock, we’ll keep a map of which inodes are being used.
-The n’th bit is set if the n’th inode – \(0\) being the inode root – is
-being used. Similarly, we store a map recording which datablocks are
+The n’th bit is set if the n’th inode – $$ 0 $$ being the inode root –
+is being used. Similarly, we store a map recording which datablocks are
 used. Finally, we have an array of inodes followed by the rest of the
 disk - implicitly partitioned into datablocks. It’s important to note
 that there may not be any real distinction from one datablock to the
@@ -1389,19 +1389,19 @@ of what is in a file. That data is considered the user’s. However, we
 can compute an upper bound by looking at how many blocks the file uses.
 
 There are two full direct blocks, which together store
-\(2*sizeof(data\_block)=2*4KiB=8KiB\).
+$$ 2*sizeof(data\_block)=2*4KiB=8KiB $$.
 
 There are two used blocks referenced by the indirect block, which can
-store up to \(8KiB\) as calculated above.
+store up to $$ 8KiB $$ as calculated above.
 
 We can now add these values to get an upper bound on the file size of
-\(16KiB\).
+$$ 16KiB $$.
 
 What about a lower bound? We know that we must use the two direct
 blocks, one block referenced by the indirect block and at least 1 byte
 of a second block referenced by the indirect block. With this
 information, we can work out the lower bound to be
-\(2*4KiB+4KiB+1=12KiB+1B\).
+$$ 2*4KiB+4KiB+1=12KiB+1B $$.
 
 Note that our calculations so far have been to determine how much data
 the user is storing on disk. We have not considered the *overhead* of
@@ -1411,7 +1411,7 @@ used beyond the two direct blocks. While doing our above calculations,
 we did not take this block into account while computing the filesize.
 This would instead be counted as the overhead of the file, and thus the
 total overhead of storing this file on disk is
-\(sizeof(indirect\_block)=4KiB)\).
+$$ sizeof(indirect\_block)=4KiB) $$.
 
 ### Performing Reads
 
@@ -1430,21 +1430,21 @@ We do the same for data block \#4 and we stop after because we exceed
 the size of the inode
 
 Now, let’s think about the edge cases. How would you start the read
-starting at an arbitrary offset of \(n\) bytes given that block sizes
-are \(4 KiBs\). How many indirect blocks should there be if the
+starting at an arbitrary offset of $$ n $$ bytes given that block sizes
+are $$ 4 KiBs $$. How many indirect blocks should there be if the
 filesystem is correct (hint: *think about using the size of the inode*)
 
 ### Performing Writes
 
 Performing writes fall into two categories, writes to files and writes
 to directories. First we’ll focus on files and assume that we are
-writing a byte to the \(6\)th KiB of our file. To perform a write on a
+writing a byte to the $$ 6 $$th KiB of our file. To perform a write on a
 file at a particular offset, first you must go to the data block would
 start at that offset. For this particular example we would have to go to
 the 2nd or indexed number 1 inode to perform our write. We would once
 again fetch this number from the inode, go to the root of the data
-blocks, go to the \(5\)th data block and perform our write at the
-\(2\)KiB offset from this block because we skipped the first four
+blocks, go to the $$ 5 $$th data block and perform our write at the
+$$ 2 $$KiB offset from this block because we skipped the first four
 kibibytes of the file in block 7. We perform our write and go on our
 merry way
 

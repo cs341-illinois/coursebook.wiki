@@ -105,8 +105,8 @@ associated with the MMU.
             most likely send a SIGSEGV to the process.
 
 Imagine you had a 32 bit machine, meaning pointers are 32 bits. They can
-address \(2<sup>32</sup>\) different locations or 4GB of memory where
-one address is one byte. Imagine we had a large table for every possible
+address $$ 2^{32} $$ different locations or 4GB of memory where one
+address is one byte. Imagine we had a large table for every possible
 address where we will store the ‘real’ i.e.  physical address. Each
 physical address will need 4 bytes – to hold the 32 bits. Naturally,
 This scheme would require 16 billion bytes to store all of entries. It
@@ -118,17 +118,17 @@ solution is to chunk memory into small regions called ‘pages’ and
 ‘frames’ and use a lookup table for each page.
 
 A **page** is a block of virtual memory. A typical block size on Linux
-operating system is 4KiB or \(2<sup>12</sup>\) addresses, though you can
-find examples of larger blocks. So rather than talking about individual
-bytes we can talk about blocks of 4KiBs, each block is called a page. We
-can also number our pages (“Page 0” “Page 1” etc). Let’s do a sample
+operating system is 4KiB or $$ 2^{12} $$ addresses, though you can find
+examples of larger blocks. So rather than talking about individual bytes
+we can talk about blocks of 4KiBs, each block is called a page. We can
+also number our pages (“Page 0” “Page 1” etc). Let’s do a sample
 calculation of how many pages are there assume page size of 4KiB.
 
-For a 32 bit machine, \(2<sup>32</sup>\) address / \(2<sup>12</sup>\)
-(address/page) = \(2<sup>20</sup>\) pages.
+For a 32 bit machine, $$ 2^{32} $$ address / $$ 2^{12} $$ (address/page)
+= $$ 2^{20} $$ pages.
 
-For a 64 bit machine, \(2<sup>64</sup>\) / \(2<sup>12</sup>\) =
-\(2<sup>52</sup>\), which is roughly \(10<sup>15</sup>\) pages.
+For a 64 bit machine, $$ 2^{64} $$ / $$ 2^{12} $$ = $$ 2^{52} $$, which
+is roughly $$ 10^{15} $$ pages.
 
 ### Terminology
 
@@ -160,13 +160,12 @@ start of the table as the entry number.
 
 Now to go through the actual calculations. We will assume that a 32 bit
 machine has 4KiB pages Naturally to address all the possible entries
-there are \(2<sup>20</sup>\) frames. Since there are \(2<sup>20</sup>\)
-possible frames, we will need 20 bits to number all of the possible
-frames meaning frame\_num must be 2.5 bytes. In practice, we’ll round
-that up to 4 bytes and do something interesting with the rest of the
-bits. With 4 bytes per entry x \(2<sup>20</sup>\) entries = 4 MiB of
-physical memory are required to hold the entire page table for a
-process.
+there are $$ 2^{20} $$ frames. Since there are $$ 2^{20} $$ possible
+frames, we will need 20 bits to number all of the possible frames
+meaning frame\_num must be 2.5 bytes. In practice, we’ll round that up
+to 4 bytes and do something interesting with the rest of the bits. With
+4 bytes per entry x $$ 2^{20} $$ entries = 4 MiB of physical memory are
+required to hold the entire page table for a process.
 
 This sounds like a perfect solution. Take each address and map it to a
 virtual address in sequential order. The process will believe that the
@@ -189,12 +188,12 @@ number and is added to the start of the frame when we get it.
 
 We do a have a problem with 64 bit operating systems. For a 64 bit
 machine with 4KiB pages, each entry needs 52 bits. Meaning we need
-roughly With \(2<sup>52</sup>\) entries thats \(2<sup>55</sup>\) bytes
-(roughly 40 petabytes). So our page table is too large. In 64 bit
-architectures memory addresses are sparse, so we need a mechanism to
-reduce the page table size, given that most of the entries will never be
-used. We’ll take about this below. There is one last piece of
-terminology that needs to be covered.
+roughly With $$ 2^{52} $$ entries thats $$ 2^{55} $$ bytes (roughly 40
+petabytes). So our page table is too large. In 64 bit architectures
+memory addresses are sparse, so we need a mechanism to reduce the page
+table size, given that most of the entries will never be used. We’ll
+take about this below. There is one last piece of terminology that needs
+to be covered.
 
 ### Multi-level page tables
 
@@ -217,16 +216,16 @@ number. This is the good old fashioned 4KiB RAM that we were talking
 about earlier. Then you add the offset and do the read or write.
 
 Now some calculations on size concerns. Each directory index is 10 bits
-wide because there are only \(2<sup>10</sup>\) possible `sub-tables`, so
-we need 10 bits to store each directory index. We’ll round up to 2 bytes
+wide because there are only $$ 2^{10} $$ possible `sub-tables`, so we
+need 10 bits to store each directory index. We’ll round up to 2 bytes
 for the sake of reasoning. If 2 bytes are used for each entry in the top
-level table and there are only \(2<sup>10</sup>\) entries, we only need
-2KiB to store this entire first level page table. Each subtable will
-point to physical frames, and each of their entries need to be the
-required 4 bytes to be able to address all the frames as mentioned
-earlier. However, for processes with only tiny memory needs, we only
-need to specify entries for low memory address for the heap and program
-code and high memory addresses for the stack.
+level table and there are only $$ 2^{10} $$ entries, we only need 2KiB
+to store this entire first level page table. Each subtable will point to
+physical frames, and each of their entries need to be the required 4
+bytes to be able to address all the frames as mentioned earlier.
+However, for processes with only tiny memory needs, we only need to
+specify entries for low memory address for the heap and program code and
+high memory addresses for the stack.
 
 Thus the total memory overhead for our multi-level page table has shrunk
 from 4MiB for the single level implementation to 3 page tables of memory

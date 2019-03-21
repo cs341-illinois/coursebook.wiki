@@ -728,14 +728,13 @@ A well known allocator of this type is the buddy allocator (Rangan,
 Raman, and Ramanujam
 <a href="#ref-rangan1999foundations">#ref-rangan1999foundations</a> P.
 85). We’ll discuss the binary buddy allocator which splits allocation
-into blocks of size \(2<sup>n</sup>; n = 1, 2, 3, ...\) times some base
-unit number of bytes, but others also exist like Fibonacci split where
-the allocation is rounded up to the next fibonacci number. The basic
-concept is simple: If there are no free blocks of size
-\(2<sup>n</sup>\), go to the next level and steal that block and split
-it into two. If two neighboring blocks of the same size become
-unallocated, they can be coalesced back together into a single large
-block of twice the size.
+into blocks of size $$ 2^n; n = 1, 2, 3, ... $$ times some base unit
+number of bytes, but others also exist like Fibonacci split where the
+allocation is rounded up to the next fibonacci number. The basic concept
+is simple: If there are no free blocks of size $$ 2^n $$, go to the next
+level and steal that block and split it into two. If two neighboring
+blocks of the same size become unallocated, they can be coalesced back
+together into a single large block of twice the size.
 
 Buddy allocators are fast because the neighboring blocks to coalesce
 with can be calculated from the free’d block’s address, rather than

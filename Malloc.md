@@ -8,6 +8,8 @@
             cons](#placement-strategy-pros-and-cons)
       - [Memory Allocator Tutorial](#memory-allocator-tutorial)
           - [Implementing malloc](#implementing-malloc)
+          - [Alignment and rounding up
+            considerations](#alignment-and-rounding-up-considerations)
           - [Implementing free](#implementing-free)
           - [Performance](#performance)
           - [Explicit Free Lists
@@ -521,49 +523,61 @@ typedef struct {
     size_free info;
     char data[0];
 } block;
-\being{lstlisting}
+```
 
-The compiler will handle it for you.
-After setting up your fields then it becomes simply looping through each of the blocks and checking the appropriate fields
+The compiler will handle it for you. After setting up your fields then
+it becomes simply looping through each of the blocks and checking the
+appropriate fields
 
-Here is a visual representation of what happens.
-As for some more ascii art, if we assume that we have a block that looks like this, we want to spit if the allocation is let's say 16 bytes
-\begin{verbatim}
-Check if this block is free
+Here is a visual representation of what happens. As for some more ascii
+art, if we assume that we have a block that looks like this, we want to
+spit if the allocation is let’s say 16 bytes
 
-|-------------------------------------------------|
-| meta | 40 bytes ---------------------------->|bt|
-|-------------------------------------------------|
-\end{verbatim}
+    Check if this block is free
+    
+    |-------------------------------------------------|
+    | meta | 40 bytes ---------------------------->|bt|
+    |-------------------------------------------------|
 
 Here is what the heap will look like after
 
-\begin{verbatim}
-|-------------------------|-----------------------|
-| meta | 16 bytes ---->|bt| meta | 12 bytes -->|bt|
-|-------------------------|-----------------------|
-\end{verbatim}
+    |-------------------------|-----------------------|
+    | meta | 16 bytes ---->|bt| meta | 12 bytes -->|bt|
+    |-------------------------|-----------------------|
 
 This is before alignment concerns as well.
 
-\subsection{Alignment and rounding up considerations}
+### Alignment and rounding up considerations
 
-Many architectures expect multi-byte primitives to be aligned to some multiple of 2 (4, 16, etc).
-For example, it's common to require 4-byte types to be aligned to 4-byte boundaries and 8-byte types on 8-byte boundaries.
-If multi-byte primitives are not stored on a reasonable boundary for example starting at an odd address then the performance can be significantly impacted because it may require two memory read requests instead of one.
-On some architectures the penalty is even greater - the program will crash with a \href{http://en.wikipedia.org/wiki/Bus_error\#Unaligned_access}{bus error}.
-Most of you experienced this in your architecture classes if there was no memory protection.
+Many architectures expect multi-byte primitives to be aligned to some
+multiple of 2 (4, 16, etc). For example, it’s common to require 4-byte
+types to be aligned to 4-byte boundaries and 8-byte types on 8-byte
+boundaries. If multi-byte primitives are not stored on a reasonable
+boundary for example starting at an odd address then the performance can
+be significantly impacted because it may require two memory read
+requests instead of one. On some architectures the penalty is even
+greater - the program will crash with a
+<a href="http://en.wikipedia.org/wiki/Bus_error#Unaligned_access">http://en.wikipedia.org/wiki/Bus_error#Unaligned_access</a>.
+Most of you experienced this in your architecture classes if there was
+no memory protection.
 
-As \keyword{malloc} does not know how the user will use the allocated memory, the pointer returned to the program needs to be aligned for the worst case, which is architecture dependent.
+As `malloc` does not know how the user will use the allocated memory,
+the pointer returned to the program needs to be aligned for the worst
+case, which is architecture dependent.
 
-From glibc documentation, the glibc \keyword{malloc} uses the following heuristic \cite{vma_paging}
-\begin{quote}
-The block that malloc gives you is guaranteed to be aligned so that it can hold any type of data. On GNU systems, the address is always a multiple of eight on most systems, and a multiple of 16 on 64-bit systems." For example, if you need to calculate how many 16 byte units are required, don't forget to round up.
-\end{quote}
+From glibc documentation, the glibc `malloc` uses the following
+heuristic (“Virtual Memory Allocation and Paging”
+<a href="#ref-vma_paging">#ref-vma_paging</a>)
+
+> The block that malloc gives you is guaranteed to be aligned so that it
+> can hold any type of data. On GNU systems, the address is always a
+> multiple of eight on most systems, and a multiple of 16 on 64-bit
+> systems." For example, if you need to calculate how many 16 byte units
+> are required, don’t forget to round up.
 
 This is what the math would look like in C.
 
-\begin{lstlisting}[language=C]
+``` c
 int s = (requested_bytes + tag_overhead_bytes + 15) / 16
 ```
 
@@ -833,6 +847,14 @@ Technology and Theoretical Computer Science: 19th Conference, Chennai,
 India, December 13-15, 1999 Proceedings*. FOUNDATIONS of Computer
 software Technology and Theoretical Computer Science. Springer.
 <a href="https://books.google.com/books?id=0uHME7EfjQEC">https://books.google.com/books?id=0uHME7EfjQEC</a>.
+
+</div>
+
+<div id="ref-vma_paging">
+
+“Virtual Memory Allocation and Paging.” 2001. *The GNU C Library -
+Virtual Memory Allocation and Paging*. Free Software Foundation.
+<a href="https://ftp.gnu.org/old-gnu/Manuals/glibc-2.2.3/html_chapter/libc_3.html">https://ftp.gnu.org/old-gnu/Manuals/glibc-2.2.3/html_chapter/libc_3.html</a>.
 
 </div>
 

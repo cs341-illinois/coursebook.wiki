@@ -615,13 +615,13 @@ need to coalesce the blocks into a single large block.
 
 To be able to coalesce a free block with a previous free block we will
 also need to find the previous block, so we store the block’s size at
-the end of the block, too. These are called “boundary tags”
-(<span class="citeproc-not-found" data-reference-id="knuth1974art">**???**</span>).
-These are Knuth’s solution to the coalescing problem both ways. As the
-blocks are contiguous, the end of one blocks sits right next to the
-start of the next block. So the current block (apart from the first one)
-can look a few bytes further back to lookup the size of the previous
-block. With this information you can now jump backwards\!
+the end of the block, too. These are called “boundary tags” (Knuth
+<a href="#ref-knuth1973art">#ref-knuth1973art</a>). These are Knuth’s
+solution to the coalescing problem both ways. As the blocks are
+contiguous, the end of one blocks sits right next to the start of the
+next block. So the current block (apart from the first one) can look a
+few bytes further back to lookup the size of the previous block. With
+this information you can now jump backwards\!
 
 Take for example a double coalesce. If we wanted to free the middle
 block we need to turn the surrounding blocks into one big blocks
@@ -828,6 +828,15 @@ USA: ACM.
 
 Jones, Larry. 2010. “WG14 N1539 Committee Draft Iso/Iec 9899: 201x.”
 International Standards Organization.
+
+</div>
+
+<div id="ref-knuth1973art">
+
+Knuth, D.E. 1973. *The Art of Computer Programming: Fundamental
+Algorithms*. Addison-Wesley Series in Computer Science and Information
+Processing, v. 1-2. Addison-Wesley.
+<a href="https://books.google.com/books?id=dC05RwAACAAJ">https://books.google.com/books?id=dC05RwAACAAJ</a>.
 
 </div>
 

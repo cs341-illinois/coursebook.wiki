@@ -468,9 +468,9 @@ if (0 == stat(newpath,&s) && S_ISDIR(s.st_mode)) dirlist(newpath)
 closedir(dirp);
 ```
 
-One final note of caution: `readdir` is not thread-safe\! Additionally
-`readdir_r` is deprecated, so multi-threaded searches use `readdir` with
-external synchronization.
+One final note of caution: `readdir` is not thread-safe\! You shouldn’t
+use the re-entrant version of the function. Synchronizing the filesytem
+within a process is important, so use locks around `readdir`
 
 See the man page of readdir for more details.
 

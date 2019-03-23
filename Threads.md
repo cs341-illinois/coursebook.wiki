@@ -193,6 +193,10 @@ In the above example, `result` will be `null` because the busy function
 returned `null`. We need to pass the address-of result because
 `pthread_join` will be writing into the contents of our pointer.
 
+In the man pages, it warns that programmers should use `pthread_t` as an
+opaque type and not look at the internals. We do ignore that often,
+though.
+
 ## Pthread Functions
 
 Here are some common pthread functions to help you get going.

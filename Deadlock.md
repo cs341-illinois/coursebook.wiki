@@ -173,10 +173,10 @@ a process can only request one resource at a time but the proof can be
 generalized to multiple. Let assume that the system is at different
 states at different times $$ t $$. Let us assume that the state of the
 system is a tuple $$ (h_t, w_t) $$ where there are two function
-$$ h_t: R →P ∪\{unassigned\} $$ that maps resources to the processes
-that own them (this is a function, meaning that we have mutual
-exclusion) and or unassigned and $$ w_t: P →R ∪\{satisfied\} $$ that
-maps the requests that each process makes to a resource or if the
+$$ h_t: R →P ∪\{\text{unassigned}\} $$ that maps resources to the
+processes that own them (this is a function, meaning that we have mutual
+exclusion) and or unassigned and $$ w_t: P →R ∪\{\text{satisfied}\} $$
+that maps the requests that each process makes to a resource or if the
 process is satisfied. Let $$ L_t ⊆P ×R $$ be a set of list of requests
 that a process uses to release a resource at any given time. The
 evolution of the system is at each step at every time.
@@ -194,7 +194,7 @@ evolution of the system is at each step at every time.
 If all processes have been surveyed and none updates the system,
 consider it deadlocked. More formally, this system is deadlocked means
 if
-$$ ∃t_0, ∀t ≥t_0, ∀p ∈P, w_t(p) ≠satisfied  and  ∃q, q ≠p →h_t(w_t(p)) = q $$
+$$ ∃t_0, ∀t ≥t_0, ∀p ∈P, w_t(p) ≠\text{satisfied} \text{ and } ∃q, q ≠p →h_t(w_t(p)) = q $$
 (which is what we need to prove).
 
   
@@ -213,7 +213,7 @@ Subproof**
 **(Optional) ■**  
 The last condition to address is circular wait. Circular wait means that
 there exists
-$$ ∀p ∈P, w_t(p) ≠satisfied  and  ∃q, q ≠p →h_t(w_t(p)) = q $$.
+$$ ∀p ∈P, w_t(p) ≠\text{satisfied} \text{ and } ∃q, q ≠p →h_t(w_t(p)) = q $$.
 Which is what we needed to show.  
 **(Optional) ■**  
 If you break any of them, you cannot have deadlock\! Consider the

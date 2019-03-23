@@ -70,7 +70,7 @@ This book is an introduction to programming in C, and system programming (proces
 1. [Mutex](./Synchronization#mutex)
 2. [Condition Variables](./Synchronization#condition-variables)
 3. [Thread Safe Data Structures](./Synchronization#thread-safe-data-structures)
-4. [Candidate Solutions to the Critical Section](./Synchronization#candidate-solutions-to-the-critical-section)
+4. [Software Solutions to the Critical Section](./Synchronization#software-solutions-to-the-critical-section)
 5. [Working Solutions](./Synchronization#working-solutions)
 6. [Implementing Counting Semaphore](./Synchronization#implementing-counting-semaphore)
 7. [Ring Buffer](./Synchronization#ring-buffer)

@@ -65,8 +65,8 @@ process to be executed, it can either tell tell the process yes, no, or
 wait. The medium term scheduler deals with the caveats of moving a
 process from the paused state in memory to the paused state on disk when
 there are too many processes or some process are known not to be used
-for a significant amount of CPU cycles (think about a process that only
-checks something once an hour).
+for a significant amount of CPU cycles. Think about a process that only
+checks something once an hour.
 
 ## High Level Scheduler Overview
 
@@ -137,10 +137,10 @@ starting time of execution.
 Without preemption processes will run until they are unable to utilize
 the CPU any further. For example the following conditions would remove a
 process from the CPU and the CPU would be available to be scheduled for
-other processes: The process terminates due to a signal, is blocked
+other processes. The process terminates due to a signal, is blocked
 waiting for concurrency primitive, or exits normally. Thus once a
 process is scheduled it will continue even if another process with a
-high priority (e.g. shorter job) appears on the ready queue.
+high priority appears on the ready queue.
 
 With preemption, the existing processes may be removed immediately if a
 more preferable process is added to the ready queue. For example,
@@ -200,36 +200,35 @@ Here are measures of efficiency and their mathematical equations
     the process arrives to when the CPU actually starts working on it.
     `start_time - arrival_time`
 
-3.  `Wait Time` is the *total* wait time i.e. the total time that a
+3.  `Wait Time` is the *total* wait time or the total time that a
     process is on the ready queue. A common mistake is to believe it is
     only the initial waiting time in the ready queue. If a CPU intensive
     process with no I/O takes 7 minutes of CPU time to complete but
     required 9 minutes of wall-clock time to complete we can conclude
     that it was placed on the ready-queue for 2 minutes. For those 2
-    minutes the process was ready to run but had no CPU assigned. It
+    minutes, the process was ready to run but had no CPU assigned. It
     does not matter when the job was waiting, the wait time is 2
     minutes. `end_time - arrival_time - run_time`
 
 ### Convoy Effect
 
-“The Convoy Effect is where I/O intensive processes are continually
-backed up, waiting for CPU-intensive processes that hog the CPU. This
-results in poor I/O performance, even for processes that have tiny CPU
-needs.”
+The convoy effect is when a process takes up a lot of the CPU time,
+leaving all other process with potentially smaller resource needs
+following like a Convoy Behind them.
 
 Suppose the CPU is currently assigned to a CPU intensive task and there
 is a set of I/O intensive processes that are in the ready queue. These
 processes require just a tiny amount of CPU time but they are unable to
 proceed because they are waiting for the CPU-intensive task to be
 removed from the processor. These processes are starved until the the
-CPU bound process releases the CPU. But the CPU will rarely be released
-(for example in the case of a FCFS scheduler, we must wait until the
-processes is blocked due to an I/O request). The I/O intensive processes
-can now finally satisfy their CPU needs, which they can do quickly
-because their CPU needs are small and the CPU is assigned back to the
-CPU-intensive process again. Thus the I/O performance of the whole
-system suffers through an indirect effect of starvation of CPU needs of
-all processes.
+CPU bound process releases the CPU. But, the CPU will rarely be
+released. For example in the case of a FCFS scheduler, we must wait
+until the processes is blocked due to an I/O request. The I/O intensive
+processes can now finally satisfy their CPU needs, which they can do
+quickly because their CPU needs are small and the CPU is assigned back
+to the CPU-intensive process again. Thus the I/O performance of the
+whole system suffers through an indirect effect of starvation of CPU
+needs of all processes.
 
 This effect is usually discussed in the context of FCFS scheduler,
 however a round robin scheduler can also exhibit the Convoy effect for
@@ -285,17 +284,17 @@ problems.
 
 ## Scheduling Algorithms
 
-For all the examples,
+Unless otherwised stated
 
-Process 1: Runtime 1000ms
+1.  Process 1: Runtime 1000ms
 
-Process 2: Runtime 2000ms
+2.  Process 2: Runtime 2000ms
 
-Process 3: Runtime 3000ms
+3.  Process 3: Runtime 3000ms
 
-Process 4: Runtime 4000ms
+4.  Process 4: Runtime 4000ms
 
-Process 5: Runtime 5000ms
+5.  Process 5: Runtime 5000ms
 
 ### Shortest Job First (SJF)
 
@@ -318,28 +317,33 @@ scheduler needs to know how long this program will run over time before
 it ran the program.
 
 Technical Note: A realistic SJF implementation would not use the total
-execution time of the process but the burst time (the total CPU time
+execution time of the process but the burst time. The total CPU time
 including future computational execution before the process will no
-longer be ready to run). The expected burst time can be estimated by
+longer be ready to run. The expected burst time can be estimated by
 using an exponentially decaying weighted rolling average based on the
-previous burst time but for this exposition we will simplify this
-discussion to use the total running time of the process as a proxy for
-the burst time.
+previous burst time TODO: **Citation Needed**. For this exposition we
+will simplify this discussion to use the total running time of the
+process as a proxy for the burst time.
 
 **Advantages**
 
 1.  Shorter jobs tend to get run first
 
+2.  On average wait times and response times are down
+
 **Disadvantages**
 
 1.  Needs algorithm to be omniscient
+
+2.  Need to estimate the burstiness of a process which is harder than
+    let’s say a computer network
 
 ### Preemptive Shortest Job First (PSJF)
 
 Preemptive shortest job first is like shortest job first but if a new
 job comes in with a shorter runtime than the total runtime of the
-current job, it is run instead. (If it is equal like our example our
-algorithm can choose). The scheduler uses the *total* runtime of the
+current job, it is run instead. If it is equal like our example our
+algorithm can choose. The scheduler uses the *total* runtime of the
 process. If you want the shortest *remaining* time left, that is a
 variant of PSJF called Shortest Remaining Time First (SRTF).
 
@@ -358,8 +362,8 @@ scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/s
 
 Here’s what our algorithm does. It runs P2 because it is the only thing
 to run. Then P1 comes in at 1000ms, P2 runs for 2000ms, so our scheduler
-preemptively stops P2, and let’s P1 run all the way through (this is
-completely up to the algorithm because the times are equal). Then, P5
+preemptively stops P2, and let’s P1 run all the way through. This is
+completely up to the algorithm because the times are equal. Then, P5
 Comes in – since there are no processes running, the scheduler will run
 process 5. P4 comes in, and since the runtimes are equal P5, the
 scheduler stops P5 and runs P4. Finally P3 comes in, preempts P4, and
@@ -372,6 +376,8 @@ runs to completion. Then P4 runs, then P5 runs.
 **Disadvantages**
 
 1.  Need to know the runtime again
+
+2.  Context switching and jobs can get interrupted
 
 ### First Come First Served (FCFS)
 
@@ -389,7 +395,7 @@ scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/s
   - P3 at 5000ms
 
 Processes are scheduled in the order of arrival. One advantage of FCFS
-is that scheduling algorithm is simple: the ready queue is a just a FIFO
+is that scheduling algorithm is simple The ready queue is a just a FIFO
 (first in first out) queue. FCFS suffers from the Convoy effect. Here P2
 Arrives, then P1 arrives, then P5, then P4, then P3. You can see the
 convoy effect for P5.
@@ -411,13 +417,13 @@ convoy effect for P5.
 ### Round Robin (RR)
 
 Processes are scheduled in order of their arrival in the ready queue.
-However after a small time step a running process will be forcibly
+However after a small time step, a running process will be forcibly
 removed from the running state and placed back on the ready queue. This
 ensures that a long-running process can not starve all other processes
 from running. The maximum amount of time that a process can execute
-before being returned to the ready queue is called the time quanta. In
-the limit of large time quanta (where the time quanta is longer than the
-running time of all processes) round robin will be equivalent to FCFS.
+before being returned to the ready queue is called the time quanta. As
+the time quanta goes to infinity, round robin will be equivalent to
+FCFS.
 
 ![Round Robin
 Scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/rr.png)
@@ -585,7 +591,7 @@ theory.
     on. In practice however, the response time is. $$ E[R] = E[N] * Q $$
     
     Where $$ Q $$ is the quanta. Using Little’s Law again, we can find
-    out that $$ E[R] = λE[W] * E[S] $$
+    out that $$ E[R] = λE[W] * Q $$
 
 3.  One variable that is different is the amount of service time let the
     service time for processor sharing be defined as $$ S_{PS} $$. The

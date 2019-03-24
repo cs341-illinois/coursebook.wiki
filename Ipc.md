@@ -38,7 +38,7 @@
 Costello: I throw the ball to Naturally.  
 Abbott: You don’t\! You throw it to Who\!  
 Costello: Naturally.  
-Abbott: Well, that’s it—say it that way.  
+Abbott: Well, that’s it - say it that way.  
 Costello: That’s what I said.** - **Abbott and Costello on Effective
 Communication**
 

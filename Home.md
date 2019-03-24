@@ -9,7 +9,7 @@ This book is an introduction to programming in C, and system programming (proces
 
 -- Bhuvy
 
-<a href="https://github.com/illinois-cs241/coursebook/tree/pdf_deploy">🗎 All Documents </a>
+<a href="https://github.com/illinois-cs241/coursebook/tree/pdf_deploy"alt="PDF Versions">🗎 All Documents </a>
 
 
 ## 1. [Introduction](./Introduction) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introduction.pdf) 
@@ -91,16 +91,7 @@ This book is an introduction to programming in C, and system programming (proces
 6. [Topics](./Deadlock#topics)
 7. [Questions](./Deadlock#questions)
 
-## 9. [Scheduling](./Scheduling) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/scheduling.pdf) 
-1. [High Level Scheduler Overview](./Scheduling#high-level-scheduler-overview)
-2. [Measurements](./Scheduling#measurements)
-3. [Measures of Efficiency](./Scheduling#measures-of-efficiency)
-4. [Scheduling Algorithms](./Scheduling#scheduling-algorithms)
-5. [Scheduling Conceptually](./Scheduling#scheduling-conceptually)
-6. [Topics](./Scheduling#topics)
-7. [Questions](./Scheduling#questions)
-
-## 10. [Virtual Memory and Interprocess Communication](./Ipc) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/ipc.pdf) 
+## 9. [Virtual Memory and Interprocess Communication](./Ipc) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/ipc.pdf) 
 1. [Translating Addresses](./Ipc#translating-addresses)
 2. [mmap](./Ipc#mmap)
 3. [Pipes](./Ipc#pipes)
@@ -109,6 +100,15 @@ This book is an introduction to programming in C, and system programming (proces
 6. [So Many IPC Options](./Ipc#so-many-ipc-options)
 7. [Topics](./Ipc#topics)
 8. [Questions](./Ipc#questions)
+
+## 10. [Scheduling](./Scheduling) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/scheduling.pdf) 
+1. [High Level Scheduler Overview](./Scheduling#high-level-scheduler-overview)
+2. [Measurements](./Scheduling#measurements)
+3. [Measures of Efficiency](./Scheduling#measures-of-efficiency)
+4. [Scheduling Algorithms](./Scheduling#scheduling-algorithms)
+5. [Scheduling Conceptually](./Scheduling#scheduling-conceptually)
+6. [Topics](./Scheduling#topics)
+7. [Questions](./Scheduling#questions)
 
 ## 11. [Networking](./Networking) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/networking.pdf) 
 1. [The OSI Model](./Networking#the-osi-model)

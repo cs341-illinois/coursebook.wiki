@@ -3,9 +3,10 @@
       - [Layer 3: The Internet Protocol](#layer-3-the-internet-protocol)
           - [Extra: In-depth IPv4
             Specification](#extra-in-depth-ipv4-specification)
-          - [Routing](#routing)
-          - [Fragmentation/Reassembly](#fragmentationreassembly)
-          - [IP Multicast](#ip-multicast)
+          - [Extra: Routing](#extra-routing)
+          - [Extra:
+            Fragmentation/Reassembly](#extra-fragmentationreassembly)
+          - [Extra: IP Multicast](#extra-ip-multicast)
           - [What’s the deal with IPv6?](#whats-the-deal-with-ipv6)
           - [What’s My Address?](#whats-my-address)
       - [Layer 4: TCP and Client](#layer-4-tcp-and-client)
@@ -99,14 +100,13 @@ model is as follows
     create algorithms that are more suited to our needs than all of the
     below.
 
-Just to be clear this is not a networking class. We won’t go over most
-of these layers in depth. We will focus on some aspects of layers 3, 4,
-and 7 because they are essential to know if you are going to be doing
-something with the internet, which at some point in your career you will
-be. As for another definition, a protocol is a set of specifications put
-forward by the Internet Engineering Task Force that govern how
-implementers of protocol have their program or circuit behave under
-specific circumstances.
+This book won’t cover networking in depth. We will focus on some aspects
+of layers 3, 4, and 7 because they are essential to know if you are
+going to be doing something with the internet, which at some point in
+your career you will be. As for another definition, a protocol is a set
+of specifications put forward by the Internet Engineering Task Force
+that govern how implementers of protocol have their program or circuit
+behave under specific circumstances.
 
 ## Layer 3: The Internet Protocol
 
@@ -216,11 +216,11 @@ such
 
 14. Footer: A bit of padding to make sure your data is a multiple of 8
 
-### Routing
+### Extra: Routing
 
 The internet protocol routing is an amazing intersection of theory and
 application. We can imagine the entire internet as a set of graphs. Most
-peers are connected to what we call "peering points" these are the WIFI
+peers are connected to what we call "peering points" these are the WiFi
 routers and the ethernet ports that one finds in their house, work, or
 public. These peering points are then connected to a wired network of
 routers, switches, and servers that all route themselves. At a top level
@@ -254,7 +254,7 @@ If you want to read more about this, look at the wikipedia page for
 routing here
 <a href="https://en.wikipedia.org/wiki/Routing">https://en.wikipedia.org/wiki/Routing</a>.
 
-### Fragmentation/Reassembly
+### Extra: Fragmentation/Reassembly
 
 Lower layers like WiFi and Ethernet have maximum transmission sizes. The
 reason being is
@@ -262,27 +262,28 @@ reason being is
 1.  One host shouldn’t crowd the medium for too long
 
 2.  If an error occurs, we want some sort of "progress bar" on how far
-    the communication has gone instead of retransmitting the stream
+    the communication has gone instead of retransmitting the entire
+    stream.
 
-3.  There are physical limitations as well, keeping a laser beam in
-    optics working continuously may cause bit errors.
+3.  There are physical limitations, keeping a laser beam in optics
+    working continuously may cause bit errors.
 
-As such if the internet protocol receives a packet that is too big for
-the maximum size, it must chunk it up. TCP calculates how many datagrams
-it needs to construct a packet and ensures that they are all transmitted
-and reconstructed at the end receiver. The reason that we barely use
-this feature is that if any fragment is lost, the entire packet is lost.
-Meaning that, assuming the probability of receiving a packet assuming
-each fragment is lost with an independent percentage, the probability of
-successfully sending a packet drops off exponentially as packet size
-increases.
+If the internet protocol receives a packet that is too big for the
+maximum size, it must chunk it up. TCP calculates how many datagrams
+that it needs to construct a packet and ensures that they are all
+transmitted and reconstructed at the end receiver. The reason that we
+barely use this feature is that if any fragment is lost, the entire
+packet is lost. Meaning that, assuming the probability of receiving a
+packet assuming each fragment is lost with an independent percentage,
+the probability of successfully sending a packet drops off exponentially
+as packet size increases.
 
 As such, TCP slices its packets so that it fits inside on IP datagram.
 The only time that this applies is when sending UDP packets that are too
 big, but most people who are using UDP optimize and set the same packet
 size as well.
 
-### IP Multicast
+### Extra: IP Multicast
 
 A little known feature is that using the IP protocol one can send a
 datagram to all devices connected to a router in what is called a
@@ -310,13 +311,14 @@ similar to TLS in higher layers that allows you to encrypt
 communication.
 
 Another feature is simplified processing. In order to make the internet
-fast, IPv4 and IPv6 headers alike are actually implemented in hardware.
-That means that all header options are processed in circuits as they
-come in. The problem is that as the IPv4 spec grew to include a copious
-amount of headers, the hardware had to become more and more advanced to
-support those headers. IPv6 reorders the headers so that packets can be
-dropped and routed with less hardware cycles. In the case of the
-internet, every cycle matters when trying to route the world’s traffic.
+fast, IPv4 and IPv6 headers verification are actually implemented in
+hardware. That means that all header options are processed in circuits
+as they come in. The problem is that as the IPv4 spec grew to include a
+copious amount of headers, the hardware had to become more and more
+advanced to support those headers. IPv6 reorders the headers so that
+packets can be dropped and routed with less hardware cycles. In the case
+of the internet, every cycle matters when trying to route the world’s
+traffic.
 
 ### What’s My Address?
 
@@ -335,26 +337,31 @@ family.
 The complete code is shown below.
 
 ``` c
-    int required_family = AF_INET; // Change to AF_INET6 for IPv6
-    struct ifaddrs *myaddrs, *ifa;
-    getifaddrs(&myaddrs);
-    char host[256], port[256];
-    for (ifa = myaddrs; ifa != NULL; ifa = ifa->ifa_next) {
-        int family = ifa->ifa_addr->sa_family;
-        if (family == required_family && ifa->ifa_addr) {
-            if (0 == getnameinfo(ifa->ifa_addr,
-                                (family == AF_INET) ? sizeof(struct sockaddr_in) :
-                                sizeof(struct sockaddr_in6),
-                                host, sizeof(host), port, sizeof(port)
-                                 , NI_NUMERICHOST | NI_NUMERICSERV  ))
-                puts(host);
-            }
+int required_family = AF_INET; // Change to AF_INET6 for IPv6
+struct ifaddrs *myaddrs, *ifa;
+getifaddrs(&myaddrs);
+char host[256], port[256];
+
+for (ifa = myaddrs; ifa != NULL; ifa = ifa->ifa_next) {
+    int family = ifa->ifa_addr->sa_family;
+    if (family == required_family && ifa->ifa_addr) {
+        int ret = getnameinfo(ifa->ifa_addr,
+                            (family == AF_INET) ? sizeof(struct sockaddr_in) :
+                            sizeof(struct sockaddr_in6),
+                            host, sizeof(host), port, sizeof(port)
+                              , NI_NUMERICHOST | NI_NUMERICSERV)
+        if (0 == ret) {
+            puts(host);
         }
+    }
+}
 ```
 
-To get your IP Address from the command line use `ifconfig` (or Windows’
-`ipconfig`) However this command generates a lot of output for each
-interface, so we can filter the output using grep
+To get your IP Address from the command line use `ifconfig` or Windows’
+`ipconfig`.
+
+However, this command generates a lot of output for each interface, so
+we can filter the output using grep
 
     ifconfig | grep inet
     
@@ -365,7 +372,7 @@ interface, so we can filter the output using grep
         inet6 fe80::7256:81ff:fe9a:9141%en1 prefixlen 64 scopeid 0x5
         inet 192.168.1.100 netmask 0xffffff00 broadcast 192.168.1.255
 
-To actually grab the IP Address of a remote website. The function
+To actually grab the IP Address of a remote website, The function
 `getaddrinfo` can convert a human readable domain name (e.g.
 `www.illinois.edu`) into an IPv4 and IPv6 address. In fact it will
 return a linked-list of addrinfo structs:
@@ -386,7 +393,8 @@ struct addrinfo {
 For example, suppose you wanted to find out the numeric IPv4 address of
 a webserver at `www.bbc.com` We do this in two stages. First use
 getaddrinfo to build a linked-list of possible connections. Secondly use
-`getnameinfo` to convert the binary address into a readable form.
+`getnameinfo` to convert the binary address of one of those into a
+readable form.
 
 ``` c
 #include <stdio.h>
@@ -400,6 +408,7 @@ struct addrinfo hints, *infoptr; // So no need to use memset global variables
 int main() {
   hints.ai_family = AF_INET; // AF_INET means IPv4 only addresses
 
+  // Get the machine addresses
   int result = getaddrinfo("www.bbc.com", NULL, &hints, &infoptr);
   if (result) {
     fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(result));
@@ -410,7 +419,7 @@ int main() {
   char host[256];
 
   for(p = infoptr; p != NULL; p = p->ai_next) {
-
+    // Get the name for all returned addresses
     getnameinfo(p->ai_addr, p->ai_addrlen, host, sizeof(host), NULL, 0, NI_NUMERICHOST);
     puts(host);
   }
@@ -420,11 +429,21 @@ int main() {
 }
 ```
 
+Possible output.
+
     212.58.244.70
     212.58.244.71
 
 If you are wondering how the the computer maps hostnames to addresses,
 we will talk about that in Layer 7. Spoiler: It is a service called DNS
+Before we move onto the next section, it is important to note that a
+single website can have multiple IP addresses. This may be to be
+efficient with machines. If Google or Facebook has a single server
+routing *all* of their incoming requests to other computers, they’d have
+to spend massive amounts of money on that computer or data center.
+Instead they can give different regions different IP addresses and have
+a computer pick. It isn’t bad to access a website through the
+non-preferred IP address. You may just get slower loading times.
 
 ## Layer 4: TCP and Client
 
@@ -538,9 +557,10 @@ we need to standardize on agreed format.
 
 `htons(xyz)` returns the 16 bit unsigned integer ‘short’ value xyz in
 network byte order. `htonl(xyz)` returns the 32 bit unsigned integer
-‘long’ value xyz in network byte order.
+‘long’ value xyz in network byte order. Any longer integers need to
+have the computers specify the order.
 
-These functions are read as ‘host to network’; the inverse functions
+These functions are read as ‘host to network’. The inverse functions
 (`ntohs`, `ntohl`) convert network ordered byte values to host-ordered
 ordering. So, is host-ordering little-endian or big-endian? The answer
 is - it depends on your machine\! It depends on the actual architecture
@@ -549,15 +569,16 @@ as network ordering then the result of these functions is just the
 argument. For x86 machines, the host and network ordering is different.
 
 Unless agreed otherwise whenever you read or write the low level C
-network structures (e.g. port and address information), remember to use
-the above functions to ensure correct conversion to/from a machine
-format. Otherwise the displayed or specified value may be incorrect.
+network structures, for example port and address information, remember
+to use the above functions to ensure correct conversion to/from a
+machine format. Otherwise the displayed or specified value may be
+incorrect.
 
 This doesn’t apply to protocols that negotiate the endianness
 before-hand. If two computers are CPU bound by converting the messages
-between network orders – this happens with JSON parsing all the time in
-high performance systems – it may be worth it to negotiate if they are
-on similar endians to send in little endian order.
+between network orders – this happens with RPCs in high performance
+systems – it may be worth it to negotiate if they are on similar endians
+to send in little endian order.
 
 Why is network order defined to be big endian? The simple answer is that
 <a href="https://tools.ietf.org/html/rfc1700">https://tools.ietf.org/html/rfc1700</a>
@@ -566,13 +587,13 @@ article located
 <a href="https://www.ietf.org/rfc/ien/ien137.txt">https://www.ietf.org/rfc/ien/ien137.txt</a>
 that argued for a particular version. The most important part is that it
 is standard. What happens when we don’t have one standard? We have 4
-different USB standards that don’t interact well with each other.
-Obviously include relevant XKCD here.
+different USB plug types (Regular, Micro, Mini, and USB-C) that don’t
+interact well with each other. Obviously include relevant XKCD here.
 
 ### TCP Client
 
 There are three basic system calls you need to connect to a remote
-machine:
+machine.
 
 1.  `int getaddrinfo(const char *node, const char *service, const struct
     addrinfo *hints, struct addrinfo **res);`
@@ -584,7 +605,8 @@ machine:
     In addition, you can use the hints struct to only grab certain
     entries like certain IP protocols etc. The addrinfo structure that
     is passed into `getaddrinfo` to define the kind of connection you’d
-    like. For example, to specify stream-based protocols over IPv6:
+    like. For example, to specify stream-based protocols over IPv6, you
+    can use the following snippet.
     
     ``` c
     struct addrinfo hints;
@@ -594,7 +616,7 @@ machine:
     hints.ai_socktype = SOCK_STREAM; // Only want stream-based connection
     ```
     
-    Error handling with `getaddrinfo` is a little different: The return
+    Error handling with `getaddrinfo` is a little different. The return
     value *is* the error code. To convert to a human-readable error use
     `gai_strerror` to get the equivalent short English error text.
     
@@ -608,7 +630,7 @@ machine:
 
 2.  `int socket(int domain, int socket_type, int protocol);`
     
-    The socket call creates an outgoing socket and returns a descriptor
+    The socket call creates an network socket and returns a descriptor
     that can be used with `read` and `write`. In this sense it is the
     network analog of `open` that opens a file stream - except that we
     haven’t connected the socket to anything yet\!

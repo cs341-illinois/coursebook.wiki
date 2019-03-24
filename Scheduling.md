@@ -466,11 +466,30 @@ to you now and asked you what scheduling algorithm to use, you wouldn’t
 really know what to say. So let’s think about scheduling algorithms at a
 high level and break them down by their times. We will be evaluating
 this in the context of a random process timing, meaning that each
-process takes a random but fininte amount of time to finish. Other
-discussions about different use cases will be discussed after. To make
-any mathematical arguments either, let the maximum amount of time that a
-process run be equal to $$ S $$. We will also assume that there are a
-finite number of processes running at any given time $$ c $$.
+process takes a random but fininte amount of time to finish.
+
+Just a refresher, here are the
+terms.
+
+|   Concept    |                             Meaning                              |
+| :----------: | :--------------------------------------------------------------: |
+|  Start time  |            The time the scheduler first started work             |
+|   End time   |             When the scheduler finished the process              |
+| Arrival time |           When the job first arrived at the scheduler            |
+|   Run time   | How long does the process take to run if there is no pre-emption |
+
+And here are the measures we are trying to optimize.
+
+|     Measure     |                  Formula                   |
+| :-------------: | :----------------------------------------: |
+|  Response Time  |       Start time minus Arrival time        |
+| Turnaround time |        End time minus Arrival time         |
+|    Wait time    | End time minus Arrival time minus Run time |
+
+Other discussions about different use cases will be discussed after. To
+make any mathematical arguments either, let the maximum amount of time
+that a process run be equal to $$ S $$. We will also assume that there
+are a finite number of processes running at any given time $$ c $$.
 
 We will also be include mathematical results in this section **These
 results are not essential to going through the course, but they will let

@@ -351,7 +351,7 @@ A good allocation scheme to one program may not be a good allocation
 scheme to another program. Programs don’t uniformly follow the
 distribution of allocations, so very. The survey talks about all the
 allocation schemes that we have introduced as well as a few extra ones.
-Here are some summarized take aways
+Here are some summarized takeaways
 
 1.  Best fit may have problems when a block is chosen that is almost the
     right size, and the remaining space is split so small that a program

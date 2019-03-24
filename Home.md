@@ -98,8 +98,8 @@ This book is an introduction to programming in C, and system programming (proces
 6. [Topics](./Scheduling#topics)
 7. [Questions](./Scheduling#questions)
 
-## 10. [Interprocess Communication](./Ipc)
-1. [MMU and Translating Addresses](./Ipc#mmu-and-translating-addresses)
+## 10. [Virtual Memory and Interprocess Communication](./Ipc)
+1. [Translating Addresses](./Ipc#translating-addresses)
 2. [mmap](./Ipc#mmap)
 3. [Pipes](./Ipc#pipes)
 4. [Named Pipes](./Ipc#named-pipes)

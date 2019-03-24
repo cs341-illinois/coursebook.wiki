@@ -224,7 +224,7 @@ result in a segfault. For the first 9 iterations, the branch is taken
 and the second branch in the dereference (the question mark) also
 returns the first value. The interesting part happens in the last
 iteration. The resulting behavior of the program is to skip the last
-iteration and `val` never gets asisgned the last previous value.
+iteration and `val` never gets assigned the last previous value.
 
 But under the right compilation conditions and compiler flags, the
 instructions will get out of order executed. The processor thinks that
@@ -963,7 +963,7 @@ Newer versions of strace can actually inject faults into your program.
 This is useful when you want to occasionly make reads and writes fail
 for example in a networking application, which your program should
 handle. The problem is as of early 2019, that version is not in any
-ubuntu apt repositories. Meaning that you’ll ahve to install it from
+ubuntu apt repositories. Meaning that you’ll have to install it from
 source.
 
 ### printfs
@@ -1349,13 +1349,13 @@ yourself. If you are thinking about
 
     Hi, My code got a 50% on the autograder. I tried testing it a lot, but couldn't get it to fail. Can you give me some hints as to the test cases
 
-Sounds good and curteous, but course staff would much much prefer a post
-resembling the
+Sounds good and courteous, but course staff would much much prefer a
+post resembling the
     following
 
     Hi, I recently failed test X, Y, Z which is about half the tests on this current assignments. I noticed that they all have something to do with networking and epoll, but couldn't really figure out what was linking them together, or I may be completely off track. So to test my idea, I tried spawning 1000 clients with various get and put requests and verifying the files matched their originals. I couldn't really get it to fail while running normally, the debug build, or valgrind or tsan. I have no warnings and none of the pre-syntax checks showed me anything. Could you tell me if my understanding of the failure is correct and what I could do to modify my tests to better reflect X, Y, Z? netid: bvenkat2
 
-You don’t need to be as curteous, though we’d appreciate it, but this
+You don’t need to be as courteous, though we’d appreciate it, but this
 will get a faster response time hand over foot. If you were trying to
 answer this question, you’d have everything you need in the question
 body.

@@ -184,7 +184,7 @@ such
 
 7.  The next octet is time to live. So this is the number of "hops"
     (travels over a wire) a packet is allowed to go. This is set because
-    different routing protocols could cuase packets to go in circles,
+    different routing protocols could cause packets to go in circles,
     the packets must be dropped at some point.
 
 8.  The next octet is the protocol number. Although protocols between

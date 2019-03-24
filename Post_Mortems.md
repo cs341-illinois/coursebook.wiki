@@ -321,7 +321,7 @@ C
 
 To be honest the explanation of the bug is really good at the link
 above, I recommend reading that. Basically it was a series of network
-delays that caused some switches (telephone) across the coutnry to think
+delays that caused some switches (telephone) across the country to think
 that other switches were operable when they weren’t. When the switches
 came back online, they realized they had a huge backlog of calls to
 route and began doing so. Other routing failures and restarts only

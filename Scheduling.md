@@ -720,7 +720,7 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
 
 4.  This isn’t even to mention the idea of utility. Utility means that
     if we gain an amount of happiness by having certain jobs finish,
-    priority and pre-emptive priority maximize that while balanacing out
+    priority and pre-emptive priority maximize that while balancing out
     other measures of efficiency.
 
 ### Shortest Job First

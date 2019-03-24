@@ -1300,7 +1300,7 @@ scanf("%9s", buffer); // reads up to 9 characters from input (leave room for the
 ```
 
 One last thing to note is if you thought system calls were expensive,
-the `scanf` family is much more expensive due to compatability reasons.
+the `scanf` family is much more expensive due to compatibility reasons.
 Imagine needing to take all of the printf specifiers correctly, the code
 isn’t going to be very efficient. Most of the time, if you are writing a
 standalone program, write the parser yourself. If it is a one of

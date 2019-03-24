@@ -9,7 +9,7 @@ This book is an introduction to programming in C, and system programming (proces
 
 -- Bhuvy
 
-<a href="https://github.com/illinois-cs241/coursebook/tree/pdf_deploy"alt="PDF Versions">🗎 All Documents </a>
+<a href="https://github.com/illinois-cs241/coursebook/tree/pdf_deploy/main.pdf" alt="PDF Versions">🗎 One Big File</a>
 
 
 ## 1. [Introduction](./Introduction) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introduction.pdf) 

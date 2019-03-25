@@ -802,7 +802,9 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     What happens? As always the proof is left to the reader.
 
 3.  Turnaround Time is the same formula $$ E[T] = E[S] + E[W] $$. This
-    means that given a distribution of jobs that has
+    means that given a distribution of jobs that has either low waiting
+    time as described above, we will get low turnaround time – we can’t
+    really control the distribution of service times.
 
 ### Pre-emptive Shortest Job First
 

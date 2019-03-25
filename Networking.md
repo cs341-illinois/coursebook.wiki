@@ -15,29 +15,25 @@
           - [Sending some data](#sending-some-data)
       - [Layer 4: TCP Server](#layer-4-tcp-server)
           - [Server code example](#server-code-example)
+          - [Sorry to interrupt](#sorry-to-interrupt)
       - [Layer 4: UDP](#layer-4-udp)
           - [UDP Attributes](#udp-attributes)
           - [UDP Client](#udp-client)
           - [UDP Server](#udp-server)
       - [Layer 7: HTTP](#layer-7-http)
+          - [What’s my name?](#whats-my-name)
       - [Non Blocking IO](#non-blocking-io)
           - [epoll](#epoll)
           - [Epoll Code Exploration](#epoll-code-exploration)
+          - [Assorted Epoll Gotchas](#assorted-epoll-gotchas)
+          - [Extra: KQueue](#extra-kqueue)
       - [Remote Procedure Calls](#remote-procedure-calls)
-          - [What is Privilege
-            Separation?](#what-is-privilege-separation)
-          - [What is stub code? What is
-            marshalling?](#what-is-stub-code-what-is-marshalling)
-          - [What is server stub code? What is
-            unmarshalling?](#what-is-server-stub-code-what-is-unmarshalling)
-          - [How do you send an int? float? a struct? A linked list? A
-            graph?](#how-do-you-send-an-int-float-a-struct-a-linked-list-a-graph)
-          - [What is an Interface Description Language
-            (IDL)?](#what-is-an-interface-description-language-idl)
-          - [Complexity and challenges of RPC vs local
-            calls?](#complexity-and-challenges-of-rpc-vs-local-calls)
-          - [Transferring large amounts of structured
-            data](#transferring-large-amounts-of-structured-data)
+          - [Privilege Separation](#privilege-separation)
+          - [Stub code and Marshalling](#stub-code-and-marshalling)
+          - [Interface Description
+            Language](#interface-description-language)
+          - [Transferring Structured
+            Data](#transferring-structured-data)
       - [Topics](#topics)
       - [Questions](#questions)
 
@@ -55,6 +51,16 @@ networks. Although it may sound complicated, POSIX has defined nice
 standards that make connecting to the outside world easy. POSIX also
 lets you peer underneath the hood and optimize all the little parts of
 each connection to write highly performant programs.
+
+As an addendum that you’ll read more about in the next chapter, we will
+be very strict in our notation for sizes. That means that when we refer
+to the SI prefixes of Kilo- Mega- etc etc, then we are always referring
+to a power of 10. A kilobyte is one thousand bytes, megabyte is thousand
+kilobytes etc etc. If we need to refer to `1024` bytes, we will use the
+more accurate term Kibibyte. Mibibyte and Gibibyte are the analogues of
+Megabyte and Gigabyte respectively. We make this distinction in order to
+make sure that we aren’t off by 24. The reasons for this misnomer will
+be explained in the filesystems chapter.
 
 ## The OSI Model
 
@@ -361,7 +367,7 @@ To get your IP Address from the command line use `ifconfig` or Windows’
 `ipconfig`.
 
 However, this command generates a lot of output for each interface, so
-we can filter the output using grep
+we can filter the output using grep.
 
     ifconfig | grep inet
     
@@ -391,7 +397,7 @@ struct addrinfo {
 ```
 
 For example, suppose you wanted to find out the numeric IPv4 address of
-a webserver at `www.bbc.com` We do this in two stages. First use
+a webserver at `www.bbc.com`. We do this in two stages. First use
 getaddrinfo to build a linked-list of possible connections. Secondly use
 `getnameinfo` to convert the binary address of one of those into a
 readable form.
@@ -616,6 +622,12 @@ machine.
     hints.ai_socktype = SOCK_STREAM; // Only want stream-based connection
     ```
     
+    The other modes for family are `AF_INET4` and `AF_UNSPEC` which mean
+    IPv4 and unspecified respectively. This could be useful if you are
+    searching for a service that you aren’t entirely sure which IP
+    version. Naturally, you get the version in the field back if you
+    specified UNSPEC.
+    
     Error handling with `getaddrinfo` is a little different. The return
     value *is* the error code. To convert to a human-readable error use
     `gai_strerror` to get the equivalent short English error text.
@@ -632,25 +644,26 @@ machine.
     
     The socket call creates an network socket and returns a descriptor
     that can be used with `read` and `write`. In this sense it is the
-    network analog of `open` that opens a file stream - except that we
+    network analog of `open` that opens a file stream – except that we
     haven’t connected the socket to anything yet\!
     
-    Socket creates a socket with domain  AF\_INET for IPv4 or AF\_INET6
-    for IPv6, `socket_type` is whether to use UDP or TCP or other socket
-    type, `protocol` is an optional choice of protocol configuration
-    (for our examples this we can just leave this as 0 for default).
-    This call creates a socket object in the kernel with which one can
-    communicate with the outside world/network. You can use the result
-    of `getaddressinfo` to fill in the `socket` parameters, or provide
-    them manually.
+    Sockets are created with a domain `AF_INET` for `IPv4` or `AF_INET6`
+    for `IPv6`, `socket_type` is whether to use UDP or TCP or other
+    socket type, `protocol` is an optional choice of protocol
+    configuration for our examples this we can just leave this as 0 for
+    default. This call creates a socket object in the kernel with which
+    one can communicate with the outside world/network. You can use the
+    result of `getaddressinfo` to fill in the `socket` parameters, or
+    provide them manually.
     
     The socket call returns an integer - a file descriptor - and, for
-    TCP clients, you can use it like a regular file descriptor i.e. you
-    can use `read` and `write` to receive or send packets.
+    TCP clients, you can use it like a regular file descriptor. You can
+    use `read` and `write` to receive or send packets.
     
-    TCP sockets are similar to `pipes` except that they allow full
-    duplex communication i.e. you can send and receive data in both
-    directions independently.
+    TCP sockets are similar to `pipes` and are often used in situations
+    that require IPC. We don’t mention it in the previous chapters
+    because it is overkill using a device suited for network to simply
+    communicate between processes on a single thread.
 
 3.  `connect(int sockfd, const struct sockaddr *addr, socklen_t
     addrlen);`
@@ -672,16 +685,21 @@ machine.
 4.  (Optional) To clean up code call `freeaddrinfo(struct addrinfo *ai)`
     on the first level `addrinfo` struct.
 
-There is an old function `gethostbyname` is deprecated; it’s the old way
-convert a host name into an IP address. The port address still needs to
+There is an old function `gethostbyname` is deprecated. It’s the old way
+convert a hostname into an IP address. The port address still needs to
 be manually set using `htons` function. It’s much easier to write code
 to support IPv4 AND IPv6 using the newer `getaddrinfo`
 
-This is all that is needed to create a *simple* TCP client - however
+This is all that is needed to create a *simple* TCP client. However,
 network communications offers many different levels of abstraction and
 several attributes and options that can be set at each level of
-abstraction. For example we haven’t talked about `setsockopt` which can
-manipulate options for the socket. For more information see this
+abstraction. For example, we haven’t talked about `setsockopt` which can
+manipulate options for the socket. You can also mess around with lower
+layer protocols as the kernel provides primitives that contribute to
+this. Note that you need to be root to create a raw socket. In addition,
+you need to have a lot of “set up” or starter code, be prepared to have
+your datagrams be dropped due to bad form as well. For more information
+see this
 <a href="http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html">http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html</a>.
 
 ### Sending some data
@@ -690,11 +708,10 @@ Once we have a successful connection we can read or write like any old
 file descriptor. Keep in mind if you are connected to a website, you
 want to conform to the HTTP protocol specification in order to get any
 sort of meaningful results back. There are libraries to do this, usually
-you don’t connect at the socket level because there are other libraries
-or packages around it. The number of bytes read or written may be
-smaller than expected. Thus it is important to check the return value of
-read and write. A simple HTTP client that sends a request to compliant
-URL is below.
+you don’t connect at the socket level. The number of bytes read or
+written may be smaller than expected. Thus it is important to check the
+return value of read and write. A simple HTTP client that sends a
+request to compliant URL is below.
 
 ``` c
 #include <stdio.h>
@@ -780,18 +797,32 @@ void free_info(host_info *info) {
     free(info);
 }
 
-static void send_get_request(FILE *sock_file, host_info *info) {
-    char *buffer;
-    asprintf(&buffer,
-        "GET %s HTTP/1.0\r\n"
-        "Connection: close\r\n"
-        "Accept: */*\r\n\r\n",
-        info->resource);
-    int sock_fd = fileno(sock_file);
-    write(sock_fd, buffer, strlen(buffer));
-    free(buffer);
-}
+int main(int argc, char *argv[]) {
+    if(argc != 2) {
+        fprintf(stderr, "Usage: %s http://hostname[:port]/path\n", *argv);
+        return 1;
+    }
+    char *uri = argv[1];
+    host_info *info = get_info(uri);
+    do {
+        host_info *temp = send_request(info);
+        free_info(info);
+        info = NULL;
+        if (temp) {
+            info = temp;
+        }
+    } while(info);
 
+    return 0;
+}
+```
+
+The above is all set up or helper code. The actual code that sends the
+request is below. The first thing that we have to do is connect to an
+address. We’ll write up a nice helper function that does the error
+checking for us.
+
+``` c
 static void connect_to_address(int sock_fd, host_info *info) {
     struct addrinfo current, *result;
     memset(&current, 0, sizeof(struct addrinfo));
@@ -808,14 +839,56 @@ static void connect_to_address(int sock_fd, host_info *info) {
     }
     freeaddrinfo(result);
 }
+```
 
+The next piece of code actually sends the request. Here is what each
+header means.
 
+1.  "GET %s HTTP/1.0̊" This is the request verb interpolated with the
+    path. This means perform the GET verb on the path using the HTTP/1.0
+    method.
+
+2.  "Connection: close̊" Means that as soon as the connection is over,
+    please close the connection. This line won’t be used for any other
+    connections. This is a little redundant given that HTTP 1.0 doesn’t
+    allow you to send multiple requests, but it is better to be explicit
+    given there are non-conformant technologies.
+
+3.  "Accept: \*/\*̊̊" This means that the client is willing to accept
+    anything.
+
+A more robust piece of code would also check if write fails or if the
+call was interrupted.
+
+``` c
+static void send_get_request(FILE *sock_file, host_info *info) {
+    char *buffer;
+    asprintf(&buffer,
+        "GET %s HTTP/1.0\r\n"
+        "Connection: close\r\n"
+        "Accept: */*\r\n\r\n",
+        info->resource);
+    int sock_fd = fileno(sock_file);
+    write(sock_fd, buffer, strlen(buffer));
+    free(buffer);
+}
+```
+
+The last piece of code is driver code that sends the request. Feel free
+to use the following code if you want to open the file descriptor as a
+FILE object for convenience functions. Just be careful not to forget to
+set the buffering to zero otherwise you may double buffer the input,
+which would lead to performance needs.
+
+``` c
 host_info *send_request(host_info *info) {
     int sock_fd = socket(AF_INET, SOCK_STREAM, 0);
     if (sock_fd == -1) {
         perror("socket");
         exit(1);
     }
+  // Re-use address is a little overkill here because we are making a
+  // Listen only server and we don't expect spoofed requests.
     int optval = 1;
     int retval = setsockopt(sock_fd, SOL_SOCKET, SO_REUSEADDR, &optval,
                 sizeof(optval));
@@ -840,53 +913,43 @@ host_info *send_request(host_info *info) {
     fclose(sock_file);
     return ret;
 }
-
-int main(int argc, char *argv[]) {
-    if(argc != 2) {
-        fprintf(stderr, "Usage: %s http://hostname[:port]/path\n", *argv);
-        return 1;
-    }
-    char *uri = argv[1];
-    host_info *info = get_info(uri);
-    do {
-        host_info *temp = send_request(info);
-        free_info(info);
-        info = NULL;
-        if (temp) {
-            info = temp;
-        }
-    } while(info);
-
-    return 0;
-}
 ```
 
 The example above demonstrates a request to the server using Hypertext
-Transfer Protocol. A web page (or other resources) are requested using
-the following request:
+Transfer Protocol. In General, there are six parts
 
-    GET / HTTP/1.0
+1.  The method. GET,POST,…
 
-There are four parts the method e.g. GET,POST,…); the resource (e.g. /
-/index.html /image.png); the protocol “HTTP/1.0” and two new lines (`  r
-n r n `)
+2.  The resource. “/” “/index.html” “/image.png”
+
+3.  The protocol “HTTP/1.0”
+
+4.  A New lines (`  r n `). Requests always have a carriage return.
+
+5.  Any other knobs or switch parameters
+
+6.  The actual body of the request delimited by two new lines. The body
+    of the request is either if the size is specified or until the
+    receiver closes their connection.
 
 The server’s first response line describes the HTTP version used and
-whether the request is successful using a 3 digit response code:
+whether the request is successful using a 3 digit response code.
 
     HTTP/1.1 200 OK
 
 If the client had requested a non existing file, e.g. `GET
 /nosuchfile.html HTTP/1.0` Then the first line includes the response
-code is the well-known `404` response code:
+code is the well-known `404` response code.
 
     HTTP/1.1 404 Not Found
 
+TODO: **Cite RFC 7231 about message syntax and content**
+
 ## Layer 4: TCP Server
 
-The four system calls required to create a TCP server are: `socket`,
-`bind` `listen` and `accept`. Each has a specific purpose and should be
-called in roughly the above order
+The minimal four system calls required to create a TCP server are
+`socket`, `bind` `listen` and `accept`. Each has a specific purpose and
+should be called in roughly the above order
 
 1.  `int socket(int domain, int socket_type, int protocol)`
     
@@ -898,16 +961,16 @@ called in roughly the above order
     accept.
     
     As one gotcha, these sockets must be declared passive. Passive
-    server sockets do not actively try to connect to another host;
-    instead they wait for incoming connections. Additionally, server
-    sockets are not closed when the peer disconnects. Instead the client
-    communicates with a separate active socket on the server that is
-    specific to that connection.
+    server sockets do not actively try to connect to another host.
+    Instead, they wait for incoming connections. Additionally, server
+    sockets are not closed when the peer disconnects. Instead, the
+    client communicates with a separate active socket on the server that
+    is specific to that connection.
     
     Since a TCP connection is defined by the sender address and port
     along with a receiver address and port, a particular server port
-    there can be one passive server socket but multiple active sockets:
-    one for each currently open connection. The server’s operating
+    there can be one passive server socket but multiple active sockets.
+    One for each currently open connection. The server’s operating
     system maintains a lookup table that associates a unique tuple with
     active sockets, so that incoming packets can be correctly routed to
     the correct socket.
@@ -918,7 +981,8 @@ called in roughly the above order
     The `bind` call associates an abstract socket with an actual network
     interface and port. It is possible to call bind on a TCP client. The
     port information used by bind can be set manually many older
-    IPv4-only C code examples do this, or be created using `getaddrinfo`
+    IPv4-only C code examples do this, or be created using
+    `getaddrinfo`.
     
     By default a port is not immediately released when the server socket
     is closed. Instead, the port enters a “TIMED-WAIT” state. This can
@@ -941,20 +1005,20 @@ called in roughly the above order
 3.  `int listen(int sockfd, int backlog);`
     
     The `listen` call specifies the queue size for the number of
-    incoming, unhandled connections i.e. that have not yet been assigned
-    a network descriptor by `accept` Typical values for a high
-    performance server are 128 or more.
+    incoming, unhandled connections. There are the connections that have
+    not yet been assigned a network descriptor by `accept`. Typical
+    values for a high performance server are 128 or more.
 
 4.  `int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen);`
     
     Once the server socket has been initialized the server calls
     `accept` to wait for new connections. Unlike `socket` `bind` and
-    `listen`, this call will block. i.e. if there are no new
-    connections, this call will block and only return when a new client
-    connects. The returned TCP socket is associated with a particular
-    tuple `(client IP, client port, server IP, server port)` and will be
-    used for all future incoming and outgoing TCP packets that match
-    this tuple.
+    `listen`, this call will block, unless the nonblocking option has
+    been set. If there are no new connections, this call will block and
+    only return when a new client connects. The returned TCP socket is
+    associated with a particular tuple `(client IP, client port, server
+    IP, server port)` and will be used for all future incoming and
+    outgoing TCP packets that match this tuple.
     
     Note the `accept` call returns a new file descriptor. This file
     descriptor is specific to a particular client. It is common
@@ -979,13 +1043,14 @@ called in roughly the above order
     ```
     
     We’ve already seen `getaddrinfo` that can build a linked list of
-    addrinfo entries (and each one of these can include socket
-    configuration data). What if we wanted to turn socket data into IP
+    addrinfo entries and each one of these can include socket
+    configuration data. What if we wanted to turn socket data into IP
     and port addresses? Enter `getnameinfo` that can be used to convert
     a local or remote socket information into a domain name or numeric
-    IP. Similarly the port number can be represented as a service name
-    (e.g. “http” for port 80). In the example below we request numeric
-    versions for the client IP address and client port number.
+    IP. Similarly, the port number can be represented as a service name.
+    For example, port 80 is commonly used as the incoming connection
+    port for incoming HTTP requests. In the example below, we request
+    numeric versions for the client IP address and client port number.
     
     ``` c
       socklen_t clientaddrsize = sizeof(clientaddr);
@@ -1007,23 +1072,23 @@ called in roughly the above order
     
     Use the `shutdown` call when you no longer need to read any more
     data from the socket, write more data, or have finished doing both.
-    When you shutdown a socket for further writing (or reading) that
+    When you shutdown a socket for further writing or reading, that
     information is also sent to the other end of the connection. For
     example if you shutdown the socket for further writing at the server
     end, then a moment later, a blocked `read` call could return 0 to
-    indicate that no more bytes are expected.
+    indicate that no more bytes are expected. Similarly a write to a a
+    TCP connection that has been shutdown for reading will generate a
+    SIGPIPE
     
     Use `close` when your process no longer needs the socket file
     descriptor.
     
     If you `fork`-ed after creating a socket file descriptor, all
     processes need to close the socket before the socket resources can
-    be reused. If you shutdown a socket for further read then all
-    process are be affected because you’ve changed the socket, not just
-    the file descriptor.
-    
-    Well written code will `shutdown` a socket before calling `close`
-    it.
+    be reused. If you shutdown a socket for further read, all process
+    are be affected because you’ve changed the socket, not just the file
+    descriptor. Well written code will `shutdown` a socket before
+    calling `close` it.
 
 There are a few gotchas to creating a server.
 
@@ -1057,11 +1122,13 @@ free up memory created by `getaddrinfo`
 #include <unistd.h>
 #include <arpa/inet.h>
 
-int main(int argc, char **argv)
-{
+int main(int argc, char **argv) {
     int s;
+
+    // Create the socket!
     int sock_fd = socket(AF_INET, SOCK_STREAM, 0);
 
+    // Grab the IP address
     struct addrinfo hints, *result;
     memset(&hints, 0, sizeof(struct addrinfo));
     hints.ai_family = AF_INET;
@@ -1074,6 +1141,7 @@ int main(int argc, char **argv)
             exit(1);
     }
 
+    // Bind and listen
     if (bind(sock_fd, result->ai_addr, result->ai_addrlen) != 0) {
         perror("bind()");
         exit(1);
@@ -1087,11 +1155,13 @@ int main(int argc, char **argv)
     struct sockaddr_in *result_addr = (struct sockaddr_in *) result->ai_addr;
     printf("Listening on file descriptor %d, port %d\n", sock_fd, ntohs(result_addr->sin_port));
 
+    // Waiting for connections like a passive socket
     printf("Waiting for connection...\n");
     int client_fd = accept(sock_fd, NULL, NULL);
     printf("Connection made: client_fd=%d\n", client_fd);
 
     char buffer[1000];
+    // Could get interrupted
     int len = read(client_fd, buffer, sizeof(buffer) - 1);
     buffer[len] = '\0';
 
@@ -1103,14 +1173,42 @@ int main(int argc, char **argv)
 }
 ```
 
+### Sorry to interrupt
+
+One concept that we need to make very clear is that you need to handle
+interrupts in your networking code. That means that the sockets or
+accepted file descriptors that you read to or write to may have their
+calls interrupted – most of the time you will get an interrupt or two.
+In reality, any of your system calls could get interrupted. The reason
+we bring this up now is that you are usually waiting for the network.
+Which is an order of magnitude slower than processes. Meaning a higher
+probability of getting interrupted.
+
+How would you handle interrupts? Let’s try a quick example.
+
+``` c
+while bytes_read isn't count {
+  bytes_read += read(fd, buf, count);
+  if error is EINTR {
+    continue;
+  } else {
+    break;
+  }
+}
+```
+
+We can assure you that the following code *will not work*. Can you see
+why? At the surface level it does restart a call after a read or write.
+But what else happens when the error is EINTR? Is the contents of the
+buffer correct? What other problems can you spot?
+
 ## Layer 4: UDP
 
 UDP is a connectionless protocol that is built on top of IPv4 and IPv6.
-It’s very simple to use: Decide the destination address and port and
-send your data packet\! However the network makes no guarantee about
-whether the packets will arrive. Packets (aka Datagrams) may be dropped
-if the network is congested. Packets may be duplicated or arrive out of
-order.
+It’s very simple to use. Decide the destination address and port and
+send your data packet\! However, the network makes no guarantee about
+whether the packets will arrive. Packets may be dropped if the network
+is congested. Packets may be duplicated or arrive out of order.
 
 A typical use case for UDP is when receiving up to date data is more
 important than receiving all of the data. For example, a game may send
@@ -1121,7 +1219,10 @@ send picture updates using UDP
 
   - Unreliable Datagram Protocol Packets sent through UDP are not
     guaranteed to reach their destination. The probability that the
-    packet gets delivered goes down over time.
+    packet gets delivered goes down over time. This can especially be
+    confusing because if you only test on your loopback device – this is
+    localhost or 127.0.0.1 for most users – then there will almost never
+    be loss because no network packets are sent.
 
   - Simple The UDP protocol is supposed to have much less fluff than
     TCP. Meaning that for TCP there are a lot of configurable parameters
@@ -1144,6 +1245,15 @@ send picture updates using UDP
     means that you can send a message to every peer connected to a
     particular router that is part of a particular group.
 
+TODO: **Include the main UDP RFC**
+
+While it may seem that you never want to use UDP for situations that you
+don’t want to lose data, a lot of protocols base their communication
+based on UDP that require no data loss. Take a look at the Trivial File
+Transfer Protocol that reliably transmits a file over the wire using UDP
+only. Of course there is more configuration involved, but choosing
+between UDP over TCP isn’t just the above factors.
+
 ### UDP Client
 
 UDP Clients are pretty versatile below is a simple client that sends a
@@ -1153,15 +1263,15 @@ forgets. The example below also uses `gethostbyname` because some legacy
 functionality still works pretty well for setting up a client.
 
 ``` c
-    struct sockaddr_in addr;
-    memset(&addr, 0, sizeof(addr));
-    addr.sin_family = AF_INET;
-    addr.sin_port = htons((uint16_t)port);
-  struct hostent *serv = gethostbyname(hostname);
-  if (!serv) {
-    perror("gethostbyname");
-    exit(1);
-  }
+struct sockaddr_in addr;
+memset(&addr, 0, sizeof(addr));
+addr.sin_family = AF_INET;
+addr.sin_port = htons((uint16_t)port);
+struct hostent *serv = gethostbyname(hostname);
+if (!serv) {
+  perror("gethostbyname");
+  exit(1);
+}
 ```
 
 The previous code grabs an entry `hostent` that matches by hostname.
@@ -1169,36 +1279,20 @@ Even though this isn’t portable, it definitely gets the job done. The
 full example follows.
 
 ``` c
-#include <stdint.h>
-#include <arpa/inet.h>
-#include <sys/types.h>
-#include <sys/time.h>
-#include <assert.h>
-#include <arpa/inet.h>
-#include <sys/time.h>
-#include <sys/types.h>
-#include <sys/socket.h>
-#include <netdb.h>
-#include <pthread.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-#include <sys/mman.h>
-#include <unistd.h>
-#include <string.h>
+  // Relevant headers ..
 
-int connectToUDP(int port, char *hostname, struct sockaddr_in *ipaddr) {
+int connect_to_udp(int port, char *hostname, struct sockaddr_in *ipaddr) {
 
-    int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
-    if (sockfd < 0) {
-        perror("socket");
-    }
-    int optval = 1;
-    // Let them reuse
+  int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
+  if (sockfd < 0) {
+    perror("socket");
+    exit(1);
+  }
+  int optval = 1;
+  // Let them reuse
     setsockopt(sockfd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
 
+  // Get host by name TODO: Refactor to getaddrinfo
     struct sockaddr_in addr;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
@@ -1209,6 +1303,9 @@ int connectToUDP(int port, char *hostname, struct sockaddr_in *ipaddr) {
     exit(1);
   }
 
+  // Full definitions of the structs are provided in the man
+  // pages so it is safe to copy them over
+  // meaning they aren't meant to be opaque types
   memcpy(&addr.sin_addr.s_addr, serv->h_addr, serv->h_length);
 
   if (ipaddr) {
@@ -1229,8 +1326,11 @@ int main(int argc, char **argv) {
   int port = strtoll(argv[2], NULL, 10);
   struct sock_addr_in ipaddr;
 
-  int port_fd = connectToUDP(port, hostname, &ipaddr, 0)
+  int port_fd = connect_to_udp(port, hostname, &ipaddr, 0)
   char *to_send = "Hello!"
+
+  // sendto may error, but that isn't because the packet wasn't
+  // delivered. There could be bad addresses, bad port sends etc
   int send_ret = sendto(port_fd, to_send, packet_size, 0,
             (struct sockaddr *)&ipaddr,
             sizeof(ipaddr));
@@ -1238,24 +1338,29 @@ int main(int argc, char **argv) {
 }
 ```
 
+The above code simpyl sends “Hello” through a UDP. There is no idea of
+if the packet arrives, is processed etc.
+
 ### UDP Server
 
 There are a variety of function calls available to send UDP sockets. We
-will use the newer getaddrinfo to help set up a socket structure.
-Remember that UDP is a simple packet-based (‘datagram’) protocol ; there
+will use the newer `getaddrinfo` to help set up a socket structure.
+Remember that UDP is a simple packet-based (‘datagram’) protocol. There
 is no connection to set up between the two hosts. First, initialize the
 hints addrinfo struct to request an IPv6, passive datagram socket.
 
 ``` c
 memset(&hints, 0, sizeof(hints));
-hints.ai_family = AF_INET6; // use AF_INET instead for IPv4
+hints.ai_family = AF_INET6;
 hints.ai_socktype =  SOCK_DGRAM;
 hints.ai_flags =  AI_PASSIVE;
 ```
 
-Next, use getaddrinfo to specify the port number (we don’t need to
+Next, use getaddrinfo to specify the port number. We don’t need to
 specify a host as we are creating a server socket, not sending a packet
-to a remote host).
+to a remote host. Be careful not to send “localhost” or any other
+synonym for the loopback address because otherwise we may end up trying
+to passively listen to ourselves and get bind errors.
 
 ``` c
 getaddrinfo(NULL, "300", &hints, &res);
@@ -1268,9 +1373,9 @@ The port number is less than 1024, so the program will need `root`
 privileges. We could have also specified a service name instead of a
 numeric port value.
 
-So far the calls have been similar to a TCP server. For a stream-based
-service we would call `listen` and accept. For our UDP-serve we can just
-start waiting for the arrival of a packet on the socket-
+So far, the calls have been similar to a TCP server. For a stream-based
+service, we would call `listen` and accept. For our UDP-server, we can
+just start waiting for the arrival of a packet on the socket.
 
 ``` c
 struct sockaddr_storage addr;
@@ -1283,8 +1388,8 @@ byte_count = recvfrom(sockfd, buf, sizeof(buf), 0, &addr, &addrlen);
 
 The addr struct will hold sender (source) information about the arriving
 packet. Note the `sockaddr_storage` type is a sufficiently large enough
-to hold all possible types of socket addresses (e.g. IPv4, IPv6 and
-other socket types). The full UDP server code is below.
+to hold all possible types of socket addresses – IPv4, IPv6 or any other
+internet protocol. The full UDP server code is below.
 
 ``` c
 #include <string.h>
@@ -1296,10 +1401,7 @@ other socket types). The full UDP server code is below.
 #include <unistd.h>
 #include <arpa/inet.h>
 
-int main(int argc, char **argv)
-{
-    int s;
-
+int main(int argc, char **argv) {
     struct addrinfo hints, *res;
     memset(&hints, 0, sizeof(hints));
     hints.ai_family = AF_INET6; // INET for IPv4
@@ -1331,6 +1433,11 @@ int main(int argc, char **argv)
 }
 ```
 
+Another piece to note is that if you perform a partial read from a
+packet, the rest of that data is discarded. This is to delimit a packet.
+One call to recvfrom is one packet. To make sure that you have enough
+space, use 64 KiB as storage space.
+
 ## Layer 7: HTTP
 
 Layer 7 of the OSI layer deals with application level interfaces.
@@ -1340,7 +1447,9 @@ secure and the session may reconnect. Common layer 7 protocols are the
 following
 
 1.  HTTP(S) - Hypertext Transfer Protocol. Sends arbitrary data and
-    executes remote actions on a web server.
+    executes remote actions on a web server. The S standards for secure
+    where the TCP connection uses the TLS protocol to ensure that the
+    communication can’t be read easily by an onlooker.
 
 2.  FTP - File Transfer Protocol. Transfers a file from one computer to
     another
@@ -1362,6 +1471,8 @@ following
 9.  NTP - Network Time Protocol. This protocol helps keep your
     computer’s clock synced with the outside world
 
+### What’s my name?
+
 Remember when we were talking before about converting a website to an IP
 address? A system called “DNS” (Domain Name Service) is used. If a
 machine does not hold the answer locally then it sends a UDP packet to a
@@ -1374,10 +1485,15 @@ internet connection could easily subvert your DNS requests and send back
 different IP addresses for a particular domain. The way this is usually
 subverted is that after the IP address is obtained then a connection is
 usually made over HTTPS. HTTPS uses what is called the TLS (formerly
-known as SSL) to secure transmissions and verify the IP address is who
-they say they are.
+known as SSL) to secure transmissions and verify that the hostname is
+recognized by a Certificate Authority. Certificate Authorities often get
+hacked so be careful of equating a green lock to secure. Even with this
+added layer of security, the united states government has recently
+issued a request for everyone to upgrade their DNS to DNSSec which
+includes additional security focused technologies to verify with high
+probability that an IP address is truly associated with a hostname.
 
-DNS works like this in a nutshell
+Digression aside, DNS works like this in a nutshell
 
 1.  Send a UDP packet to your DNS server
 
@@ -1389,13 +1505,23 @@ DNS works like this in a nutshell
 4.  If either packet is not answered from within a guessed timeout,
     resend the request.
 
+If you want the full bits and pieces, feel free to look at the wikipedia
+page. In essence there is a hierarchy of DNS servers. First there is the
+dot hierarchy. This hierarchy first resolves top level domains `.edu`
+`.gov` etc. Then resolves the next level `illinois.edu`. Then the local
+resolvers can resolve any number of urls. For example, the Illinois DNS
+server handles both `cs.illinois.edu` and `cs241.cs.illinois.edu`. There
+is a limit on how many subdomains you can have, but this is often used
+to route requests to different servers to avoid having to buy many high
+performant servers to route requests.
+
 ## Non Blocking IO
 
-Normally, when you call `read()`, if the data is not available yet it
-will wait until the data is ready before the function returns. When
-you’re reading data from a disk, that delay may not be long, but when
-you’re reading from a slow network connection it may take a long time
-for that data to arrive, if it ever arrives.
+When you call `read()` if the data is not available yet it will wait
+until the data is ready before the function returns. When you’re reading
+data from a disk, that delay may not be long, but when you’re reading
+from a slow network connection, it may take a long time for that data to
+arrive. And the data may never arrive, leaving to an unexpected close.
 
 POSIX lets you set a flag on a file descriptor such that any call to
 `read()` on that file descriptor will return immediately, whether it has
@@ -1404,7 +1530,7 @@ finished or not. With your file descriptor in this mode, your call to
 do other useful work. This is called “non-blocking” mode, since the call
 to `read()` doesn’t block.
 
-To set a file descriptor to be non-blocking:
+To set a file descriptor to be non-blocking.
 
 ``` c
 // fd is my file descriptor
@@ -1426,20 +1552,23 @@ arrived from the server at the other end of your socket and you call
 meaning it read 100 of the 150 bytes you asked for. Say you tried to
 read the remaining data with a call to `read(fd, buf+100, 50)`, but the
 last 50 bytes still hadn’t arrived yet. `read()` would return -1 and set
-the global error variable **errno** to either EAGAIN or EWOULDBLOCK.
+the global error variable **errno** to either `EAGAIN` or `EWOULDBLOCK`.
 That’s the system’s way of telling you the data isn’t ready yet.
 
 `write()` also works in non-blocking mode. Say you want to send 40,000
 bytes to a remote server using a socket. The system can only send so
 many bytes at a time. Common systems can send about 23,000 bytes at a
-time. In non-blocking mode, `write(fd, buf, 40000)` would return the
-number of bytes it was able to send immediately, or about 23,000. If you
-called `write()` right away again, it would return -1 and set errno to
-EAGAIN or EWOULDBLOCK. That’s the system’s way of telling you it’s still
-busy sending the last chunk of data, and isn’t ready to send more yet.
+time TODO: **citation needed**. In non-blocking mode, `write(fd,
+buf, 40000)` would return the number of bytes it was able to send
+immediately, or about 23,000. If you called `write()` right away again,
+it would return -1 and set errno to `EAGAIN` or `EWOULDBLOCK`.. That’s
+the system’s way of telling you that it’s still busy sending the last
+chunk of data and isn’t ready to send more yet.
 
-There are a few ways to check that your IO has finished. Let’s see how
-to do it using *select* and *epoll*.
+There are a few ways to check that your IO has arrived. Let’s see how to
+do it using *select* and *epoll*. The first interface we have is select.
+It really isn’t preferred by many in the POSIX community if they have an
+alternative to it, and in most cases there is an alternative to it.
 
 ``` c
 int select(int nfds,
@@ -1470,7 +1599,7 @@ parameters, when `select()` indicates that there are file descriptors
 which are ready, it would have overwritten them to reflect only the file
 descriptors which are ready. Unless it is the caller’s intention to call
 `select()` only once, it would be a good idea to save a copy of readfds
-and writefds before calling it.
+and writefds before calling it. Here is a comprehensive snippet.
 
 ``` c
 fd_set readfds, writefds;
@@ -1502,6 +1631,12 @@ if (num_ready < 0) {
 ```
 
 <a href="http://pubs.opengroup.org/onlinepubs/9699919799/functions/select.html">http://pubs.opengroup.org/onlinepubs/9699919799/functions/select.html</a>
+The problem with select and why a lot of users don’t use this or poll is
+that select must linearly go through each of the objects. If at any
+point in going through the objects, the previous objects changes state,
+select must restart. This is highly inefficient if we have a large
+number of file descriptors in each of our sets. There is an alternative,
+that isn’t much better.
 
 ### epoll
 
@@ -1514,11 +1649,11 @@ descriptor.
 
 To use epoll, first you must create a special file descriptor with
 <a href="http://linux.die.net/man/2/epoll_create">http://linux.die.net/man/2/epoll_create</a>.
-You won’t read or write to this file descriptor; you’ll just pass it to
+You won’t read or write to this file descriptor. You’ll just pass it to
 the other epoll\_xxx functions and call close() on it at the end.
 
 ``` c
-    epfd = epoll_create(1);
+int epfd = epoll_create(1);
 ```
 
 For each file descriptor you want to monitor with epoll, you’ll need to
@@ -1662,27 +1797,87 @@ Please read through most of `man 7 epoll` before starting to program.
 There are many gotchas with epoll. Some of the more common ones will be
 detailed below.
 
+### Assorted Epoll Gotchas
+
+There are number of problems with using epoll. Here we will detail a
+few.
+
+1.  There are two modes. Level triggered and edge triggered. Level
+    triggered means that while the file descriptor has events on it, it
+    will be returned by epoll when calling the ctl function. In edge
+    triggered, the caller will only get the file descriptor once it goes
+    from zero events to an event. This means if you forget to read,
+    write, accept etc on the file descriptor until you get a
+    EWOULDBLOCK, that file descriptor will be dropped.
+
+2.  If at any point you duplicate a file descriptor and add it to epoll,
+    you will get an event from that file descriptor and the duplicated
+    one.
+
+3.  You can add epoll to epoll. Edge triggered and level triggered modes
+    are the same because ctl will reset the state to zero events
+
+4.  This is a real doozy. Depending on the conditions, you may get a
+    file descriptor that was closed from Epoll. This isn’t actually a
+    bug. The reason that this happens is epoll works on the kernel
+    object level, not the file descriptor level. If the kernel object
+    lives longer and the right flags are set, a process could get a
+    closed file descriptor. This also means that if you close the file
+    descriptor, there is no way to remove the kernel object.
+
+### Extra: KQueue
+
+When it comes to Event Driven IO, the name of the game is to be fast.
+One extra system call too many is considered slow. OpenBSD and FreeBSD
+have an arguably better model of asynchronous IO from the kqueue model.
+Kqueue is a system call that is exclusive the BSDs and MacOs. It allows
+you to modify file descriptor events and read file descriptors all in a
+single call under a unified interface. So what are the benefits?
+
+1.  No more differentiation between file descriptors and kernel objects.
+    In the epoll section, we had to discuss this distinction otherwise
+    you may wonder why closed file descriptors are getting returned on
+    epoll. No problem here.
+
+2.  How often do you call epoll to read file descriptors, get a server
+    socket, and need to add another file descriptor? In a high
+    performance server, this can easily happen 1000s of times a second.
+    As such, having one system call to register and grab events saves
+    the overhead of having a system call.
+
+3.  The unified system call for all types. kqueue is the truest sense of
+    underlying descriptor agnostic. One can add files, sockets, pipes to
+    it and get full or near full performance. You can add the same to
+    epoll, but Linux’s whole ecosystem with async file input output has
+    been messed up with aio, meaning that since there is no unified
+    interface you run into weird edge cases.
+
 ## Remote Procedure Calls
 
-Remote Procedure Call. RPC is the idea that we can execute a procedure
-(function) on a different machine. In practice the procedure may execute
-on the same machine, however it may be in a different context - for
-example under a different user with different permissions and different
-lifecycle.
+RPC or Remote Procedure Call is the idea that we can execute a procedure
+on a different machine. In practice, the procedure may execute on the
+same machine. However, it may be in a different context. For example,
+the operation under a different user with different permissions and
+different lifecycle.
 
-### What is Privilege Separation?
+An example of this is you may send a remote procedure call to a docker
+daemon to change the state of the container. Not every application needs
+to have access to the entire system machine, but they should have access
+to containers that they’ve created.
+
+### Privilege Separation
 
 The remote code will execute under a different user and with different
-privileges from the caller. In practice the remote call may execute with
-more or fewer privileges than the caller. This in principle can be used
-to improve the security of a system (by ensuring components operate with
-least privilege). Unfortunately, security concerns need to be carefully
-assessed to ensure that RPC mechanisms cannot be subverted to perform
-unwanted actions. For example, an RPC implementation may implicitly
-trust any connected client to perform any action, rather than a subset
-of actions on a subset of the data.
+privileges from the caller. In practice, the remote call may execute
+with more or fewer privileges than the caller. This in principle can be
+used to improve the security of a system by ensuring components operate
+with least privilege. Unfortunately, security concerns need to be
+carefully assessed to ensure that RPC mechanisms cannot be subverted to
+perform unwanted actions. For example, an RPC implementation may
+implicitly trust any connected client to perform any action, rather than
+a subset of actions on a subset of the data.
 
-### What is stub code? What is marshalling?
+### Stub code and Marshalling
 
 The stub code is the necessary code to hide the complexity of performing
 a remote procedure call. One of the roles of the stub code is to
@@ -1713,17 +1908,18 @@ int getHighScore(char* game) {
 }
 ```
 
-### What is server stub code? What is unmarshalling?
+Using a string format may be a little inefficient. A good example of
+this marshalling is golang’s grpc or google RPC. There is a version in C
+as well if you want to check that out.
 
 The server stub code will receive the request, unmarshall the request
 into a valid in-memory data call the underlying implementation and send
-the result back to the caller.
+the result back to the caller. Often the underlying library will do this
+for you.
 
-### How do you send an int? float? a struct? A linked list? A graph?
-
-To implement RPC you need to decide (and document) which conventions you
+To implement RPC you need to decide and document which conventions you
 will use to serialize the data into a byte sequence. Even a simple
-integer has several common choices:
+integer has several common choices.
 
 1.  Signed or unsigned?
 
@@ -1731,37 +1927,33 @@ integer has several common choices:
 
 3.  Fixed number of bytes or variable depending on magnitude
 
-4.  Little or Big endian binary format?
+4.  Little or Big endian binary format if using binary?
 
 To marshall a struct, decide which fields need to be serialized. It may
-not be necessary to send all data items (for example, some items may be
+not be necessary to send all data items. For example, some items may be
 irrelevant to the specific RPC or can be re-computed by the server from
-the other data items present).
+the other data items present.
 
-To marshall a linked list it is unnecessary to send the link pointers-
-just stream the values. As part of unmarshalling the server can recreate
-a linked list structure from the byte sequence.
+For example to marshall a linked list, it is unnecessary to send the
+link pointers, just stream the values. As part of unmarshalling, the
+server can recreate a linked list structure from the byte sequence.
 
 By starting at the head node/vertex, a simple tree can be recursively
 visited to create a serialized version of the data. A cyclic graph will
 usually require additional memory to ensure that each edge and vertex is
 processed exactly once.
 
-### What is an Interface Description Language (IDL)?
+### Interface Description Language
 
 Writing stub code by hand is painful, tedious, error prone, difficult to
 maintain and difficult to reverse engineer the wire protocol from the
 implemented code. A better approach is specify the data objects,
 messages and services and automatically generate the client and server
-code.
-
-A modern example of an Interface Description Language is Google’s
+code. A modern example of an Interface Description Language is Google’s
 Protocol Buffer .proto files.
 
-### Complexity and challenges of RPC vs local calls?
-
-Remote Procedure Calls are significantly slower (10x to 100x) and more
-complex than local calls. An RPC must marshall data into a
+Even then, Remote Procedure Calls are significantly slower (10x to 100x)
+and more complex than local calls. An RPC must marshall data into a
 wire-compatible format. This may require multiple passes through the
 data structure, temporary memory allocation and transformation of the
 data representation.
@@ -1770,11 +1962,15 @@ Robust RPC stub code must intelligently handle network failures and
 versioning. For example, a server may have to process requests from
 clients that are still running an early version of the stub code.
 
-A secure RPC will need to implement additional security checks
-(including authentication and authorization), validate data and encrypt
-communication between the client and host.
+A secure RPC will need to implement additional security checks including
+authentication and authorization, validate data and encrypt
+communication between the client and host. A lot of the time, the RPC
+system can do this efficiently for you. Consider if you have both a RPC
+client and server on the same machine. Starting up a thrift of grpc
+server could validate and route the request to a local socket which
+wouldn’t be sent over the network.
 
-### Transferring large amounts of structured data
+### Transferring Structured Data
 
 Let’s examine three methods of transferring data using 3 different
 formats - JSON, XML and Google Protocol Buffers. JSON and XML are
@@ -1789,16 +1985,19 @@ below.
 
 Google Protocol Buffers is an open-source efficient binary protocol that
 places a strong emphasis on high throughput with low CPU overhead and
-minimal memory copying. Implementations exist for multiple languages
-including Go, Python, C++ and C. This means client and server stub code
-in multiple languages can be generated from the .proto specification
-file to marshall data to and from a binary
+minimal memory copying. This means client and server stub code in
+multiple languages can be generated from the .proto specification file
+to marshall data to and from a binary
 stream.
 
 <a href="https://developers.google.com/protocol-buffers/docs/overview">https://developers.google.com/protocol-buffers/docs/overview</a>
 reduces the versioning problem by ignoring unknown fields that are
 present in a message. See the introduction to Protocol Buffers for more
 information.
+
+The general chain is to abstract away the actual business logic and the
+various marshalling code. If your application ever becomes CPU bound
+parsing XML, Json or YAML, switch to protocol buffers\!
 
 ## Topics
 

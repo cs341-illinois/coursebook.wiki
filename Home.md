@@ -13,6 +13,7 @@ This book is an introduction to programming in C, and system programming (proces
 
 
 ## 1. [Introduction](./Introduction) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introduction.pdf) 
+1. [Authors](./Introduction#authors)
 
 ## 2. [Background](./Background) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/background.pdf) 
 1. [Systems Architecture](./Background#systems-architecture)

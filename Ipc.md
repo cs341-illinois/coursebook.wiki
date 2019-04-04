@@ -488,10 +488,10 @@ options.
 
 2.  `PROT_WRITE` This means the process can write to the memory. This
     has to be supplied for a process to write to a mapping. If this is
-    supplied and is also supplied, the latter wins and no writes can be
-    performed. The underlying file descriptor in this case must either
-    be opened with write privileges or a private mapping must be
-    supplied below
+    supplied and `PROT_NONE` is also supplied, the latter wins and no
+    writes can be performed. The underlying file descriptor in this case
+    must either be opened with write privileges or a private mapping
+    must be supplied below
 
 3.  `PROT_EXEC` This means the process can execute this piece of memory.
     Although this is not stated in POSIX documents, this shouldn’t be
@@ -499,7 +499,7 @@ options.
     under the NX bit or not being able to execute (respectively)
 
 4.  `PROT_NONE` This means the process can’t do anything with the
-    mapping. This could be useful if you implement gaurd pages in terms
+    mapping. This could be useful if you implement guard pages in terms
     of security. If you surround critical data with many more pages that
     can’t be accessed, that decreases the chance of various attacks.
 

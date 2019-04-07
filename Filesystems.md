@@ -1427,16 +1427,16 @@ $$ sizeof(indirect\_block)=4KiB) $$.
 Performing reads tend to be pretty easy in our filesystem because our
 files are compact. Let’s say that we want to read the entirety of this
 particular file. What we’d start by doing is go to the inode’s direct
-struct and find the first direct inode number. In our case it is \#7.
-Then we find the 7th data block from the *start* of all data blocks.
-Then we read all of those bytes. We do the same thing for all of the
-direct nodes. What do we do after? We go to the indirect block and read
-the indirect block. We know that every 4 bytes of the indirect block are
-either a sentinel node (-1) or the number of *another* data block. In
-our particular example, the first four bytes evaluate to the integer 5,
-meaning that our data continues on the 5th datablock from the beginning.
-We do the same for data block \#4 and we stop after because we exceed
-the size of the inode
+struct and find the first direct data block number. In our case it is
+\#7. Then we find the 7th data block from the *start* of all data
+blocks. Then we read all of those bytes. We do the same thing for all of
+the direct nodes. What do we do after? We go to the indirect block and
+read the indirect block. We know that every 4 bytes of the indirect
+block are either a sentinel node (-1) or the number of *another* data
+block. In our particular example, the first four bytes evaluate to the
+integer 5, meaning that our data continues on the 5th datablock from the
+beginning. We do the same for data block \#4 and we stop after because
+we exceed the size of the inode
 
 Now, let’s think about the edge cases. How would you start the read
 starting at an arbitrary offset of $$ n $$ bytes given that block sizes

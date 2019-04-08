@@ -1338,7 +1338,7 @@ int main(int argc, char **argv) {
 }
 ```
 
-The above code simpyl sends “Hello” through a UDP. There is no idea of
+The above code simply sends “Hello” through a UDP. There is no idea of
 if the packet arrives, is processed etc.
 
 ### UDP Server

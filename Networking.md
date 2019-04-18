@@ -441,7 +441,7 @@ Possible output.
     212.58.244.71
 
 If you are wondering how the the computer maps hostnames to addresses,
-we will talk about that in Layer 7. Spoiler: It is a service called DNS
+we will talk about that in Layer 7. Spoiler: It is a service called DNS.
 Before we move onto the next section, it is important to note that a
 single website can have multiple IP addresses. This may be to be
 efficient with machines. If Google or Facebook has a single server

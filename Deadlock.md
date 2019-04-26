@@ -111,7 +111,7 @@ operating system ends up in this state, you deadlock\! You may not see
 this because the operating system may **preempt** some processes
 breaking the cycle but there is still a change that your three lonely
 processes could deadlock. You can also make these kind of graphs with
-`make` and rule dependencies with our parmake MP for example.
+`make` and rule dependencies with our Parallel Make MP for example.
 
 There are four *necessary* and *sufficient* conditions for deadlock –
 meaning if these conditions hold then there is a non-zero probability
@@ -133,10 +133,10 @@ the Coffman Conditions (Coffman, Elphick, and Shoshani
 
   
 **(Optional) Proof:**  
-Deadlock can happen if and only if the four coffman conditions are
+Deadlock can happen if and only if the four Coffman conditions are
 satisfied.
 
-$$ → $$ If the system is deadlocked, the four coffman conditions are
+$$ → $$ If the system is deadlocked, the four Coffman conditions are
 apparent.
 
   - For the purposes of contradiction, assume that there is no circular
@@ -304,7 +304,7 @@ concreteness**.
 Deadlock prevention is making sure that deadlock cannot happen, meaning
 that you break a Coffman condition. This works the best inside a single
 program and the software engineer making the choice to break a certain
-coffman condition. Consider the
+Coffman condition. Consider the
 <a href="https://en.wikipedia.org/wiki/Banker's_algorithm">https://en.wikipedia.org/wiki/Banker's_algorithm</a>
 (Dijkstra
 <a href="#ref-Dijkstra:1965:CSP:1102034">#ref-Dijkstra:1965:CSP:1102034</a>).
@@ -398,7 +398,7 @@ imagine each guest picks up the chopstick on their left and then waits
 for the chopstick on their right to be free. Oops - our philosophers
 have deadlocked\! Each of the philosophers are essentially the same,
 meaning that each philosopher has the same instruction set based on the
-other philosopher ie you can’t tell every even philosopher to do one
+other philosopher i.e. you can’t tell every even philosopher to do one
 thing and every odd philosopher to do another thing.
 
 ### Failed Solutions
@@ -424,7 +424,7 @@ important to note that deadlock doesn’t happen all the time and the
 probability that this solution deadlocks goes down as the number of
 philosophers goes up. What is really important to note is that
 eventually that this solution will deadlock, letting threads starve
-which is bad. So now you are thinking about breaking one of the coffman
+which is bad. So now you are thinking about breaking one of the Coffman
 conditions. Let’s break Hold and Wait\!
 
 ``` c
@@ -479,7 +479,7 @@ all the philosophers are good-willed, the arbitrator needs to be fair
 and be able to determine if a transaction would cause deadlock in the
 multi-arbitrator case. Furthermore in practical systems, the arbitrator
 tends to give forks to the same processes because of scheduling or
-pseudorandomness. Another important thing to note is that this prevents
+pseudo-randomness. Another important thing to note is that this prevents
 deadlock for the entire system. But in our model of dining philosophers,
 the philosopher has to release the lock themselves. Then you can
 consider the case of the malicious philosopher (let’s say Descartes
@@ -497,7 +497,7 @@ Arbitrator doesn’t deadlock
 The proof is about as simple as it gets. For number of philosophers
 $$ n >= 2 $$ only one philosopher can request resources at a time. There
 is no way to make a cycle in the resource allocation graph with only one
-philsopher acting in pickup the left then the right fork which is what
+philosopher acting in pickup the left then the right fork which is what
 we needed to show.
 
   
@@ -601,7 +601,7 @@ $$ n $$ resources but only $$ n-1 $$ philosophers, meaning this cannot
 deadlock.
 
 If the philosopher doesn’t obtain that first lock, then we have a
-reduction to stalling’s proof above because now have $$ n-1 $$
+reduction to Stalling’s proof above because now have $$ n-1 $$
 philosophers vying for $$ n $$ resources. Since we can’t reach deadlock
 in either case, this solution cannot deadlock which is what we needed to
 show.

@@ -31,7 +31,7 @@ is a process, meaning that creating a thread is similar to `fork`,
 except there is **no copying** meaning no copy on write. What this
 allows is for a process to share the same address space, variables,
 heap, file descriptors and etc. The actual system call to create a
-thread is similar to `fork`. Tt’s `clone`. We won’t go into the
+thread is similar to `fork`. It’s `clone`. We won’t go into the
 specifics but you can read the
 <a href="http://man7.org/linux/man-pages/man2/clone.2.html">http://man7.org/linux/man-pages/man2/clone.2.html</a>
 keeping in mind that it is outside the direct scope of this course. LWP
@@ -438,7 +438,7 @@ char *to_message(int num) {
 
 There are ways around this like using synchronization locks, but first
 let’s do this by design. How would you fix the function above? You can
-change any of the params and any return types. Here is one valid
+change any of the parameters and any return types. Here is one valid
 solution.
 
 ``` c
@@ -543,7 +543,7 @@ algorithm runs in $$ O(\log^3(n)) $$ running time because we the
 analysis assumes that we have a lot of cores.
 
 In practice though, we typically do two changes. One, once the array
-gets small enough, we ditch the parallel mergesort algorithm and do a
+gets small enough, we ditch the parallel Mergesort algorithm and do a
 quicksort or other algorithm that works fast on small arrays, usually
 cache coherency rules at this level. The other thing that we know is
 that CPUs don’t have infinite cores. To get around that, we typically
@@ -578,7 +578,7 @@ OpenMP framework (Silberschatz, Galvin, and Gagne
     (predetermined) and have each thread work on each of the chunks.
     This works well when each of the subproblems take roughly the same
     time because there is no additional overhead. All you need to do is
-    write a loop and give the map function to each subarray.
+    write a loop and give the map function to each sub-array.
 
   - `dynamic scheduling` as a new problem becomes available have a
     thread serve it. This is useful when you don’t know how long the
@@ -615,7 +615,7 @@ Dynamic with chunks Runtime is a whole bag of worms.
 From
 <a href="https://en.wikipedia.org/wiki/Embarrassingly_parallel">https://en.wikipedia.org/wiki/Embarrassingly_parallel</a>
 
-  - Serving static files on a webserver to multiple users at once.
+  - Serving static files on a web server to multiple users at once.
 
   - The Mandelbrot set, Perlin noise and similar images, where each
     point is calculated independently.
@@ -639,7 +639,7 @@ From
   - Computer simulations comparing many independent scenarios, such as
     climate models.
 
-  - Evolutionary computation metaheuristics such as genetic algorithms.
+  - Evolutionary computation meta-heuristics such as genetic algorithms.
 
   - Ensemble calculations of numerical weather prediction.
 
@@ -731,8 +731,8 @@ int main() {
 
 Seems pretty simple right? Well why don’t we have you do it this way
 every time? First there is a decent bit of boilerplate code. You have to
-create the stack everytime and pass in the right flags, and wait like a
-process which requires a lot of finnicky flags to be set from the man
+create the stack every time and pass in the right flags, and wait like a
+process which requires a lot of finicky flags to be set from the man
 pages. In addition, almost everyone uses pthreads by default. Pthreads
 let you set various attributes – some that resemble the option in clone
 – to customize your thread. But as we mentioned earlier, with each
@@ -756,7 +756,7 @@ be careful about what you are
 
 ## Topics
 
-  - pthread lifecycle
+  - pthread life-cycle
 
   - Each thread has a stack
 
@@ -783,7 +783,7 @@ be careful about what you are
   - Why is `pthread_join` important (think stack space, registers,
     return values)?
 
-  - What does `pthread_exit` do under normal circumstances (ie you are
+  - What does `pthread_exit` do under normal circumstances (i.e. you are
     not the last thread)? What other functions are called when you call
     pthread\_exit?
 

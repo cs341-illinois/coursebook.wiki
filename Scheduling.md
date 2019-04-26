@@ -57,7 +57,7 @@ For example “The arrival time of the first process was 9:00am.” and,
 “The running time of the algorithm is 3 seconds”.
 
 One clarification that we will make is that our scheduling will mainly
-deal with short term or cpu scheduling. That means we will assume that
+deal with short term or CPU scheduling. That means we will assume that
 the processes are in memory and ready to go. The other types of
 scheduling are long and medium term. Long term schedulers act as
 gatekeepers to the processing world. When a process requests another
@@ -284,7 +284,7 @@ problems.
 
 ## Scheduling Algorithms
 
-Unless otherwised stated
+Unless otherwise stated
 
 1.  Process 1: Runtime 1000ms
 
@@ -466,7 +466,7 @@ to you now and asked you what scheduling algorithm to use, you wouldn’t
 really know what to say. So let’s think about scheduling algorithms at a
 high level and break them down by their times. We will be evaluating
 this in the context of a random process timing, meaning that each
-process takes a random but fininte amount of time to finish.
+process takes a random but finite amount of time to finish.
 
 Just a refresher, here are the
 terms.
@@ -502,7 +502,7 @@ need to know that will help simplify the theories.
     interarrival time – or the time between two different processes
     arriving. We won’t name this random variable, but we will assume
     that (1) it has a mean of $$ λ $$ and (2) it is distributed as a
-    poisson random variable. This means the probability of getting a
+    Poisson random variable. This means the probability of getting a
     process $$ t $$ units after getting another process is
     $$ λ^t * \frac{\exp(-λ)}{t!} $$ where $$ t! $$ can be approximated
     by the gamma function when dealing with real values.
@@ -610,8 +610,8 @@ theory.
     the convoy effect or any new processes coming in. The total wait
     time remains bounded by the number of people in the queue. For those
     of you familiar with tail inequalities since processes arrive
-    according to a poinsson distribution, the probability that we’ll get
-    many processes drops off exponentially due to chernoff bounds (all
+    according to a Poisson distribution, the probability that we’ll get
+    many processes drops off exponentially due to Chernoff bounds (all
     arrivals are independent of other arrivals). Meaning roughly we can
     assume low variance on the number of processes. As long as the
     service time is reasonable on average, the wait time will be too.
@@ -629,7 +629,7 @@ theory.
     slowdown is $$ E[S_{PS}] = \frac{E[S]}{1 - ρ} $$ Which means as the
     mean arrival rate equals the mean processing time, then the jobs
     will take asymptotically as long to finish. In the non-strict
-    analyis of processor sharing, we assume that
+    analysis of processor sharing, we assume that
     $$ E[S_{RR}] = E[S] + Q * ϵ, ϵ> 0 $$ $$ ϵ $$ is the amount of time a
     context switch takes.
 
@@ -661,10 +661,10 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
     
     $$ E[W_x] ≤\frac{1 + C}{2}* \frac{ρ}{(1 - ρ(x))^2} * E[S_i] $$
     because the addition of $$ ρ_x $$ can only increase the sum,
-    decrease the denominator or increase the overal function. This means
-    that if one is priority 0, then a process only need to wait for the
-    other P0 processes which there should be $$ ρC/ (1 - ρ_0) $$ P0
-    processes arrived before to process in FCFS order. Then the next
+    decrease the denominator or increase the overall function. This
+    means that if one is priority 0, then a process only need to wait
+    for the other P0 processes which there should be $$ ρC/ (1 - ρ_0) $$
+    P0 processes arrived before to process in FCFS order. Then the next
     priority has to wait for all the others and so on and so forth.
     
     The expected overall wait time is now
@@ -680,7 +680,7 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
     
     $$ \frac{1}{1-ρ} $$
     
-    In words – you can work this out with experiementing distributions –
+    In words – you can work this out with experimenting distributions –
     if you have a lot of low priority processes who don’t contribute a
     lot to the average load, your average wait time becomes much lower.
 
@@ -776,7 +776,7 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     chances us of the system getting a really high priority jobs that
     will take a long time is low, thus making our response times lower
     on average. We only run into trouble if high priority jobs make up a
-    non-negligable amount, and they have a high variance in service
+    non-negligible amount, and they have a high variance in service
     times. This brings down response times as well as wait times.
 
 2.  Waiting Time $$ E[W_i] = E[R_i] + \frac{E[S_i]}{1 - ρ(i)} $$
@@ -808,7 +808,7 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
 
 ### Pre-emptive Shortest Job First
 
-Unforutnately we can’t use the same trick as before because an
+Unfortunately we can’t use the same trick as before because an
 infinitesimal point doesn’t have a well controlled variance. You can
 imagine the comparisons though as the same as the previous section.
 

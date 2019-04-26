@@ -277,7 +277,7 @@ it to a shared total after the calculation loop has finished:
 }
 ```
 
-Obviously if you know the gaussian sum, you can avoid race conditions
+Obviously if you know the Gaussian sum, you can avoid race conditions
 altogether, but this is just for illustration.
 
 Starting with the gotchas. Firstly, C Mutexes do not lock variables. A
@@ -349,7 +349,7 @@ keep checking again until another thread has unlocked the mutex.
 // Version 1 (Incorrect!)
 
 void lock(mutex_t *m) {
-  while(m->locked) { /*Locked? Nevermind - just loop and check again!*/ }
+  while(m->locked) { /*Locked? Never-mind - just loop and check again!*/ }
 
   m->locked = 1;
 }
@@ -733,7 +733,7 @@ We have atomic instructions in hardware by providing the lock prefix
 
     lock ...
 
-But atomicity also applies to higher orders of operations We say a data
+But Atomicity also applies to higher orders of operations We say a data
 structure operation is an atomic if it happens all at once and
 successfully or not at all.
 
@@ -955,7 +955,7 @@ answer to spot the errors.
 
 So did you catch all of them?
 
-1.  The first one is a simpel one. In push, our check should eb against
+1.  The first one is a simple one. In push, our check should be against
     the total capacity, not zero.
 
 2.  We only have if statement checks. wait() could spuriously wake up
@@ -1183,7 +1183,7 @@ discusses these problem in terms of two processes that need exclusive
 access to a critical section or shared resource. Raising a flag
 represents a thread/process’s intention to enter the critical section.
 
-Remember that the psuedo-code outlined below is part of a larger
+Remember that the pseudo-code outlined below is part of a larger
 program. The thread or process will typically need to enter the critical
 section many times during the lifetime of the process. So imagine each
 example as wrapped inside a loop where for a random amount of time the
@@ -1240,12 +1240,13 @@ Candidate \#3 satisfies mutual exclusion – each thread or process gets
 exclusive access to the Critical Section. However, both
 threads/processes must take a strict turn-based approach to using the
 critical section. They are forced into an alternating critical section
-access pattern. For example if thread 1 wishes to read a hashtable every
-millisecond, but another thread writes to a hashtable every second, then
-the reading thread would have to wait another 999ms before being able to
-read from the hashtable again. This ‘solution’ is not effective because
-our threads should be able to make progress and enter the critical
-section if no other thread is currently in the critical section.
+access pattern. For example if thread 1 wishes to read a hash table
+every millisecond, but another thread writes to a hash table every
+second, then the reading thread would have to wait another 999ms before
+being able to read from the hash table again. This ‘solution’ is not
+effective because our threads should be able to make progress and enter
+the critical section if no other thread is currently in the critical
+section.
 
 ### Desired Properties for Solutions
 
@@ -1255,7 +1256,7 @@ the critical section problem
 1.  Mutual Exclusion. The thread/process gets exclusive access. Others
     must wait until it exits the critical section.
 
-2.  Bounded Wait. A thread/process cannot get superceded by another
+2.  Bounded Wait. A thread/process cannot get superseded by another
     thread infinite amounts of time.
 
 3.  Progress. If no thread/process is inside the critical section, the
@@ -1344,7 +1345,7 @@ Let’s check the conditions.
     time, a thread once it has left the critical section cannot then get
     the critical section back. The reason being is the turn variable is
     set to the other thread, meaning that that thread now has priority.
-    That means a thread cannot be superceded infinitely by another
+    That means a thread cannot be superseded infinitely by another
     thread.
 
 3.  Progress. If the other thread isn’t in the critical section, it will
@@ -1379,7 +1380,7 @@ until thread 2 lowers the flag.
     yours or the other thread’s flag isn’t up. If the other thread’s
     flag isn’t up, it isn’t trying to enter the critical section. That
     is the first action the thread does and the last action the thread
-    undos. If the turn variable is set to this thread, that means that
+    undoes. If the turn variable is set to this thread, that means that
     the other thread has given the control to this thread. Since my flag
     is raised and the turn variable is set, the other thread has to wait
     in the loop until the current thread is done.
@@ -1444,7 +1445,7 @@ practice, surrounding critical section with a mutex lock and unlock
 calls is sufficient to ignore these lower-level problems.
 
 For further reading, we suggest the following web post that discusses
-implementing Peterson’s algorithm on an x86 process and the linux
+implementing Peterson’s algorithm on an x86 process and the Linux
 documentation on memory barriers.
 
 1.  <a href="Memory Fences">Memory Fences</a>
@@ -1667,7 +1668,7 @@ void cond_broadcast(cond_t *cv) {
 ```
 
 So how does this work? Instead of malloc’ing space which could lead to
-deadlock. We keep the datastructures or the linked list nodes on each
+deadlock. We keep the data structures or the linked list nodes on each
 thread’s stack. The linked list in the wait function is created **While
 the thread has the mutex lock** this is important because otherwise we
 may have a race condition on the insert and removal. A more robust
@@ -1683,7 +1684,7 @@ mutually exclusive. After the last thread leaves, meaning when head is
 NULL, then the binding is lost.
 
 The signal and broadcast functions merely tell either one thread or all
-threads respectively that they should be worken up. **It doesn’t modify
+threads respectively that they should be woken up. **It doesn’t modify
 the linked lists because there is no mutex to prevent a corruption if
 two threads call signal or broadcast**
 
@@ -1704,7 +1705,7 @@ wakeup in this case? Consider this series of events.
 
 There is no assurance as to *when* broadcast was called and when threads
 were added in a high performance mutex. The ways to prevent this
-behavior are to include lamport time stamps or require that broadcast be
+behavior are to include Lamport time stamps or require that broadcast be
 called with the mutex in question. That way something that
 *happens-before* the broadcast call doesn’t get signaled after. The same
 argument is put forward for signal too.
@@ -1723,7 +1724,7 @@ time that broadcast takes could be infinite\!
 4.  With our implementation of a condition variable, this would be
     terminated. If you had an implementation that appended to the tail
     of the list and iterated form the head to the tail, this could go on
-    inifinitely many times.
+    infinitely many times.
 
 In high performance systems, we want to make sure that each thread that
 calls wait isn’t passed by another thread that calls wait. With the
@@ -1860,7 +1861,7 @@ void *calc(void *ptr) {
 
 After calculation 1 completes, we need to wait for the slower threads
 unless we are the last thread\!. So, keep track of the number of threads
-that have arrived at our barrier aka ‘checkpoint’:
+that have arrived at our barrier ‘checkpoint’:
 
 ``` c
 // Global:
@@ -2652,14 +2653,14 @@ old.
                             printf("%d\n", x) // could be 1 or 0
 ```
 
-But that maeans that previous loads and stores don’t need to effect
-other threads. In the previous example, the code can now fail.
+But that means that previous loads and stores don’t need to effect other
+threads. In the previous example, the code can now fail.
 
 ### Acquire/Release
 
 The simplest way I can explain it is the order of atomic variables don’t
 need to be consistent – meaning if I assign atomic var y to be 10 then
-atomic var x to be 0 those don’t need to propogate and you could get
+atomic var x to be 0 those don’t need to propagate and you could get
 stale reads. Non-atomic variables have to get updated in all threads
 though.
 

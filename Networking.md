@@ -45,7 +45,7 @@ still so much bigger than the past** - **Tim Berners-Lee**
 
 Networking has become arguably the most important use of computers in
 the past 10-20 years. Most of us nowadays can’t stand a place without
-wifi or any connectivity, so it is crucial as programmers that you have
+WiFi or any connectivity, so it is crucial as programmers that you have
 an understanding of networking and how to program to communicate across
 networks. Although it may sound complicated, POSIX has defined nice
 standards that make connecting to the outside world easy. POSIX also
@@ -121,7 +121,7 @@ primary way to send datagrams of information from one machine to
 another. “IP4”, or more precisely, IPv4 is version 4 of the Internet
 Protocol that describes how to send packets of information across a
 network from one machine to another. Even as of 2018, IPv4 still
-dominats internet traffic, but google reports that 24 countries now
+dominates internet traffic, but google reports that 24 countries now
 supply 15% of their traffic through IPv6 (“State of Ipv6 Deployment
 2018”
 <a href="#ref-internet_society_2018">#ref-internet_society_2018</a>). A
@@ -179,7 +179,7 @@ such
     octets.
 
 4.  The next two are Identification number. IP handles taking packets
-    that are too big to be sent over the phsyical wire and chunks them
+    that are too big to be sent over the physical wire and chunks them
     up. As such, this number identifies what datagram this originally
     belonged to.
 
@@ -227,7 +227,7 @@ such
 The internet protocol routing is an amazing intersection of theory and
 application. We can imagine the entire internet as a set of graphs. Most
 peers are connected to what we call "peering points" these are the WiFi
-routers and the ethernet ports that one finds in their house, work, or
+routers and the Ethernet ports that one finds in their house, work, or
 public. These peering points are then connected to a wired network of
 routers, switches, and servers that all route themselves. At a top level
 there are two types of routing
@@ -256,7 +256,7 @@ by forwarding all packets to another ISP. If everyone does that then, no
 packets get delivered at all which won’t make customers happy at all. So
 these two protocols need to be fair so the end result works
 
-If you want to read more about this, look at the wikipedia page for
+If you want to read more about this, look at the Wikipedia page for
 routing here
 <a href="https://en.wikipedia.org/wiki/Routing">https://en.wikipedia.org/wiki/Routing</a>.
 
@@ -397,7 +397,7 @@ struct addrinfo {
 ```
 
 For example, suppose you wanted to find out the numeric IPv4 address of
-a webserver at `www.bbc.com`. We do this in two stages. First use
+a web server at `www.bbc.com`. We do this in two stages. First use
 getaddrinfo to build a linked-list of possible connections. Secondly use
 `getnameinfo` to convert the binary address of one of those into a
 readable form.
@@ -474,7 +474,7 @@ protocol UDP.
     can listen for incoming packets on a particular port. However only
     processes with super-user (root) access can listen on ports less
     than 1024. Any process can listen on ports 1024 or higher. An often
-    used port is port 80: Port 80 is used for unencrypted http requests
+    used port is port 80: Port 80 is used for unencrypted HTTP requests
     or web pages. For example, if a web browser connects to
     `http://www.bbc.com/` then it will be connecting to port 80.
 
@@ -1220,9 +1220,9 @@ send picture updates using UDP
   - Unreliable Datagram Protocol Packets sent through UDP are not
     guaranteed to reach their destination. The probability that the
     packet gets delivered goes down over time. This can especially be
-    confusing because if you only test on your loopback device – this is
-    localhost or 127.0.0.1 for most users – then there will almost never
-    be loss because no network packets are sent.
+    confusing because if you only test on your loop-back device – this
+    is localhost or 127.0.0.1 for most users – then there will almost
+    never be loss because no network packets are sent.
 
   - Simple The UDP protocol is supposed to have much less fluff than
     TCP. Meaning that for TCP there are a lot of configurable parameters
@@ -1359,7 +1359,7 @@ hints.ai_flags =  AI_PASSIVE;
 Next, use getaddrinfo to specify the port number. We don’t need to
 specify a host as we are creating a server socket, not sending a packet
 to a remote host. Be careful not to send “localhost” or any other
-synonym for the loopback address because otherwise we may end up trying
+synonym for the loop-back address because otherwise we may end up trying
 to passively listen to ourselves and get bind errors.
 
 ``` c

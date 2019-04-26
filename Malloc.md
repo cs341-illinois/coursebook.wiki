@@ -36,7 +36,7 @@ can expand or contract and use as its own accord (“Overview of Malloc”
 is called the system break. We use `sbrk` to move the system break. Most
 programs don’t interact directly with this call, they use a memory
 allocation system around it to handle chunking up and keeping track of
-which memory is allocated and which is free’d.
+which memory is allocated and which is freed.
 
 We will mainly be looking into simple allocators. Just know that there
 are other ways of dividing up memory like with `mmap` or other
@@ -81,7 +81,7 @@ allocation schemes and methods like `jemalloc`.
       // 1
       int *array = malloc(sizeof(int) * 2);
       array[0] = 10; array[1] = 20;
-      // Ooops need a bigger array - so use realloc..
+      // Oops need a bigger array - so use realloc..
       array = realloc(array, 3 * sizeof(int));
       array[2] = 30;
     
@@ -101,7 +101,7 @@ allocation schemes and methods like `jemalloc`.
       if (tmp == NULL) {
         // Nothing I can do here
       } else if (tmp == array) {
-        // realloc returned same spce
+        // realloc returned same space
         array[2] = 30;
       } else {
         // realloc returned different space
@@ -324,7 +324,7 @@ The challenges of writing a heap allocator are
 Different strategies affect the fragmentation of heap memory in
 non-obvious ways, which only are discovered by mathematical analysis or
 careful simulations under real-world conditions (for example simulating
-the memory allocation requests of a database or webserver).
+the memory allocation requests of a database or web server).
 
 First we will have a more mathematical, one-shot approach to each of
 these algorithms (Garey, Graham, and Ullman
@@ -372,7 +372,7 @@ Here are some summarized takeaways
 3.  The paper concludes by first saying that under simulated random
     (assuming uniform at random) work loads, best fit and first fit do
     as well. Even in practice, both best and address ordered first fit
-    do about as equally as well with a splititng threshold and
+    do about as equally as well with a splitting threshold and
     coalescing. The reasons why aren’t entirely known.
 
 Some additional notes we make
@@ -385,7 +385,7 @@ Some additional notes we make
     how you set up data structures, your heap could represent the data
     structure max-heap and each allocation call simply needs to pop the
     top off, reheapify, and possibly insert a split memory block. Using
-    fibonacci heaps, that can be extremely inefficient.
+    Fibonacci heaps, that can be extremely inefficient.
 
 3.  First fit needs to have some sort of ordering. Most of the time
     people will default to linked lists which is a fine choice. There
@@ -411,7 +411,7 @@ implementation and conceptual details of building an allocator, or the
 actual code that implements `malloc` and `free`.
 
 Conceptually we are thinking about creating linked lists and lists of
-blocks\! Please enjoy the following ascii art. bt is short for boundary
+blocks\! Please enjoy the following ASCII art. bt is short for boundary
 tag.
 
     | I am one block  | I am another   | Tiny block  |
@@ -489,9 +489,9 @@ to sufficiently extend the size of the heap. For the purposes of this
 class, we will try to serve every memory request until the operating
 system tells us we are going to run out of heap space. Other
 applications may limit themselves to a certain heap size and cause
-requests to intermittenly fail. In addition, a fast implementation might
-extend it a significant amount so that we will not need to request more
-heap memory in the near future.
+requests to intermittently fail. In addition, a fast implementation
+might extend it a significant amount so that we will not need to request
+more heap memory in the near future.
 
 When a free block is found, it may be larger than the space we need. If
 so, we will create two entries in our implicit list. The first entry is
@@ -511,7 +511,7 @@ first for going with readability.
 ```
 
 If you want certain bits to hold different pieces of information, use
-bitfields\!
+bit fields\!
 
 ``` c
 typedef struct {
@@ -600,7 +600,7 @@ overhead for that allocation which is what we are trying to avoid.
 When `free` is called we need to re-apply the offset to get back to the
 ‘real’ start of the block – to where we stored the size information. A
 naive implementation would simply mark the block as unused. If we are
-storing the block allocation status in a bitfield, then we just need to
+storing the block allocation status in a bit field, then we just need to
 clear the bit:
 
 ``` c
@@ -730,7 +730,7 @@ Raman, and Ramanujam
 85). We’ll discuss the binary buddy allocator which splits allocation
 into blocks of size $$ 2^n; n = 1, 2, 3, ... $$ times some base unit
 number of bytes, but others also exist like Fibonacci split where the
-allocation is rounded up to the next fibonacci number. The basic concept
+allocation is rounded up to the next Fibonacci number. The basic concept
 is simple: If there are no free blocks of size $$ 2^n $$, go to the next
 level and steal that block and split it into two. If two neighboring
 blocks of the same size become unallocated, they can be coalesced back

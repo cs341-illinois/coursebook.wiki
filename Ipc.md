@@ -173,7 +173,7 @@ VirtualAddress = 11110000111100001111000010101010
 ```
 
 We first go to the page table and find the frame number – with pointer
-arith this would be `page_table_entry *ptr + num`
+arithmetic this would be `page_table_entry *ptr + num`
 
     | frame_num |
     |-----------|
@@ -236,7 +236,7 @@ about earlier. Then you add the offset and do the read or write.
 
 #### Visualizing The Dereference
 
-For those of you who love ascii art or need another way of describing
+For those of you who love ASCII art or need another way of describing
 it, let’s do it through the scheme as before. First, we find our “base”
 level pages table. We use that `Index1` to find the first level index.
 
@@ -302,7 +302,7 @@ required.
 
 To overcome this overhead, the MMU includes an associative cache of
 recently-used virtual-page-to-frame lookups. This cache is called the
-TLB (“translation lookaside buffer”). Everytime a virtual address needs
+TLB (“translation lookaside buffer”). Every time a virtual address needs
 to be translated into a physical memory location, the TLB is queried in
 parallel to the page table. For most memory accesses of most programs,
 there is a significant chance that the TLB has cached the results.
@@ -359,7 +359,7 @@ processes. For example, the C-library instruction code can be shared
 between all processes that dynamically load the code into the process
 memory. Each process can only read that memory. Meaning that if you try
 to write to a read-only page in memory you will get a `SEGFAULT`. That
-is why sometimes memory accesses segfault and sometimes they don’t, it
+is why sometimes memory accesses SEGFAULT and sometimes they don’t, it
 all depends on if your hardware says that you can access.
 
 In addition, processes can share a page with a child process using the
@@ -436,7 +436,7 @@ Page Faults
 
 What does this have to do with IPC? Well internally before this point in
 your programming career you knew that processes had isolation. But, you
-one didn’t really know how that isolation mapped. Two, you may’ve not
+one didn’t really know how that isolation mapped. Two, you may have not
 know how you can break this isolation. To break any memory level
 isolation you have two avenues. One is to ask the kernel to provide some
 kind of interface. The other is to ask the kernel to map two pages of
@@ -472,10 +472,10 @@ control of how much you use your files.
 
 `mmap` does more than just take a file and map it to memory. It is the
 general interface for creating shared memory among processes. Currently
-it only supports regular files and posix `shmem` (“Mmap”
+it only supports regular files and POSIX `shmem` (“Mmap”
 <a href="#ref-mmap_2018">#ref-mmap_2018</a>). Naturally, you can read
 all about it in the citation above, which references the current working
-group posix standard. Some other options to note in the page will
+group POSIX standard. Some other options to note in the page will
 follow.
 
 The first option is that the `flags` argument of mmap can take many
@@ -712,7 +712,7 @@ int main() {
 The problem with using a pipe in this fashion is that writing to a pipe
 can block meaning the pipe only has a limited buffering capacity. The
 maximum size of the buffer is system dependent; typical values from 4KiB
-upto 128KiB though they can be changed.
+up to 128KiB though they can be changed.
 
 ``` c
 int main() {
@@ -849,7 +849,7 @@ use of cat
 
     $ cat /dev/urandom | head -n 20
 
-Which grabs 20 lines of input from unrandom. `head` will terminate after
+Which grabs 20 lines of input from urandom. `head` will terminate after
 20 newline characters have been read. Well what about `cat`? `cat` needs
 to receive a SIGPIPE informing it that the program just tried to write
 to a pipe that no one is listening on.
@@ -891,7 +891,7 @@ for example the simple program in the command line.
 This command take the output of `ls -1` which lists the content of the
 current directory on one line each and pipes it to cut. Cut take a
 delimiter in this case a dot and a field position in our case 1 and
-outputs per line the n’th field by each delimiter. At a high level, this
+outputs per line the nth field by each delimiter. At a high level, this
 grabs the file names without the extension of our current directory.
 
 Underneath the hood, this is how bash does it internally.
@@ -1004,9 +1004,9 @@ to:       fprintf(writer, "Score %d\n", 10 + 10);
 
 If you want your bytes to be sent to the pipe immediately, you’ll need
 to fflush\! At the beginning of this course we assumed that file streams
-are always *line buffered* – the C library will flush its buffer
-everytime you send a newline character. Actually this is only true for
-terminal streams - for other filestreams the C library attempts to
+are always *line buffered* – the C library will flush its buffer every
+time you send a newline character. Actually this is only true for
+terminal streams - for other file streams the C library attempts to
 improve performance by only flushing when it’s internal buffer is full
 or the file is closed.
 
@@ -1015,7 +1015,7 @@ fdopen() anything that doesn’t point to an underlying file descriptor**.
 The reason being is that while we get conveniences we also get
 annoyances like the buffering example we mentioned, caching, etc etc.
 The basic UNIX motto is that anything that you can `fseek` or move to an
-arbitrary position in, you should be able to `fdopen`. Files satisfiy
+arbitrary position in, you should be able to `fdopen`. Files satisfy
 this behavior, shared memory also, terminals, etc. When it comes to
 pipes, sockets, epoll objects, etc, don’t do it.
 
@@ -1105,7 +1105,7 @@ condition.
 
 ## Files
 
-On linux, there are two abstractions with files. The first is the linux
+On Linux, there are two abstractions with files. The first is the Linux
 `fd` level abstraction.
 
   - `open` takes a path to a file and creates a file descriptor entry in
@@ -1130,11 +1130,12 @@ On linux, there are two abstractions with files. The first is the linux
     everything with this function. Set file locks, read, write, edit
     permissions, etc …
 
-The linux interface is very powerful and expressive, but sometimes we
-need portability for example if we are writing for a mac or windows.
-This is where C’s abstraction comes into play. On different operating
-systems, C uses the low level functions to create a wrapper around files
-you can use everywhere, meaning that C on linux uses the above calls.
+The Linux interface is very powerful and expressive, but sometimes we
+need portability for example if we are writing for a Macintosh or
+windows. This is where C’s abstraction comes into play. On different
+operating systems, C uses the low level functions to create a wrapper
+around files you can use everywhere, meaning that C on Linux uses the
+above calls.
 
   - `fopen` opens a file and returns an object. `null` is returned if
     you don’t have permission for the file.
@@ -1155,7 +1156,7 @@ you can use everywhere, meaning that C on linux uses the above calls.
 
   - `fflush` Take any buffered changes and flush them to a file
 
-But you don’t get the expressiveness that linux gives you with system
+But you don’t get the expressiveness that Linux gives you with system
 calls you can convert back and forth between them with
 `int fileno(FILE* stream)` and `FILE* fdopen(int fd...)` Another
 important aspect to note is the C files are **buffered** meaning that
@@ -1249,7 +1250,7 @@ example where processes will write to append only tables and then other
 processes will read from those tables. We generally use files under a
 few cases. One case is if we want to save the intermediate results of an
 operation to a file for future use. Another case is if putting it in
-memory would cause an out of memory error. On linux, file operations are
+memory would cause an out of memory error. On Linux, file operations are
 generally pretty cheap, so most programmers use it as a larger
 intermediate storage.
 
@@ -1317,7 +1318,7 @@ the time to utilize copy on write semantics.
     need to point to a physical frame?
 
 4.  What is a page fault? What are the types? When does it result in a
-    segfault?
+    SEGFAULT?
 
 5.  What are the advantages to a single level page table? Disadvantages?
     How about a multi leveled table?

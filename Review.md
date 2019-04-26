@@ -37,7 +37,7 @@ A non-comprehensive list of topics is below.
 
 11. client/server
 
-12. coffman conditions
+12. Coffman conditions
 
 13. condition variables
 

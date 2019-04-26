@@ -45,7 +45,7 @@ exploit an environment variable to execute arbitrary code.
 This meant that in any system that uses environment variables and
 doesn’t sanitize their input (hint no one sanitized environment
 variable input because they saw it as safe) you can execute whatever
-code you want on others machines including setting up a webserver.
+code you want on others machines including setting up a web server.
 
 Lessons Learned: On production machines make sure that there is a
 minimal operating system (something like BusyBox with DietLibc) so that
@@ -256,13 +256,13 @@ C
 <a href="https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/">https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/</a>
 
 This is probably well known to gamers why someone as (in real life)
-non-violent as Ghandi was uber aggressive in the video game
+non-violent as Ghandi was very aggressive in the video game
 civilization. In the original, the game kept aggressiveness as an
 unsigned integer. During the course of the game the integer could be
 decremented and then the problem ensued because Ghandi was already at 0.
 This caused him to become the most aggressive character in the game.
 
-Lessons Learned: The takeaway from this is **Never** use unsigned
+Lessons Learned: The take away from this is **Never** use unsigned
 numbers unless you have an express written reason for it (reasons
 include you need to know about the overflow behavior, you are bit
 shifting, you are bit masking). In every other case, cast it.

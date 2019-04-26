@@ -27,7 +27,7 @@ desktop mode, but one can still access a shell using a terminal.
 
     (Stuff) $
 
-It is ready for your next command\! You can type in a lot of unix
+It is ready for your next command\! You can type in a lot of Unix
 utilities like `ls`, `echo Hello` and the shell will execute them and
 give you the result. Some of these are what are known as
 `shell-builtins` meaning that the code is in the shell program itself.

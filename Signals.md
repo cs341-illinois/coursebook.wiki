@@ -18,7 +18,7 @@
 **That’s a signal, Jerry, that’s a signal\! \[snaps his fingers again\]
 Signal\!** - **George Costanza (Seinfeld)**
 
-Signals have been a unix construct since the beginning. They are a
+Signals have been a Unix construct since the beginning. They are a
 convenient way to deliver low-priority information and for users to
 interact with their programs when no other form of interaction is
 available like using standard input. Signals allow a program to cleanup
@@ -89,7 +89,7 @@ example, you are at the terminal, and you send `CTRL-C` this is rarely
 the case in operating systems but is included in user programs for
 convenience. Another way is when a system event happens. For example, if
 you access a page that you aren’t supposed to, the hardware generates a
-segfault interrupt which gets intercepted by the kernel. The kernel
+SEGFAULT interrupt which gets intercepted by the kernel. The kernel
 finds the process that caused this and sends a software interrupt signal
 `SIGSEGV`. There are softer kernel events like a child being created or
 sometimes when the kernel wants to like when it is scheduling processes.
@@ -539,7 +539,7 @@ signal) is *per-proces*s not *per-thread*. This means `sigaction` can be
 called from any thread because you will be setting a signal handler for
 all threads in the process.
 
-The linux man pages discusses signal system calls in section 2. There is
+The Linux man pages discusses signal system calls in section 2. There is
 also a longer article in section 7 (though not in OSX/BSD):
 
 ``` c

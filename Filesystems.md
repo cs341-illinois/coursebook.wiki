@@ -52,22 +52,22 @@ Nowadays most of our files are stored on disk – though not all of them\!
 The disk is still slower than memory by an order of magnitude or two
 TODO: **citation needed**
 
-Some terminology before we begin this chapter. A filesystem as we’ll
-define later is anything that satisifies the API of a filesystem, it may
-not be a hard disk. A disk is either a HDD or Hard Disk Drive which
-includes a spinning metallic platter and a head which can zap the
-platter to encode a 1 or a 0, or an SSD or Solid State Drive that can
-flip certain NAND gates on a chip or standalone drive to store a 1 or a
-0. As of 2019, SSDs are an order of magnitude faster than the standard
-HDD. These are typical backings for a filesystem. A filesystem is
-implemented on top of this backing, meaning that we can either implement
-something like EXT, MinixFS, NTFS, FAT32 etc on a commercially available
-hard disk. This filesystem tells the operating system how to organize
-the 1s and 0s to store file information as well as directory
+Some terminology before we begin this chapter. A filesystem, as we’ll
+define more concretely later, is anything that satisfies the API of a
+filesystem, it may not be a hard disk. A disk is either a HDD or Hard
+Disk Drive which includes a spinning metallic platter and a head which
+can zap the platter to encode a 1 or a 0, or an SSD or Solid State Drive
+that can flip certain NAND gates on a chip or standalone drive to store
+a 1 or a 0. As of 2019, SSDs are an order of magnitude faster than the
+standard HDD. These are typical backings for a filesystem. A filesystem
+is implemented on top of this backing, meaning that we can either
+implement something like EXT, MinixFS, NTFS, FAT32 etc on a commercially
+available hard disk. This filesystem tells the operating system how to
+organize the 1s and 0s to store file information as well as directory
 information, but more on that later.
 
 **The last piece of background is an important one.** In this chapter,
-we will refer to sizes of files in the ISO-compliant KiB or Kebibyte.
+we will refer to sizes of files in the ISO-compliant KiB or Kibibyte.
 The \*iB family is short for power of two storage. That means the
 following
 
@@ -103,13 +103,13 @@ filesystems question, you can safely infer that they are referring to
 
 ## What is a filesystem?
 
-You may have encountered the old unix adage, "everything is a file". In
+You may have encountered the old Unix adage, "everything is a file". In
 most UNIX systems, files operations provide an interface to abstract
 many different operations. Network sockets, hardware devices and even
 data on disk are all represented by a file-like object. A file-like
 object must follow certain conventions.
 
-1.  It must present it self to the filesystem
+1.  It must present itself to the filesystem
 
 2.  It must support common filesystem operations, such as `open`,
     `read`, `write`. At a minimum, it needs to be opened and closed.
@@ -128,7 +128,7 @@ contains data and how exactly that data is stored on disk, partitioned,
 and protected. Before we dive into the details of a filesystem, let’s
 take a look at some examples.
 
-1.  `ext4` Usually mounted at / on linux systems, this is the filesystem
+1.  `ext4` Usually mounted at / on Linux systems, this is the filesystem
     that usually provides disk access as you’re used to.
 
 2.  `procfs` Usually mounted at /proc, provides information and control
@@ -145,10 +145,9 @@ take a look at some examples.
 
 To clarify, a mount point is simply a mapping of a directory to a
 filesystem represented in the kernel. What this means is that to resolve
-which filesystem a structure a call must resolve to. Meaning that
-`/root` is resolved by the `ext4` filesystem in our case, but `/proc/2`
-is resolved by the `procfs` system even though it contains `/` as a
-subsystem.
+which filesystem a structure a call must resolve to. Meaning that `/` is
+resolved by the `ext4` filesystem in our case, but `/proc/2` is resolved
+by the `procfs` system even though it contains `/` as a subsystem.
 
 As you may have noticed, some of these filesystems provide an interface
 to things that aren’t a "file". Filesystems such as `procfs` are usually
@@ -316,7 +315,7 @@ As a worked example, suppose we divide the disk into 4KiB blocks and we
 want to address up to $$ 2^{32} $$ blocks. The maximum disk size is
 $$ 4KiB *2^{32} = 16TiB $$ remember $$ 2^{10} = 1024 $$. A disk block
 can store $$ \frac{4KiB}{4B} $$ possible pointers or 1024 pointers. Four
-bytes pointers are needed because we want to addres 32 bits worth of
+bytes pointers are needed because we want to address 32 bits worth of
 blocks. Each pointer refers to a 4KiB disk block, so you can refer up to
 $$ 1024*4KiB = 4MiB $$ of data. For the same disk configuration, a
 double indirect block stores 1024 pointers to 1024 indirection tables.
@@ -355,7 +354,7 @@ directories.
 
 ### Unix Directory Conventions
 
-In standard unix file systems the following entries are specially added
+In standard Unix file systems the following entries are specially added
 on requests to read a directory.
 
 1.  `.` represents the current directory
@@ -377,7 +376,7 @@ Additional facts about name-related conventions.
     programs may choose to ignore this.
 
 2.  Some files may also start with a null byte. These are usually
-    *abstract unix sockets* and are used to prevent cluttering up the
+    *abstract Unix sockets* and are used to prevent cluttering up the
     filesystem since they will be effectively hidden by any program not
     expecting them. They will, however, be listed by tools that detail
     information about sockets, so this is not a feature providing
@@ -423,8 +422,8 @@ and an `open` or `opendir` call will fail.
 The fix is to ensure we free up resources in every possible code-path.
 In the above code, this means calling `closedir` before `return 1`.
 Forgetting to release resources is a common C programming bug because
-there is no support in the C lanaguage to ensure resources are always
-released with all codepaths.
+there is no support in the C language to ensure resources are always
+released with all code paths.
 
 After a call to `fork()`, either (XOR), the parent or the child can use
 `readdir()`, `rewinddir()` or `seekdir()`. If both the parent and the
@@ -482,7 +481,7 @@ closedir(dirp);
 ```
 
 One final note of caution. `readdir` is not thread-safe\! You shouldn’t
-use the re-entrant version of the function. Synchronizing the filesytem
+use the re-entrant version of the function. Synchronizing the filesystem
 within a process is important, so use locks around `readdir`
 
 See the man page of readdir for more details.
@@ -490,7 +489,7 @@ See the man page of readdir for more details.
 ### Linking
 
 Links are what force us to model a filesystem as a tree rather than a
-graph. While modelling the filesystem as a tree would imply that every
+graph. While modeling the filesystem as a tree would imply that every
 inode has a unique parent directory, links allow inodes to present
 themselves as files in multiple places, potentially with different
 names, thus leading to an inode having multiple parents directories.
@@ -594,8 +593,9 @@ expensive to enforce or verify this constraint if directory linking is
 allowed. Breaking these assumptions can cause file integrity tools to
 not be able to repair the file system. Recursive searches potentially
 never terminate and directories can have more than one parent but “..”
-can only refer to a single parent. All in all, a bad idea. Softlinks are
-merely ignored, which is why we can use them to reference directories.
+can only refer to a single parent. All in all, a bad idea. Soft links
+are merely ignored, which is why we can use them to reference
+directories.
 
 When you remove a file using `rm` or `unlink`, you are removing an inode
 reference from a directory. However the inode may still be referenced
@@ -789,7 +789,7 @@ none of the ids match, then the other field will apply.
 Before we discuss how to change permission bits, we should be able to
 read them. In C, the `stat` family of library calls can be used. To read
 permission bits from the command line, use `ls -l`. Note, the
-permissions will outputed in the format ‘trwxrwxrwx’. The first
+permissions will outputted in the format ‘trwxrwxrwx’. The first
 character indicates the type of file type. Possible values for the first
 character include but aren’t limited to.
 
@@ -860,7 +860,7 @@ open("myfile", O_CREAT, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOT
 ```
 
 If umask is octal `022`, then the permissions of the created file will
-be `0666` & \~`022` ie.
+be `0666` & \~`022` for example.
 
 ``` c
 S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH
@@ -890,13 +890,13 @@ some examples:
 
 When executing a process with the setuid bit, it is still possible to
 determine a user’s original uid with `getuid`. The real action of the
-`setuid` bit is to set the effective userid (`euid`) which can be
+`setuid` bit is to set the effective user id (`euid`) which can be
 determined with `geteuid`. The actions of `getuid` and `geteuid` are
 described below.
 
   - `getuid` returns the real user id (zero if logged in as root)
 
-  - `geteuid` returns the effective userid (zero if acting as root,
+  - `geteuid` returns the effective user id (zero if acting as root,
     e.g. due to the setuid flag set on a program)
 
 These functions can allow one to write a program that can only be run by
@@ -940,10 +940,10 @@ and the command `su` is used to switch users.
 
 ## Virtual filesystems and other filesystems
 
-POSIX systems, such as Linux and Mac OSX (which is based on BSD) include
-several virtual filesystems that are mounted (available) as part of the
-file-system. Files inside these virtual filesystems do not exist on the
-disk. They are generated dynamically by the kernel when a process
+POSIX systems, such as Linux and Mac OS X (which is based on BSD)
+include several virtual filesystems that are mounted (available) as part
+of the file-system. Files inside these virtual filesystems do not exist
+on the disk. They are generated dynamically by the kernel when a process
 requests a directory listing. Linux provides 3 main virtual
     filesystems.
 
@@ -1004,7 +1004,7 @@ for repetition (lower entropy threshold), thus won’t block.
 
 Use the versatile `dd` command. For example, the following command
 copies 1 MiB of data from the file `/dev/urandom` to the file
-`/dev/null`. The data is copied as 1024 blocks of blocksize 1024 bytes.
+`/dev/null`. The data is copied as 1024 blocks of block size 1024 bytes.
 
     $ dd if=/dev/urandom of=/dev/null bs=1k count=1024
 
@@ -1023,7 +1023,7 @@ updates the file’s last modified time to be the current time. For
 example, we can make a new private file with the current
     time:
 
-    $ umask 077       # all future new files will maskout all r,w,x bits for group and other access
+    $ umask 077       # all future new files will mask out all r,w,x bits for group and other access
     $ touch file123   # create a file if it does not exist, and update its modified time
     $ stat file123
       File: `file123'
@@ -1238,7 +1238,7 @@ with a particular file descriptor are flushed to disk using `fsync(int
 fd)`.
 
 If your operating system fails in the middle of an operation, most
-modern file systems do something called **journalling** that work around
+modern file systems do something called **journaling** that work around
 this. What the file system does is before it completes a potentially
 expensive operation, is that it writes what it is going to do down in a
 journal. In the case of a crash or failure, one can step through the
@@ -1333,7 +1333,7 @@ need to be used.
 striping](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/raid_5.png)
 
 Failure is the common case. Google reports 2-10% of disks fail per year
-Now multiply that by 60,000+ disks in a single warehous must survive
+Now multiply that by 60,000+ disks in a single warehouse must survive
 failure of not just a disk, but a rack of servers or a whole data center
 
 Solutions Simple redundancy (2 or 3 copies of each file) e.g., Google
@@ -1362,19 +1362,19 @@ entire filesystem. Since we want to be able to read this block before we
 know anything else about the data on disk, this needs to be in a
 well-known location so the very start of the disk is a good choice.
 After the superblock, we’ll keep a map of which inodes are being used.
-The n’th bit is set if the n’th inode – $$ 0 $$ being the inode root –
-is being used. Similarly, we store a map recording which datablocks are
+The nth bit is set if the nth inode – $$ 0 $$ being the inode root – is
+being used. Similarly, we store a map recording which data blocks are
 used. Finally, we have an array of inodes followed by the rest of the
-disk - implicitly partitioned into datablocks. It’s important to note
-that there may not be any real distinction from one datablock to the
+disk - implicitly partitioned into data blocks. It’s important to note
+that there may not be any real distinction from one data block to the
 next from the perspective of the hardware components of the disk.
-Thinking about the disk as an array of datablocks is simply something we
-do so that we have a way to describe where files live on disk.
+Thinking about the disk as an array of data blocks is simply something
+we do so that we have a way to describe where files live on disk.
 
 Below, we have an example of how an inode that describes a file may
 look. Note that for the sake of simplicity, we have drawn arrows mapping
-datablock numbers in the inode to their locations on disk, these aren’t
-pointers so much as indicies into an array.
+data block numbers in the inode to their locations on disk, these aren’t
+pointers so much as indices into an array.
 
 ![Sample file filling
 up](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/sample_file.png)
@@ -1417,7 +1417,7 @@ the user is storing on disk. We have not considered the *overhead* of
 storing this data incurred while using this filesystem. You’ll notice
 that we use an indirect block to store the disk block numbers of blocks
 used beyond the two direct blocks. While doing our above calculations,
-we did not take this block into account while computing the filesize.
+we did not take this block into account while computing the file size.
 This would instead be counted as the overhead of the file, and thus the
 total overhead of storing this file on disk is
 $$ sizeof(indirect\_block)=4KiB) $$.
@@ -1434,9 +1434,9 @@ the direct nodes. What do we do after? We go to the indirect block and
 read the indirect block. We know that every 4 bytes of the indirect
 block are either a sentinel node (-1) or the number of *another* data
 block. In our particular example, the first four bytes evaluate to the
-integer 5, meaning that our data continues on the 5th datablock from the
-beginning. We do the same for data block \#4 and we stop after because
-we exceed the size of the inode
+integer 5, meaning that our data continues on the 5th data block from
+the beginning. We do the same for data block \#4 and we stop after
+because we exceed the size of the inode
 
 Now, let’s think about the edge cases. How would you start the read
 starting at an arbitrary offset of $$ n $$ bytes given that block sizes
@@ -1467,7 +1467,7 @@ Performing a write to a directory meaning that an inode needs to be
 added to a directory. If we pretend that the example above is a
 directory. We know that we will be adding at most one directory entry at
 a time. Meaning that we have to have enough space for one directory
-entry in our datablocks. Luckily the last data block that we have has
+entry in our data blocks. Luckily the last data block that we have has
 enough free space. This means we just need to find the number of the
 last data block as we did above, go to where the data ends, and write
 one directory entry. Don’t forget to update the size of the directory so
@@ -1492,8 +1492,8 @@ filesystem.
 
 If the inode is a directory, first you have to recursively remove every
 directory entry inside After, you have to mark the directory’s inode as
-free and set the associated datablocks to free as well. Why don’t we
-have to check hardlink counts for directories? Because you can’t hard
+free and set the associated data blocks to free as well. Why don’t we
+have to check hard link counts for directories? Because you can’t hard
 link directories\! Meaning, we can just easily delete it.
 
 ## Topics
@@ -1528,7 +1528,7 @@ link directories\! Meaning, we can just easily delete it.
     double, 3 triple indirect, 4kb blocks and 4byte entries? (Assume
     enough infinite blocks)
 
-  - What is a superblock? Inode? Datablock?
+  - What is a superblock? Inode? Data block?
 
   - How do I simplify `/./proc/../dev/./random`/
 

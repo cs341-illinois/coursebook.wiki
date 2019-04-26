@@ -28,12 +28,12 @@ the userspace interface to interacting with the kernel. How does this
 kernel actually work? What is a kernel? In this section, we will explore
 these questions in more detail and shed some light on various black
 boxes that you have encountered in this course. We will mostly be
-focusing on the linux kernel in this chapter, so please assume that all
-examples pertain to the linux kernel unless otherwise specified.
+focusing on the Linux kernel in this chapter, so please assume that all
+examples pertain to the Linux kernel unless otherwise specified.
 
 ### What kinds of kernels are there?
 
-As it stands, most of you are probably familiar with the linux kernel,
+As it stands, most of you are probably familiar with the Linux kernel,
 at least in terms of interacting with it via system calls. Some of you
 may also have explored the windows kernel (which we won’t talk about too
 much in this chapter) or `Darwin`, the UNIX-like kernel for macOS (a
@@ -56,7 +56,7 @@ to the IPC overhead.
 
 We will devote our discussion from here onwards to focusing on
 monolithic kernels and unless specified otherwise, **specifically** the
-linux kernel.
+Linux kernel.
 
 ### System Calls Demystified
 

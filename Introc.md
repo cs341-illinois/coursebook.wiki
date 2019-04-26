@@ -58,7 +58,7 @@ issues, and make PRs. Instead, teach them to yearn for the vast and
 endless C.** - **Antoine de Saint-Exupéry (With edits from Bhuvy)**
 
 C is the de-facto programming language to do serious system serious
-programming. Why? Most kernels are written in largely in C. The linux
+programming. Why? Most kernels are written in largely in C. The Linux
 kernel (Love <a href="#ref-Love">#ref-Love</a>) and the XNU kernel Inc.
 (<a href="#ref-xnukernel">#ref-xnukernel</a>) of which Mac OS X is based
 off. The Windows Kernel uses C++, but doing system programming on that
@@ -107,7 +107,7 @@ with pairing facilities.
 
 ## Features
 
-  - Fast. There is ver little separating you and the system.
+  - Fast. There is very little separating you and the system.
 
   - Simple. C and its standard library pose a simple set of portable
     functions.
@@ -141,7 +141,7 @@ int main(void) {
 
 2.  The `int main(void)` is a function declaration. The first word `int`
     tells the compiler what the return type of the function is. The part
-    before the parens (`main`) is the function name. In C, no two
+    before the parenthesis (`main`) is the function name. In C, no two
     functions can have the same name in a single compiled program,
     shared libraries are a different touchy subject. Then, what comes
     after is the parameter list. When we give the parameter list for
@@ -858,7 +858,9 @@ should know briefly as of C99.
     time to any other type. Pointer arithmetic with these pointer is
     undefined behavior.
     
-        int *array = void_ptr; // No cast needed
+    ``` c
+    int *array = void_ptr; // No cast needed
+    ```
 
 22. `volatile` is a compiler keyword. This means that the compiler
     should not optimize its value out. Consider the following simple
@@ -952,7 +954,7 @@ grammar of the language.
     underlying type. If you are writing, the value will be written with
     an offset.
 
-6.  `&a` is the addressof operator. This takes the an element and
+6.  `&a` is the address-of operator. This takes the an element and
     returns its address.
 
 7.  `++` is the increment operator. You can either take it prefix or
@@ -1082,7 +1084,7 @@ program. The operating system prepares a system call then the kernel
 executes the system call to the best of its ability in kernel space. In
 the previous example we opened up a file descriptor object. We can now
 also write some bytes to the file descriptor object that represents a
-file and the oeprating system will do its best to get the bytes written
+file and the operating system will do its best to get the bytes written
 to the disk.
 
 ``` c
@@ -1100,7 +1102,7 @@ possible.
 ### C Calls
 
 Many C calls that we will discuss in the next sections will call some of
-the calls above in their linux implementation. Their Windows
+the calls above in their Linux implementation. Their Windows
 implementation may be entirely different. But we will be looking at one
 operating system in general.
 
@@ -1119,7 +1121,7 @@ of terminology, when your program is running on a terminal your Standard
 Output is your terminal and Standard Input is your terminal waiting for
 input. There are other cases as you’ll see later in this course of
 redirecting those to point to other things. They are designated by the
-filedescriptors 0 and 1 respectively. 2 is reserved for standard error
+file descriptors 0 and 1 respectively. 2 is reserved for standard error
 which by library convention is unbuffered.
 
 #### stdout oriented streams
@@ -1303,7 +1305,7 @@ One last thing to note is if you thought system calls were expensive,
 the `scanf` family is much more expensive due to compatibility reasons.
 Imagine needing to take all of the printf specifiers correctly, the code
 isn’t going to be very efficient. Most of the time, if you are writing a
-standalone program, write the parser yourself. If it is a one of
+stand-alone program, write the parser yourself. If it is a one of
 program, feel free to use scanf.
 
 ### string.h
@@ -1311,7 +1313,7 @@ program, feel free to use scanf.
 String.h functions are a series of functions that deal with how to
 manipulate and check pieces of memory. Most of them deal with C-Strings
 A C-String is a series of bytes delimited by a NUL character which is
-eaul to the byte 0x00.
+equal to the byte 0x00.
 <a href="https://linux.die.net/man/3/string">https://linux.die.net/man/3/string</a>.
 Any behavior not in the docs like passing `strlen(NULL)` is considered
 undefined behavior.
@@ -1381,7 +1383,7 @@ undefined behavior.
     char **endptr, int base);`.
     
     What these functions do is take the pointer to your string `*nptr`
-    and a `base` (ie binary, octal, decimal, hexadecimal etc) and an
+    and a `base` (i.e. binary, octal, decimal, hexadecimal etc) and an
     optional pointer `endptr` and returns a parsed value.
     
     ``` c
@@ -1452,7 +1454,7 @@ struct contact bhuvan;
 ```
 
 ``` c
-/* a lot of times we will do the following typdef
+/* a lot of times we will do the following typedef
  so we can just write contact contact1 */
 
 typedef struct contact contact;
@@ -1532,7 +1534,7 @@ calculated with respect to their size on the operating system (ints,
 chars, etc). The zero length array will take up no bytes of space. Since
 structs are just continuous pieces of memory, we can allocate **more**
 space than required and use the extra space as a place to store extra
-bytes. Although this seems like a parlour trick, it is an important
+bytes. Although this seems like a parlor trick, it is an important
 optimization because to have a variable length string any other way, one
 would need to have two different memory allocation calls. This is highly
 inefficient for doing something as common in programming as string
@@ -1576,7 +1578,7 @@ struct picture{
 }
 ```
 
-Here is some more ascii art for you
+Here is some more ASCII art for you
 
     | h | ? | data  | w | ? | encod |
     |---+---+-------+---+---+-------|
@@ -1608,7 +1610,7 @@ struct picture{
     int height;
     int width;
     pixel** data;
-    char* enconding;
+    char* encoding;
 }
 ```
 
@@ -1624,14 +1626,14 @@ strings rather than
 <a href="https://en.wikipedia.org/wiki/String_(computer_science)#Length-prefixed">https://en.wikipedia.org/wiki/String_(computer_science)#Length-prefixed</a>
 for historical reasons. What that means for your average everyday
 programming is that you need to remember the null character\! A string
-in C is defined as a bunch of bytes until you reach ‘’ or the Nul Byte.
+in C is defined as a bunch of bytes until you reach ‘’ or the NUL Byte.
 
 ### Places for strings
 
 Whenever you define a constant string – one in the form
 `char* str = "constant"` – that string is stored in the *data*
 depending on your architecture which is **read-only** meaning that any
-attempt to modify the string will cause a segfault. One can also declare
+attempt to modify the string will cause a SEGFAULT. One can also declare
 strings to be either in the writable data segment or the stack. To do
 so, just specify a length for the string or put brackets instead of a
 pointer `char str[] = "mutable"` and put in the global scope or the
@@ -1840,7 +1842,7 @@ characters are always one byte.
 
 ``` c
 char *ptr = "Hello"; // ptr holds the memory location of 'H'
-ptr += 2; //ptr now points to the first'l'
+ptr += 2; //ptr now points to the first 'l''
 ```
 
 If an int is 4 bytes then ptr+1 points to 4 bytes after whatever ptr is
@@ -1915,7 +1917,7 @@ void mystrcpy(char*dest, char* src) {
 ```
 
 In the above code it simply changes the dest pointer to point to source
-string. Also the nuls bytes are not copied. Here’s a better version -
+string. Also the NULs bytes are not copied. Here’s a better version -
 
 ``` c
   while( *src ) { *dest = *src; src ++; dest++; }
@@ -2098,7 +2100,7 @@ while ((nread = getline(&line, &len, stream)) != -1)
 This piece of code calls getline, and assigns the return value or the
 number of bytes read to nread. It also in the same line checks if that
 value is -1 and if so terminates the loop. It is always good practice to
-put parens around any assignment condition.
+put parenthesis around any assignment condition.
 
 ### Undeclared or incorrectly prototyped functions
 
@@ -2119,7 +2121,7 @@ compile time in the c standard library which almost surely is already in
 memory. Since we aren’t passing a parameter in, we are hoping the
 arguments on the stack (any garbage) is zeroed out because if it isn’t,
 time will try to write the result of the function to that garbage which
-will cause the program to segfault.
+will cause the program to SEGFAULT.
 
 ### Extra Semicolons
 
@@ -2183,9 +2185,9 @@ a great productivity metric.
 
   - static memory
 
-  - fileio POSIX vs. C library
+  - file input output. POSIX vs. C library
 
-  - C io fprintf and printf
+  - C input output: fprintf and printf
 
   - POSIX file IO (read, write, open)
 
@@ -2270,7 +2272,7 @@ a great productivity metric.
     string (try using POSIX API for this).
 
   - What are some differences between the POSIX file descriptor model
-    and C’s `FILE*` (ie what function calls are used and which is
+    and C’s `FILE*` (i.e. what function calls are used and which is
     buffered)? Does POSIX use C’s `FILE*` internally or vice versa?
 
 ## Rapid Fire: Pointer Arithmetic

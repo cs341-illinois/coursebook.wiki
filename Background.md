@@ -82,7 +82,7 @@ stick of ram, then storing it in the cache or a register, and then
 finally writing back (Schweizer, Besta, and Hoefler
 <a href="#ref-schweizer2015evaluating">#ref-schweizer2015evaluating</a>)
 – under the description for *fetch-and-add* though your
-microarchitecture may vary. Or depending on performance operations, it
+micro-architecture may vary. Or depending on performance operations, it
 may keep that value in cache or in a register which is local to that
 process – try dumping the `-O2` optimized assembly of incrementing a
 variable and printing it out on most modern compilers, which will
@@ -115,7 +115,7 @@ update the actual memory later because updating memory is slow (Intel
 <a href="#ref-intel2015improving">#ref-intel2015improving</a> Section
 3.4). If it isn’t, the processor requests a chunk of memory from the the
 memory chip and stores it in cache, kicking out the least recently used
-page – this depends on caching policy, but intel’s does use this. This
+page – this depends on caching policy, but Intel’s does use this. This
 is done because the l3 processor cache is roughly three times faster to
 reach than the memory in terms of time (Levinthal
 <a href="#ref-levinthal2009performance">#ref-levinthal2009performance</a>,
@@ -134,7 +134,7 @@ code. A short but non complete list could be
 
 3.  Side effects. Every read or write effects the cache state. While
     most of the time this doesn’t help or hurt, it is important to know.
-    Check the intel programmer guide on the lock prefix for more
+    Check the Intel programmer guide on the lock prefix for more
     information.
 
 ### Interrupts
@@ -151,7 +151,7 @@ if this is something that it should handle (i.e. paging a memory table
 from disk) or something the application should handle (i.e. a SEGFAULT).
 If the operating system decides that this is something that the process
 or program should take care of, it sends a **software fault** and that
-software fault is then propogated. The application then decides if it is
+software fault is then propagated. The application then decides if it is
 an error (SEGFAULT) or not (SIGPIPE for example) and reports to the
 user. Applications can also send signals to the kernel and to the
 hardware as well. This is an oversimplification because there are
@@ -167,7 +167,7 @@ which the kernel catches and serves the system call (Garg
 
 Operating system developers and instruction set developers alike didn’t
 like the overhead of causing an interrupt on a system call. Now, systems
-use `SYSENTER` and `SYSEXIT` which has a cleaner way of transfering
+use `SYSENTER` and `SYSEXIT` which has a cleaner way of transferring
 control safely to the kernel and safely back. What safely means is
 obvious out of the scope for this class, but it persists.
 
@@ -218,9 +218,9 @@ are due to out of order instruction execution. Here is an example
   }
 ```
 
-Let’s anaylze this code. The first loop allocates 9 elements through a
+Let’s analyze this code. The first loop allocates 9 elements through a
 valid malloc. The last element is `0xCAFE`, meaning a dereference should
-result in a segfault. For the first 9 iterations, the branch is taken
+result in a SEGFAULT. For the first 9 iterations, the branch is taken
 and the second branch in the dereference (the question mark) also
 returns the first value. The interesting part happens in the last
 iteration. The resulting behavior of the program is to skip the last
@@ -232,12 +232,12 @@ the branch will be taken – it has been taken in the last 9 iterations.
 As such the processor will load that code up. Due to out of order
 instruction execution, while the value of i is being fetched from memory
 – we have to force it not to be in a register – the processor will try
-to dereference that address. Naturally that should result in a segfault,
+to dereference that address. Naturally that should result in a SEGFAULT,
 but since the address was never logically reached by the program the
 result is just discarded.
 
 Now here is the trick. Even though the value of the calculation would’ve
-resulted in a segfault, the bug doesn’t clear the cache that refers to
+resulted in a SEGFAULT, the bug doesn’t clear the cache that refers to
 the physical memory where 0xCAFE is located. This not an exact
 explanation, but essentially how it works. Since it is still in the
 cache, if you again trick the processor to read form the cache using
@@ -300,7 +300,7 @@ key pair, you can skip to the copy id stage.
 
 If you still think that that is too much typing, you can always alias
 hosts. You may need to restart your VM or reload sshd for this to take
-effect. The config file is available on linux and mac distros. For
+effect. The config file is available on Linux and Mac distros. For
 windows you’ll have to use the Windows Linux Subsystem or configure any
 aliases in PuTTY
 
@@ -316,7 +316,7 @@ What is ‘git‘? Git is a version control system. What that means is git
 stores the entire history of a directory. We refer to the directory as a
 repository. So what do you need to know is a few things. First, create
 your repository with the repo creator. If you haven’t already signed
-into enterprise github, make sure to do so otherwise your repository
+into enterprise GitHub, make sure to do so otherwise your repository
 won’t be created for you. After that, that means your repository is
 created on the server. Git is a decentralized version control system,
 meaning that you’ll need to get a repository onto your VM. We can do
@@ -411,7 +411,7 @@ not so much. The first part is those of you who want to learn a new
 editor. In the editor war that spans decades, we have come to the battle
 of vim vs emacs.
 
-Vim is a text editor and unix-like utility. You enter vim by typing `vim
+Vim is a text editor and Unix-like utility. You enter vim by typing `vim
 [file]`. This takes you into the editor. You start off in normal mode.
 In this mode you can move around with many keys with the most common
 ones being `jklh`. To exit vim from this mode, you need to type `:q`
@@ -448,7 +448,7 @@ different machines
     <a href="https://help.ubuntu.com/community/SSHFS">https://help.ubuntu.com/community/SSHFS</a>
 
 At that point the files on your VM are synced with the files on your
-machine and edits can be made and will be sync’ed
+machine and edits can be made and will be synced
 
 At the time of writing, Bhuvy (That’s me\!) really likes to use
 spacemacs <a href="http://spacemacs.org/">http://spacemacs.org/</a>
@@ -526,7 +526,7 @@ data structure is a doubly linked list, you can do something like
 `assert(node == node->next->prev)` to assert that the next node has a
 pointer to the current node. You can also check the pointer is pointing
 to an expected range of memory address, not null, -\>size is reasonable
-etc. The `NDEBUG` macro will disable all assertions, so don’t forget to
+etc. The `DEBUG` macro will disable all assertions, so don’t forget to
 set that once you finish debugging (“Assert,”
 <a href="#ref-cplusplus_assert">#ref-cplusplus_assert</a>).
 
@@ -551,7 +551,7 @@ tools to make your programs more correct and detect some runtime issues
 <a href="#ref-valgrind">#ref-valgrind</a>). The most used of these tools
 is Memcheck, which can detect many memory-related errors that are common
 in C and C++ programs and that can lead to crashes and unpredictable
-behaviour (for example, unfreed memory buffers). To run Valgrind on your
+behavior (for example, unfreed memory buffers). To run Valgrind on your
 program:
 
 ``` c
@@ -960,7 +960,7 @@ You can also trace files or targets.
     read(3, "# C Datastructures\n\n[![Build Sta"..., 8192) = 1250
 
 Newer versions of strace can actually inject faults into your program.
-This is useful when you want to occasionly make reads and writes fail
+This is useful when you want to occasionally make reads and writes fail
 for example in a networking application, which your program should
 handle. The problem is as of early 2019, that version is not in any
 ubuntu apt repositories. Meaning that you’ll have to install it from
@@ -1084,14 +1084,14 @@ here:
 Questions? Comments? Use the current semester’s CS241 Piazza:
 <a href="https://piazza.com/">https://piazza.com/</a>
 
-The in-browser virtual machine runs entirely in Javascript and is
+The in-browser virtual machine runs entirely in JavaScript and is
 fastest in Chrome. Note the VM and any code you write is reset when you
 reload the page, **so copy your code to a separate document.** The
 post-video challenges are not part of homework 0 but you learn the most
 by doing rather than just passively watching - so we suggest you have
 some fun with each end-of-video challenge.
 
-HW0 questions are below. Copy your answers into a text document sd
+HW0 questions are below. Copy your answers into a text document because
 you’ll need to submit them later in the course.
 
 ### Chapter 1
@@ -1144,7 +1144,7 @@ incrementing pointers
     `data[3]` to before dereferencing the address? Remember, the type of
     a string constant `"abc"` is an array.
 
-6.  Why does this segfault?
+6.  Why does this SEGFAULT?
     
     ``` c
     char *ptr = "hello";
@@ -1327,8 +1327,8 @@ managers? Ask yourself...
 6.  Did I Google the error message and a few permutations thereof if
     necessary? How about stackoverflow.
 
-7.  Did I try commenting out, printlining, and/or stepping through parts
-    of the code bit by bit to find out precisely where the error occurs?
+7.  Did I try commenting out, printing, and/or stepping through parts of
+    the code bit by bit to find out precisely where the error occurs?
 
 8.  **Did I commit my code to git in case the TAs need more context?**
 

@@ -32,6 +32,8 @@ people’s hard work is included in the section below.
 
 Thanks again and happy reading\!
 
+– Bhuvy
+
 ## Authors
 
     Lawrence Angrave <angrave@illinois.edu>

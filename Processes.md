@@ -9,14 +9,14 @@
           - [Fork Functionality](#fork-functionality)
           - [What is a fork bomb?](#what-is-a-fork-bomb)
           - [Signals](#signals)
-          - [POSIX Fork Detailings](#posix-fork-detailings)
+          - [POSIX Fork Details](#posix-fork-details)
       - [Waiting and Execing](#waiting-and-execing)
           - [Exit statuses](#exit-statuses)
           - [Zombies and Orphans](#zombies-and-orphans)
           - [Extra: How can I asynchronously wait for my child using
             SIGCHLD?](#extra-how-can-i-asynchronously-wait-for-my-child-using-sigchld)
       - [exec](#exec)
-          - [POSIX Exec Detailings](#posix-exec-detailings)
+          - [POSIX Exec Details](#posix-exec-details)
           - [Shortcuts](#shortcuts)
       - [The fork-exec-wait Pattern](#the-fork-exec-wait-pattern)
           - [Environment Variables](#environment-variables)
@@ -62,7 +62,7 @@ important operations that programs don’t have to worry about.
 
   - Providing System Calls like `write` or `read`
 
-  - Manages virtual memory and low level binary devices like `usb`
+  - Manages virtual memory and low level binary devices like `USB`
     drivers
 
   - Handles reading and understanding a filesystem
@@ -174,13 +174,13 @@ the following.
     This is more common on a 32bit system.
 
   - **A Data Segment** or as we will tried to refer to it as the
-    Initialized Segement. This contains all of your globals and any
-    other static duration variables. This section starts at the end of
-    the text segment and is static in size because the amount of globals
-    is known at compile time. This section is be writable (Van der
-    Linden <a href="#ref-van1994expert">#ref-van1994expert</a> P. 124).
-    Most notably, this section contains variables that were initialized
-    with a static initializer like
+    Initialized Segment. This contains all of your globals and any other
+    static duration variables. This section starts at the end of the
+    text segment and is static in size because the amount of globals is
+    known at compile time. This section is be writable (Van der Linden
+    <a href="#ref-van1994expert">#ref-van1994expert</a> P. 124). Most
+    notably, this section contains variables that were initialized with
+    a static initializer like
     
     ``` c
     int global = 1;
@@ -213,7 +213,7 @@ the following.
     executing instructions and moving down the next instruction. It is
     important to note that this is the only executable section of the
     code created by default. If you try to change the code while it’s
-    running, most likely you will segfaults. There are ways around it,
+    running, most likely you will SEGFAULT. There are ways around it,
     but we won’t be exploring those in this course. Why doesn’t it start
     at zero? Because of
     <a href="https://en.wikipedia.org/wiki/Address_space_layout_randomization">https://en.wikipedia.org/wiki/Address_space_layout_randomization</a>.
@@ -487,15 +487,15 @@ require different operations based on what state the signal is in.
 
 Just to note, It is generally poor programming practice to use signals
 in program logic. Meaning send a signal to perform a certain operation.
-Signals have no timeframe of delivery and no assurance that they will be
-delivered. If you need to communicate between two processes, there are
-other ways of doing so.
+Signals have no time frame of delivery and no assurance that they will
+be delivered. If you need to communicate between two processes, there
+are other ways of doing so.
 
 If you want to read more, feel free to skip ahead to that particular
 chapter and read it over. It isn’t very long and gives you the long and
 short about how to deal with signals in processes.
 
-### POSIX Fork Detailings
+### POSIX Fork Details
 
 POSIX determines what the standards of fork are (“Fork”
 <a href="#ref-fork_2018">#ref-fork_2018</a>). You can read the previous
@@ -570,7 +570,7 @@ options are listed below
 
 WNOHANG - Return whether or not the searched process is exited
 
-WNOWAIT - Wait, but leave the child waitable by another wait call
+WNOWAIT - Wait, but leave the child wait-able by another wait call
 
 WEXITED - Wait for exited children
 
@@ -605,7 +605,7 @@ the `Wait macros` - typically you will use `WIFEXITED` and `WEXITSTATUS`
 ```
 
 A process can only have 256 return values, the rest of the bits are
-informational, and the information is extracte with bit shifting. But,
+informational, and the information is extracted with bit shifting. But,
 The kernel has an internal way of keeping track of signaled, exited, or
 stopped. That API is abstracted so that that the kernel developers are
 free to change at will. Remember that these macros only make sense if
@@ -639,7 +639,7 @@ yourself. If you know how the program you spawn is going to interact,
 you may be able to make more sense of the 256 error codes. You could in
 fact write your program to return `1` if the program went to stage 1
 (like writing to a file) `2` if it did something else etc... But none of
-the unix programs are designed to follow that for simplicity sake.
+the Unix programs are designed to follow that for simplicity sake.
 
 ### Zombies and Orphans
 
@@ -801,7 +801,7 @@ code (we assume close,open,chdir etc works as expected).
 5.  We need the return zero because compilers complain if we don’t have
     it.
 
-### POSIX Exec Detailings
+### POSIX Exec Details
 
 POSIX details all of the semantics that exec needs to cover (“Exec”
 <a href="#ref-exec_2018">#ref-exec_2018</a>). What you need to know is
@@ -900,9 +900,9 @@ process to finish.
 ```
 
 You may ask why we didn’t just execute ls directly. The reason is that
-now we have a monitor program aka our parent that can do other things.
-It can proceed afterwards and execute another function, or it can also
-modify the state of the system or read the output of the functino call.
+now we have a monitor program – our parent that can do other things. It
+can proceed afterwards and execute another function, or it can also
+modify the state of the system or read the output of the function call.
 
 ### Environment Variables
 
@@ -933,7 +933,7 @@ can be.
 
 ## Further Reading
 
-Read the man pages and the posix groups
+Read the man pages and the POSIX groups
     above\!
 
   - <a href="http://man7.org/linux/man-pages/man2/fork.2.html">http://man7.org/linux/man-pages/man2/fork.2.html</a>

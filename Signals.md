@@ -420,17 +420,18 @@ program, the thread signal mask.
 
 ## Disposition in Child Processes (No Threads)
 
-After forking, The child process inherits a copy of the parent’s signal
+After forking, the child process inherits a copy of the parent’s signal
 dispositions and a copy of the parent’s signal mask. In other words, if
 you have installed a SIGINT handler before forking, then the child
 process will also call the handler if a SIGINT is delivered to the
 child. Also if `SIGINT` is blocked in the parent, it will be blocked in
 the child too. Note pending signals for the child are *not* inherited
-during forking. But after `exec`, both the signal mask and the signal
-disposition carries over to the exec-ed program (“Executing a File,”
+during forking. But after `exec`, only the signal mask carries over to
+the exec-ed program (“Executing a File,”
 <a href="#ref-execute">#ref-execute</a>). Pending signals are preserved
-as well. Signal handlers are reset, because the original handler code
-has disappeared along with the old process.
+as well. Signal handlers are reset to their original disposition,
+because the original handler code has disappeared along with the old
+process.
 
 To block signals use `sigprocmask`\! With sigprocmask you can set the
 new mask, add new signals to be blocked to the process mask, and unblock

@@ -980,8 +980,8 @@ should be called in roughly the above order
     
     The `bind` call associates an abstract socket with an actual network
     interface and port. It is possible to call bind on a TCP client. The
-    port information used by bind can be set manually many older
-    IPv4-only C code examples do this, or be created using
+    port information used by bind can be set manually (many older
+    IPv4-only C code examples do this), or be created using
     `getaddrinfo`.
     
     By default a port is not immediately released when the server socket

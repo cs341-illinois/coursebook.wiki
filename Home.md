@@ -23,10 +23,10 @@ This book is an introduction to programming in C, and system programming (proces
 5. [Homework 0](./Background#homework-0)
 6. [UIUC Specific Guidelines](./Background#uiuc-specific-guidelines)
 
-## 3. [C Programming Language](./Introc) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introc.pdf) 
+## 3. [The C Programming Language](./Introc) [🗎](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introc.pdf) 
 1. [History of C](./Introc#history-of-c)
 2. [Features](./Introc#features)
-3. [Crash course intro to C](./Introc#crash-course-intro-to-c)
+3. [Crash course introduction to C](./Introc#crash-course-introduction-to-c)
 4. [Preprocessor](./Introc#preprocessor)
 5. [Language Facilities](./Introc#language-facilities)
 6. [The C and Linux](./Introc#the-c-and-linux)

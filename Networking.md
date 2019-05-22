@@ -440,6 +440,12 @@ Possible output.
     212.58.244.70
     212.58.244.71
 
+In addition to specifying IPv4 or IPv6, one can specify either with
+`AF_UNSPEC`. Just replace the ai\_family attribute in the above code
+with the following.
+
+    hints.ai_family = AF_UNSPEC
+
 If you are wondering how the the computer maps hostnames to addresses,
 we will talk about that in Layer 7. Spoiler: It is a service called DNS.
 Before we move onto the next section, it is important to note that a

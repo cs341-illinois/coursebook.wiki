@@ -13,14 +13,14 @@ This book is an introduction to programming in C, and system programming (proces
 
 ### One Big File
 
-<a href="https://github.com/illinois-cs241/coursebook/tree/pdf_deploy/main.pdf" alt="PDF Versions"><img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" /> </a>
+<a href="https://github.com/illinois-cs241/coursebook/tree/pdf_deploy/main.pdf" alt="PDF Versions"><img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width: 10vh;" /> </a>
 
 
 
-## 1. [Introduction](./Introduction) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introduction.pdf) 
+## 1. [Introduction](./Introduction) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introduction.pdf) 
 1. [Authors](./Introduction#authors)
 
-## 2. [Background](./Background) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/background.pdf) 
+## 2. [Background](./Background) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/background.pdf) 
 1. [Systems Architecture](./Background#systems-architecture)
 2. [Debugging and Environments](./Background#debugging-and-environments)
 3. [Valgrind](./Background#valgrind)
@@ -28,7 +28,7 @@ This book is an introduction to programming in C, and system programming (proces
 5. [Homework 0](./Background#homework-0)
 6. [UIUC Specific Guidelines](./Background#uiuc-specific-guidelines)
 
-## 3. [The C Programming Language](./Introc) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introc.pdf) 
+## 3. [The C Programming Language](./Introc) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introc.pdf) 
 1. [History of C](./Introc#history-of-c)
 2. [Features](./Introc#features)
 3. [Crash course introduction to C](./Introc#crash-course-introduction-to-c)
@@ -44,7 +44,7 @@ This book is an introduction to programming in C, and system programming (proces
 13. [Questions/Exercises](./Introc#questions/exercises)
 14. [Rapid Fire: Pointer Arithmetic](./Introc#rapid-fire:-pointer-arithmetic)
 
-## 4. [Processes](./Processes) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/processes.pdf) 
+## 4. [Processes](./Processes) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/processes.pdf) 
 1. [File Descriptors](./Processes#file-descriptors)
 2. [Processes](./Processes#processes)
 3. [Process Contents](./Processes#process-contents)
@@ -55,7 +55,7 @@ This book is an introduction to programming in C, and system programming (proces
 8. [Further Reading](./Processes#further-reading)
 9. [Questions/Exercises](./Processes#questions/exercises)
 
-## 5. [Memory Allocators](./Malloc) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/malloc.pdf) 
+## 5. [Memory Allocators](./Malloc) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/malloc.pdf) 
 1. [Introduction](./Malloc#introduction)
 2. [C Memory Allocation API](./Malloc#c-memory-allocation-api)
 3. [Intro to Allocating](./Malloc#intro-to-allocating)
@@ -65,7 +65,7 @@ This book is an introduction to programming in C, and system programming (proces
 7. [Topics](./Malloc#topics)
 8. [Questions/Exercises](./Malloc#questions/exercises)
 
-## 6. [Threads](./Threads) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/threads.pdf) 
+## 6. [Threads](./Threads) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/threads.pdf) 
 1. [Processes vs threads](./Threads#processes-vs-threads)
 2. [Thread Internals](./Threads#thread-internals)
 3. [Simple Usage](./Threads#simple-usage)
@@ -74,7 +74,7 @@ This book is an introduction to programming in C, and system programming (proces
 6. [Topics](./Threads#topics)
 7. [Questions](./Threads#questions)
 
-## 7. [Synchronization](./Synchronization) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/synchronization.pdf) 
+## 7. [Synchronization](./Synchronization) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/synchronization.pdf) 
 1. [Mutex](./Synchronization#mutex)
 2. [Condition Variables](./Synchronization#condition-variables)
 3. [Thread Safe Data Structures](./Synchronization#thread-safe-data-structures)
@@ -88,7 +88,7 @@ This book is an introduction to programming in C, and system programming (proces
 11. [Topics](./Synchronization#topics)
 12. [Questions](./Synchronization#questions)
 
-## 8. [Deadlock](./Deadlock) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/deadlock.pdf) 
+## 8. [Deadlock](./Deadlock) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/deadlock.pdf) 
 1. [Resource Allocation Graphs](./Deadlock#resource-allocation-graphs)
 2. [Coffman conditions](./Deadlock#coffman-conditions)
 3. [Approaches to solving deadlock](./Deadlock#approaches-to-solving-deadlock)
@@ -97,7 +97,7 @@ This book is an introduction to programming in C, and system programming (proces
 6. [Topics](./Deadlock#topics)
 7. [Questions](./Deadlock#questions)
 
-## 9. [Virtual Memory and Interprocess Communication](./Ipc) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/ipc.pdf) 
+## 9. [Virtual Memory and Interprocess Communication](./Ipc) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/ipc.pdf) 
 1. [Translating Addresses](./Ipc#translating-addresses)
 2. [mmap](./Ipc#mmap)
 3. [Pipes](./Ipc#pipes)
@@ -107,7 +107,7 @@ This book is an introduction to programming in C, and system programming (proces
 7. [Topics](./Ipc#topics)
 8. [Questions](./Ipc#questions)
 
-## 10. [Scheduling](./Scheduling) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/scheduling.pdf) 
+## 10. [Scheduling](./Scheduling) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/scheduling.pdf) 
 1. [High Level Scheduler Overview](./Scheduling#high-level-scheduler-overview)
 2. [Measurements](./Scheduling#measurements)
 3. [Measures of Efficiency](./Scheduling#measures-of-efficiency)
@@ -116,7 +116,7 @@ This book is an introduction to programming in C, and system programming (proces
 6. [Topics](./Scheduling#topics)
 7. [Questions](./Scheduling#questions)
 
-## 11. [Networking](./Networking) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/networking.pdf) 
+## 11. [Networking](./Networking) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/networking.pdf) 
 1. [The OSI Model](./Networking#the-osi-model)
 2. [Layer 3: The Internet Protocol](./Networking#layer-3:-the-internet-protocol)
 3. [Layer 4: TCP and Client](./Networking#layer-4:-tcp-and-client)
@@ -128,7 +128,7 @@ This book is an introduction to programming in C, and system programming (proces
 9. [Topics](./Networking#topics)
 10. [Questions](./Networking#questions)
 
-## 12. [Filesystems](./Filesystems) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/filesystems.pdf) 
+## 12. [Filesystems](./Filesystems) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/filesystems.pdf) 
 1. [What is a filesystem?](./Filesystems#what-is-a-filesystem?)
 2. [Storing data on disk](./Filesystems#storing-data-on-disk)
 3. [Permissions and bits](./Filesystems#permissions-and-bits)
@@ -139,7 +139,7 @@ This book is an introduction to programming in C, and system programming (proces
 8. [Topics](./Filesystems#topics)
 9. [Questions](./Filesystems#questions)
 
-## 13. [Signals](./Signals) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/signals.pdf) 
+## 13. [Signals](./Signals) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/signals.pdf) 
 1. [The Deep Dive of Signals](./Signals#the-deep-dive-of-signals)
 2. [Sending Signals](./Signals#sending-signals)
 3. [Handling Signals](./Signals#handling-signals)
@@ -149,14 +149,14 @@ This book is an introduction to programming in C, and system programming (proces
 7. [Topics](./Signals#topics)
 8. [Questions](./Signals#questions)
 
-## 14. [Security](./Security) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/security.pdf) 
+## 14. [Security](./Security) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/security.pdf) 
 1. [Security Terminology and Ethics](./Security#security-terminology-and-ethics)
 2. [Security in C Programs](./Security#security-in-c-programs)
 3. [Cyber Security](./Security#cyber-security)
 4. [Topics](./Security#topics)
 5. [Review](./Security#review)
 
-## 15. [Review](./Review) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/review.pdf) 
+## 15. [Review](./Review) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/review.pdf) 
 1. [C](./Review#c)
 2. [Threading](./Review#threading)
 3. [Deadlock](./Review#deadlock)
@@ -165,16 +165,16 @@ This book is an introduction to programming in C, and system programming (proces
 6. [Networking](./Review#networking)
 7. [Signals](./Review#signals)
 
-## 16. [Honors topics](./Honors) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/honors.pdf) 
+## 16. [Honors topics](./Honors) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/honors.pdf) 
 1. [The Linux Kernel](./Honors#the-linux-kernel)
 2. [Containerization](./Honors#containerization)
 
-## 17. [Appendix](./Appendix) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/appendix.pdf) 
+## 17. [Appendix](./Appendix) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/appendix.pdf) 
 1. [Shell](./Appendix#shell)
 2. [Stack Smashing](./Appendix#stack-smashing)
 3. [System Programming Jokes](./Appendix#system-programming-jokes)
 
-## 18. [Post Mortems](./Post_Mortems) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="10vh" height="10vh" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/post_mortems.pdf) 
+## 18. [Post Mortems](./Post_Mortems) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/post_mortems.pdf) 
 1. [Shell Shock](./Post_Mortems#shell-shock)
 2. [Heartbleed](./Post_Mortems#heartbleed)
 3. [Dirty Cow](./Post_Mortems#dirty-cow)

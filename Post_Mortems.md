@@ -39,9 +39,9 @@ Required: Appendix/Shell
 This was a back door into most shells. The bug allowed an attacher to
 exploit an environment variable to execute arbitrary code.
 
-``` 
-  > env x='() { :;}; echo vulnerable' bash -c "echo this is a test"
-  vulnerable...
+``` bash
+> env x='() { :;}; echo vulnerable' bash -c "echo this is a test"
+vulnerable...
 ```
 
 This meant that in any system that uses environment variables and

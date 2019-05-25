@@ -491,38 +491,38 @@ Fork bombs are not necessarily malicious - they occasionally occur due
 to programming errors. Below is a simple example that is malicious.
 
 ``` c
-  while (1) fork();
+while (1) fork();
 ```
 
 It is easy to cause one, if you are careless while calling fork,
 especially in a loop. Can you spot the fork bomb here?
 
 ``` c
-  #include <unistd.h>
-  #define HELLO_NUMBER 10
+#include <unistd.h>
+#define HELLO_NUMBER 10
 
-  int main(){
-    pid_t children[HELLO_NUMBER];
-    int i;
-    for(i = 0; i < HELLO_NUMBER; i++){
-      pid_t child = fork();
-      if(child == -1){
-        break;
-      }
-      if(child == 0){ //I am the child
-        execlp("ehco", "echo", "hello", NULL);
-      }
-      else{
-        children[i] = child;
-      }
+int main(){
+  pid_t children[HELLO_NUMBER];
+  int i;
+  for(i = 0; i < HELLO_NUMBER; i++){
+    pid_t child = fork();
+    if(child == -1){
+      break;
     }
-
-    int j;
-    for(j = 0; j < i; j++){
-      waitpid(children[j], NULL, 0);
+    if(child == 0){ //I am the child
+      execlp("ehco", "echo", "hello", NULL);
     }
-    return 0;
+    else{
+      children[i] = child;
+    }
   }
+
+  int j;
+  for(j = 0; j < i; j++){
+    waitpid(children[j], NULL, 0);
+  }
+  return 0;
+}
 ```
 
 We misspelled `ehco`, so the `exec` call fails. What does this mean?
@@ -691,7 +691,6 @@ the `Wait macros` - typically you will use `WIFEXITED` and `WEXITSTATUS`
 . See `wait`/`waitpid` man page for more information.
 
 ``` c
-[language=C]
   int status;
   pid_t child = fork();
   if (child == -1) return 1; //Failed
@@ -724,7 +723,6 @@ Berkeley Standard Distribution(BSD) kernel (“Source to Sys/Wait.h,”
 <a href="#ref-sys/wait.h">#ref-sys/wait.h</a>):
 
 ``` c
-[language=C]
   /* If WIFEXITED(STATUS), the low-order 8 bits of the status. */
   #define _WSTATUS(x) (_W_INT(x) & 0177)
   #define _WSTOPPED 0177    /* _WSTATUS if process is stopped */

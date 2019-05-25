@@ -73,17 +73,19 @@ we will refer to sizes of files in the ISO-compliant KiB or Kibibyte.
 The \*iB family is short for power of two storage. That means the
 following
 
-    KiB = 1024B
-    MiB = 1024 * 1024 B
-    GiB = 1024^3 B
-    ...
+| Prefix |   Byte Value   |
+| :----: | :------------: |
+|  KiB   |     1024B      |
+|  MiB   | 1024 \* 1024 B |
+|  GiB   |    10243̂ B    |
 
 And the standard notational prefixes mean the following.
 
-    KB = 1000B
-    MB = 1000 * 1000 B
-    GB = 1000^3 B
-    ...
+| Prefx |   Byte Value   |
+| :---: | :------------: |
+|  KB   |     1000B      |
+|  MB   | 1000 \* 1000 B |
+|  GB   |    10003̂ B    |
 
 We will do this in the book and in the networking chapter to keep
 consistency and not to confuse anyone. What will be confusing is that in
@@ -347,8 +349,10 @@ c-string. It depends on how the particular filesystem implements it at
 the lower level. To see a mapping of filenames to inode numbers on a
 POSIX system, from a shell, use `ls` with the `-i` option
 
-    # ls -i
-    12983989 dirlist.c      12984068 sandwich.c
+``` bash
+# ls -i
+12983989 dirlist.c      12984068 sandwich.c
+```
 
 You can see later that this is a powerful abstraction. One can have a
 file be multiple different names in a directory, or exist in multiple
@@ -506,15 +510,19 @@ different name and mapping in either the same directory or a different
 one. If we already have a file on a file system we can create another
 link to the same inode using the ‘ln’ command:
 
-    $ ln file1.txt blip.txt
+``` bash
+$ ln file1.txt blip.txt
+```
 
 However, blip.txt *is* the same file. If I edit blip, I’m editing the
 same file as ‘file1.txt\!’. We can prove this by showing that both file
 names refer to the same inode.
 
-    $ ls -i file1.txt blip.txt
-    134235 file1.txt
-    134235 blip.txt
+``` bash
+$ ls -i file1.txt blip.txt
+134235 file1.txt
+134235 blip.txt
+```
 
 The equivalent C call is `link`
 
@@ -541,29 +549,31 @@ To create a symbolic link in the shell use `ln -s`. To read the contents
 of the link as just a file use `readlink`. These are both demonstrated
 below.
 
-    $ ln -s file1.txt file2.txt
-    $ ls -i file1.txt blip.txt
-    134235 file1.txt
-    134236 file2.txt
-    134235 blip.txt
-    $ cat file1.txt
-    file1!
-    $ cat file2.txt
-    file1!
-    $ cat blip.txt
-    file1!
-    $ echo edited file2 >> file2.txt # >> is bash syntax for append to file
-    $ cat file1.txt
-    file1!
-    edited file2
-    $ cat file2.txt
-    I'm file1!
-    edited file2
-    $ cat blip.txt
-    file1!
-    edited file2
-    $ readlink myfile.txt
-    file2.txt
+``` bash
+$ ln -s file1.txt file2.txt
+$ ls -i file1.txt blip.txt
+134235 file1.txt
+134236 file2.txt
+134235 blip.txt
+$ cat file1.txt
+file1!
+$ cat file2.txt
+file1!
+$ cat blip.txt
+file1!
+$ echo edited file2 >> file2.txt # >> is bash syntax for append to file
+$ cat file1.txt
+file1!
+edited file2
+$ cat file2.txt
+I'm file1!
+edited file2
+$ cat blip.txt
+file1!
+edited file2
+$ readlink myfile.txt
+file2.txt
+```
 
 Note that `file2.txt` and `file1.txt` have different inode numbers,
 unlike the hard link, `blip.txt`.
@@ -822,11 +832,13 @@ be using the command line utility of the same name `chmod` short of
 “change mode”. There are two common ways to use `chmod`, with either
 an octal value or with a symbolic string.
 
-    $ chmod 644 file1
-    $ chmod 755 file2
-    $ chmod 700 file3
-    $ chmod ugo-w file4
-    $ chmod o-rx file4
+``` bash
+$ chmod 644 file1
+$ chmod 755 file2
+$ chmod 700 file3
+$ chmod ugo-w file4
+$ chmod o-rx file4
+```
 
 The base-8 (‘octal’) digits describe the permissions for each role: The
 user who owns the file, the group and everyone else. The octal number is
@@ -854,8 +866,10 @@ For example, by setting the umask to `077` in the shell, ensures that
 future file and directory creation will only be accessible to the
 current user,
 
-    $ umask 077
-    $ mkdir secretdir
+``` bash
+$ umask 077
+$ mkdir secretdir
+```
 
 As a code example, suppose a new file is created with `open()` and mode
 bits `666` (write and read bits for user,group and
@@ -889,10 +903,12 @@ change ownership of a file, or to use `mount` to mount or unmount
 filesystems (an action we will discuss later in this chapter). Here are
 some examples:
 
-    $ sudo mount /dev/sda2 /stuff/mydisk
-    $ sudo adduser fred
-    $ ls -l /usr/bin/sudo
-    -r-s--x--x  1 root  wheel  327920 Oct 24 09:04 /usr/bin/sudo
+``` bash
+$ sudo mount /dev/sda2 /stuff/mydisk
+$ sudo adduser fred
+$ ls -l /usr/bin/sudo
+-r-s--x--x  1 root  wheel  327920 Oct 24 09:04 /usr/bin/sudo
+```
 
 When executing a process with the setuid bit, it is still possible to
 determine a user’s original uid with `getuid`. The real action of the
@@ -926,20 +942,22 @@ directory.
 
 To set the sticky bit, use `chmod +t`.
 
-    aneesh$ mkdir sticky
-    aneesh$ chmod +t sticky
-    aneesh$ ls -l
-    drwxr-xr-x  7 aneesh aneesh    4096 Nov  1 14:19 .
-    drwxr-xr-x 53 aneesh aneesh    4096 Nov  1 14:19 ..
-    drwxr-xr-t  2 aneesh aneesh    4096 Nov  1 14:19 sticky
-    aneesh$ su newuser
-    newuser$ rm -rf sticky
-    rm: cannot remove 'sticky': Permission denied
-    newuser$ exit
-    aneesh$ rm -rf sticky
-    aneesh$ ls -l
-    drwxr-xr-x  7 aneesh aneesh    4096 Nov  1 14:19 .
-    drwxr-xr-x 53 aneesh aneesh    4096 Nov  1 14:19 ..
+``` bash
+aneesh$ mkdir sticky
+aneesh$ chmod +t sticky
+aneesh$ ls -l
+drwxr-xr-x  7 aneesh aneesh    4096 Nov  1 14:19 .
+drwxr-xr-x 53 aneesh aneesh    4096 Nov  1 14:19 ..
+drwxr-xr-t  2 aneesh aneesh    4096 Nov  1 14:19 sticky
+aneesh$ su newuser
+newuser$ rm -rf sticky
+rm: cannot remove 'sticky': Permission denied
+newuser$ exit
+aneesh$ rm -rf sticky
+aneesh$ ls -l
+drwxr-xr-x  7 aneesh aneesh    4096 Nov  1 14:19 .
+drwxr-xr-x 53 aneesh aneesh    4096 Nov  1 14:19 ..
+```
 
 Note that in the example above, the username is prepended to the prompt,
 and the command `su` is used to switch users.
@@ -951,11 +969,13 @@ include several virtual filesystems that are mounted (available) as part
 of the file-system. Files inside these virtual filesystems do not exist
 on the disk. They are generated dynamically by the kernel when a process
 requests a directory listing. Linux provides 3 main virtual
-    filesystems.
+filesystems.
 
-    /dev  - A list of physical and virtual devices (for example network card, cdrom, random number generator)
-    /proc - A list of resources used by each process and (by tradition) set of system information
-    /sys - An organized list of internal kernel entities
+| Device  |                                             Use Case                                             |
+| :-----: | :----------------------------------------------------------------------------------------------: |
+| `/dev`  | A list of physical and virtual devices (for example network card, cdrom, random number generator |
+| `/proc` |      A list of resources used by each process and (by tradition) set of system information       |
+| `/sys`  |                          An organized list of internal kernel entities                           |
 
 For example if I want a continuous stream of 0s, I can `cat /dev/zero`.
 
@@ -964,7 +984,9 @@ that you never need to read\! Bytes sent to `/dev/null/` are never
 stored. They are simply discarded. A common use of `/dev/null` is to
 discard standard output. For example,
 
-    $ ls . >/dev/null
+``` bash
+$ ls . >/dev/null
+```
 
 ### Managing files and filesystems
 
@@ -976,8 +998,10 @@ One example is creating a secure directory. Suppose you created your own
 directory in /tmp and then set the permissions so that only you can use
 the directory (see below). Is this secure?
 
-    $ mkdir /tmp/mystuff
-    $ chmod 700 /tmp/mystuff
+``` bash
+$ mkdir /tmp/mystuff
+$ chmod 700 /tmp/mystuff
+```
 
 There is a window of opportunity between when the directory is created
 and when it’s permissions are changed. This leads to several
@@ -995,7 +1019,9 @@ that creating the directory and then later making the directory private
 is secure\! A better version is to atomically create the directory with
 the correct permissions from its inception.
 
-    $ mkdir -m 700 /tmp/mystuff
+``` bash
+$ mkdir -m 700 /tmp/mystuff
+```
 
 ### Obtaining random data
 
@@ -1012,7 +1038,9 @@ Use the versatile `dd` command. For example, the following command
 copies 1 MiB of data from the file `/dev/urandom` to the file
 `/dev/null`. The data is copied as 1024 blocks of block size 1024 bytes.
 
-    $ dd if=/dev/urandom of=/dev/null bs=1k count=1024
+``` bash
+$ dd if=/dev/urandom of=/dev/null bs=1k count=1024
+```
 
 Both the input and output files in the example above are virtual - they
 don’t exist on a disk. This means the speed of the transfer is
@@ -1027,18 +1055,20 @@ or to distribute data to other users.
 The `touch` executable creates file if it does not exist and also
 updates the file’s last modified time to be the current time. For
 example, we can make a new private file with the current
-    time:
+time:
 
-    $ umask 077       # all future new files will mask out all r,w,x bits for group and other access
-    $ touch file123   # create a file if it does not exist, and update its modified time
-    $ stat file123
-      File: `file123'
-      Size: 0           Blocks: 0          IO Block: 65536  regular empty file
-    Device: 21h/33d Inode: 226148      Links: 1
-    Access: (0600/-rw-------)  Uid: (395606/ angrave)   Gid: (61019/     ews)
-    Access: 2014-11-12 13:42:06.000000000 -0600
-    Modify: 2014-11-12 13:42:06.001787000 -0600
-    Change: 2014-11-12 13:42:06.001787000 -0600
+``` bash
+$ umask 077       # all future new files will mask out all r,w,x bits for group and other access
+$ touch file123   # create a file if it does not exist, and update its modified time
+$ stat file123
+  File: `file123'
+  Size: 0           Blocks: 0          IO Block: 65536  regular empty file
+Device: 21h/33d Inode: 226148      Links: 1
+Access: (0600/-rw-------)  Uid: (395606/ angrave)   Gid: (61019/     ews)
+Access: 2014-11-12 13:42:06.000000000 -0600
+Modify: 2014-11-12 13:42:06.001787000 -0600
+Change: 2014-11-12 13:42:06.001787000 -0600
+```
 
 An example use of touch is to force make to recompile a file that is
 unchanged after modifying the compiler options inside the makefile.
@@ -1046,8 +1076,10 @@ Remember that make is ‘lazy’ - it will compare the modified time of the
 source file with the corresponding output file to see if the file needs
 to be recompiled.
 
-    $ touch myprogram.c   # force my source file to be recompiled
-    $ make
+``` bash
+$ touch myprogram.c   # force my source file to be recompiled
+$ make
+```
 
 ### Managing Filesystems
 
@@ -1056,41 +1088,49 @@ any options generates a list (one filesystem per line) of mounted
 filesystems including networked, virtual and local (spinning disk /
 SSD-based) filesystems. Here is a typical output of mount
 
-    $ mount
-    /dev/mapper/cs241--server_sys-root on / type ext4 (rw)
-    proc on /proc type proc (rw)
-    sysfs on /sys type sysfs (rw)
-    devpts on /dev/pts type devpts (rw,gid=5,mode=620)
-    tmpfs on /dev/shm type tmpfs (rw,rootcontext="system_u:object_r:tmpfs_t:s0")
-    /dev/sda1 on /boot type ext3 (rw)
-    /dev/mapper/cs241--server_sys-srv on /srv type ext4 (rw)
-    /dev/mapper/cs241--server_sys-tmp on /tmp type ext4 (rw)
-    /dev/mapper/cs241--server_sys-var on /var type ext4 (rw)rw,bind)
-    /srv/software/Mathematica-8.0 on /software/Mathematica-8.0 type none (rw,bind)
-    engr-ews-homes.engr.illinois.edu:/fs1-homes/angrave/linux on /home/angrave type nfs (rw,soft,intr,tcp,noacl,acregmin=30,vers=3,sec=sys,sloppy,addr=128.174.252.102)
+``` bash
+$ mount
+/dev/mapper/cs241--server_sys-root on / type ext4 (rw)
+proc on /proc type proc (rw)
+sysfs on /sys type sysfs (rw)
+devpts on /dev/pts type devpts (rw,gid=5,mode=620)
+tmpfs on /dev/shm type tmpfs (rw,rootcontext="system_u:object_r:tmpfs_t:s0")
+/dev/sda1 on /boot type ext3 (rw)
+/dev/mapper/cs241--server_sys-srv on /srv type ext4 (rw)
+/dev/mapper/cs241--server_sys-tmp on /tmp type ext4 (rw)
+/dev/mapper/cs241--server_sys-var on /var type ext4 (rw)rw,bind)
+/srv/software/Mathematica-8.0 on /software/Mathematica-8.0 type none (rw,bind)
+engr-ews-homes.engr.illinois.edu:/fs1-homes/angrave/linux on /home/angrave type nfs (rw,soft,intr,tcp,noacl,acregmin=30,vers=3,sec=sys,sloppy,addr=128.174.252.102)
+```
 
 Notice that each line includes the filesystem type source of the
 filesystem and mount point. To reduce this output, we can pipe it into
 `grep` and only see lines that match a regular expression.
 
-    >mount | grep proc  # only see lines that contain 'proc'
-    proc on /proc type proc (rw)
-    none on /proc/sys/fs/binfmt_misc type binfmt_misc (rw)
+``` bash
+>mount | grep proc  # only see lines that contain 'proc'
+proc on /proc type proc (rw)
+none on /proc/sys/fs/binfmt_misc type binfmt_misc (rw)
+```
 
 #### Filesystem Mounting
 
 Suppose you had downloaded a bootable linux disk image from the
 <a href="http://cosmos.cites.illinois.edu/pub/archlinux/iso/2015.04.01/archlinux-2015.04.01-dual.iso">http://cosmos.cites.illinois.edu/pub/archlinux/iso/2015.04.01/archlinux-2015.04.01-dual.iso</a>
 
-    wget $URL
+``` bash
+$ wget $URL
+```
 
 Before putting the filesystem on a CD, we can mount the file as a
 filesystem and explore its contents. Note, mount requires root access,
 so let’s run it using sudo
 
-    $ mkdir arch
-    $ sudo mount -o loop archlinux-2015.04.01-dual.iso ./arch
-    $ cd arch
+``` bash
+$ mkdir arch
+$ sudo mount -o loop archlinux-2015.04.01-dual.iso ./arch
+$ cd arch
+```
 
 Before the mount command, the arch directory is new and obviously empty.
 After mounting, the contents of `arch/` will be drawn from the files and
@@ -1106,15 +1146,19 @@ running the mount command without any parameters. We will pipe the
 output into `grep` so that we only see the relevant output line(s) that
 contain ‘arch’.
 
-    $ mount | grep arch
-    /home/demo/archlinux-2014.11.01-dual.iso on /home/demo/arch type iso9660 (rw,loop=/dev/loop0)
+``` bash
+$ mount | grep arch
+/home/demo/archlinux-2014.11.01-dual.iso on /home/demo/arch type iso9660 (rw,loop=/dev/loop0)
+```
 
 The iso9660 filesystem is a read-only filesystem originally designed for
 optical storage media (i.e. CDRoms). Attempting to change the contents
 of the filesystem will fail
 
-    $ touch arch/nocando
-    touch: cannot touch `/home/demo/arch/nocando': Read-only file system
+``` bash
+$ touch arch/nocando
+touch: cannot touch `/home/demo/arch/nocando': Read-only file system
+```
 
 ## Memory Mapped IO
 

@@ -178,10 +178,12 @@ int main(void) {
 
 <!-- end list -->
 
-    $ gcc main.c -o main
-    $ ./main
-    Hello World
-    $
+``` bash
+$ gcc main.c -o main
+$ ./main
+Hello World
+$
+```
 
 1.  `gcc` is short for the GNU Compiler Collection which has a host of
     compilers ready for use. The compiler infers from the extension that
@@ -1102,9 +1104,9 @@ network socket, and a kernel object. These are all references to records
 in the kernel’s file descriptor table.
 
 ``` c
-  int file_fd = open(...);
-  int network_fd = socket(...);
-  int kernel_fd = epoll_create1(...);
+int file_fd = open(...);
+int network_fd = socket(...);
+int kernel_fd = epoll_create1(...);
 ```
 
 And operations on those objects are done through system calls. One last

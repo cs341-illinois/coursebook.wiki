@@ -128,37 +128,43 @@ We will first start the process in the background (notice the & at the
 end). Then send it a signal from the shell process by using the kill
 command.
 
-    >./program &
-    My pid is 403
-    ...
-    >kill -SIGSTOP 403
-    >kill -SIGCONT 403
+``` bash
+$ ./program &
+My pid is 403
+...
+$ kill -SIGSTOP 403
+$ kill -SIGCONT 403
+```
 
 In C, you can send a signal to the child using `kill` POSIX call,
 
-    kill(child, SIGUSR1); // Send a user-defined signal
-    kill(child, SIGSTOP); // Stop the child process (the child cannot prevent this)
-    kill(child, SIGTERM); // Terminate the child process (the child can prevent this)
-    kill(child, SIGINT); // Equivalent to CTRL-C (by default closes the process)
+``` c
+kill(child, SIGUSR1); // Send a user-defined signal
+kill(child, SIGSTOP); // Stop the child process (the child cannot prevent this)
+kill(child, SIGTERM); // Terminate the child process (the child can prevent this)
+kill(child, SIGINT); // Equivalent to CTRL-C (by default closes the process)
+```
 
 As we saw above there is also a `kill` command available in the shell.
 Another command `killall` works the exact same way but instead of
 looking up by PID, it tries to match the name of the process. `ps` is an
 important utility that can help you find the pid of a
-    process.
+process.
 
-    # First let's use ps and grep to find the process we want to send a signal to
-    $ ps au | grep myprogram
-    angrave  4409   0.0  0.0  2434892    512 s004  R+    2:42PM   0:00.00 myprogram 1 2 3
-    
-    #Send SIGINT signal to process 4409 (equivalent of `CTRL-C`)
-    $ kill -SIGINT 4409
-    
-    #Send SIGKILL (terminate the process)
-    $ kill -SIGKILL 4409
-    $ kill -9 4409
-    # Use kill all instead
-    $ killall -l firefox
+``` bash
+# First let's use ps and grep to find the process we want to send a signal to
+$ ps au | grep myprogram
+angrave  4409   0.0  0.0  2434892    512 s004  R+    2:42PM   0:00.00 myprogram 1 2 3
+
+#Send SIGINT signal to process 4409 (equivalent of `CTRL-C`)
+$ kill -SIGINT 4409
+
+#Send SIGKILL (terminate the process)
+$ kill -SIGKILL 4409
+$ kill -9 4409
+# Use kill all instead
+$ killall -l firefox
+```
 
 In order to send a signal to the current, use `raise` or `kill` with
 `getpid()`
@@ -444,14 +450,17 @@ use it for later) by passing in a non-null value for oldset.
 int sigprocmask(int how, const sigset_t *set, sigset_t *oldset);`
 ```
 
-From the Linux man page of
-    sigprocmask,
+From the Linux man page of sigprocmask, here are the how parameters
 
-    SIG_BLOCK: The set of blocked signals is the union of the current set and the
-      set argument.
-    SIG_UNBLOCK: The signals in set are removed from the current set of blocked
-      signals. It is permissible to attempt to unblock a signal which is not blocked.
-    SIG_SETMASK: The set of blocked signals is set to the argument set.
+  - `SIG_BLOCK`. The set of blocked signals is the union of the current
+    set and the set argument.
+
+  - `SIG_UNBLOCK`. The signals in set are removed from the current set
+    of blocked signals. It is permissible to attempt to unblock a signal
+    which is not blocked.
+
+  - `SIG_SETMASK`. The set of blocked signals is set to the argument
+    set.
 
 The sigset type behaves as a bitmap, except functions are used rather
 than explicitly setting and unsetting bits using & and . It is a common

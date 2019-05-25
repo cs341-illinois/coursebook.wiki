@@ -695,7 +695,9 @@ other uses today – you can read more
 <a href="https://en.wikipedia.org/wiki/Pipeline_%28Unix%29">https://en.wikipedia.org/wiki/Pipeline_%28Unix%29</a>
 Consider if you type the following into your terminal.
 
-    $ ls -1 | cut -d'.' -f1 | sort | uniq | tee dir_contents
+``` bash
+$ ls -1 | cut -d'.' -f1 | sort | uniq | tee dir_contents
+```
 
 What does the following code do? Well it `ls`’s the current directory.
 The -1 means that it outputs one entry per line. The `cut` command then
@@ -905,7 +907,9 @@ default SIGPIPE terminates your program. The reason that this is default
 behavior is it makes the pipe example above work. Consider this useless
 use of cat
 
-    $ cat /dev/urandom | head -n 20
+``` bash
+$ cat /dev/urandom | head -n 20
+```
 
 Which grabs 20 lines of input from urandom. `head` will terminate after
 20 newline characters have been read. Well what about `cat`? `cat` needs
@@ -944,7 +948,9 @@ vice versa)\!
 A lot of time, you’ll want to use `pipe2` in combination with dup. Take
 for example the simple program in the command line.
 
-    ls -1 | cut -f1 -d.
+``` bash
+$ ls -1 | cut -f1 -d.
+```
 
 This command take the output of `ls -1` which lists the content of the
 current directory on one line each and pipes it to cut. Cut take a
@@ -1103,11 +1109,13 @@ below, but we’ll introduce it here for a simple example. Reads and
 writes hang on Named Pipes until there is at least one reader and one
 writer, take this.
 
-    1$ mkfifo fifo
-    1$ echo Hello > fifo
-    # This will hang until I do this on another terminal or another process
-    2$ cat fifo
-    Hello
+``` bash
+1$ mkfifo fifo
+1$ echo Hello > fifo
+# This will hang until I do this on another terminal or another process
+2$ cat fifo
+Hello
+```
 
 Any `open` is called on a named pipe the kernel blocks until another
 process calls the opposite open. Meaning, echo calls

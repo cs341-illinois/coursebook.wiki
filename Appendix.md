@@ -27,7 +27,9 @@ you had access to was a shell. This meant that all of your commands and
 editing had to be done this way. Nowadays, our computers start up in
 desktop mode, but one can still access a shell using a terminal.
 
-    (Stuff) $
+``` bash
+(Stuff) $
+```
 
 It is ready for your next command\! You can type in a lot of Unix
 utilities like `ls`, `echo Hello` and the shell will execute them and
@@ -38,16 +40,20 @@ through a special variable called path which contains a list of `:`
 separated paths to search for an executable with your name, here is an
 example path.
 
-    $ echo $PATH
-    /usr/local/sbin:/usr/local/bin:/usr/sbin:
-    /usr/bin:/sbin:/bin:/usr/games:/usr/local/games
+``` bash
+$ echo $PATH
+/usr/local/sbin:/usr/local/bin:/usr/sbin:
+/usr/bin:/sbin:/bin:/usr/games:/usr/local/games
+```
 
 So when the shell executes `ls`, it looks through all of those
 directories, finds `/bin/ls` and executes that.
 
-    $ ls
-    ...
-    $ /bin/ls
+``` bash
+$ ls
+...
+$ /bin/ls
+```
 
 You can always call through the full path. That is always why in past
 classes if you want to run something on the terminal you’ve had to do
@@ -94,44 +100,52 @@ terminator, the options are endless\!
     the contents of a file to the terminal but the original use was
     concatenation.
     
-        $ cat file.txt
-        ...
-        $ cat shakespeare.txt shakespeare.txt > two_shakes.txt
+    ``` bash
+    $ cat file.txt
+    ...
+    $ cat shakespeare.txt shakespeare.txt > two_shakes.txt
+    ```
 
 2.  `diff` tells you the difference of the two files. If nothing is
     printed, then zero is returned meaning the files are the same byte
     for byte. Otherwise, the longest common subsequence difference is
     printed
     
-        $ cat prog.txt
-        hello
-        world
-        $ cat adele.txt
-        hello
-        it's me
-        $ diff prog.txt prog.txt
-        $ diff shakespeare.txt shakespeare.txt
-        2c2
-        < world
-        ---
-        > it's me
+    ``` bash
+    $ cat prog.txt
+    hello
+    world
+    $ cat adele.txt
+    hello
+    it's me
+    $ diff prog.txt prog.txt
+    $ diff shakespeare.txt shakespeare.txt
+    2c2
+    < world
+    ---
+    > it's me
+    ```
 
 3.  `grep` tells you which lines in a file or standard in match a POSIX
     pattern.
     
-        $ grep it adele.txt
-        it's me
+    ``` bash
+    $ grep it adele.txt
+    it's me
+    ```
 
 4.  `ls` tells you which files are in the current directory.
 
 5.  `cd` this is a shell builtin but it changes to a relative or
     absolute directory
     
-        $ cd /usr
-        $ cd lib/
-        $ cd -
-        $ pwd
-        /usr/
+    ``` bash
+    $ cd /usr
+    $ cd lib/
+    $ cd -
+    $ pwd
+    /usr/
+    ```
 
 6.  `man` every system programmers favorite command, tells you more
     about all your favorite functions\!
@@ -150,10 +164,12 @@ seem like it is coming out of standard out. This is important because
 when you use `>` and `>>` they only write the standard output of the
 file. There are some examples below.
 
-    $ ./program > output.txt # To overwrite
-    $ ./program >> output.txt # To append
-    $ ./program 2>&1 > output_all.txt # stderr & stdout
-    $ ./program 2>&1 > /dev/null # don't care about any output
+``` bash
+$ ./program > output.txt # To overwrite
+$ ./program >> output.txt # To append
+$ ./program 2>&1 > output_all.txt # stderr & stdout
+$ ./program 2>&1 > /dev/null # don't care about any output
+```
 
 The pipe operator has a fascinating history. The UNIX philosophy is
 writing small programs and chaining them together to do new and
@@ -168,19 +184,23 @@ to a file and output to standard out. It also has the added benefit that
 it doesn’t need to be the last command in the list. Meaning, that you
 can write an intermediate result and continue your piping.
 
-    $ ./program | tee output.txt # Overwrite
-    $ ./program | tee -a output.txt # Append
-    $ head output.txt | wc | head -n 1 # Multi pipes
-    $ ((head output.txt) | wc) | head -n 1 # Same as above
-    $ ./program | tee intermediate.txt | wc
+``` bash
+$ ./program | tee output.txt # Overwrite
+$ ./program | tee -a output.txt # Append
+$ head output.txt | wc | head -n 1 # Multi pipes
+$ ((head output.txt) | wc) | head -n 1 # Same as above
+$ ./program | tee intermediate.txt | wc
+```
 
 The `&&` and `||` operator are operators that execute a command
 sequentially. `&&` only executes a command if the previous command
 succeeds, and `||` always executes the next command.
 
-    $ false && echo "Hello!"
-    $ true && echo "Hello!"
-    $ false || echo "Hello!"
+``` bash
+$ false && echo "Hello!"
+$ true && echo "Hello!"
+$ false || echo "Hello!"
+```
 
 ### What are environment variables?
 

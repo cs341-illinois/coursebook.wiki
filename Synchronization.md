@@ -1812,19 +1812,20 @@ int main() {
 ```
 
 Now let’s implement our own barrier and use it to keep all the threads
-in sync in a large calculation.
+in sync in a large calculation. Here is our thought process,
 
-    double data[256][8192]
-    
-    1 Threads do first calculation (use and change values in data)
-    
-    2 Barrier! Wait for all threads to finish first calculation before continuing
-    
-    3 Threads do second calculation (use and change values in data)
+1.  Threads do first calculation (use and change values in data)
+
+2.  Barrier\! Wait for all threads to finish first calculation before
+    continuing
+
+3.  Threads do second calculation (use and change values in data)
 
 The thread function has four main parts-
 
 ``` c
+// double data[256][8192]
+
 void *calc(void *arg) {
   /* Do my part of the first calculation */
   /* Am I the last thread to finish? If so wake up all the other threads! */

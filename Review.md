@@ -654,7 +654,9 @@ A non-comprehensive list of topics is below.
     `secret.txt` so that the owner can read,write,and execute
     permissions the group can read and everyone else has no access.
     
-        $ chmod 000 secret.txt
+    ``` bash
+    $ chmod 000 secret.txt
+    ```
 
 ## Networking
 

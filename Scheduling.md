@@ -28,6 +28,13 @@
       - [Questions](#questions)
 
 
+<span> </span>
+
+<span>0pt</span><span>5.5ex plus 1ex minus .2ex</span><span>4.3ex plus
+.2ex</span> <span>0pt</span><span>5.5ex plus 1ex minus
+.2ex</span><span>2.3ex plus .2ex</span> <span>0pt</span><span>5.5ex plus
+1ex minus .2ex</span><span>2.3ex plus .2ex</span>
+
 # Scheduling
 
 **I wish that I could fly  
@@ -164,7 +171,7 @@ It all depends on the
 A process is placed on the ready queue when it is able to use a CPU.
 Some examples include:
 
-  - A process was blocked waiting for a `read` from storage or socket to
+  - A process was blocked waiting for a from storage or socket to
     complete and data is now available.
 
   - A new process has been created and is ready to start.
@@ -180,35 +187,31 @@ Some examples include:
 
 First some definitions
 
-1.  `start_time` is the wall-clock start time of the process (CPU starts
+1.  is the wall-clock start time of the process (CPU starts working on
+    it)
+
+2.  is the end wall-clock of the process (CPU finishes the process)
+
+3.  is the total amount of CPU time required
+
+4.  is the time the process enters the scheduler (CPU may not start
     working on it)
-
-2.  `end_time` is the end wall-clock of the process (CPU finishes the
-    process)
-
-3.  `run_time` is the total amount of CPU time required
-
-4.  `arrival_time` is the time the process enters the scheduler (CPU may
-    not start working on it)
 
 Here are measures of efficiency and their mathematical equations
 
-1.  `Turnaround Time` is the total time from when you the process
-    arrives to when it ends. `end_time - arrival_time`
+1.  is the total time from when you the process arrives to when it ends.
 
-2.  `Response Time` is the total latency (time) that it takes from when
-    the process arrives to when the CPU actually starts working on it.
-    `start_time - arrival_time`
+2.  is the total latency (time) that it takes from when the process
+    arrives to when the CPU actually starts working on it.
 
-3.  `Wait Time` is the *total* wait time or the total time that a
-    process is on the ready queue. A common mistake is to believe it is
-    only the initial waiting time in the ready queue. If a CPU intensive
-    process with no I/O takes 7 minutes of CPU time to complete but
-    required 9 minutes of wall-clock time to complete we can conclude
-    that it was placed on the ready-queue for 2 minutes. For those 2
-    minutes, the process was ready to run but had no CPU assigned. It
-    does not matter when the job was waiting, the wait time is 2
-    minutes. `end_time - arrival_time - run_time`
+3.  is the *total* wait time or the total time that a process is on the
+    ready queue. A common mistake is to believe it is only the initial
+    waiting time in the ready queue. If a CPU intensive process with no
+    I/O takes 7 minutes of CPU time to complete but required 9 minutes
+    of wall-clock time to complete we can conclude that it was placed on
+    the ready-queue for 2 minutes. For those 2 minutes, the process was
+    ready to run but had no CPU assigned. It does not matter when the
+    job was waiting, the wait time is 2 minutes.
 
 ### Convoy Effect
 

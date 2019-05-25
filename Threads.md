@@ -18,6 +18,13 @@
       - [Questions](#questions)
 
 
+<span> </span>
+
+<span>0pt</span><span>5.5ex plus 1ex minus .2ex</span><span>4.3ex plus
+.2ex</span> <span>0pt</span><span>5.5ex plus 1ex minus
+.2ex</span><span>2.3ex plus .2ex</span> <span>0pt</span><span>5.5ex plus
+1ex minus .2ex</span><span>2.3ex plus .2ex</span>
+
 # Threads
 
 **If you think your programs were not working before, just wait until
@@ -27,12 +34,11 @@ A thread is short for ‘thread-of-execution’. It represents the sequence
 of instructions that the CPU has and will execute. To remember how to
 return from function calls, and to store the values of automatic
 variables and parameters a thread uses a stack. Almost weirdly, a thread
-is a process, meaning that creating a thread is similar to `fork`,
-except there is **no copying** meaning no copy on write. What this
-allows is for a process to share the same address space, variables,
-heap, file descriptors and etc. The actual system call to create a
-thread is similar to `fork`. It’s `clone`. We won’t go into the
-specifics but you can read the
+is a process, meaning that creating a thread is similar to , except
+there is **no copying** meaning no copy on write. What this allows is
+for a process to share the same address space, variables, heap, file
+descriptors and etc. The actual system call to create a thread is
+similar to . It’s . We won’t go into the specifics but you can read the
 <a href="http://man7.org/linux/man-pages/man2/clone.2.html">http://man7.org/linux/man-pages/man2/clone.2.html</a>
 keeping in mind that it is outside the direct scope of this course. LWP
 or Lightweight Processes or threads are preferred to forking for a lot
@@ -89,7 +95,7 @@ change the stack pointer.
 
 In a multi threaded program, there are multiple stack but only one
 address space. The pthread library allocates some stack space and uses
-the `clone` function call to start the thread at that stack address.
+the function call to start the thread at that stack address.
 
     +-------+
     |       | <- Maybe some reserved space
@@ -108,9 +114,9 @@ the `clone` function call to start the thread at that stack address.
 
 You can have more than one thread running inside a process. You get the
 first thread for free\! It runs the code you write inside ‘main’. If you
-need more threads you can call `pthread_create` to create a new thread
-using the pthread library. You’ll need to pass a pointer to a function
-so that the thread knows where to start.
+need more threads you can call to create a new thread using the pthread
+library. You’ll need to pass a pointer to a function so that the thread
+knows where to start.
 
 The threads you create all live inside the same virtual memory because
 they are part of the same process. Thus they can all see the heap, the
@@ -146,11 +152,10 @@ the game AI while another thread is computing the graphics output.
 
 ## Simple Usage
 
-To use pthreads you will need to include `pthread.h` and compile and
-link with `-pthread` or `-lpthread` compiler option. This option tells
-the compiler that your program requires threading support. To create a
-thread use the function `pthread_create`. This function takes four
-arguments:
+To use pthreads you will need to include and compile and link with or
+compiler option. This option tells the compiler that your program
+requires threading support. To create a thread use the function . This
+function takes four arguments:
 
 ``` c
 int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
@@ -167,10 +172,9 @@ int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
 
   - Fourth is a pointer that will be given to our function
 
-The argument `void *(*start_routine) (void *)` is difficult to read\! It
-means a pointer that takes a `void *` pointer and returns a `void *`
-pointer. It looks like a function declaration except that the name of
-the function is wrapped with `(* .... )`
+The argument is difficult to read\! It means a pointer that takes a
+pointer and returns a pointer. It looks like a function declaration
+except that the name of the function is wrapped with
 
 ``` c
 #include <stdio.h>
@@ -189,51 +193,46 @@ int main() {
 }
 ```
 
-In the above example, `result` will be `null` because the busy function
-returned `null`. We need to pass the address-of result because
-`pthread_join` will be writing into the contents of our pointer.
+In the above example, will be because the busy function returned . We
+need to pass the address-of result because will be writing into the
+contents of our pointer.
 
-In the man pages, it warns that programmers should use `pthread_t` as an
-opaque type and not look at the internals. We do ignore that often,
-though.
+In the man pages, it warns that programmers should use as an opaque type
+and not look at the internals. We do ignore that often, though.
 
 ## Pthread Functions
 
 Here are some common pthread functions to help you get going.
 
-  - `pthread_create`. Creates a new thread. Every thread that gets
-    created gets a new stack. For example if you call `pthread_create`
-    twice, Your process will contain three stacks - one for each thread.
-    The first thread is created when the process starts, and you created
-    two more. Actually there can be more stacks than this, but let’s
-    keep it simple. The important idea is that each thread requires a
-    stack because the stack contains automatic variables and the old CPU
-    PC register, so that it can back to executing the calling function
-    after the function is finished.
+  - . Creates a new thread. Every thread that gets created gets a new
+    stack. For example if you call twice, Your process will contain
+    three stacks - one for each thread. The first thread is created when
+    the process starts, and you created two more. Actually there can be
+    more stacks than this, but let’s keep it simple. The important idea
+    is that each thread requires a stack because the stack contains
+    automatic variables and the old CPU PC register, so that it can back
+    to executing the calling function after the function is finished.
 
-  - `pthread_cancel` stops a thread. Note the thread may not actually be
-    stopped immediately. For example it can be terminated when the
-    thread makes an operating system call (e.g. `write`). In practice,
-    `pthread_cancel` is rarely used because it does not give a thread an
-    opportunity to clean up after itself (for example, it may have
-    opened some files). An alternative implementation is to use a
-    boolean (int) variable whose value is used to inform other threads
-    that they should finish and clean up.
+  - stops a thread. Note the thread may not actually be stopped
+    immediately. For example it can be terminated when the thread makes
+    an operating system call (e.g. ). In practice, is rarely used
+    because it does not give a thread an opportunity to clean up after
+    itself (for example, it may have opened some files). An alternative
+    implementation is to use a boolean (int) variable whose value is
+    used to inform other threads that they should finish and clean up.
 
-  - `pthread_exit(void *)` stops the calling thread meaning the thread
-    never returns after calling `pthread_exit`. The pthread library will
-    automatically finish the process if there are no other threads
-    running. `pthread_exit(...)` is equivalent to returning from the
-    thread’s function; both finish the thread and also set the return
-    value (void \*pointer) for the thread. Calling `pthread_exit` in the
-    the `main` thread is a common way for simple programs to ensure that
-    all threads finish. For example, in the following program, the
-    `myfunc` threads will probably not have time to get started. On the
-    other hand `exit()` exits the entire process and sets the processes
-    exit value. This is equivalent to `return ();` in the main method.
-    All threads inside the process are stopped. Note the `pthread_exit`
-    version creates thread zombies, however this is not a long-running
-    processes, so we don’t care.
+  - stops the calling thread meaning the thread never returns after
+    calling . The pthread library will automatically finish the process
+    if there are no other threads running. is equivalent to returning
+    from the thread’s function; both finish the thread and also set the
+    return value (void \*pointer) for the thread. Calling in the the
+    thread is a common way for simple programs to ensure that all
+    threads finish. For example, in the following program, the threads
+    will probably not have time to get started. On the other hand exits
+    the entire process and sets the processes exit value. This is
+    equivalent to in the main method. All threads inside the process are
+    stopped. Note the version creates thread zombies, however this is
+    not a long-running processes, so we don’t care.
     
     ``` c
     int main() {
@@ -250,15 +249,15 @@ Here are some common pthread functions to help you get going.
     }
     ```
 
-  - `pthread_join()` waits for a thread to finish and records its return
-    value. Finished threads will continue to consume resources.
-    Eventually, if enough threads are created, `pthread_create` will
-    fail. In practice, this is only an issue for long-running processes
-    but is not an issue for simple, short-lived processes as all thread
-    resources are automatically freed when the process exits. This is
-    equivalent to turning your children into zombies, so keep this in
-    mind for long running processes. In the exit example, we could also
-    wait on all the threads.
+  - waits for a thread to finish and records its return value. Finished
+    threads will continue to consume resources. Eventually, if enough
+    threads are created, will fail. In practice, this is only an issue
+    for long-running processes but is not an issue for simple,
+    short-lived processes as all thread resources are automatically
+    freed when the process exits. This is equivalent to turning your
+    children into zombies, so keep this in mind for long running
+    processes. In the exit example, we could also wait on all the
+    threads.
     
     ``` c
     // ...
@@ -274,17 +273,17 @@ non-complete list.
 
   - Returning from the thread function
 
-  - Calling `pthread_exit`
+  - Calling
 
-  - Cancelling the thread with `pthread_cancel`
+  - Cancelling the thread with
 
   - Terminating the process through a signal.
 
-  - calling `exit()` or `abort()`
+  - calling or
 
-  - Returning from `main`
+  - Returning from
 
-  - `exec`’ing another program
+  - ’ing another program
 
   - Unplugging your computer
 
@@ -320,8 +319,8 @@ int main() {
 ```
 
 Breaking down the assembly there are many different accesses of the
-code. We will assume that data is stored in the `eax` register. The code
-to increment is the following with no optimization (assume int\_ptr
+code. We will assume that data is stored in the register. The code to
+increment is the following with no optimization (assume int\_ptr
 contains eax).
 
     mov     eax, DWORD PTR [rbp-4]    # Loads int_ptr
@@ -339,8 +338,8 @@ This is a fine access pattern
 |                              |         add eax, eax         |
 |                              | mov DWORD PTR \[rbp-4\], eax |
 
-This access pattern will cause the variable `data` to be 4. The problem
-is when the instructions are executed in parallel.
+This access pattern will cause the variable to be 4. The problem is when
+the instructions are executed in parallel.
 
 |           Thread 1           |           Thread 2           |
 | :--------------------------: | :--------------------------: |
@@ -348,11 +347,11 @@ is when the instructions are executed in parallel.
 |         add eax, eax         |         add eax, eax         |
 | mov DWORD PTR \[rbp-4\], eax | mov DWORD PTR \[rbp-4\], eax |
 
-This access pattern will cause the variable `data` to be 2. This is
-undefined behavior and a race condition. What we want is one thread to
-access the part of the code at a time.
+This access pattern will cause the variable to be 2. This is undefined
+behavior and a race condition. What we want is one thread to access the
+part of the code at a time.
 
-You may also ask, well when I compile the code with `-O2` then I get
+You may also ask, well when I compile the code with then I get
 
     shl     dword ptr [rdi]   # Optimized way of doing the add
 
@@ -370,8 +369,8 @@ software solution to this problem.
 
 Here is another small race condition. The following code is supposed to
 start ten threads with the integers 0 through 9 inclusive. However, when
-run prints out `1 7 8 8 8 8 8 8 8 10`\! Or very seldom does it print out
-what we expect. Can you see why?
+run prints out \! Or very seldom does it print out what we expect. Can
+you see why?
 
 ``` c
 #include <pthread.h>
@@ -392,13 +391,12 @@ int main() {
 }
 ```
 
-The above code suffers from a `race condition` - the value of i is
-changing. The new threads start later in the example output the last
-thread starts after the loop has finished. To overcome this
-race-condition, we will give each thread a pointer to its own data area.
-For example, for each thread we may want to store the id, a starting
-value and an output value. We will instead treat i as a pointer and cast
-it by value.
+The above code suffers from a - the value of i is changing. The new
+threads start later in the example output the last thread starts after
+the loop has finished. To overcome this race-condition, we will give
+each thread a pointer to its own data area. For example, for each thread
+we may want to store the id, a starting value and an output value. We
+will instead treat i as a pointer and cast it by value.
 
 ``` c
 void* myfunc(void* ptr) {
@@ -419,13 +417,12 @@ int main() {
 ```
 
 Race conditions aren’t just in our code. they can be in provided code
-Some functions like `asctime`, `getenv`, `strtok`, `strerror` not
-thread-safe. Let’s look at a simple function that is also not
-‘thread-safe’. The result buffer could be stored in global memory.
-This is good in a single threaded program. We wouldn’t want to return a
-pointer to an invalid address on the stack, but there’s only one result
-buffer in the entire memory. If two threads were to use it at the same
-time, one would corrupt the other.
+Some functions like , , , not thread-safe. Let’s look at a simple
+function that is also not ‘thread-safe’. The result buffer could be
+stored in global memory. This is good in a single threaded program. We
+wouldn’t want to return a pointer to an invalid address on the stack,
+but there’s only one result buffer in the entire memory. If two threads
+were to use it at the same time, one would corrupt the other.
 
 ``` c
 char *to_message(int num) {
@@ -464,9 +461,9 @@ than locking a mutex or sending a message to another thread.
 
 In case you were wondering, you can fork inside a process with multiple
 threads\! However, the child process only has a single thread, which is
-a clone of the thread that called `fork`. We can see this as a simple
-example, where the background threads never print out a second message
-in the child process.
+a clone of the thread that called . We can see this as a simple example,
+where the background threads never print out a second message in the
+child process.
 
 ``` c
 #include <pthread.h>
@@ -513,9 +510,9 @@ In practice, creating threads before forking can lead to unexpected
 errors because (as demonstrated above) the other threads are immediately
 terminated when forking. Another thread might have just lock a mutex
 like by calling malloc and never unlock it again. Advanced users may
-find `pthread_atfork` useful however we suggest you usually try to avoid
-creating threads before forking unless you fully understand the
-limitations and difficulties of this approach.
+find useful however we suggest you usually try to avoid creating threads
+before forking unless you fully understand the limitations and
+difficulties of this approach.
 
 ### Embarrassingly Parallel Problems
 
@@ -574,23 +571,21 @@ There are a few ways to split up the work. These are common to the
 OpenMP framework (Silberschatz, Galvin, and Gagne
 <a href="#ref-silberschatz2005operating">#ref-silberschatz2005operating</a>).
 
-  - `static scheduling` break up the problems into fixed size chunks
-    (predetermined) and have each thread work on each of the chunks.
-    This works well when each of the subproblems take roughly the same
-    time because there is no additional overhead. All you need to do is
-    write a loop and give the map function to each sub-array.
+  - break up the problems into fixed size chunks (predetermined) and
+    have each thread work on each of the chunks. This works well when
+    each of the subproblems take roughly the same time because there is
+    no additional overhead. All you need to do is write a loop and give
+    the map function to each sub-array.
 
-  - `dynamic scheduling` as a new problem becomes available have a
-    thread serve it. This is useful when you don’t know how long the
-    scheduling will take
+  - as a new problem becomes available have a thread serve it. This is
+    useful when you don’t know how long the scheduling will take
 
-  - `guided scheduling` This is a mix of the above with a mix of the
-    benefits and the tradeoffs. You start with a static scheduling and
-    move slowly to dynamic if needed
+  - This is a mix of the above with a mix of the benefits and the
+    tradeoffs. You start with a static scheduling and move slowly to
+    dynamic if needed
 
-  - `runtime scheduling` You have absolutely no idea how long the
-    problems are going to take. Instead of deciding it yourself, let the
-    program decide what to do\!
+  - You have absolutely no idea how long the problems are going to take.
+    Instead of deciding it yourself, let the program decide what to do\!
 
 No need to memorize any of the scheduling routines though. Openmp is a
 standard that is an alternative to pthreads. For example here is how to
@@ -762,11 +757,11 @@ be careful about what you are
 
   - Capturing return values from a thread
 
-  - Using `pthread_join`
+  - Using
 
-  - Using `pthread_create`
+  - Using
 
-  - Using `pthread_exit`
+  - Using
 
   - Under what conditions will a process exit
 
@@ -776,15 +771,14 @@ be careful about what you are
 
   - Where is each thread’s stack?
 
-  - How do you get a return value given a `pthread_t`? What are the ways
-    a thread can set that return value? What happens if you discard the
-    return value?
+  - How do you get a return value given a ? What are the ways a thread
+    can set that return value? What happens if you discard the return
+    value?
 
-  - Why is `pthread_join` important (think stack space, registers,
-    return values)?
+  - Why is important (think stack space, registers, return values)?
 
-  - What does `pthread_exit` do under normal circumstances (i.e. you are
-    not the last thread)? What other functions are called when you call
+  - What does do under normal circumstances (i.e. you are not the last
+    thread)? What other functions are called when you call
     pthread\_exit?
 
   - Give me three conditions under which a multithreaded process will

@@ -33,6 +33,13 @@
       - [Questions](#questions)
 
 
+<span> </span>
+
+<span>0pt</span><span>5.5ex plus 1ex minus .2ex</span><span>4.3ex plus
+.2ex</span> <span>0pt</span><span>5.5ex plus 1ex minus
+.2ex</span><span>2.3ex plus .2ex</span> <span>0pt</span><span>5.5ex plus
+1ex minus .2ex</span><span>2.3ex plus .2ex</span>
+
 # Virtual Memory and Interprocess Communication
 
 **Abbott: Now you’ve got it.  
@@ -149,18 +156,16 @@ Now to go through the actual calculations. We will assume that a 32 bit
 machine has 4KiB pages Naturally to address all the possible entries
 there are $$ 2^{20} $$ frames. A process can have. Since there are
 $$ 2^{20} $$ possible frames, we will need 20 bits to number all of the
-possible frames meaning `frame_num` must be 2.5 bytes long. In practice,
-we’ll round that up to 4 bytes and do something interesting with the
-rest of the bits. With 4 bytes per entry x $$ 2^{20} $$ entries = 4 MiB
-of physical memory are required to hold the entire page table for a
-process.
+possible frames meaning must be 2.5 bytes long. In practice, we’ll round
+that up to 4 bytes and do something interesting with the rest of the
+bits. With 4 bytes per entry x $$ 2^{20} $$ entries = 4 MiB of physical
+memory are required to hold the entire page table for a process.
 
 Remember our page table maps pages to frames, but each frame is a block
 of contiguous addresses. How do we calculate which particular byte to
 use inside a particular frame? The solution is to re-use the lowest bits
 of the virtual memory address directly. For example, suppose our process
-is reading the following address- `VirtualAddress
-= 11110000111100001111000010101010 (binary)`
+is reading the following address-
 
 So to give an example say we have the virtual address above. How would
 we split it up using a one page table to frame scheme?
@@ -174,7 +179,7 @@ VirtualAddress = 11110000111100001111000010101010
 ```
 
 We first go to the page table and find the frame number – with pointer
-arithmetic this would be `page_table_entry *ptr + num`
+arithmetic this would be
 
     | frame_num |
     |-----------|
@@ -183,7 +188,7 @@ arithmetic this would be `page_table_entry *ptr + num`
     |    ...    | <- ...
 
 Then after, we go to that particular frame and find that byte this would
-be `char *frame + offset`
+be
 
     Frame number 101 in memory
     
@@ -239,7 +244,7 @@ about earlier. Then you add the offset and do the read or write.
 
 For those of you who love ASCII art or need another way of describing
 it, let’s do it through the scheme as before. First, we find our “base”
-level pages table. We use that `Index1` to find the first level index.
+level pages table. We use that to find the first level index.
 
     | page_table_num |
     |----------------|
@@ -247,7 +252,7 @@ level pages table. We use that `Index1` to find the first level index.
     |       402      | <- 111100001 // Index1
     |       ...      | <- 111100010
 
-Then after we go to the 402’th `page_table`
+Then after we go to the 402’th
 
     Page table #402
     
@@ -269,17 +274,17 @@ Same as before, just another level of indirection
 
 #### Calculating Size Concerns
 
-Now some calculations on size. Each `page_table_num` index is 10 bits
-wide because there are only $$ 2^{10} $$ possible `sub-tables`, so we
-need 10 bits to store each directory index. We’ll round up to 2 bytes
-for the sake of reasoning. If 2 bytes are used for each entry in the top
-level table and there are only $$ 2^{10} $$ entries, we only need 2KiB
-to store this entire first level page table. Each subtable will point to
-physical frames, and each of their entries need to be the required 4
-bytes to be able to address all the frames as mentioned earlier.
-However, for processes with only tiny memory needs, we only need to
-specify entries for low memory address for the heap and program code and
-high memory addresses for the stack.
+Now some calculations on size. Each index is 10 bits wide because there
+are only $$ 2^{10} $$ possible `sub-tables`, so we need 10 bits to store
+each directory index. We’ll round up to 2 bytes for the sake of
+reasoning. If 2 bytes are used for each entry in the top level table and
+there are only $$ 2^{10} $$ entries, we only need 2KiB to store this
+entire first level page table. Each subtable will point to physical
+frames, and each of their entries need to be the required 4 bytes to be
+able to address all the frames as mentioned earlier. However, for
+processes with only tiny memory needs, we only need to specify entries
+for low memory address for the heap and program code and high memory
+addresses for the stack.
 
 Thus the total memory overhead for our multi-level page table has shrunk
 from 4MiB for the single level implementation to 3 page tables of memory
@@ -359,17 +364,17 @@ frame. Read only frames can then be safely shared between multiple
 processes. For example, the C-library instruction code can be shared
 between all processes that dynamically load the code into the process
 memory. Each process can only read that memory. Meaning that if you try
-to write to a read-only page in memory you will get a `SEGFAULT`. That
-is why sometimes memory accesses SEGFAULT and sometimes they don’t, it
-all depends on if your hardware says that you can access.
+to write to a read-only page in memory you will get a . That is why
+sometimes memory accesses SEGFAULT and sometimes they don’t, it all
+depends on if your hardware says that you can access.
 
 In addition, processes can share a page with a child process using the
-`mmap` system call. `mmap` is an interesting call because instead of
-tying each virtual address to a physical frame, it ties it to something
-else. It is an important distinction that we are talking about mmap and
-not memory-mapped IO in general. The `mmap` system call can’t reliably
-be used to do other memory mapped operations like communicate with GPUs
-and write pixels to the screen – this is mainly hardware dependent.
+system call. is an interesting call because instead of tying each
+virtual address to a physical frame, it ties it to something else. It is
+an important distinction that we are talking about mmap and not
+memory-mapped IO in general. The `mmap` system call can’t reliably be
+used to do other memory mapped operations like communicate with GPUs and
+write pixels to the screen – this is mainly hardware dependent.
 
 #### Bits on Pages
 
@@ -416,11 +421,11 @@ faults will also occur in other situations. There are three types of
 Page Faults
 
 1.  **Minor** If there is no mapping yet for the page, but it is a valid
-    address. This could be memory asked for by `sbrk(2)` but not written
-    to yet meaning that the operating system can wait for the first
-    write before allocating space – if it was read from, the operating
-    system could short circuit the operation to read 0. The OS simply
-    makes the page, loads it into memory, and moves on.
+    address. This could be memory asked for by but not written to yet
+    meaning that the operating system can wait for the first write
+    before allocating space – if it was read from, the operating system
+    could short circuit the operation to read 0. The OS simply makes the
+    page, loads it into memory, and moves on.
 
 2.  **Major** If the mapping to the page is not in memory but on disk.
     What this will do is swap the page into memory and swap another page
@@ -429,7 +434,7 @@ Page Faults
 
 3.  **Invalid** When you try to write to a non-writable memory address
     or read to a non-readable memory address. The MMU generates an
-    invalid fault and the OS will usually generate a `SIGSEGV` meaning
+    invalid fault and the OS will usually generate a meaning
     segmentation violation meaning that you wrote outside the segment
     that you could write to.
 
@@ -446,12 +451,12 @@ synchronization yourself.
 
 ## mmap
 
-`mmap` as mentioned earlier is a trick of virtual memory of instead of
-mapping a page to just a frame, that frame can be backed by a file on
-disk, or the frame can be shared among processes. We can use that to
-read from a file on disk efficiently or sync changes to the file. One of
-the big optimizations is that this does not mean that the file is
-malloc’ed to memory right away. Take the following code for example.
+as mentioned earlier is a trick of virtual memory of instead of mapping
+a page to just a frame, that frame can be backed by a file on disk, or
+the frame can be shared among processes. We can use that to read from a
+file on disk efficiently or sync changes to the file. One of the big
+optimizations is that this does not mean that the file is malloc’ed to
+memory right away. Take the following code for example.
 
 ``` c
 int fd = open(...); //File is 2 Pages
@@ -461,8 +466,8 @@ addr[0] = 'l';
 
 The kernel may say, see that you want to mmap the file into memory, so
 it will reserve some space in your address space that is the length of
-the file. That means when you write to `addr[0]` that you are actually
-writing to the first byte of the file. The kernel can actually do some
+the file. That means when you write to that you are actually writing to
+the first byte of the file. The kernel can actually do some
 optimizations too. Instead of loading the file into memory, it may only
 load pages at a time because if the file is 1024 pages. You may only
 access 3 or 4 pages making loading the entire file a waste of time. That
@@ -473,7 +478,7 @@ control of how much you use your files.
 
 `mmap` does more than just take a file and map it to memory. It is the
 general interface for creating shared memory among processes. Currently
-it only supports regular files and POSIX `shmem` (“Mmap”
+it only supports regular files and POSIX (“Mmap”
 <a href="#ref-mmap_2018">#ref-mmap_2018</a>). Naturally, you can read
 all about it in the citation above, which references the current working
 group POSIX standard. Some other options to note in the page will
@@ -482,44 +487,43 @@ follow.
 The first option is that the `flags` argument of mmap can take many
 options.
 
-1.  `PROT_READ` This means the process can read the memory. This isn’t
-    the only flag that gives the process read permission however\! The
-    underlying file descriptor in this case must be opened with read
-    privileges.
+1.  This means the process can read the memory. This isn’t the only flag
+    that gives the process read permission however\! The underlying file
+    descriptor in this case must be opened with read privileges.
 
-2.  `PROT_WRITE` This means the process can write to the memory. This
-    has to be supplied for a process to write to a mapping. If this is
-    supplied and `PROT_NONE` is also supplied, the latter wins and no
-    writes can be performed. The underlying file descriptor in this case
-    must either be opened with write privileges or a private mapping
-    must be supplied below
+2.  This means the process can write to the memory. This has to be
+    supplied for a process to write to a mapping. If this is supplied
+    and is also supplied, the latter wins and no writes can be
+    performed. The underlying file descriptor in this case must either
+    be opened with write privileges or a private mapping must be
+    supplied below
 
-3.  `PROT_EXEC` This means the process can execute this piece of memory.
-    Although this is not stated in POSIX documents, this shouldn’t be
-    supplied with WRITE or NONE because that would make this invalid
-    under the NX bit or not being able to execute (respectively)
+3.  This means the process can execute this piece of memory. Although
+    this is not stated in POSIX documents, this shouldn’t be supplied
+    with WRITE or NONE because that would make this invalid under the NX
+    bit or not being able to execute (respectively)
 
-4.  `PROT_NONE` This means the process can’t do anything with the
-    mapping. This could be useful if you implement guard pages in terms
-    of security. If you surround critical data with many more pages that
-    can’t be accessed, that decreases the chance of various attacks.
+4.  This means the process can’t do anything with the mapping. This
+    could be useful if you implement guard pages in terms of security.
+    If you surround critical data with many more pages that can’t be
+    accessed, that decreases the chance of various attacks.
 
-5.  `MAP_SHARED` This mapping will be synchronized to the underlying
-    file object. The file descriptor must’ve been opened with write
-    permissions in this case.
+5.  This mapping will be synchronized to the underlying file object. The
+    file descriptor must’ve been opened with write permissions in this
+    case.
 
-6.  `MAP_PRIVATE` This mapping will only be visible to the process
-    itself. Useful to not thrash the operating system.
+6.  This mapping will only be visible to the process itself. Useful to
+    not thrash the operating system.
 
-Remember that once you are done `mmap`ping that you `munmap` to tell the
-operating system that you are no longer using the pages allocated, so
-the OS can write it back to disk and give you the addresses back in case
-another mmap needs to occur. There are accompanying calls `msync` that
-take a piece of mmap’ed memory and sync the changes back to the
-filesystem though we won’t cover that in depth. It is important because
-if you believe your operating system may crash or hang with the next few
-operations, you should create a hard backup of all the operations that
-have been executed.
+Remember that once you are done ping that you to tell the operating
+system that you are no longer using the pages allocated, so the OS can
+write it back to disk and give you the addresses back in case another
+mmap needs to occur. There are accompanying calls that take a piece of
+mmap’ed memory and sync the changes back to the filesystem though we
+won’t cover that in depth. It is important because if you believe your
+operating system may crash or hang with the next few operations, you
+should create a hard backup of all the operations that have been
+executed.
 
 The other parameters to mmap are described in the annotated walkthrough
 below.
@@ -695,14 +699,14 @@ Consider if you type the following into your terminal.
 
     $ ls -1 | cut -d'.' -f1 | sort | uniq | tee dir_contents
 
-What does the following code do? Well it `ls`’s the current directory.
-The -1 means that it outputs one entry per line. The `cut` command then
-takes everything before the first period. `sort` sorts all the input
-lines, `uniq` makes sure all the lines are uniq. Finally `tee` outputs
-the contents to the file `dir_contents` and the terminal for your
-perusal. The important part is that bash creates **5 separate
-processes** and connects their standard outs/stdins with pipes the trail
-looks something like
+What does the following code do? Well it ’s the current directory. The
+-1 means that it outputs one entry per line. The command then takes
+everything before the first period. `sort` sorts all the input lines,
+`uniq` makes sure all the lines are uniq. Finally `tee` outputs the
+contents to the file `dir_contents` and the terminal for your perusal.
+The important part is that bash creates **5 separate processes** and
+connects their standard outs/stdins with pipes the trail looks something
+like
     this.
 
     (0) ls (1)------>(0) cut (1)------->(0) uniq (1)------>(0) sort (1)------>(0) tee (1)
@@ -713,10 +717,10 @@ going. A POSIX pipe is almost like its real counterpart - you can stuff
 bytes down one end and they will appear at the other end in the same
 order. Unlike real pipes however, the flow is always in the same
 direction, one file descriptor is used for reading and the other for
-writing. The `pipe` system call is used to create a pipe. These file
-descriptors can be used with `read` and with `write`. A common method of
-using pipes is to create the pipe before forking in order to communicate
-with a child process
+writing. The system call is used to create a pipe. These file
+descriptors can be used with and with . A common method of using pipes
+is to create the pipe before forking in order to communicate with a
+child process
 
 ``` c
 int filedes[2];
@@ -822,13 +826,12 @@ int main() {
 }
 ```
 
-The parent sends the bytes `H,i,(space),C...!` into the pipe. The child
-starts reading the pipe one byte at a time. In the above case, the child
-process will read and print each character. However, it never leaves the
-while loop\! When there are no characters left to read it simply blocks
-and waits for more unless **All the writers close their ends** Another
-solution could also exit the loop by checking for an end-of-message
-marker,
+The parent sends the bytes into the pipe. The child starts reading the
+pipe one byte at a time. In the above case, the child process will read
+and print each character. However, it never leaves the while loop\! When
+there are no characters left to read it simply blocks and waits for more
+unless **All the writers close their ends** Another solution could also
+exit the loop by checking for an end-of-message marker,
 
 ``` c
         while ((bytesread = read(fd[0], &buf, 1)) > 0) {
@@ -851,7 +854,7 @@ then a write(2) will cause a SIGPIPE signal to be generated for the calling proc
 
 Tip: Notice only the writer (not a reader) can use this signal. To
 inform the reader that a writer is closing their end of the pipe, you
-could write your own special byte (e.g. 0xff) or a message ( `"Bye!"`)
+could write your own special byte (e.g. 0xff) or a message ( )
 
 Here’s an example of catching this signal that does not work\! Can you
 see why?
@@ -998,7 +1001,7 @@ your processes to finish.
 ### Pipe Conveniences
 
 If you already have a file descriptor then you can ‘wrap’ it yourself
-into a FILE pointer using `fdopen` :
+into a FILE pointer using :
 
 ``` c
 #include <sys/types.h>
@@ -1015,9 +1018,9 @@ int main() {
     fclose(f);
 ```
 
-For writing to files this is unnecessary - just use `fopen` which does
-the same as `open` and `fdopen` However for pipes, we already have a
-file descriptor - so this is great time to use `fdopen`
+For writing to files this is unnecessary - just use which does the same
+as and However for pipes, we already have a file descriptor - so this is
+great time to use
 
 Here’s a complete example using pipes that almost works\! Can you spot
 the error? Hint: The parent never prints anything\!
@@ -1048,10 +1051,10 @@ int main() {
 Note the unnamed pipe resource will disappear once both the child and
 parent have exited. In the above example, the child will send the bytes
 and the parent will receive the bytes from the pipe. However, no
-end-of-line character is ever sent, so `fscanf` will continue to ask for
-bytes because it is waiting for the end of the line i.e. it will wait
-forever\! The fix is to ensure we send a newline character, so that
-`fscanf` will return.
+end-of-line character is ever sent, so will continue to ask for bytes
+because it is waiting for the end of the line i.e. it will wait
+forever\! The fix is to ensure we send a newline character, so that will
+return.
 
 ``` c
 change:   fprintf(writer, "Score %d", 10 + 10);
@@ -1077,9 +1080,8 @@ pipes, sockets, epoll objects, etc, don’t do it.
 
 ## Named Pipes
 
-An alternative to *unnamed* pipes is *named* pipes created using
-`mkfifo`. From the command line: `mkfifo` From C:
-`int mkfifo(const char pathname, mode_t mode);`
+An alternative to *unnamed* pipes is *named* pipes created using . From
+the command line: From C:
 
 You give it the path name and the operation mode, it will be ready to
 go\! Named pipes take up virtual no space on disk. This means the actual
@@ -1107,10 +1109,9 @@ writer, take this.
     2$ cat fifo
     Hello
 
-Any `open` is called on a named pipe the kernel blocks until another
-process calls the opposite open. Meaning, echo calls
-`open(.., O_RDONLY)` but that blocks until cat calls
-`open(.., O_WRONLY)`, then the programs are allowed to continue.
+Any is called on a named pipe the kernel blocks until another process
+calls the opposite open. Meaning, echo calls but that blocks until cat
+calls , then the programs are allowed to continue.
 
 ### Race condition with named pipes
 
@@ -1162,27 +1163,26 @@ condition.
 ## Files
 
 On Linux, there are two abstractions with files. The first is the Linux
-`fd` level abstraction.
+level abstraction.
 
-  - `open` takes a path to a file and creates a file descriptor entry in
-    the process table. If the file is not available to you, it errors
-    out.
+  - takes a path to a file and creates a file descriptor entry in the
+    process table. If the file is not available to you, it errors out.
 
-  - `read` takes a number of bytes that the kernel has received and
-    reads them into a user space buffer. If the file is not open in read
-    mode, this will break.
+  - takes a number of bytes that the kernel has received and reads them
+    into a user space buffer. If the file is not open in read mode, this
+    will break.
 
-  - `write` outputs a number of bytes to a file descriptor. If the file
-    is not open in write mode, this will break. This may be buffered
+  - outputs a number of bytes to a file descriptor. If the file is not
+    open in write mode, this will break. This may be buffered
     internally.
 
-  - `close` removes a file descriptor from a process’ file descriptors.
-    This always succeeds on a valid file descriptor.
+  - removes a file descriptor from a process’ file descriptors. This
+    always succeeds on a valid file descriptor.
 
-  - `lseek` takes a file descriptor and moves it to a certain position.
-    Can fail if the seek is out of bounds.
+  - takes a file descriptor and moves it to a certain position. Can fail
+    if the seek is out of bounds.
 
-  - `fcntl` is the catch all function for file descriptors. You can do
+  - is the catch all function for file descriptors. You can do
     everything with this function. Set file locks, read, write, edit
     permissions, etc …
 
@@ -1193,28 +1193,27 @@ operating systems, C uses the low level functions to create a wrapper
 around files you can use everywhere, meaning that C on Linux uses the
 above calls.
 
-  - `fopen` opens a file and returns an object. `null` is returned if
-    you don’t have permission for the file.
+  - opens a file and returns an object. is returned if you don’t have
+    permission for the file.
 
-  - `fread` reads a certain number of bytes from a file. An error is
-    returned if already at the end of file when which you must call
-    `feof()` in order to check.
+  - reads a certain number of bytes from a file. An error is returned if
+    already at the end of file when which you must call in order to
+    check.
 
-  - `fgetc/fgets` Get a char or a string from a file
+  - Get a char or a string from a file
 
-  - `fscanf` Read a format string from the file
+  - Read a format string from the file
 
-  - `fwrite` Write some objects to a file
+  - Write some objects to a file
 
-  - `fprintf` Write a formatted string to a file
+  - Write a formatted string to a file
 
-  - `fclose` Close a file handle
+  - Close a file handle
 
-  - `fflush` Take any buffered changes and flush them to a file
+  - Take any buffered changes and flush them to a file
 
 But you don’t get the expressiveness that Linux gives you with system
-calls you can convert back and forth between them with
-`int fileno(FILE* stream)` and `FILE* fdopen(int fd...)` Another
+calls you can convert back and forth between them with and Another
 important aspect to note is the C files are **buffered** meaning that
 their contents may not be written right away by default. You can can
 change that with C options.
@@ -1223,13 +1222,13 @@ change that with C options.
 tell an error. Take for example the advice that we gave you above. You
 can `fopen` a file descriptor and get a `FILE*` object but **it won’t be
 the same as a file** meaning that certain calls will fail or act
-weirdly. The C API reduces this weirdness, but for example you cannot
-`fseek` to a part of the file, or perform any operations with its
-buffering. The problem is the API won’t give a lot of warning because C
-needs to maintain compatibility with other operating systems. To keep
-things simple for you, use the C API of files when you are dealing with
-a file on disk, which will work fine. Otherwise, be in for a rough ride
-for portability sake.
+weirdly. The C API reduces this weirdness, but for example you cannot to
+a part of the file, or perform any operations with its buffering. The
+problem is the API won’t give a lot of warning because C needs to
+maintain compatibility with other operating systems. To keep things
+simple for you, use the C API of files when you are dealing with a file
+on disk, which will work fine. Otherwise, be in for a rough ride for
+portability sake.
 
 ### How do I tell how large a file is?
 
@@ -1245,7 +1244,7 @@ long pos = ftell(f);
 This tells us the current position in the file in bytes - i.e. the
 length of the file\!
 
-`fseek` can also be used to set the absolute position.
+can also be used to set the absolute position.
 
 ``` c
 fseek(f, 0, SEEK_SET); // Move to the start of the file
@@ -1261,11 +1260,11 @@ information.
 
 **Note: This is not recommended in the usual case because of a quirk
 with the C language**. That quirk is that longs only need to be **4
-Bytes big** meaning that the maximum size that `ftell` can return is a
-little under 2 Gibibytes which we know nowadays our files could be
-hundreds of gibibytes or even terabytes on a distributed file system.
-What should we do instead? Use `stat`\! We will cover stat in a later
-part but here is some code that will tell you the size of the file
+Bytes big** meaning that the maximum size that can return is a little
+under 2 Gibibytes which we know nowadays our files could be hundreds of
+gibibytes or even terabytes on a distributed file system. What should we
+do instead? Use \! We will cover stat in a later part but here is some
+code that will tell you the size of the file
 
 ``` c
 struct stat buf;
@@ -1275,7 +1274,7 @@ if(stat(filename, &buf) == -1){
 return (ssize_t)buf.st_size;
 ```
 
-`buf.st_size` is of type `off_t` which is big enough for large files.
+is of type which is big enough for large files.
 
 ### Gotchas with files
 

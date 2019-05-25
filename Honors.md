@@ -12,6 +12,13 @@
             Snap](#containers-in-the-wild-software-distribution-is-a-snap)
 
 
+<span> </span>
+
+<span>0pt</span><span>5.5ex plus 1ex minus .2ex</span><span>4.3ex plus
+.2ex</span> <span>0pt</span><span>5.5ex plus 1ex minus
+.2ex</span><span>2.3ex plus .2ex</span> <span>0pt</span><span>5.5ex plus
+1ex minus .2ex</span><span>2.3ex plus .2ex</span>
+
 # Honors topics
 
 **If I have seen further it is by standing on the sholders \[sic\] of
@@ -36,9 +43,9 @@ examples pertain to the Linux kernel unless otherwise specified.
 As it stands, most of you are probably familiar with the Linux kernel,
 at least in terms of interacting with it via system calls. Some of you
 may also have explored the windows kernel (which we won’t talk about too
-much in this chapter) or `Darwin`, the UNIX-like kernel for macOS (a
-derivative of BSD). Those of you who might have done a bit more digging
-might have also encountered projects such a `GNU HURD` or `zircon`.
+much in this chapter) or , the UNIX-like kernel for macOS (a derivative
+of BSD). Those of you who might have done a bit more digging might have
+also encountered projects such a or .
 
 Kernels can generally be classified into one of two categories, a
 monolithic kernel or a micro-kernel. A monolithic kernel is essentially
@@ -68,10 +75,10 @@ interacting directly with hardware in general or operations related to
 gaining or relinquishing privileges (e.g. becoming the root user and
 gaining all capabilities).
 
-In order to fulfill a user’s request, the kernel will rely on `kernel
-calls`. Kernel calls are essentially the "public" functions of the
-kernel - functions implemented by other developers for use in other
-parts of the kernel. Here is a snippet for a kernel call’s man page:
+In order to fulfill a user’s request, the kernel will rely on . Kernel
+calls are essentially the "public" functions of the kernel - functions
+implemented by other developers for use in other parts of the kernel.
+Here is a snippet for a kernel call’s man page:
 
     Name
     
@@ -120,7 +127,7 @@ often lead to headaches of their own, leading to broken packages,
 dependencies that are impossible to resolve and other such environmental
 nightmares that have become all to common today. While these seem like
 disjoint problems at first, all of these and more can be solved by
-throwing `containerization` at the problem.
+throwing at the problem.
 
 ### What is a container?
 
@@ -129,8 +136,8 @@ machine. In some senses, containers are to virtual machines as threads
 are to processes. A container is a lightweight environment that shares
 resources and a kernel with a host machine, while isolating itself from
 other containers or processes on the host. You may have encountered
-containers while working with technologies such as `Docker`, perhaps the
-most well-known implementation of containers out there.
+containers while working with technologies such as , perhaps the most
+well-known implementation of containers out there.
 
 ### Linux Namespaces
 

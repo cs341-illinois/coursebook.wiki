@@ -41,6 +41,13 @@
           - [Piazza](#piazza)
 
 
+<span> </span>
+
+<span>0pt</span><span>5.5ex plus 1ex minus .2ex</span><span>4.3ex plus
+.2ex</span> <span>0pt</span><span>5.5ex plus 1ex minus
+.2ex</span><span>2.3ex plus .2ex</span> <span>0pt</span><span>5.5ex plus
+1ex minus .2ex</span><span>2.3ex plus .2ex</span>
+
 # Background
 
 **Sometimes the journey of a thousand steps begins by learning to walk**
@@ -91,7 +98,7 @@ back. Resulting in the value only being incremented once. That is why we
 have a special set of instructions on modern systems called atomic
 operations. If an instruction is atomic, it makes sure that only one
 processor or thread performs any intermediate step at a time. With x86
-this is done by the `lock` prefix (Guide
+this is done by the prefix (Guide
 <a href="#ref-guide2011intel">#ref-guide2011intel</a>, 1120).
 
     lock add BYTE PTR [0x20], 1
@@ -787,12 +794,11 @@ specific ones that can help you get
 What do you actually use to run your program? A shell\! A shell is a
 programming language that is running inside your terminal. A terminal is
 merely a window to input commands. Now, on POSIX we usually have one
-shell called `sh` that is linked to a POSIX compliant shell called
-`dash`. Most of the time, you use a shell called `bash` that is not
-entirely POSIX compliant but has some nifty built in features. If you
-want to be even more advanced, `zsh` has some more powerful features
-like tab complete on programs and fuzzy patterns, but that is neither
-here nor there.
+shell called that is linked to a POSIX compliant shell called . Most of
+the time, you use a shell called that is not entirely POSIX compliant
+but has some nifty built in features. If you want to be even more
+advanced, has some more powerful features like tab complete on programs
+and fuzzy patterns, but that is neither here nor there.
 
 ### Undefined Behavior Sanitizer
 
@@ -1023,13 +1029,13 @@ you’ll need to submit them later in the course.
 In which our intrepid hero battles standard out, standard error, file
 descriptors and writing to files
 
-1.  **Hello, World\! (system call style)** Write a program that uses
-    `write()` to print out "Hi\! My name is \<Your Name\>".
+1.  **Hello, World\! (system call style)** Write a program that uses to
+    print out "Hi\! My name is \<Your Name\>".
 
 2.  **Hello, Standard Error Stream\!** Write a function to print out a
-    triangle of height `n` to standard error. Your function should have
-    the signature `void write_triangle(int n)` and should use `write()`.
-    The triangle should look like this, for n = 3:
+    triangle of height to standard error. Your function should have the
+    signature and should use . The triangle should look like this, for n
+    = 3:
     
     ``` c
     *
@@ -1038,35 +1044,32 @@ descriptors and writing to files
     ```
 
 3.  **Writing to files** Take your program from "Hello, World\!" modify
-    it write to a file called `hello_world.txt`. Make sure to to use
-    correct flags and a correct mode for `open()` (`man 2 open` is your
-    friend).
+    it write to a file called . Make sure to to use correct flags and a
+    correct mode for ( is your friend).
 
 4.  **Not everything is a system call** Take your program from "Writing
-    to files" and replace `write()` with `printf()`. *Make sure to print
-    to the file instead of standard out\!*
+    to files" and replace with . *Make sure to print to the file instead
+    of standard out\!*
 
-5.  What are some differences between `write()` and `printf()`?
+5.  What are some differences between and ?
 
 ### Chapter 2
 
-Sizing up C types and their limits, `int` and `char` arrays, and
-incrementing pointers
+Sizing up C types and their limits, and arrays, and incrementing
+pointers
 
 1.  How many bits are there in a byte?
 
-2.  How many bytes are there in a `char`?
+2.  How many bytes are there in a ?
 
-3.  How many bytes the following are on your machine? `int`, `double`,
-    `float`, `long`, and `long long`
+3.  How many bytes the following are on your machine? , , , , and
 
 4.  On a machine with 8 byte integers, the declaration for the variable
-    `data` is `int data[8]`. If the address of data is `0x7fbd9d40`,
-    then what is the address of `data+2`?
+    is . If the address of data is , then what is the address of ?
 
-5.  What is `data[3]` equivalent to in C? Hint: what does C convert
-    `data[3]` to before dereferencing the address? Remember, the type of
-    a string constant `"abc"` is an array.
+5.  What is equivalent to in C? Hint: what does C convert to before
+    dereferencing the address? Remember, the type of a string constant
+    is an array.
 
 6.  Why does this SEGFAULT?
     
@@ -1075,31 +1078,31 @@ incrementing pointers
     *ptr = 'J';
     ```
 
-7.  What is the value of the variable `str_size`?
+7.  What is the value of the variable ?
     
     ``` c
     ssize_t str_size = sizeof("Hello\0World")
     ```
 
-8.  What is the value of the variable `str_len`
+8.  What is the value of the variable
     
     ``` c
     ssize_t str_len = strlen("Hello\0World")
     ```
 
-9.  Give an example of X such that `sizeof(X)` is 3.
+9.  Give an example of X such that is 3.
 
-10. Give an example of Y such that `sizeof(Y)` might be 4 or 8 depending
-    on the machine.
+10. Give an example of Y such that might be 4 or 8 depending on the
+    machine.
 
 ### Chapter 3
 
 Program arguments, environment variables, and working with character
 arrays (strings)
 
-1.  What are two ways to find the length of `argv`?
+1.  What are two ways to find the length of ?
 
-2.  What does `argv[0]` represent?
+2.  What does represent?
 
 3.  Where are the pointers to environment variables stored (on the
     stack, the heap, somewhere else)?
@@ -1112,7 +1115,7 @@ arrays (strings)
     char array[] = "Hello";
     ```
     
-    What are the values of `sizeof(ptr)` and `sizeof(array)`? Why?
+    What are the values of and ? Why?
 
 5.  What data structure manages the lifetime of automatic variables?
 
@@ -1130,9 +1133,9 @@ Heap and stack memory, and working with structs
 4.  Fill in the blank: "In a good C program, for every malloc, there is
     a \_\_\_".
 
-5.  What is one reason `malloc` can fail?
+5.  What is one reason can fail?
 
-6.  What are some differences between `time()` and `ctime()`?
+6.  What are some differences between and ?
 
 7.  What is wrong with this code snippet?
     
@@ -1150,42 +1153,41 @@ Heap and stack memory, and working with structs
 
 9.  How can one avoid the previous two mistakes?
 
-10. Create a `struct` that represents a `Person`. Then make a `typedef`,
-    so that `struct Person` can be replaced with a single word. A person
-    should contain the following information: their name (a string),
-    their age (an integer), and a list of their friends (stored as a
-    pointer to an array of pointers to `Person`s).
+10. Create a that represents a . Then make a , so that can be replaced
+    with a single word. A person should contain the following
+    information: their name (a string), their age (an integer), and a
+    list of their friends (stored as a pointer to an array of pointers
+    to s).
 
 11. Now, make two persons on the heap, "Agent Smith" and "Sonny Moore",
     who are 128 and 256 years old respectively and are friends with each
     other. Create functions to create and destroy a Person (Person’s and
     their names should live on the heap).
 
-12. `create()` should take a name and age. The name should be copied
-    onto the heap. Use malloc to reserve sufficient memory for everyone
-    having up to ten friends. Be sure initialize all fields (why?).
+12. should take a name and age. The name should be copied onto the heap.
+    Use malloc to reserve sufficient memory for everyone having up to
+    ten friends. Be sure initialize all fields (why?).
 
-13. `destroy()` should free up not only the memory of the person struct,
-    but also free all of its attributes that are stored on the heap.
-    Destroying one person should not destroy any others.
+13. should free up not only the memory of the person struct, but also
+    free all of its attributes that are stored on the heap. Destroying
+    one person should not destroy any others.
 
 ### Chapter 5
 
-Text input and output and parsing using `getchar`, `gets`, and
-`getline`.
+Text input and output and parsing using , , and .
 
-1.  What functions can be used for getting characters from `stdin` and
-    writing them to `stdout`?
+1.  What functions can be used for getting characters from and writing
+    them to ?
 
-2.  Name one issue with `gets()`.
+2.  Name one issue with .
 
 3.  Write code that parses the string "Hello 5 World" and initializes 3
     variables to "Hello", 5, and "World".
 
-4.  What does one need to define before including `getline()`?
+4.  What does one need to define before including ?
 
 5.  Write a C program to print out the content of a file line-by-line
-    using `getline()`.
+    using .
 
 ### C Development
 
@@ -1194,24 +1196,22 @@ git. Some web searches will be useful here
 
 1.  What compiler flag is used to generate a debug build?
 
-2.  You fix a problem in the Makefile and type `make` again. Explain why
-    this may be insufficient to generate a new build.
+2.  You fix a problem in the Makefile and type again. Explain why this
+    may be insufficient to generate a new build.
 
 3.  Are tabs or spaces used to indent the commands after the rule in a
     Makefile?
 
-4.  What does `git commit` do? What’s a `sha` in the context of git?
+4.  What does do? What’s a in the context of git?
 
-5.  What does `git log` show you?
+5.  What does show you?
 
-6.  What does `git status` tell you and how would the contents of
-    `.gitignore` change its output?
+6.  What does tell you and how would the contents of change its output?
 
-7.  What does `git push` do? Why is it not just sufficient to commit
-    with ` git commit -m ’fixed all bugs’  `?
+7.  What does do? Why is it not just sufficient to commit with ?
 
-8.  What does a non-fast-forward error `git push` reject mean? What is
-    the most common way of dealing with this?
+8.  What does a non-fast-forward error reject mean? What is the most
+    common way of dealing with this?
 
 ### Optional: Just for fun
 

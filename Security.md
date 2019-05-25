@@ -17,6 +17,13 @@
       - [Review](#review)
 
 
+<span> </span>
+
+<span>0pt</span><span>5.5ex plus 1ex minus .2ex</span><span>4.3ex plus
+.2ex</span> <span>0pt</span><span>5.5ex plus 1ex minus
+.2ex</span><span>2.3ex plus .2ex</span> <span>0pt</span><span>5.5ex plus
+1ex minus .2ex</span><span>2.3ex plus .2ex</span>
+
 # Security
 
 **Hackers Are Like Artists, Who Wake Up In A Good Mood & Start
@@ -93,13 +100,13 @@ Needed**. If not possible, try to go through the engineering steps
     wrong, weigh the risks and execute.
 
 If there isn’t a certain ethical guideline for the current application,
-then create some. This is often called a `policy vacuum`. This may seem
-like busy work and more on the “business side” than computer scientists
-are used to, but your career is at stake here. It is up to you as a
-computing professional to assess the risk and to decide whether to
-execute. Courts generally like sitting on precedent, but you can very
-easily say that you aren’t a legal scholar. In lieu, you must be able to
-say that you reacted as a “reasonable” engineer would react.
+then create some. This is often called a . This may seem like busy work
+and more on the “business side” than computer scientists are used to,
+but your career is at stake here. It is up to you as a computing
+professional to assess the risk and to decide whether to execute. Courts
+generally like sitting on precedent, but you can very easily say that
+you aren’t a legal scholar. In lieu, you must be able to say that you
+reacted as a “reasonable” engineer would react.
 
 TODO: **Link to some case studies of real engineers having to decide**
 
@@ -165,9 +172,9 @@ If we manipulate the bytes in certain ways and the program was compiled
 with the correct flags, we can actually get access to a shell\! Consider
 if that file is owned by root, and instead we put in some valid bytecode
 (x86 opcodes) as the string. What will happen is we’ll try to execute
-`execve(’/bin/sh’, ’/bin/sh’, NULL , NULL)` that is compiled to the
-bytecode of the operating system and pass that it as part of our string.
-With some luck we will get access to a root shell.
+that is compiled to the bytecode of the operating system and pass that
+it as part of our string. With some luck we will get access to a root
+shell.
 
 ``` 
   $ ./a.out <payload>
@@ -176,9 +183,9 @@ With some luck we will get access to a root shell.
 
 The question arises, which parts of the triad does this break? Try to
 answer that question yourself. So how would we go about fixing this? We
-could ingrain into most programmers at the C level to use `strncpy` or
-`strlcpy` on OpenBSD systems. Turning on stack canaries as explained
-later will fix this issue as well.
+could ingrain into most programmers at the C level to use or on OpenBSD
+systems. Turning on stack canaries as explained later will fix this
+issue as well.
 
 ### Buffer Overflow
 
@@ -273,11 +280,11 @@ The following snippet is a high level proof of concept.
 ```
 
 Let’s analyze this code. The first loop allocates 9 elements through a
-valid malloc. The last element is `0xCAFE`, meaning a dereference should
-result in a SEGFAULT. For the first 9 iterations, the branch is taken
-and `val` is assigned to a valid value. The interesting part happens in
-the last iteration. The resulting behavior of the program is to skip the
-last iteration. Therefore, `val` never gets assigned to the last value.
+valid malloc. The last element is , meaning a dereference should result
+in a SEGFAULT. For the first 9 iterations, the branch is taken and is
+assigned to a valid value. The interesting part happens in the last
+iteration. The resulting behavior of the program is to skip the last
+iteration. Therefore, never gets assigned to the last value.
 
 But under the right compilation conditions and compiler flags, the
 instructions will be speculatively executed. The processor thinks that
@@ -294,9 +301,9 @@ resulted in a SEGFAULT, the bug doesn’t clear the cache that refers to
 the physical memory where 0xCAFE is located. This not an exact
 explanation, but essentially how it works. Since it is still in the
 cache, if you again trick the processor to read form the cache using
-`val` then you will read a memory value that you wouldn’t be able to
-read normally. This could include important information such as
-passwords, payment information etc.
+then you will read a memory value that you wouldn’t be able to read
+normally. This could include important information such as passwords,
+payment information etc.
 
 ### Operating Systems Security
 
@@ -322,7 +329,7 @@ passwords, payment information etc.
     libraries, to start at randomized values, on every run. This is so
     that an attacker with a running executable has to randomly guess
     where sensitive information could be hidden. For example, an
-    attacker may use this to easily perform a `return-to-libc` attack.
+    attacker may use this to easily perform a attack.
 
 4.  Stack Protectors. Let’s say you’ve programmed a buffer overflow as
     above. In most cases, what happens? Unless specifically turned off,
@@ -332,12 +339,12 @@ passwords, payment information etc.
     the end of the function call, the run time will abort and report to
     the user that stack smashing was detected.
 
-5.  Write xor Execute, also known as `Data Execution Prevention` (DEP).
-    This is a protection that was covered in the IPC section that
-    distinguishes code from data. A page can either be written to or
-    executed but not both. This is to prevent buffer overflows where
-    attackers write arbitrary code, often stored on the stack or heap,
-    and execute with the user’s permissions.
+5.  Write xor Execute, also known as (DEP). This is a protection that
+    was covered in the IPC section that distinguishes code from data. A
+    page can either be written to or executed but not both. This is to
+    prevent buffer overflows where attackers write arbitrary code, often
+    stored on the stack or heap, and execute with the user’s
+    permissions.
 
 6.  Firewall. The Linux kernel provides the netfilter module as a way of
     deciding whether or not an incoming connection should be allowed and
@@ -353,11 +360,11 @@ earlier. An exhaustive list of features is at
 <a href="https://www.openbsd.org/innovations.html">https://www.openbsd.org/innovations.html</a>
 
 1.  pledge. Pledge is a powerful command that restricts system calls.
-    This means if you have a simple program like `cat` which only reads
-    to and from files, one can reasonably restrict all network access,
-    pipe access, and write access to files. This is known as the process
-    of “hardening” an executable or system, giving the smallest amount
-    of permissions to the least number of executables needed to run a
+    This means if you have a simple program like which only reads to and
+    from files, one can reasonably restrict all network access, pipe
+    access, and write access to files. This is known as the process of
+    “hardening” an executable or system, giving the smallest amount of
+    permissions to the least number of executables needed to run a
     system. Pledge is also useful in case one tries to perform an
     injection attack.
 
@@ -412,12 +419,11 @@ provided through virtualization
 1.  chroot is a contrived way of creating a virtualization environment.
     chroot is short for change root. This changes where a program
     believes that (/) is mounted on the system. For example with chroot,
-    one can make a hello world program believe `/home/bhuvan/` is
-    actually the root directory. This is useful because no other files
-    are exposed. This is contrived because linux still needs additional
-    tools (think the c standard library) to come from different
-    directories such as `/usr/lib` which means those could still be
-    vulnerable.
+    one can make a hello world program believe is actually the root
+    directory. This is useful because no other files are exposed. This
+    is contrived because linux still needs additional tools (think the c
+    standard library) to come from different directories such as which
+    means those could still be vulnerable.
 
 2.  namespaces are linux’s better way to create a virtualization
     environment. We won’t go into this too much, just know that they
@@ -458,7 +464,7 @@ difference in time or content of the response for different reasons of
 failure, nor should information be given to the user about the source of
 error. This is often accomplished by using a standard delay for
 responses to unsuccessful authentication attempts. We want to use a fast
-`memcmp` but it may not be secure.
+but it may not be secure.
 
 ## Cyber Security
 

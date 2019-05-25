@@ -15,6 +15,13 @@
             (Definition)](#system-programmer-definition)
 
 
+<span> </span>
+
+<span>0pt</span><span>5.5ex plus 1ex minus .2ex</span><span>4.3ex plus
+.2ex</span> <span>0pt</span><span>5.5ex plus 1ex minus
+.2ex</span><span>2.3ex plus .2ex</span> <span>0pt</span><span>5.5ex plus
+1ex minus .2ex</span><span>2.3ex plus .2ex</span>
+
 # Appendix
 
 ## Shell
@@ -88,18 +95,17 @@ terminator, the options are endless\!
 
 ### Common Utilities
 
-1.  `cat` concatenate multiple files. It is regularly used to print out
-    the contents of a file to the terminal but the original use was
+1.  concatenate multiple files. It is regularly used to print out the
+    contents of a file to the terminal but the original use was
     concatenation.
     
         $ cat file.txt
         ...
         $ cat shakespeare.txt shakespeare.txt > two_shakes.txt
 
-2.  `diff` tells you the difference of the two files. If nothing is
-    printed, then zero is returned meaning the files are the same byte
-    for byte. Otherwise, the longest common subsequence difference is
-    printed
+2.  tells you the difference of the two files. If nothing is printed,
+    then zero is returned meaning the files are the same byte for byte.
+    Otherwise, the longest common subsequence difference is printed
     
         $ cat prog.txt
         hello
@@ -114,16 +120,16 @@ terminator, the options are endless\!
         ---
         > it's me
 
-3.  `grep` tells you which lines in a file or standard in match a POSIX
+3.  tells you which lines in a file or standard in match a POSIX
     pattern.
     
         $ grep it adele.txt
         it's me
 
-4.  `ls` tells you which files are in the current directory.
+4.  tells you which files are in the current directory.
 
-5.  `cd` this is a shell builtin but it changes to a relative or
-    absolute directory
+5.  this is a shell builtin but it changes to a relative or absolute
+    directory
     
         $ cd /usr
         $ cd lib/
@@ -131,22 +137,22 @@ terminator, the options are endless\!
         $ pwd
         /usr/
 
-6.  `man` every system programmers favorite command, tells you more
-    about all your favorite functions\!
+6.  every system programmers favorite command, tells you more about all
+    your favorite functions\!
 
-7.  `make` executes programs according to a makefile.
+7.  executes programs according to a makefile.
 
 ### Syntactic
 
 Shells have many useful utilities like saving output to a file using
-redirection `>`. This overwrites the file from the beginning. If you
-only meant to append to the file, you can use `>>`. Unix also allows
-file descriptor swapping. This means that you can take the output going
-to one file descriptor and make it seem like its coming out of another.
-The most common one is `2>&1` which means take the stderr and make it
-seem like it is coming out of standard out. This is important because
-when you use `>` and `>>` they only write the standard output of the
-file. There are some examples below.
+redirection . This overwrites the file from the beginning. If you only
+meant to append to the file, you can use . Unix also allows file
+descriptor swapping. This means that you can take the output going to
+one file descriptor and make it seem like its coming out of another. The
+most common one is which means take the stderr and make it seem like it
+is coming out of standard out. This is important because when you use
+and they only write the standard output of the file. There are some
+examples below.
 
     $ ./program > output.txt # To overwrite
     $ ./program >> output.txt # To append
@@ -159,12 +165,12 @@ interesting things. Back in the early days, hard disk space was limited
 and write times were slow. Brian Kernighan wanted to maintain the
 philosophy while also not having to write a bunch of intermediate files
 that take up hard drive space. So, the UNIX pipe was born. A pipe take
-the `stdout` of the program on its left and feeds it to the `stdin` of
-the program on its write. Consider the command `tee`. It can be used as
-a replacement for the redirection operators because tee will both write
-to a file and output to standard out. It also has the added benefit that
-it doesn’t need to be the last command in the list. Meaning, that you
-can write an intermediate result and continue your piping.
+the of the program on its left and feeds it to the of the program on its
+write. Consider the command . It can be used as a replacement for the
+redirection operators because tee will both write to a file and output
+to standard out. It also has the added benefit that it doesn’t need to
+be the last command in the list. Meaning, that you can write an
+intermediate result and continue your piping.
 
     $ ./program | tee output.txt # Overwrite
     $ ./program | tee -a output.txt # Append
@@ -172,9 +178,9 @@ can write an intermediate result and continue your piping.
     $ ((head output.txt) | wc) | head -n 1 # Same as above
     $ ./program | tee intermediate.txt | wc
 
-The `&&` and `||` operator are operators that execute a command
-sequentially. `&&` only executes a command if the previous command
-succeeds, and `||` always executes the next command.
+The and operator are operators that execute a command sequentially. only
+executes a command if the previous command succeeds, and always executes
+the next command.
 
     $ false && echo "Hello!"
     $ true && echo "Hello!"
@@ -190,9 +196,9 @@ exec a program with different environment variables than your parent (or
 any other process).
 
 For example, you can write a C program that loops through all of the
-time zones and executes the `date` command to print out the date and
-time in all locals. Environment variables are used for all sorts of
-programs so modifying them is important.
+time zones and executes the command to print out the date and time in
+all locals. Environment variables are used for all sorts of programs so
+modifying them is important.
 
 ## Stack Smashing
 

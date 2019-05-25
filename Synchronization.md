@@ -54,6 +54,13 @@
       - [Questions](#questions)
 
 
+<span> </span>
+
+<span>0pt</span><span>5.5ex plus 1ex minus .2ex</span><span>4.3ex plus
+.2ex</span> <span>0pt</span><span>5.5ex plus 1ex minus
+.2ex</span><span>2.3ex plus .2ex</span> <span>0pt</span><span>5.5ex plus
+1ex minus .2ex</span><span>2.3ex plus .2ex</span>
+
 # Synchronization
 
 **When multithreading gets interesting** - **Bhuvy**
@@ -70,11 +77,10 @@ time, it is possible that program may no longer have correct behavior.
 As we said in the previous chapter, race conditions happen when an
 operation touches a piece of memory at the same time as another thread.
 If the memory location is only accessible by one thread, for example the
-automatic variable `i` below, then there is no possibility of a race
-condition and no Critical Section associated with `i`. However the `sum`
-variable is a global variable and accessed by two threads. It is
-possible that two threads may attempt to increment the variable at the
-same time.
+automatic variable below, then there is no possibility of a race
+condition and no Critical Section associated with . However the variable
+is a global variable and accessed by two threads. It is possible that
+two threads may attempt to increment the variable at the same time.
 
 ``` c
 #include <stdio.h>
@@ -104,14 +110,13 @@ int main() {
 }
 ```
 
-Typical output of the above code is `ARGGGH sum is <some number less
-than expected>` because there is a race condition. The code does not
-stop two threads from reading-writing `sum` at the same time. For
-example, both threads copy the current value of sum into CPU that runs
-each thread (let’s pick 123). Both threads increment one to their own
-copy. Both threads write back the value (124). If the threads had
-accessed the sum at different times then the count would have been 125.
-A few of the possible different orderings are below.
+Typical output of the above code is because there is a race condition.
+The code does not stop two threads from reading-writing at the same
+time. For example, both threads copy the current value of sum into CPU
+that runs each thread (let’s pick 123). Both threads increment one to
+their own copy. Both threads write back the value (124). If the threads
+had accessed the sum at different times then the count would have been
+125. A few of the possible different orderings are below.
 
 Permissible Pattern
 
@@ -162,15 +167,14 @@ pthread_mutex_unlock(&m); //end of Critical Section
 
 ### Mutex Lifetime
 
-There are a few ways of initializing a mutex. You can use the macro
-`PTHREAD_MUTEX_INITIALIZER` only for global (‘static’) variables. `m =
-PTHREAD_MUTEX_INITIALIZER` is exactly equivalent to the more general
-purpose `pthread_mutex_init(&m,NULL)` but for our purposes it is the
-same. The init version includes options to trade performance for
-additional error-checking and advanced sharing options. The init version
-also makes sure that the mutex is correctly initialized after the call,
-global mutexes are initialized on first lock. You can also call the init
-function inside of a program for a mutex located on the heap.
+There are a few ways of initializing a mutex. You can use the macro only
+for global (‘static’) variables. is exactly equivalent to the more
+general purpose but for our purposes it is the same. The init version
+includes options to trade performance for additional error-checking and
+advanced sharing options. The init version also makes sure that the
+mutex is correctly initialized after the call, global mutexes are
+initialized on first lock. You can also call the init function inside of
+a program for a mutex located on the heap.
 
 ``` c
 pthread_mutex_t *lock = malloc(sizeof(pthread_mutex_t));
@@ -180,11 +184,10 @@ pthread_mutex_destroy(lock);
 free(lock);
 ```
 
-Once we are finished with the mutex we should also call
-`pthread_mutex_destroy(&m)` too. Note, you can only destroy an unlocked
-mutex, destroy on a locked mutex is undefined behavior. Things to keep
-in mind about `init` and `destroy` You don’t need to destroy a mutex
-created with the global initializer.
+Once we are finished with the mutex we should also call too. Note, you
+can only destroy an unlocked mutex, destroy on a locked mutex is
+undefined behavior. Things to keep in mind about and You don’t need to
+destroy a mutex created with the global initializer.
 
 1.  Multiple threads init/destroy has undefined behavior
 
@@ -243,8 +246,8 @@ int main() {
 ```
 
 In the code above, the thread gets the lock to the counting house before
-entering. The critical section is only the `sum+=1` so the following
-version is also correct.
+entering. The critical section is only the so the following version is
+also correct.
 
 ``` c
     for (i = 0; i < 10000000; i++) {
@@ -321,14 +324,14 @@ Here are some other gotchas in no particular order
 
 4.  Locks are only tools. They don’t spot critical sections for you\!
 
-5.  There will always be a small amount of overhead of calling
-    `pthread_mutex_lock` and `pthread_mutex_unlock`. However, this is
-    the price you pay for correctly functioning programs\!
+5.  There will always be a small amount of overhead of calling and .
+    However, this is the price you pay for correctly functioning
+    programs\!
 
 6.  Not unlocking a mutex due to an early return during an error
     condition
 
-7.  Resource leak (not calling `pthread_mutex_destroy`)
+7.  Resource leak (not calling )
 
 8.  Using an uninitialized mutex or using a mutex that has already been
     destroyed
@@ -340,10 +343,10 @@ Here are some other gotchas in no particular order
 ### Mutex Implementation
 
 So we have this cool data structure. How do we implement it? First a
-naive, incorrect implementation is shown below. The `unlock` function
-simply unlocks the mutex and returns. The lock function first checks to
-see if the lock is already locked. If it is currently locked, it will
-keep checking again until another thread has unlocked the mutex.
+naive, incorrect implementation is shown below. The function simply
+unlocks the mutex and returns. The lock function first checks to see if
+the lock is already locked. If it is currently locked, it will keep
+checking again until another thread has unlocked the mutex.
 
 ``` c
 // Version 1 (Incorrect!)
@@ -361,15 +364,15 @@ void unlock(mutex_t *m) {
 
 Version 1 uses ‘busy-waiting’ unnecessarily wasting CPU resources.
 However, there is a more serious problem. We have a race-condition\! If
-two threads both called `lock` concurrently, it is possible that both
-threads would read `m_locked` as zero. Thus both threads would believe
-they have exclusive access to the lock and both threads will continue.
+two threads both called concurrently, it is possible that both threads
+would read as zero. Thus both threads would believe they have exclusive
+access to the lock and both threads will continue.
 
-We might attempt to reduce the CPU overhead a little by calling
-`pthread_yield()` inside the loop - pthread\_yield suggests to the
-operating system that the thread does not use the CPU for a short while,
-so the CPU may be assigned to threads that are waiting to run. But does
-not fix the race-condition. We need a better implementation.
+We might attempt to reduce the CPU overhead a little by calling inside
+the loop - pthread\_yield suggests to the operating system that the
+thread does not use the CPU for a short while, so the CPU may be
+assigned to threads that are waiting to run. But does not fix the
+race-condition. We need a better implementation.
 
 ### Extra: Implementing a Mutex with hardware
 
@@ -429,8 +432,8 @@ int mutex_lock(mutex* mtx){
 What does this code do? Well to start it it initializes a variable that
 we will keep as the unlocked state.
 <a href="https://en.wikipedia.org/wiki/Compare-and-swap">https://en.wikipedia.org/wiki/Compare-and-swap</a>
-is an instruction supported by most modern architectures (on x86 it’s
-`lock cmpxchg`). The pseudocode for this operation looks like this
+is an instruction supported by most modern architectures (on x86 it’s ).
+The pseudocode for this operation looks like this
 
 ``` c
 int atomic_compare_exchange_pseudo(int* addr1, int* addr2, int val){
@@ -507,14 +510,14 @@ efficient ordering.
 ### Semaphore
 
 A semaphore is another synchronization primitive. It is initialized to
-some value. Threads can either `sem_wait` or `sem_post` which lowers or
-increases the value. If the value reaches zero and a wait is called, the
-thread will be blocked until a post is called.
+some value. Threads can either or which lowers or increases the value.
+If the value reaches zero and a wait is called, the thread will be
+blocked until a post is called.
 
 Using a semaphore is as easy as creating a mutex. First decide if the
 initial value should be zero or some other value, for example the number
 of remaining spaces in an array. Unlike pthread mutex there are not
-shortcuts to creating a semaphore - use `sem_init`.
+shortcuts to creating a semaphore - use .
 
 ``` c
 #include <semaphore.h>
@@ -533,17 +536,17 @@ threads\! Unlike a mutex, the increment and decrement can be from
 different threads.
 
 This becomes especially useful if you want to use a semaphore to
-implement a mutex. A mutex is a semaphore that always `waits` before it
-`posts`. Some textbooks will refer to a mutex as a binary semaphore. You
-do have to be careful to never add more than one to a semaphore or
-otherwise your mutex abstraction breaks. That is usually why a mutex is
-used to implement a semaphore and vice versa.
+implement a mutex. A mutex is a semaphore that always before it . Some
+textbooks will refer to a mutex as a binary semaphore. You do have to be
+careful to never add more than one to a semaphore or otherwise your
+mutex abstraction breaks. That is usually why a mutex is used to
+implement a semaphore and vice versa.
 
   - Initialize the semaphore with a count of one.
 
-  - Replace `pthread_mutex_lock` with `sem_wait`
+  - Replace with
 
-  - Replace `pthread_mutex_unlock` with `sem_post`
+  - Replace with
 
 <!-- end list -->
 
@@ -597,11 +600,10 @@ mutex_unlock(&s);
 #### Signal Safety
 
 Also, keyword<span>sem\_post</span> is one of a handful of functions
-that can be correctly used inside a signal handler
-`pthread_mutex_unlock` is not. This means we can release a waiting
-thread which can now make all of the calls that we were not allowed to
-call inside the signal handler itself e.g. `printf`. Here is some code
-that utilizes this;
+that can be correctly used inside a signal handler is not. This means we
+can release a waiting thread which can now make all of the calls that we
+were not allowed to call inside the signal handler itself e.g. . Here is
+some code that utilizes this;
 
 ``` c
 #include <stdio.h>
@@ -651,15 +653,14 @@ Condition variables are also used with a mutex and with a loop, so when
 woken up they have to check a condition in a critical section. If you
 just need to be woken up not in a critical section, there are other ways
 to do this in POSIX. Threads sleeping inside a condition variable are
-woken up by calling `pthread_cond_broadcast` (wake up all) or
-`pthread_cond_signal` (wake up one). Note despite the function name,
-this has nothing to do with POSIX `signal`s\!
+woken up by calling (wake up all) or (wake up one). Note despite the
+function name, this has nothing to do with POSIX s\!
 
 Occasionally a waiting thread may appear to wake up for no reason. This
 is called a *spurious wake*. If you read the hardware implementation of
 a mutex section, this is similar. This is not an issue because you
-always use `wait` inside a loop that tests a condition that must be true
-to continue.
+always use inside a loop that tests a condition that must be true to
+continue.
 
 Why do spurious wakeups happen? For performance. On multi-CPU systems,
 it is possible that a race-condition could cause a wake-up (signal)
@@ -670,12 +671,11 @@ condition again.
 
 ### Condition wait Wait Example
 
-The call `pthread_cond_wait` performs three actions:
+The call performs three actions:
 
 1.  Unlock the mutex; it must be locked.
 
-2.  Sleeps until `pthread_cond_signal` is called on the same condition
-    variable)
+2.  Sleeps until is called on the same condition variable)
 
 3.  Before returning, locks the mutex
 
@@ -772,13 +772,13 @@ original count value.
 To turn this into a thread-safe data structure we need to identify the
 *critical sections* of our code, meaning we need to ask which section(s)
 of the code must only have one thread at a time. In the above example
-the `push`,`pop` and `is_empty` functions access the same memory and all
-critical sections for the stack. While `push` (and `pop`) is executing,
-the data structure is an inconsistent state, for example the count may
-not have been written to, so may still contain the original value. By
-wrapping these methods with a mutex we can ensure that only one thread
-at a time can update (or read) the stack. A candidate ‘solution’ is
-shown below. Is it correct? If not, how will it fail?
+the , and functions access the same memory and all critical sections for
+the stack. While (and ) is executing, the data structure is an
+inconsistent state, for example the count may not have been written to,
+so may still contain the original value. By wrapping these methods with
+a mutex we can ensure that only one thread at a time can update (or
+read) the stack. A candidate ‘solution’ is shown below. Is it correct?
+If not, how will it fail?
 
 ``` c
 // An attempt at a thread-safe stack (version 2)
@@ -813,23 +813,22 @@ int is_empty() {
 Version 2 contains at least one error. Take a moment to see if you can
 the error(s) and work out the consequence(s).
 
-If three threads called `push()` at the same time, the lock `m1` ensures
-that only one thread at time manipulates the stack on push or is\_empty
-– Two threads will need to wait until the first thread completes A
-similar argument applies to concurrent calls to `pop`. However version 2
-does not prevent push and pop from running at the same time because
-`push` and `pop` use two different mutex locks. The fix is simple in
-this case - use the same mutex lock for both the push and pop functions.
+If three threads called at the same time, the lock ensures that only one
+thread at time manipulates the stack on push or is\_empty – Two threads
+will need to wait until the first thread completes A similar argument
+applies to concurrent calls to . However version 2 does not prevent push
+and pop from running at the same time because and use two different
+mutex locks. The fix is simple in this case - use the same mutex lock
+for both the push and pop functions.
 
-The code has a second error. `is_empty` returns after the comparison and
-will not unlock the mutex. However, the error would not be spotted
-immediately. For example, suppose one thread calls `is_empty` and a
-second thread later calls `push`. This thread would mysteriously stop.
-Using debugger you can discover that the thread is stuck at the lock()
-method inside the `push` method because the lock was never unlocked by
-the earlier `is_empty` call. Thus an oversight in one thread led to
-problems much later in time in an arbitrary other thread. Let’s try to
-rectify these problems
+The code has a second error. returns after the comparison and will not
+unlock the mutex. However, the error would not be spotted immediately.
+For example, suppose one thread calls and a second thread later calls .
+This thread would mysteriously stop. Using debugger you can discover
+that the thread is stuck at the lock() method inside the method because
+the lock was never unlocked by the earlier call. Thus an oversight in
+one thread led to problems much later in time in an arbitrary other
+thread. Let’s try to rectify these problems
 
 ``` c
 // An attempt at a thread-safe stack (version 3)
@@ -859,18 +858,18 @@ int is_empty() {
 Version 3 is thread-safe. We have ensured mutual exclusion for all of
 the critical sections. There are a few things to note.
 
-  - `is_empty` is thread-safe but its result may already be out-of date.
-    The stack may no longer be empty by the time the thread gets the
-    result\! This is usually why in thread safe data structures,
-    functions that return sizes are removed or deprecated.
+  - is thread-safe but its result may already be out-of date. The stack
+    may no longer be empty by the time the thread gets the result\! This
+    is usually why in thread safe data structures, functions that return
+    sizes are removed or deprecated.
 
   - There is no protection against underflow (popping on an empty stack)
     or overflow (pushing onto an already-full stack)
 
 The last point can be fixed using counting semaphores. The
 implementation assumes a single stack. A more general purpose version
-might include the mutex as part of the memory struct and use
-`pthread_mutex_init` to initialize the mutex. For example,
+might include the mutex as part of the memory struct and use to
+initialize the mutex. For example,
 
 ``` c
 // Support for multiple stacks (each one has a mutex)
@@ -994,9 +993,9 @@ Let’s discuss it in the next section.
 
 Let’s use a counting semaphore to keep track of how many spaces remain
 and another semaphore to keep to track the number of items in the stack.
-We will call these two semaphores `sremain` and `sitems`. Remember
-`sem_wait` will wait if the semaphore’s count has been decremented to
-zero (by another thread calling sem\_post).
+We will call these two semaphores `sremain` and `sitems`. Remember will
+wait if the semaphore’s count has been decremented to zero (by another
+thread calling sem\_post).
 
 ``` c
 // Sketch #1
@@ -1021,9 +1020,9 @@ void push(double v) {
 }
 ```
 
-Sketch \#2 has implemented the `post` too early. Another thread waiting
-in push can erroneously attempt to write into a full stack and similarly
-a thread waiting in the pop() is allowed to continue too early.
+Sketch \#2 has implemented the too early. Another thread waiting in push
+can erroneously attempt to write into a full stack and similarly a
+thread waiting in the pop() is allowed to continue too early.
 
 ``` c
 // Sketch #2 (Error!)
@@ -1359,8 +1358,7 @@ Let’s check the conditions.
 Peterson published his novel and surprisingly simple solution in 1981
 (Peterson
 <a href="#ref-Peterson1981MythsAT">#ref-Peterson1981MythsAT</a>). A
-version of his algorithm is shown below that uses a shared variable
-`turn`.
+version of his algorithm is shown below that uses a shared variable .
 
     \\ Candidate #5
     raise my flag
@@ -1417,9 +1415,9 @@ Consider the following code,
 while(flag2) { /* busy loop - go around again */
 ```
 
-An efficient compiler would infer that `flag2` variable is never changed
-inside the loop, so that test can be optimized to `while(true)` Using
-`volatile` goes someway to prevent compiler optimizations of this kind.
+An efficient compiler would infer that variable is never changed inside
+the loop, so that test can be optimized to Using goes someway to prevent
+compiler optimizations of this kind.
 
 Independent instructions can be re-ordered by an optimizing compiler or
 at runtime by an out-of-order execution optimization by the CPU. These
@@ -1439,10 +1437,10 @@ a performance loss, but it is needed for correct programs\!
 
 In addition, there are CPU instructions to ensure that main memory and
 the CPUs’ cache is in a reasonable and coherent state. Higher level
-synchronization primitives, such as `pthread_mutex_lock` are will call
-these CPU instructions as part of their implementation. Thus, in
-practice, surrounding critical section with a mutex lock and unlock
-calls is sufficient to ignore these lower-level problems.
+synchronization primitives, such as are will call these CPU instructions
+as part of their implementation. Thus, in practice, surrounding critical
+section with a mutex lock and unlock calls is sufficient to ignore these
+lower-level problems.
 
 For further reading, we suggest the following web post that discusses
 implementing Peterson’s algorithm on an x86 process and the Linux
@@ -1476,7 +1474,7 @@ example.
     } sem_t;
     ```
 
-Implement `sem_init` to initialize the mutex and condition variable
+Implement to initialize the mutex and condition variable
 
 ``` c
 int sem_init(sem_t *s, int pshared, int value) {
@@ -1492,10 +1490,10 @@ int sem_init(sem_t *s, int pshared, int value) {
 }
 ```
 
-Our implementation of `sem_post` needs to increment the count. We will
-also wake up any threads sleeping inside the condition variable. Notice
-we lock and unlock the mutex so only one thread can be inside the
-critical section at a time.
+Our implementation of needs to increment the count. We will also wake up
+any threads sleeping inside the condition variable. Notice we lock and
+unlock the mutex so only one thread can be inside the critical section
+at a time.
 
 ``` c
 sem_post(sem_t *s) {
@@ -1508,16 +1506,15 @@ sem_post(sem_t *s) {
 }
 ```
 
-Our implementation of `sem_wait` may need to sleep if the semaphore’s
-count is zero. Just like `sem_post` we wrap the critical section using
-the lock, so only one thread can be executing our code at a time. Notice
-if the thread does need to wait then the mutex will be unlocked,
-allowing another thread to enter `sem_post` and waken us from our
-sleep\!
+Our implementation of may need to sleep if the semaphore’s count is
+zero. Just like we wrap the critical section using the lock, so only one
+thread can be executing our code at a time. Notice if the thread does
+need to wait then the mutex will be unlocked, allowing another thread to
+enter and waken us from our sleep\!
 
-Notice that even if a thread is woken up, before it returns from
-`pthread_cond_wait`, it must re-acquire the lock, so it will have to
-wait until sem\_post finishes.
+Notice that even if a thread is woken up, before it returns from , it
+must re-acquire the lock, so it will have to wait until sem\_post
+finishes.
 
 ``` c
 sem_wait(sem_t *s) {
@@ -1530,10 +1527,9 @@ sem_wait(sem_t *s) {
 }
 ```
 
-Notice that we are calling `sem_post` every single time. In practice,
-this means `sem_post` would unnecessary call `pthread_cond_signal` even
-if there are no waiting threads. A more efficient implementation would
-only call `pthread_cond_signal` when necessary
+Notice that we are calling every single time. In practice, this means
+would unnecessary call even if there are no waiting threads. A more
+efficient implementation would only call when necessary
 i.e.
 
 ``` c
@@ -1548,10 +1544,10 @@ i.e.
     concerns to ensure fairness and priority. Meaning, we wake up the
     highest-priority longest sleeping thread.
 
-  - Also, an advanced use of `sem_init` allows semaphores to be shared
-    across processes. Our implementation only works for threads inside
-    the same process. We could fix this by setting the condition
-    variable and mutex attributes.
+  - Also, an advanced use of allows semaphores to be shared across
+    processes. Our implementation only works for threads inside the same
+    process. We could fix this by setting the condition variable and
+    mutex attributes.
 
 ### Extra: Implementing CVs with Mutexes Alone
 
@@ -1748,11 +1744,10 @@ of the first hill. You’ll wait there at the top for your friends. One by
 one, they’ll arrive at the top, but nobody will continue until the last
 person in your group arrives. Once they do, you’ll all proceed.
 
-Pthreads has a function `pthread_barrier_wait()` that implements this.
-You’ll need to declare a `pthread_barrier_t` variable and initialize it
-with `pthread_barrier_init()`. `pthread_barrier_init()` takes the number
-of threads that will be participating in the barrier as an argument.
-Here is a sample program using barriers.
+Pthreads has a function that implements this. You’ll need to declare a
+variable and initialize it with . takes the number of threads that will
+be participating in the barrier as an argument. Here is a sample program
+using barriers.
 
 ``` c
 #define _GNU_SOURCE
@@ -1834,8 +1829,8 @@ void *calc(void *arg) {
 Our main thread will create the 16 threads, and we will divide each
 calculation into 16 separate pieces. Each thread will be given a unique
 value (0,1,2,..15), so it can work on its own block. Since a (void\*)
-type can hold small integers, we will pass the value of `i` by casting
-it to a void pointer.
+type can hold small integers, we will pass the value of by casting it to
+a void pointer.
 
 ``` c
 #define N (16)
@@ -1876,20 +1871,18 @@ else {
 ```
 
 However the code has a few flaws. One is two threads might try to
-decrement `remain`. The other is the loop is a busy loop. We can do
-better\! Let’s use a condition variable and then we will use a
-broadcast/signal functions to wake up the sleeping threads.
+decrement . The other is the loop is a busy loop. We can do better\!
+Let’s use a condition variable and then we will use a broadcast/signal
+functions to wake up the sleeping threads.
 
 A reminder, that a condition variable is similar to a house\! Threads go
-there to sleep (`pthread_cond_wait`). You can choose to wake up one
-thread (`pthread_cond_signal`) or all of them
-(`pthread_cond_broadcast`). If there are no threads currently waiting
-then these two calls have no effect.
+there to sleep (). You can choose to wake up one thread () or all of
+them (). If there are no threads currently waiting then these two calls
+have no effect.
 
 A condition variable version is usually very similar to a busy loop
 incorrect solution - as we will show next. First, let’s add a mutex and
-condition global variables and don’t forget to initialize them in
-`main`.
+condition global variables and don’t forget to initialize them in .
 
 ``` c
 //global variables
@@ -1901,10 +1894,9 @@ main() {
   pthread_cond_init(&cv, NULL);
 ```
 
-We will use the mutex to ensure that only one thread modifies `remain`
-at a time. The last arriving thread needs to wake up *all* sleeping
-threads - so we will use `pthread_cond_broadcast(&cv)` not
-`pthread_cond_signal`
+We will use the mutex to ensure that only one thread modifies at a time.
+The last arriving thread needs to wake up *all* sleeping threads - so we
+will use not
 
 ``` c
 pthread_mutex_lock(&m);
@@ -1920,11 +1912,11 @@ else {
 pthread_mutex_unlock(&m);
 ```
 
-When a thread enters `pthread_cond_wait`, it releases the mutex and
-sleeps. At some point in the future, it will be awoken. Once we bring a
-thread back from its sleep, before returning it must wait until it can
-lock the mutex. Notice that even if a sleeping thread wakes up early, it
-will check the while loop condition and re-enter wait if necessary.
+When a thread enters , it releases the mutex and sleeps. At some point
+in the future, it will be awoken. Once we bring a thread back from its
+sleep, before returning it must wait until it can lock the mutex. Notice
+that even if a sleeping thread wakes up early, it will check the while
+loop condition and re-enter wait if necessary.
 
 **The above barrier is not reusable**. Meaning that if we stick it into
 any old calculation loop there is a good chance that the code will
@@ -1975,8 +1967,8 @@ What happens if you have what we call **The ambitious thread?**. Well
 
 Now the problem becomes all the other threads who should’ve woken up
 never do and our implementation deadlocks. How would you go about
-solving this? Hint: If multiple threads call `barrier_wait` in a loop
-then one can guarantee that they are on the same iteration.
+solving this? Hint: If multiple threads call in a loop then one can
+guarantee that they are on the same iteration.
 
 ### Reader Writer Problem
 
@@ -1984,15 +1976,14 @@ Imagine you had a key-value map data structure which is used by many
 threads. Multiple threads should be able to look up (read) values at the
 same time provided the data structure is not being written to. The
 writers are not so gregarious. To avoid data corruption, only one thread
-at a time may modify (`write`) the data structure and no readers may be
-reading at that time.
+at a time may modify () the data structure and no readers may be reading
+at that time.
 
 This is an example of the *Reader Writer Problem*. Namely how can we
 efficiently synchronize multiple readers and writers such that multiple
 readers can read together, but a writer gets exclusive access?
 
-An incorrect attempt is shown below (“lock” is a shorthand for
-`pthread_mutex_lock`):
+An incorrect attempt is shown below (“lock” is a shorthand for ):
 
 ### Attempt \#1
 
@@ -2033,16 +2024,15 @@ void write() {
 ```
 
 Our second attempt suffers from a race condition. Imagine if two threads
-both called `read` and `write` or both called write at the same time.
-Both threads would be able to proceed\! Secondly, we can have multiple
-readers and multiple writers, so let’s keep track of the total number of
-readers or writers Which brings us to attempt \#3.
+both called and or both called write at the same time. Both threads
+would be able to proceed\! Secondly, we can have multiple readers and
+multiple writers, so let’s keep track of the total number of readers or
+writers Which brings us to attempt \#3.
 
 ### Attempt \#3
 
-Remember that `pthread_cond_wait` performs *Three* actions. Firstly it
-atomically unlocks the mutex and then sleeps (until it is woken by
-`pthread_cond_signal` or `pthread_cond_broadcast`). Thirdly the awoken
+Remember that performs *Three* actions. Firstly it atomically unlocks
+the mutex and then sleeps (until it is woken by or ). Thirdly the awoken
 thread must re-acquire the mutex lock before returning. Thus only one
 thread can actually be running inside the critical section defined by
 the lock and unlock() methods.
@@ -2120,11 +2110,11 @@ write() {
 }
 ```
 
-Candidate \#3 above also uses `pthread_cond_signal`. This will only wake
-up one thread. For example if many readers are waiting for the writer to
-complete, only one sleeping reader will be awoken from their slumber.
-The reader and writer should use `cond_broadcast` so that all threads
-should wake up and check their while-loop condition.
+Candidate \#3 above also uses . This will only wake up one thread. For
+example if many readers are waiting for the writer to complete, only one
+sleeping reader will be awoken from their slumber. The reader and writer
+should use so that all threads should wake up and check their while-loop
+condition.
 
 ### Starving writers
 
@@ -2245,11 +2235,10 @@ A simple (single-threaded) implementation is shown below. Note, enqueue
 and dequeue do not guard against underflow or overflow. It’s possible to
 add an item when when the queue is full and possible to remove an item
 when the queue is empty. For example if we added 20 integers (1,2,3…) to
-the queue and did not dequeue any items then values `17,18,19,20` would
-overwrite the `1,2,3,4`. We won’t fix this problem right now, instead
-when we create the multi-threaded version we will ensure enqueue-ing and
-dequeue-ing threads are blocked while the ring buffer is full or empty
-respectively.
+the queue and did not dequeue any items then values would overwrite the
+. We won’t fix this problem right now, instead when we create the
+multi-threaded version we will ensure enqueue-ing and dequeue-ing
+threads are blocked while the ring buffer is full or empty respectively.
 
 ``` c
 void *buffer[16];
@@ -2283,9 +2272,9 @@ void enqueue(void *value)
 
 This method would appear to work (pass simple tests etc) but contains a
 subtle bug. With enough enqueue operations (a bit more than two billion)
-the int value of `in` will overflow and become negative\! The modulo (or
-‘remainder’) operator `%` preserves the sign. Thus you might end up
-writing into `b[-14]` for example\!
+the int value of will overflow and become negative\! The modulo (or
+‘remainder’) operator preserves the sign. Thus you might end up
+writing into for example\!
 
 A compact form is correct uses bit masking provided N is 2^x
 (16,32,64,…)
@@ -2301,10 +2290,9 @@ there is space or there is at least one item to remove.
 ### Multithreaded Correctness
 
 The following code is an incorrect implementation. What will happen?
-Will `enqueue` and/or `dequeue` block? Is mutual exclusion satisfied?
-Can the buffer underflow? Can the buffer overflow? For clarity
-`pthread_mutex` is shortened to `p_m` and we assume sem\_wait cannot be
-interrupted.
+Will and/or block? Is mutual exclusion satisfied? Can the buffer
+underflow? Can the buffer overflow? For clarity is shortened to and we
+assume sem\_wait cannot be interrupted.
 
 ``` c
 #define N 16
@@ -2363,10 +2351,9 @@ what would happen if threads called the enqueue and dequeue methods.
 ### Another Analysis
 
 The following code is an incorrect implementation. What will happen?
-Will `enqueue` and/or `dequeue` block? Is mutual exclusion satisfied?
-Can the buffer underflow? Can the buffer overflow? For clarity
-`pthread_mutex` is shortened to `p_m` and we assume sem\_wait cannot be
-interrupted.
+Will and/or block? Is mutual exclusion satisfied? Can the buffer
+underflow? Can the buffer overflow? For clarity is shortened to and we
+assume sem\_wait cannot be interrupted.
 
 ``` c
 void *b[16]
@@ -2409,17 +2396,15 @@ Here are a few problems that we hope you’ve found.
     Underflow\! The dequeue method will return invalid data.
 
   - The code does not satisfy Mutual Exclusion. Two threads can modify
-    `in` or `out` at the same time\! The code appears to use mutex lock.
-    Unfortunately the lock was never initialized with
-    `pthread_mutex_init()` or `PTHREAD_MUTEX_INITIALIZER` - so the lock
-    may not work (`pthread_mutex_lock` may simply do nothing)
+    or at the same time\! The code appears to use mutex lock.
+    Unfortunately the lock was never initialized with or - so the lock
+    may not work ( may simply do nothing)
 
 ### Correct implementation of a ring buffer
 
 As the mutex lock is stored in global (static) memory it can be
-initialized with `PTHREAD_MUTEX_INITIALIZER`. If we had allocated space
-for the mutex on the heap, then we would have used
-`pthread_mutex_init(ptr, NULL)`
+initialized with . If we had allocated space for the mutex on the heap,
+then we would have used
 
 ``` c
 #include <pthread.h>
@@ -2444,7 +2429,7 @@ The enqueue method is shown below. Make sure to note.
     data structure).
 
 2.  A complete implementation would need to guard against early returns
-    from `sem_wait` due to POSIX signals.
+    from due to POSIX signals.
 
 <!-- end list -->
 
@@ -2462,9 +2447,9 @@ enqueue(void *value){
 }
 ```
 
-The `dequeue` implementation is shown below. Notice the symmetry of the
-synchronization calls to `enqueue`. In both cases, the functions first
-wait if the count of spaces or count of items is zero.
+The implementation is shown below. Notice the symmetry of the
+synchronization calls to . In both cases, the functions first wait if
+the count of spaces or count of items is zero.
 
 ``` c
 void *dequeue(){
@@ -2484,11 +2469,9 @@ void *dequeue(){
 
 Food for thought:
 
-  - What would happen if the order of `pthread_mutex_unlock` and
-    `sem_post` calls were swapped?
+  - What would happen if the order of and calls were swapped?
 
-  - What would happen if the order of `sem_wait` and
-    `pthread_mutex_lock` calls were swapped?
+  - What would happen if the order of and calls were swapped?
 
 ## Extra: Process Synchronization
 
@@ -2526,15 +2509,14 @@ like this given the file was empty to begin with.
 
 ### Interruption
 
-But, there is a hidden nuance. Most system calls can be `interrupted`
-meaning that the operating system can stop an ongoing system call
-because it needs to stop the process. So barring `fork` `wait` `open`
-and `close` from failing – they typically go to completion – what
-happens if `write` fails? If write fails and no bytes are written, we
-can get something like `key1: value1` or `key2: value2`. This is data
-loss which is incorrect but won’t corrupt the file. What happens if
-write gets interrupted after a partial write? We get all sorts of
-madness. For example,
+But, there is a hidden nuance. Most system calls can be meaning that the
+operating system can stop an ongoing system call because it needs to
+stop the process. So barring and from failing – they typically go to
+completion – what happens if fails? If write fails and no bytes are
+written, we can get something like or . This is data loss which is
+incorrect but won’t corrupt the file. What happens if write gets
+interrupted after a partial write? We get all sorts of madness. For
+example,
 
     key2: key1: value1
 
@@ -2586,13 +2568,13 @@ int main() {
 ```
 
 What the code does in main is initialize a process shared mutex using a
-piece of `shared` memory. You will find out what this call to `mmap`
-does later – just assume for the time being that it create memory that
-is shared between processes. We can initialize a `pthread_mutex_t` in
-that special piece of memory and use it as normal. To counter `write`
-failing, we have put the `write` call inside a while loop that keeps
-writing so long as there are bytes left to write. Now if all the other
-system calls function, there should be more more race conditions.
+piece of memory. You will find out what this call to does later – just
+assume for the time being that it create memory that is shared between
+processes. We can initialize a in that special piece of memory and use
+it as normal. To counter failing, we have put the call inside a while
+loop that keeps writing so long as there are bytes left to write. Now if
+all the other system calls function, there should be more more race
+conditions.
 
 Most programs try to avoid this problem entirely by writing to separate
 files, but it is good to know that there are mutexes across processes,
@@ -2605,8 +2587,8 @@ primitives can be shared across processes and some of the benefits.
 
   - You don’t have to worry about arbitrary memory addresses becoming
     race condition candidates. This means that only areas that you
-    specifically `mmap` or outside system resources like files are ever
-    in danger.
+    specifically or outside system resources like files are ever in
+    danger.
 
   - You get the nice isolation of a processes so if one process fails
     the system can maintain intact
@@ -2783,7 +2765,7 @@ Consume is similar to
     producer consumer problem related to a reader writer problem?
 
   - What is a condition variable? Why is there an advantage to using one
-    over a `while` loop?
+    over a loop?
 
   - Why is this code dangerous?
     
@@ -2814,9 +2796,9 @@ Consume is similar to
     void writer_unlock(rw_lock_t* lck);
     ```
     
-    The only specification is that in between `reader_lock` and
-    `reader_unlock`, no writers can write. In between the writer locks,
-    only one writer may be writing at a time.
+    The only specification is that in between and , no writers can
+    write. In between the writer locks, only one writer may be writing
+    at a time.
 
   - Write code to implement a producer consumer using ONLY three
     counting semaphores. Assume there can be more than one thread

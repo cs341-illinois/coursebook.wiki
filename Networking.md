@@ -40,11 +40,6 @@
 
 <span> </span>
 
-<span>0pt</span><span>5.5ex plus 1ex minus .2ex</span><span>4.3ex plus
-.2ex</span> <span>0pt</span><span>5.5ex plus 1ex minus
-.2ex</span><span>2.3ex plus .2ex</span> <span>0pt</span><span>5.5ex plus
-1ex minus .2ex</span><span>2.3ex plus .2ex</span>
-
 # Networking
 
 **The Web as I envisaged it, we have not seen it yet. The future is

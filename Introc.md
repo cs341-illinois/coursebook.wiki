@@ -1536,41 +1536,49 @@ junk](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/introc/
 Now, we can write a string to the end of our struct with the following
 call.
 
-    strcpy(bhuvan_name->c_str, to_convert);
-    \end{minted}
-    
-    \begin{figure}[H]
-    \centering
-    \includegraphics[width=.7\textwidth]{introc/drawings/memory_model_full.png}
-    \caption{Struct pointing to 11 boxes, 4 filled with 0006, 7 the stirng ``bhuvan''}
-    \end{figure}
-    
-    We can even do a sanity check to make sure that the strings are equal.
-    
-    \begin{minted}{C}
-    strcmp(bhuvan_name->c_str, "bhuvan") == 0 //The strings are equal!
-    \end{minted}
-    
-    What that zero length array does is point to the \textbf{end of the struct} this means that the compiler will leave room for all of the elements calculated with respect to their size on the operating system (ints, chars, etc).
-    The zero length array will take up no bytes of space.
-    Since structs are just continuous pieces of memory, we can allocate \textbf{more} space than required and use the extra space as a place to store extra bytes.
-    Although this seems like a parlor trick, it is an important optimization because to have a variable length string any other way, one would need to have two different memory allocation calls.
-    This is highly inefficient for doing something as common in programming as is string manipulation.
-    
-    \subsubsection{Extra: Struct packing}
-    
-    Structs may require something called \href{http://www.catb.org/esr/structure-packing/}{padding} (tutorial).
-    \textbf{We do not expect you to pack structs in this course, just know that it is there} This is because in the early days (and even now) when you have to load an address from memory you have to do it in 32-bit or 64-bit blocks.
-    This also meant that you could only request addresses that were multiples of block sizes.
-    Meaning that
-    
-    \begin{lstlisting}[language=C]
-    struct picture{
-        int height;
-        pixel** data;
-        int width;
-        char* encoding;
-    }
+``` C
+strcpy(bhuvan_name->c_str, to_convert);
+```
+
+![Struct pointing to 11 boxes, 4 filled with 0006, 7 the stirng
+“bhuvan”](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/introc/drawings/memory_model_full.png)
+
+We can even do a sanity check to make sure that the strings are equal.
+
+``` C
+strcmp(bhuvan_name->c_str, "bhuvan") == 0 //The strings are equal!
+```
+
+What that zero length array does is point to the **end of the struct**
+this means that the compiler will leave room for all of the elements
+calculated with respect to their size on the operating system (ints,
+chars, etc). The zero length array will take up no bytes of space. Since
+structs are just continuous pieces of memory, we can allocate **more**
+space than required and use the extra space as a place to store extra
+bytes. Although this seems like a parlor trick, it is an important
+optimization because to have a variable length string any other way, one
+would need to have two different memory allocation calls. This is highly
+inefficient for doing something as common in programming as is string
+manipulation.
+
+#### Extra: Struct packing
+
+Structs may require something called
+<a href="http://www.catb.org/esr/structure-packing/">http://www.catb.org/esr/structure-packing/</a>
+(tutorial). **We do not expect you to pack structs in this course, just
+know that it is there** This is because in the early days (and even now)
+when you have to load an address from memory you have to do it in 32-bit
+or 64-bit blocks. This also meant that you could only request addresses
+that were multiples of block sizes. Meaning that
+
+``` c
+struct picture{
+    int height;
+    pixel** data;
+    int width;
+    char* encoding;
+}
+```
 
 You think the picture looks like this. One box is four bytes.
 

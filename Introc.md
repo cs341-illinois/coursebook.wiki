@@ -111,9 +111,9 @@ Fast forward however many years, and we are at the current C standard
 put forth by ISO: C11. Not all the code that we will write and use in
 this class will follow this standard. We will aim to use C99, as it is
 the standard that most computers recognize. We will talk about some
-off-hand features like because they are so widely used with the GNU C
-library. We’ll begin by providing a fairly comprehensive overview of the
-language with pairing facilities.
+off-hand features like `getline` because they are so widely used with
+the GNU C library. We’ll begin by providing a fairly comprehensive
+overview of the language with pairing facilities.
 
 ## Features
 
@@ -145,36 +145,38 @@ int main(void) {
 }
 ```
 
-1.  The directive takes the file (which stands for **st**an**d**ard
-    **i**nput and **o**utput) located somewhere in your operating
-    system, copies the text, and substitutes it where the was.
+1.  The `#include` directive takes the file `stdio.h` (which stands for
+    **st**an**d**ard **i**nput and **o**utput) located somewhere in your
+    operating system, copies the text, and substitutes it where the
+    `#include` was.
 
-2.  The is a function declaration. The first word tells the compiler
-    what the return type of the function is. The part before the
-    parenthesis () is the function name. In C, no two functions can have
-    the same name in a single compiled program, although shared
-    libraries are a different touchy subject. Then, what comes after is
-    the parameter list. When we provide the parameter list for regular
-    functions that means that the compiler should produce an error if
-    the function is called with a non-zero number of arguments. For
-    regular functions having a declaration like means that you are
-    allowed to call the function in a manner similar to , because there
-    is no delimiter. is a special function. There are many ways of
-    declaring but the ones that you will likely be familiar with are , ,
-    and .
+2.  The `int main(void)` is a function declaration. The first word `int`
+    tells the compiler what the return type of the function is. The part
+    before the parenthesis (`main`) is the function name. In C, no two
+    functions can have the same name in a single compiled program,
+    although shared libraries are a different touchy subject. Then, what
+    comes after is the parameter list. When we provide the parameter
+    list for regular functions `(void)` that means that the compiler
+    should produce an error if the function is called with a non-zero
+    number of arguments. For regular functions having a declaration like
+    `void func()` means that you are allowed to call the function in a
+    manner similar to `func(1, 2, 3)`, because there is no delimiter.
+    `main` is a special function. There are many ways of declaring
+    `main` but the ones that you will likely be familiar with are `int
+    main(void)`, `int main()`, and `int main(int argc, char *argv[])`.
 
-3.  is what we call a function call. is defined as a part of . The
-    function has been compiled and lives somewhere else on our machine
-    (the location of the C standard library). All we need to do is
-    include the header and call the function with the appropriate
-    parameters (a string literal ). If you don’t include a newline, the
-    buffer will not be flushed (i.e. the write will not complete
-    immediately). It is by convention that buffered IO is not flushed
-    until a newline.
+3.  `printf("Hello World");` is what we call a function call. `printf`
+    is defined as a part of `stdio.h`. The function has been compiled
+    and lives somewhere else on our machine (the location of the C
+    standard library). All we need to do is include the header and call
+    the function with the appropriate parameters (a string literal
+    `"Hello World"`). If you don’t include a newline, the buffer will
+    not be flushed (i.e. the write will not complete immediately). It is
+    by convention that buffered IO is not flushed until a newline.
 
-4.  . has to return an integer. By convention, means success and
-    anything else means failure. Here are some exit codes / statuses
-    with special meaning:
+4.  `return 0;`. `main` has to return an integer. By convention,
+    `return 0` means success and anything else means failure. Here are
+    some exit codes / statuses with special meaning:
     <a href="http://tldp.org/LDP/abs/html/exitcodes.html">http://tldp.org/LDP/abs/html/exitcodes.html</a>.
     Note that all of CS 241’s assignments require an exit code to be 0
     to indicate successful execution, and normal exit.
@@ -186,12 +188,12 @@ int main(void) {
     Hello World
     $
 
-1.  is short for the GNU Compiler Collection which has a host of
+1.  `gcc` is short for the GNU Compiler Collection which has a host of
     compilers ready for use. The compiler infers from the extension that
     you are trying to compile a .c file.
 
-2.  tells your shell to execute the program in the current directory
-    called main. The program then prints out "hello world".
+2.  `./main` tells your shell to execute the program in the current
+    directory called main. The program then prints out "hello world".
 
 ## Preprocessor
 
@@ -226,10 +228,10 @@ int main() {
 ```
 
 Macros are simple text substitution so the above example expands to
-(parenthesis omitted for clarity). Now for this case, it is opaque what
-gets printed out, but it will be 6. Also consider the edge case when
-operator precedence comes into play. This is what is meant by lack of
-semantics.
+`x++ < 100 ? x++ : 100` (parenthesis omitted for clarity). Now for this
+case, it is opaque what gets printed out, but it will be 6. Also
+consider the edge case when operator precedence comes into play. This is
+what is meant by lack of semantics.
 
 ``` c
 #define min(a,b) a < b ? a : b
@@ -243,7 +245,7 @@ int r = (10 + 99) < 100 ? 99 : 100
 
 You can also have logical problems with the flexibility of certain
 parameters. One common source of confusion is with static arrays and the
-operator.
+`sizeof` operator.
 
 ``` c
 #define ARRAY_LENGTH(A) (sizeof((A)) / sizeof((A)[0]))
@@ -252,16 +254,17 @@ int* dynamic_array = malloc(10); // ARRAY_LENGTH(dynamic_array) = 2 or 1
 ```
 
 What is wrong with the macro? Well, it works if we have a static array
-like the first array because a static array returns the number of bytes
-that array takes up, and dividing it by the would give you the number of
-entries. But if we use a pointer to a piece of memory, taking the sizeof
-the pointer and dividing it by the size of the first entry won’t always
-give us the size of the array.
+like the first array because `sizeof` a static array returns the number
+of bytes that array takes up, and dividing it by the
+`sizeof(an_element)` would give you the number of entries. But if we use
+a pointer to a piece of memory, taking the sizeof the pointer and
+dividing it by the size of the first entry won’t always give us the size
+of the array.
 
 ### Extra: Includes and conditionals
 
-The other preprocessor include is the directive and conditionals. The
-include directive is explained by example.
+The other preprocessor include is the `#include` directive and
+conditionals. The include directive is explained by example.
 
 ``` c
 // foo.h
@@ -299,7 +302,7 @@ int main() {
 }
 ```
 
-Using your compiler would see this:
+Using `gcc` your compiler would see this:
 
 ``` c
 int main() {
@@ -307,7 +310,7 @@ int main() {
 }
 ```
 
-Using your compiler would see this:
+Using `clang` your compiler would see this:
 
 ``` c
 int main() {
@@ -322,9 +325,9 @@ int main() {
 C has an assortment of keywords. Here are some constructs that you
 should know briefly as of C99.
 
-1.  is a keyword that is used in case statements or looping statements.
-    When used in a case statement, the program jumps to the end of the
-    block.  
+1.  `break` is a keyword that is used in case statements or looping
+    statements. When used in a case statement, the program jumps to the
+    end of the block.  
     
     ``` c
     switch(1) {
@@ -339,7 +342,7 @@ should know briefly as of C99.
     
       
     In the context of a loop, it breaks out of the inner-most loop. The
-    loop can be either a , , or construct  
+    loop can be either a `for`, `while`, or `do-while` construct  
     
     ``` c
     while(1) {
@@ -350,11 +353,11 @@ should know briefly as of C99.
     } /* Continues here */
     ```
 
-2.  is a language level construct that tells the compiler that this data
-    should not be modified. If one tries to change a const variable, the
-    program will not even compile. works a little differently when put
-    before the type, the compiler re-orders the first type and const.
-    Then the compiler uses a
+2.  `const` is a language level construct that tells the compiler that
+    this data should not be modified. If one tries to change a const
+    variable, the program will not even compile. `const` works a little
+    differently when put before the type, the compiler re-orders the
+    first type and const. Then the compiler uses a
     <a href="https://en.wikipedia.org/wiki/Operator_associativity">https://en.wikipedia.org/wiki/Operator_associativity</a>.
     Meaning that whatever is left of the pointer is constant. This is
     known as const-correctness.  
@@ -381,9 +384,9 @@ should know briefly as of C99.
     *ptr = '\0'; // Will cause a Segmentation Violation
     ```
 
-3.  is a control flow statement that exists only in loop constructions.
-    Continue will skip the rest of the loop body and set the program
-    counter back to the start of the loop before.
+3.  `continue` is a control flow statement that exists only in loop
+    constructions. Continue will skip the rest of the loop body and set
+    the program counter back to the start of the loop before.
     
     ``` c
     int i = 10;
@@ -393,11 +396,11 @@ should know briefly as of C99.
     } /* Then reaches the end of the while loop */
     ```
 
-4.  is another loop construct. These loops execute the body and then
-    check the condition at the bottom of the loop. If the condition is
-    zero, the loop body is not executed and the rest of the program is
-    executed (the program counter is set to the first instruction after
-    the loop). Otherwise, the loop body is executed.
+4.  `do {} while();` is another loop construct. These loops execute the
+    body and then check the condition at the bottom of the loop. If the
+    condition is zero, the loop body is not executed and the rest of the
+    program is executed (the program counter is set to the first
+    instruction after the loop). Otherwise, the loop body is executed.
     
     ``` c
     int i = 1;
@@ -406,13 +409,14 @@ should know briefly as of C99.
     } while (i > 10) /* Only executed once */
     ```
 
-5.  is to declare an enumeration. An enumeration is a type that can take
-    on many, finite values. If you have an enum and don’t specify any
-    numerics, the C compiler will generate a unique number for that enum
-    (within the context of the current enum) and use that for
-    comparisons. The syntax to declare an instance of an enum is . The
-    added benefit to this is that the compiler can type check these
-    expressions to make sure that you are only comparing alike types.
+5.  `enum` is to declare an enumeration. An enumeration is a type that
+    can take on many, finite values. If you have an enum and don’t
+    specify any numerics, the C compiler will generate a unique number
+    for that enum (within the context of the current enum) and use that
+    for comparisons. The syntax to declare an instance of an enum is
+    `enum <type> varname`. The added benefit to this is that the
+    compiler can type check these expressions to make sure that you are
+    only comparing alike types.
     
     ``` c
     enum day{ monday, tuesday, wednesday,
@@ -451,11 +455,11 @@ should know briefly as of C99.
     }
     ```
 
-6.  is a special keyword that tells the compiler that the variable may
-    be defined in another object file or a library, so the compiler
-    doesn’t throw an error when either the variable is not defined or if
-    the variable is defined twice because the first file will really be
-    referencing the variable in the other file.
+6.  `extern` is a special keyword that tells the compiler that the
+    variable may be defined in another object file or a library, so the
+    compiler doesn’t throw an error when either the variable is not
+    defined or if the variable is defined twice because the first file
+    will really be referencing the variable in the other file.
     
     ``` c
     // file1.c
@@ -474,7 +478,7 @@ should know briefly as of C99.
     int panic = 1;
     ```
 
-7.  is a keyword that allows you to iterate with an initialization
+7.  `for` is a keyword that allows you to iterate with an initialization
     condition, a loop invariant, and an update condition. This is meant
     to be equivalent to a while loop, but with differing syntax.
     
@@ -491,10 +495,10 @@ should know briefly as of C99.
     ```
     
     As of the C89 standard, you cannot declare variables inside the
-    loop. This is because there was a disagreement in the standard for
-    how the scoping rules of a variable defined in the loop would work.
-    It has since been resolved with more recent standards, so people can
-    use the for loop that they know and love today
+    `for` loop. This is because there was a disagreement in the standard
+    for how the scoping rules of a variable defined in the loop would
+    work. It has since been resolved with more recent standards, so
+    people can use the for loop that they know and love today
     
     ``` c
     for(int i = 0; i < 10; ++i) {
@@ -502,7 +506,7 @@ should know briefly as of C99.
     }
     ```
     
-    The order of evaluation for a loop is as follows
+    The order of evaluation for a `for` loop is as follows
     
     1.  Perform the initialization statement.
     
@@ -515,9 +519,9 @@ should know briefly as of C99.
     
     5.  Jump to checking the invariant step.
 
-8.  is a keyword that allows you to do conditional jumps. Do not use in
-    your programs. The reason being is that it makes your code
-    infinitely more hard to understand when strung together with
+8.  `goto` is a keyword that allows you to do conditional jumps. Do not
+    use `goto` in your programs. The reason being is that it makes your
+    code infinitely more hard to understand when strung together with
     multiple chains, which is called spaghetti code. It is acceptable to
     use in some contexts though, for example, error checking code in the
     Linux kernel. The keyword is usually used in kernel contexts when
@@ -553,11 +557,11 @@ should know briefly as of C99.
     }
     ```
 
-9.  are control flow keywords. There are a few ways to use these (1) A
-    bare if (2) An if with an else (3) an if with an else-if (4) an if
-    with an else if and else. Note that an else is matched with the most
-    recent if. A subtle bug related to a mismatched if and else
-    statement, is the
+9.  `if else else-if` are control flow keywords. There are a few ways to
+    use these (1) A bare if (2) An if with an else (3) an if with an
+    else-if (4) an if with an else if and else. Note that an else is
+    matched with the most recent if. A subtle bug related to a
+    mismatched if and else statement, is the
     <a href="dangling else problem">dangling else problem</a>. The
     statements are always executed from the if to the else. If any of
     the intermediate conditions are true, the if block performs that
@@ -593,11 +597,11 @@ should know briefly as of C99.
     }
     ```
 
-10. is a compiler keyword that tells the compiler it’s okay not to
-    create a new function in the assembly. Instead, the compile is
+10. `inline` is a compiler keyword that tells the compiler it’s okay not
+    to create a new function in the assembly. Instead, the compile is
     hinted at substituting the function body directly into the calling
     function. This is not always recommended explicitly as the compiler
-    is usually smart enough to know when to a function for you.
+    is usually smart enough to know when to `inline` a function for you.
     
     ``` c
     inline int max(int a, int b) {
@@ -610,12 +614,12 @@ should know briefly as of C99.
     }
     ```
 
-11. is a keyword that tells the compiler that this particular memory
-    region shouldn’t overlap with all other memory regions. The use case
-    for this is to tell users of the program that it is undefined
-    behavior if the memory regions overlap. Note that memcpy has
-    undefined behavior when memory regions overlap. If this might be the
-    case in your program, consider using
+11. `restrict` is a keyword that tells the compiler that this particular
+    memory region shouldn’t overlap with all other memory regions. The
+    use case for this is to tell users of the program that it is
+    undefined behavior if the memory regions overlap. Note that memcpy
+    has undefined behavior when memory regions overlap. If this might be
+    the case in your program, consider using
     memmove.
     
     ``` c
@@ -630,9 +634,9 @@ should know briefly as of C99.
     add_array(a, a) // Undefined
     ```
 
-12. is a control flow operator that exits the current function. If the
-    function is then it simply exits the functions. Otherwise another
-    parameter follows as the return value.
+12. `return` is a control flow operator that exits the current function.
+    If the function is `void` then it simply exits the functions.
+    Otherwise another parameter follows as the return value.
     
     ``` c
     void process() {
@@ -645,11 +649,12 @@ should know briefly as of C99.
     }
     ```
 
-13. is a modifier which is rarely used, but it forces an type to be
-    signed instead of unsigned. The reason that this is so rarely used
-    is because types are signed by default and need to have the modifier
-    to make them unsigned but it may be useful in cases where you want
-    the compiler to default to a signed type such as below.
+13. `signed` is a modifier which is rarely used, but it forces an type
+    to be signed instead of unsigned. The reason that this is so rarely
+    used is because types are signed by default and need to have the
+    `unsigned` modifier to make them unsigned but it may be useful in
+    cases where you want the compiler to default to a signed type such
+    as below.
     
     ``` c
     int count_bits_and_sign(signed representation) {
@@ -657,9 +662,9 @@ should know briefly as of C99.
     }
     ```
 
-14. is an operator that is evaluated at compile time, which evaluates to
-    the number of bytes that the expression contains. When the compiler
-    infers the type the following code changes as follows.
+14. `sizeof` is an operator that is evaluated at compile time, which
+    evaluates to the number of bytes that the expression contains. When
+    the compiler infers the type the following code changes as follows.
     
     ``` c
     char a = 0;
@@ -689,13 +694,13 @@ should know briefly as of C99.
     ```
     
     This code will not compile because sizeof is not able to compile
-    without knowing the full declaration of the `person` struct. That is
-    typically why programmers either put the full declaration in a
-    header file or we abstract the creation and the interaction away so
-    that users cannot access the internals of our struct. Additionally,
-    if the compiler knows the full length of an array object, it will
-    use that in the expression instead of having it decay into a
-    pointer.
+    `file.c` without knowing the full declaration of the `person`
+    struct. That is typically why programmers either put the full
+    declaration in a header file or we abstract the creation and the
+    interaction away so that users cannot access the internals of our
+    struct. Additionally, if the compiler knows the full length of an
+    array object, it will use that in the expression instead of having
+    it decay into a pointer.
     
     ``` c
     char str1[] = "will be 11";
@@ -706,7 +711,7 @@ should know briefly as of C99.
     
     Be careful, using sizeof for the length of a string\!
 
-15. is a type specifier with three meanings.
+15. `static` is a type specifier with three meanings.
     
     1.  When used with a global variable or function declaration it
         means that the scope of the variable or the function is only
@@ -732,12 +737,12 @@ should know briefly as of C99.
     }
     ```
 
-16. is a keyword that allows you to pair multiple types together into a
-    new structure. C-structs are contiguous regions of memory that one
-    can access specific elements of each memory as if they were separate
-    variables. Note that there might be padding between elements, such
-    that each variable is memory-aligned (starts at a memory address
-    that is a multiple of its size).
+16. `struct` is a keyword that allows you to pair multiple types
+    together into a new structure. C-structs are contiguous regions of
+    memory that one can access specific elements of each memory as if
+    they were separate variables. Note that there might be padding
+    between elements, such that each variable is memory-aligned (starts
+    at a memory address that is a multiple of its size).
     
     ``` c
     struct hostname {
@@ -755,12 +760,12 @@ should know briefly as of C99.
     struct hostname google = {"80", "www.google.com", "/"};
     ```
 
-17. Switches are essentially glorified jump statements. Meaning that you
-    take either a byte or an integer and the control flow of the program
-    jumps to that location. Note that, the various cases of a switch
-    statement fall through. It means that if execution starts at one
-    case, flow of control will continue to all subsequent cases, until a
-    break statement.  
+17. `switch case default` Switches are essentially glorified jump
+    statements. Meaning that you take either a byte or an integer and
+    the control flow of the program jumps to that location. Note that,
+    the various cases of a switch statement fall through. It means that
+    if execution starts at one case, flow of control will continue to
+    all subsequent cases, until a break statement.  
     
     ``` c
     switch(/* char or int */) {
@@ -810,8 +815,9 @@ should know briefly as of C99.
     the other end of a switch case. Most of the time it doesn’t make
     sense, some of the time it just makes too much sense.
 
-18. declares an alias for a type. Often used with structs to reduce the
-    visual clutter of having to write ‘struct’ as part of the type.
+18. `typedef` declares an alias for a type. Often used with structs to
+    reduce the visual clutter of having to write ‘struct’ as part of the
+    type.
     
     ``` c
     typedef float real;
@@ -836,12 +842,12 @@ should know briefly as of C99.
     comparator gt = greater_than;
     ```
     
-    This declares a function type comparator that accepts two params and
-    returns an integer.
+    This declares a function type comparator that accepts two `void*`
+    params and returns an integer.
 
-19. is a new type specifier. A union is one piece of memory that a many
-    variables occupy. It is used to maintain consistency while having
-    the flexibility to switch between types without maintaining
+19. `union` is a new type specifier. A union is one piece of memory that
+    a many variables occupy. It is used to maintain consistency while
+    having the flexibility to switch between types without maintaining
     functions to keep track of the bits. Consider an example where we
     have different pixel values.
     
@@ -864,34 +870,35 @@ should know briefly as of C99.
     fprintf(picture, "%d", a.encoded);
     ```
 
-20. is a type modifier that forces behavior in the variables they
-    modify. Unsigned can only be used with primitive int types (like and
-    ). There is a lot of behavior associated with unsigned arithmetic.
-    For the most part, unless your code involves bit shifting, it isn’t
-    essential to know the difference in behavior with regards to
-    unsigned and signed arithmetic.
+20. `unsigned` is a type modifier that forces `unsigned` behavior in the
+    variables they modify. Unsigned can only be used with primitive int
+    types (like `int` and `long`). There is a lot of behavior associated
+    with unsigned arithmetic. For the most part, unless your code
+    involves bit shifting, it isn’t essential to know the difference in
+    behavior with regards to unsigned and signed arithmetic.
 
-21. is a two folded keyword. When used in terms of function or parameter
-    definition, it means that the function explicitly returns no value
-    or accepts no parameter, respectively. The following declares a
-    function that accepts no parameters and returns nothing.
+21. `void` is a two folded keyword. When used in terms of function or
+    parameter definition, it means that the function explicitly returns
+    no value or accepts no parameter, respectively. The following
+    declares a function that accepts no parameters and returns nothing.
     
     ``` c
     void foo(void);
     ```
     
-    The other use of is when you are defining an . A pointer is just a
-    memory address. It is specified as an incomplete type meaning that
-    you cannot dereference it but it can be promoted to any time to any
-    other type. Pointer arithmetic with these pointer is undefined
-    behavior.
+    The other use of `void` is when you are defining an `lvalue`. A
+    `void *` pointer is just a memory address. It is specified as an
+    incomplete type meaning that you cannot dereference it but it can be
+    promoted to any time to any other type. Pointer arithmetic with
+    these pointer is undefined behavior.
     
     ``` c
     int *array = void_ptr; // No cast needed
     ```
 
-22. is a compiler keyword. This means that the compiler should not
-    optimize its value out. Consider the following simple function.  
+22. `volatile` is a compiler keyword. This means that the compiler
+    should not optimize its value out. Consider the following simple
+    function.  
     
     ``` c
     int flag = 1;
@@ -918,10 +925,10 @@ should know briefly as of C99.
     so that we can affect the running of one sequence of execution with
     another.
 
-23. represents the traditional loop. There is a condition at the top of
-    the loop, which is checked before every execution of the loop body.
-    If the condition evaluates to a non-zero value, the loop body will
-    be run.
+23. ` while  ` represents the traditional `while` loop. There is a
+    condition at the top of the loop, which is checked before every
+    execution of the loop body. If the condition evaluates to a non-zero
+    value, the loop body will be run.
 
 ### C data types
 
@@ -929,31 +936,34 @@ There are many data types in C. As you may realize, all of them are
 either integers or floating point numbers and other types are variations
 of these.
 
-1.  Represents exactly one byte of data. The number of bits in a byte
-    might vary. and mean the exact same thing. This must be aligned on a
-    boundary (meaning you cannot use bits in between two addresses). The
-    rest of the types will assume 8 bits in a byte.
+1.  `char` Represents exactly one byte of data. The number of bits in a
+    byte might vary. `unsigned char` and `signed char` mean the exact
+    same thing. This must be aligned on a boundary (meaning you cannot
+    use bits in between two addresses). The rest of the types will
+    assume 8 bits in a byte.
 
-2.  must be at least two bytes. This is aligned on a two byte boundary,
-    meaning that the address must be divisible by two.
+2.  `short (short int)` must be at least two bytes. This is aligned on a
+    two byte boundary, meaning that the address must be divisible by
+    two.
 
-3.  must be at least two bytes. Again aligned to a two byte boundary
-    (“ISO C Standard” <a href="#ref-ISON1124">#ref-ISON1124</a> P.
-    34). On most machines this will be 4 bytes.
+3.  `int` must be at least two bytes. Again aligned to a two byte
+    boundary (“ISO C Standard” <a href="#ref-ISON1124">#ref-ISON1124</a>
+    P. 34). On most machines this will be 4 bytes.
 
-4.  must be at least four bytes, which are aligned to a four byte
-    boundary. On some machines this can be 8 bytes.
+4.  `long (long int)` must be at least four bytes, which are aligned to
+    a four byte boundary. On some machines this can be 8 bytes.
 
-5.  must be at least eight bytes, aligned to an eight byte boundary.
+5.  `long long` must be at least eight bytes, aligned to an eight byte
+    boundary.
 
-6.  represents an IEEE-754 single precision floating point number
-    tightly specified by IEEE (“IEEE Standard for Floating-Point
+6.  `float` represents an IEEE-754 single precision floating point
+    number tightly specified by IEEE (“IEEE Standard for Floating-Point
     Arithmetic” <a href="#ref-4610935">#ref-4610935</a>). This will be
     four bytes aligned to a four byte boundary on most machines.
 
-7.  represents an IEEE-754 double precision floating point number
-    specified by the same standard, which is aligned to the nearest
-    eight byte boundary.
+7.  `double` represents an IEEE-754 double precision floating point
+    number specified by the same standard, which is aligned to the
+    nearest eight byte boundary.
 
 If you want a fixed width integer type, for more portable code, you may
 use the types defined in stdint.h, which are of the form
@@ -965,46 +975,50 @@ signedness, and width is any of 8, 16, 32, and 64.
 Operators are language constructs in C that are defined as part of the
 grammar of the language.
 
-1.  is the subscript operator. `a[n] == (a + n)*` where `n` is a number
-    type and `a` is a pointer type.
+1.  `[]` is the subscript operator. `a[n] == (a + n)*` where `n` is a
+    number type and `a` is a pointer type.
 
-2.  is the structure dereference (or arrow) operator. If you have a
+2.  `->` is the structure dereference (or arrow) operator. If you have a
     pointer to a struct `*p`, you can use this to access one of its
     elements. `p->element`.
 
-3.  is the structure reference operator. If you have an object `a` then
-    you can access an element `a.element`.
+3.  `.` is the structure reference operator. If you have an object `a`
+    then you can access an element `a.element`.
 
-4.  is the unary plus and minus operator. They either keep or negate the
-    sign, respectively, of the integer or float type underneath.
+4.  `+/-a` is the unary plus and minus operator. They either keep or
+    negate the sign, respectively, of the integer or float type
+    underneath.
 
-5.  is the dereference operator. If you have a pointer `*p`, you can use
-    this to access the element located at this memory address. If you
-    are reading, the return value will be the size of the underlying
-    type. If you are writing, the value will be written with an offset.
+5.  `*a` is the dereference operator. If you have a pointer `*p`, you
+    can use this to access the element located at this memory address.
+    If you are reading, the return value will be the size of the
+    underlying type. If you are writing, the value will be written with
+    an offset.
 
-6.  is the address-of operator. This takes an element and returns its
-    address.
+6.  `&a` is the address-of operator. This takes an element and returns
+    its address.
 
-7.  is the increment operator. You can use it as a prefix or postfix,
-    meaning that the variable that is being incremented can either be
-    before or after the operator. and .
+7.  `++` is the increment operator. You can use it as a prefix or
+    postfix, meaning that the variable that is being incremented can
+    either be before or after the operator. `a = 0; ++a === 1` and `a
+    = 1; a++ === 0`.
 
-8.  is the decrement operator. This has the same semantics as the
+8.  `–` is the decrement operator. This has the same semantics as the
     increment operator except that it decreases the value of the
     variable by one.
 
-9.  is the sizeof operator, that is evaluated at the time of
+9.  `sizeof` is the sizeof operator, that is evaluated at the time of
     compilation. This is also mentioned in the keywords section.
 
-10. where are the arithmetic binary operators. If the operands are both
-    number types, then the operations are plus, minus, times, modulo,
-    and division respectively. If the left operand is a pointer and the
-    right operand is an integer type, then only plus or minus may be
-    used and the rules for pointer arithmetic are invoked.
+10. `a <mop> b` where `<mop>=+, -, *, %, /` are the arithmetic binary
+    operators. If the operands are both number types, then the
+    operations are plus, minus, times, modulo, and division
+    respectively. If the left operand is a pointer and the right operand
+    is an integer type, then only plus or minus may be used and the
+    rules for pointer arithmetic are invoked.
 
-11. are the bit shift operators. The operand on the right has to be an
-    integer type whose signedness is ignored unless it is signed
+11. `>>/<<` are the bit shift operators. The operand on the right has to
+    be an integer type whose signedness is ignored unless it is signed
     negative in which case the behavior is undefined. The operator on
     the left decides a lot of semantics. If we are left shifting, there
     will always be zeros introduced on the right. If we are right
@@ -1033,43 +1047,44 @@ grammar of the language.
     Note that shifting by the word size (e.g. by 64 in a 64-bit
     architecture) results in undefined behavior.
 
-12. are the greater than equal to/less than equal to, relational
+12. `<=/>=` are the greater than equal to/less than equal to, relational
     operators. They work as their name implies.
 
-13. are the greater than/less than relational operators. They again do
-    as the name implies.
+13. `</>` are the greater than/less than relational operators. They
+    again do as the name implies.
 
-14. are the equal/not equal to relational operators. They once again do
-    as the name implies.
+14. `==/=` are the equal/not equal to relational operators. They once
+    again do as the name implies.
 
-15. is the logical AND operator. If the first operand is zero, the
+15. `&&` is the logical AND operator. If the first operand is zero, the
     second won’t be evaluated and the expression will evaluate to 0.
     Otherwise, it yields a 1-0 value of the second operand.
 
-16. is the logical OR operator. If the first operand is not zero, then
-    second won’t be evaluated and the expression will evaluate to 1.
-    Otherwise, it yields a 1-0 value of the second operand.
+16. `||` is the logical OR operator. If the first operand is not zero,
+    then second won’t be evaluated and the expression will evaluate to
+    1. Otherwise, it yields a 1-0 value of the second operand.
 
-17. is the logical NOT operator. If the operand is zero, then this will
-    return 1. Otherwise, it will return 0.
+17. `!` is the logical NOT operator. If the operand is zero, then this
+    will return 1. Otherwise, it will return 0.
 
-18. is the bitwise AND operator. If a bit is set in both operands, it is
-    set in the output. Otherwise, it is not.
+18. `&` is the bitwise AND operator. If a bit is set in both operands,
+    it is set in the output. Otherwise, it is not.
 
-19. is the bitwise OR operator. If a bit is set in either operand, it is
-    set in the output. Otherwise, it is not.
+19. `|` is the bitwise OR operator. If a bit is set in either operand,
+    it is set in the output. Otherwise, it is not.
 
-20. is the bitwise NOT operator. If a bit is set in the input, it will
-    not be set in the output and vice versa.
+20. `  ` is the bitwise NOT operator. If a bit is set in the input, it
+    will not be set in the output and vice versa.
 
-21. is the ternary / conditional operator. You put a boolean condition
-    before the and if it evaluates to non-zero the element before the
-    colon is returned otherwise the element after is. and .
+21. `?:` is the ternary / conditional operator. You put a boolean
+    condition before the and if it evaluates to non-zero the element
+    before the colon is returned otherwise the element after is. `1 ? a
+    : b === a` and `0 ? a : b === b`.
 
-22. is the comma operator. is evaluated and then is evaluated and is
-    returned. In a sequence of multiple statements delimited by commas,
-    all statements are evaluated from left to right, and the right-most
-    expression is returned.
+22. `a, b` is the comma operator. `a` is evaluated and then `b` is
+    evaluated and `b` is returned. In a sequence of multiple statements
+    delimited by commas, all statements are evaluated from left to
+    right, and the right-most expression is returned.
 
 ## The C and Linux
 
@@ -1144,7 +1159,8 @@ these in the context of their Linux implementation.
 
 To find more information about any functions, use the man pages. Note
 the man pages are organized into sections. Section 2 are System calls.
-Section 3 are C libraries. On the web, Google . In the shell, or
+Section 3 are C libraries. On the web, Google `man 7 open`. In the
+shell, `man -S2 open` or `man -S3 printf`
 
 ### Input / Output
 
@@ -1165,21 +1181,21 @@ reserved for standard error which by library convention is unbuffered
 #### stdout oriented streams
 
 Standard output or stdout oriented streams are streams whose only
-options are to write to stdout. is the function with which most people
-are familiar in this category. The first parameter is a format string
-that includes placeholders for the data to be printed. Common format
-specifiers are the following
+options are to write to stdout. `printf` is the function with which most
+people are familiar in this category. The first parameter is a format
+string that includes placeholders for the data to be printed. Common
+format specifiers are the following
 
-1.  treat the argument as a c string pointer, keep printing all
+1.  `%s` treat the argument as a c string pointer, keep printing all
     characters until the NULL-character is reached
 
-2.  prints the argument as an integer
+2.  `%d` prints the argument as an integer
 
-3.  print the argument as a memory address.
+3.  `%p` print the argument as a memory address.
 
-By default, for performance, does not actually write anything out until
-its buffer is full or a newline is printed. Here is an example of
-printing things out.
+By default, for performance, `printf` does not actually write anything
+out until its buffer is full or a newline is printed. Here is an example
+of printing things out.
 
 ``` c
 char *name = ... ; int score = ...;
@@ -1189,17 +1205,20 @@ printf("Debug: The string and int are stored at: %p and %p\n", name, &score );
 // We need "&" to get the address of the int variable
 ```
 
-From the previous section, calls the system call . includes an internal
-buffer so, to increase performance may not call every time you call .
-Another quirk of printf it is forced to call on a newline character. If
-one wants to to call write without a newline . Lastly, is a C library
-function, while is a system call system.
+From the previous section, `printf` calls the system call `write`.
+`printf` includes an internal buffer so, to increase performance
+`printf` may not call `write` every time you call `printf`. Another
+quirk of printf it is forced to call `write` on a newline character. If
+one wants to `printf` to call write without a newline
+`fflush( FILE* inp )`. Lastly, `printf` is a C library function,
+while `write` is a system call system.
 
 There is no need over-optimize about using printf even if system calls
 are expensive- programs do it all the time.
 
-To print strings and single characters use and where name is a pointer
-to a C string and c is just a
+To print strings and single characters use `puts( name )` and
+`putchar( c )` where name is a pointer to a C string and c is just a
+`char`
 
 ``` c
 puts("Current selection: ");
@@ -1208,18 +1227,22 @@ putchar('1');
 
 #### Other streams
 
-To print to other file streams use Where \_file\_ is either predefined
-‘stdout’ ‘stderr’ or a FILE pointer that was returned by or . You can
-also use file descriptors in the printf family of functions\! Just use .
-Just remember the stream may be buffered through internal buffering, so
-you will need to assure that the data is written to the file descriptor.
+To print to other file streams use
+`fprintf( _file_ , "Hello %s, score: %d", name, score);` Where
+\_file\_ is either predefined ‘stdout’ ‘stderr’ or a FILE pointer that
+was returned by `fopen` or `fdopen`. You can also use file descriptors
+in the printf family of functions\! Just use
+`dprintf(int fd, char* format_string, ...);`. Just remember the
+stream may be buffered through internal buffering, so you will need to
+assure that the data is written to the file descriptor.
 
-To print data into a C string, use or better . returns the number of
-characters written excluding the terminating byte. In the following,
-this would be a maximum of 199. We would use in cases where we know that
-the size of the string will not be anything more than a certain fixed
-amount – think about printing an integer, it will never be more than 11
-characters with the null byte.
+To print data into a C string, use `sprintf` or better `snprintf`.
+`snprintf` returns the number of characters written excluding the
+terminating byte. In the following, this would be a maximum of 199. We
+would use `sprintf` in cases where we know that the size of the string
+will not be anything more than a certain fixed amount – think about
+printing an integer, it will never be more than 11 characters with the
+null byte.
 
 ``` c
 // Fixed
@@ -1236,15 +1259,15 @@ int len = snprintf(result, sizeof(result), "%s:%d", name, score);
 Standard input or stdin oriented functions read from stdin directly.
 Most of these functions have been deprecated due to them being poorly
 designed. These functions treat stdin as a file from which we can read
-bytes. One of the most notorious offenders is . is deprecated in C99
-standard and has been removed from the latest C standard (C11). The
-reason that it was deprecated was that there is no way to control the
-length being read, therefore buffers could get overrun very easily. When
-this is done maliciously to hijack program control flow, this is known
-as a buffer overflow attack.
+bytes. One of the most notorious offenders is `gets`. `gets` is
+deprecated in C99 standard and has been removed from the latest C
+standard (C11). The reason that it was deprecated was that there is no
+way to control the length being read, therefore buffers could get
+overrun very easily. When this is done maliciously to hijack program
+control flow, this is known as a buffer overflow attack.
 
-Programs should use or instead. Here is a quick example of reading at
-most 10 characters from stdin.
+Programs should use `fgets` or `getline` instead. Here is a quick
+example of reading at most 10 characters from stdin.
 
 ``` c
 char *fgets (char *str, int num, FILE *stream);
@@ -1257,10 +1280,10 @@ char *result = fgets(buffer, sizeof(buffer), stdin);
 ```
 
 The result is NULL if there was an error or the end of the file is
-reached. Note, unlike , copies the newline into the buffer, which you
-may want to discard. On the other hand, one of the advantages of is that
-will automatically allocate and reallocate a buffer on the heap of
-sufficient size.
+reached. Note, unlike `gets`, `fgets` copies the newline into the
+buffer, which you may want to discard. On the other hand, one of the
+advantages of `getline` is that will automatically allocate and
+reallocate a buffer on the heap of sufficient size.
 
 ``` c
 // ssize_t getline(char **lineptr, size_t *n, FILE *stream);
@@ -1284,10 +1307,11 @@ chars = getline(&buffer, &size, stdin);
 free(buffer);
 ```
 
-In addition to those functions, we have that has a two-fold meaning.
-Let’s say that you have a function call that just failed because you
-checked the man page, and it is a failing return code. will print the
-English version of the error to stderr.
+In addition to those functions, we have `perror` that has a two-fold
+meaning. Let’s say that you have a function call that just failed
+because you checked the man page, and it is a failing return code.
+`perror(const char* message)` will print the English version of the
+error to stderr.
 
 ``` c
 int main(){
@@ -1301,13 +1325,14 @@ int main(){
 ```
 
 To have a library function parse input in addition to reading it, use
-(or or ) to get input from the default input stream, an arbitrary file
-stream or a C string, respectively. All of those functions will return
-how many items were parsed; it is a good idea to check if the number is
-equal to the amount expected. Also naturally like , functions require
-valid pointers. Instead of just pointing to valid memory, they need to
-also be writable. It’s a common source of error to pass in an incorrect
-pointer value. For example,
+`scanf` (or `fscanf` or `sscanf`) to get input from the default input
+stream, an arbitrary file stream or a C string, respectively. All of
+those functions will return how many items were parsed; it is a good
+idea to check if the number is equal to the amount expected. Also
+naturally like `printf`, `scanf` functions require valid pointers.
+Instead of just pointing to valid memory, they need to also be writable.
+It’s a common source of error to pass in an incorrect pointer value. For
+example,
 
 ``` c
 int *data = malloc(sizeof(int));
@@ -1319,9 +1344,9 @@ int ok = 2 == sscanf(line, "%c %d", &type, &data); // pointer error
 
 We wanted to write the character value into c and the integer value into
 the malloc’d memory. However, we passed the address of the data pointer,
-not what the pointer is pointing to\! So will change the pointer itself.
-The pointer will now point to address 10 so this code will later fail
-when free(data) is called.
+not what the pointer is pointing to\! So `sscanf` will change the
+pointer itself. The pointer will now point to address 10 so this code
+will later fail when free(data) is called.
 
 Now, scanf will just keep reading characters until the string ends. To
 stop scanf from causing a buffer overflow, use a format specifier. Make
@@ -1333,11 +1358,11 @@ scanf("%9s", buffer); // reads up to 9 characters from input (leave room for the
 ```
 
 One last thing to note is if you thought system calls were expensive,
-the family is much more expensive due to compatibility reasons. Since it
-needs to be able to process all of the printf specifiers correctly, the
-code isn’t very efficient. Most of the time, if you are writing a
-stand-alone program, it is a good idea to write the parser yourself. If
-it is a one-off program or script, feel free to use scanf.
+the `scanf` family is much more expensive due to compatibility reasons.
+Since it needs to be able to process all of the printf specifiers
+correctly, the code isn’t very efficient. Most of the time, if you are
+writing a stand-alone program, it is a good idea to write the parser
+yourself. If it is a one-off program or script, feel free to use scanf.
 
 ### string.h
 
@@ -1346,29 +1371,38 @@ manipulate and check pieces of memory. Most of them deal with C-strings
 A C-string is a series of bytes delimited by a NUL character which is
 equal to the byte 0x00.
 <a href="https://linux.die.net/man/3/string">https://linux.die.net/man/3/string</a>.
-Any behavior not in the documentation, such as the result of is
-considered undefined behavior.
+Any behavior not in the documentation, such as the result of
+`strlen(NULL)` is considered undefined behavior.
 
-  - returns the length of the string not including the null byte
+  - `int strlen(const char *s)` returns the length of the string not
+    including the null byte
 
-  - returns an integer determining the lexicographic order of the
-    strings. If s1 where to come before s2 in a dictionary, then a -1 is
-    returned. If the two strings are equal, then 0. Else, 1.
+  - `int strcmp(const char *s1, const char *s2)` returns an integer
+    determining the lexicographic order of the strings. If s1 where to
+    come before s2 in a dictionary, then a -1 is returned. If the two
+    strings are equal, then 0. Else, 1.
 
-  - Copies the string at to . **assumes dest has enough space for src**
+  - `char *strcpy(char *dest, const char *src)` Copies the string at
+    `src` to `dest`. **assumes dest has enough space for src**
 
-  - Concatenates the string at to the end of destination. **This
-    function assumes that there is enough space for at the end of
-    destination including the NULL byte**
+  - `char *strcat(char *dest, const char *src)` Concatenates the string
+    at `src` to the end of destination. **This function assumes that
+    there is enough space for `src` at the end of destination including
+    the NULL byte**
 
-  - Returns a ’d copy of the string.
+  - `char *strdup(const char *dest)` Returns a `malloc`’d copy of the
+    string.
 
-  - Returns a pointer to the first occurrence of in the . If none found,
-    is returned.
+  - `char *strchr(const char *haystack, int needle)` Returns a pointer
+    to the first occurrence of `needle` in the `haystack`. If none
+    found, `NULL` is returned.
 
-  - Same as above but this time a string\!
+  - `char *strstr(const char *haystack, const char *needle)` Same as
+    above but this time a string\!
 
-  - A dangerous but useful function strtok takes a string and tokenizes
+  - `char *strtok(const char *str, const char *delims)`
+    
+    A dangerous but useful function strtok takes a string and tokenizes
     it. Meaning that it will transform the strings into separate
     strings. This function has a lot of specs so please read the man
     pages a contrived example is below.
@@ -1394,17 +1428,19 @@ considered undefined behavior.
         tricky
         !!
     
-    Why is it tricky? Well what happens when I change like this?
+    Why is it tricky? Well what happens when I change `upped` like this?
     
     ``` c
     char* upped = strdup("strtok,is,tricky,,,!!");
     ```
 
-  - For integer parsing use or .
+  - For integer parsing use `long int strtol(const char *nptr, char
+    **endptr, int base);` or `long long int strtoll(const char *nptr,
+    char **endptr, int base);`.
     
-    What these functions do is take the pointer to your string and a
-    (i.e. binary, octal, decimal, hexadecimal etc) and an optional
-    pointer and returns a parsed value.
+    What these functions do is take the pointer to your string `*nptr`
+    and a `base` (i.e. binary, octal, decimal, hexadecimal etc) and an
+    optional pointer `endptr` and returns a parsed value.
     
     ``` c
     int main(){
@@ -1420,7 +1456,7 @@ considered undefined behavior.
     number it will return 0. This means you can’t differentiate between
     a valid “0” and an invalid string. See the man page for more details
     on strtol behavior with invalid and out of bounds values. A safer
-    alternative is use to (and check the return value).
+    alternative is use to `sscanf` (and check the return value).
     
     ``` c
     int main(){
@@ -1435,24 +1471,26 @@ considered undefined behavior.
     }
     ```
 
-  - moves bytes starting at to . **Be careful**, there is undefined
-    behavior when the memory regions overlap. This is one of the classic
-    "This works on my machine\!" examples because many times Valgrind
-    won’t be able to pick it up because it will look like it works on
-    your machine. When the autograder hits, it might mysteriously fail.
-    Consider the safer version below.
+  - `void *memcpy(void *dest, const void *src, size_t n)` moves `n`
+    bytes starting at `src` to `dest`. **Be careful**, there is
+    undefined behavior when the memory regions overlap. This is one of
+    the classic "This works on my machine\!" examples because many times
+    Valgrind won’t be able to pick it up because it will look like it
+    works on your machine. When the autograder hits, it might
+    mysteriously fail. Consider the safer version below.
 
-  - does the same thing as above, but if the memory regions overlap then
-    it is guaranteed that all the bytes will get copied over correctly.
-    and both in ? Because strings are essentially raw memory with a null
-    byte at the end of them\!
+  - `void *memmove(void *dest, const void *src, size_t n)` does the same
+    thing as above, but if the memory regions overlap then it is
+    guaranteed that all the bytes will get copied over correctly.
+    `memcpy` and `memmove` both in `string.h`? Because strings are
+    essentially raw memory with a null byte at the end of them\!
 
 ## C Memory Model
 
 The C memory model is probably unlike most that you’ve seen before.
 Instead of allocating an object with type safety, we either use an
-automatic variable or request a sequence of bytes with or another family
-member and later we it.
+automatic variable or request a sequence of bytes with `malloc` or
+another family member and later we `free` it.
 
 ### Structs
 
@@ -1496,7 +1534,7 @@ can expect the addresses of each of the variables to look like this.
 All your compiler does is say "reserve this much space, and I will
 calculate the offsets of whatever variables you want to write to’. The
 offsets are where the variable starts at. The phone variables starts at
-the th bytes and continues for sizeof(int) bytes, but not always.
+the `0x128`th bytes and continues for sizeof(int) bytes, but not always.
 **Offsets don’t determine where the variable ends though**. Consider the
 following hack that you see in a lot of kernel code.
 
@@ -1623,9 +1661,9 @@ struct __attribute__((packed, aligned(4))) picture{
 
 Now our figure will look like the clean struct as in figure
 <a href="#fig:clean_struct">#fig:clean_struct</a> But now, every time
-the processor needs to access or , two memory accesses are required. The
-other thing you can do is reorder the struct, although this is not
-always possible
+the processor needs to access `data` or `encoding`, two memory accesses
+are required. The other thing you can do is reorder the struct, although
+this is not always possible
 
 ``` c
 struct picture{
@@ -1651,17 +1689,19 @@ is NULL casted to a character pointer.
 
 ### Places for strings
 
-Whenever you define a string literal - one in the form – that string is
-stored in the *data* section. Depending on your architecture, it is
-**read-only**, meaning that any attempt to modify the string will cause
-a SEGFAULT. One can also declare strings to be either in the writable
-data segment or the stack. To do so, just specify a length for the
-string or put brackets instead of a pointer and put in the global scope
-or the function scope for the data segment or the stack respectively. If
-one, however, ’s space, one can change that string to be whatever they
-want. Forgetting to NUL terminate a string has a big effect on the
-strings\! Bounds checking is important. The heartbleed bug mentioned
-earlier in the book is partially because of this.
+Whenever you define a string literal - one in the form
+`char* str = "constant"` – that string is stored in the *data*
+section. Depending on your architecture, it is **read-only**, meaning
+that any attempt to modify the string will cause a SEGFAULT. One can
+also declare strings to be either in the writable data segment or the
+stack. To do so, just specify a length for the string or put brackets
+instead of a pointer `char str[] = "mutable"` and put in the global
+scope or the function scope for the data segment or the stack
+respectively. If one, however, `malloc`’s space, one can change that
+string to be whatever they want. Forgetting to NUL terminate a string
+has a big effect on the strings\! Bounds checking is important. The
+heartbleed bug mentioned earlier in the book is partially because of
+this.
 
 Strings in C are represented as characters in memory. The end of the
 string includes a NUL (0) byte. So "ABC" requires four(4) bytes. The
@@ -1691,8 +1731,8 @@ char *str1 = "Bhuvy likes books";
 char *str2 = "Bhuvy likes books";
 ```
 
-The strings pointed to by and may actually reside in the same location
-in memory.
+The strings pointed to by `str1` and `str2` may actually reside in the
+same location in memory.
 
 Char arrays, however, contain the literal value which has been copied
 from the code segment into either the stack or static memory. These
@@ -1740,8 +1780,8 @@ strcpy(ary, "World"); // OK
 strcpy(ptr, "World"); // NOT OK - Segmentation fault (crashes by default; unless SIGSEGV is blocked)
 ```
 
-Unlike the array, however, we can change to point to another piece of
-memory,
+Unlike the array, however, we can change `ptr` to point to another piece
+of memory,
 
 ``` c
 ptr = "World"; // OK!
@@ -1783,16 +1823,17 @@ int *ptr1;
 char *ptr2;
 ```
 
-Due to C’s syntax, an or any pointer is not actually its own type. You
-have to precede each pointer variable with an asterisk. As a common
-gotcha, the following
+Due to C’s syntax, an `int*` or any pointer is not actually its own
+type. You have to precede each pointer variable with an asterisk. As a
+common gotcha, the following
 
 ``` c
 int* ptr3, ptr4;
 ```
 
-Will only declare as a pointer. will actually be a regular int variable.
-To fix this declaration, ensure the precedes the pointer.
+Will only declare `*ptr3` as a pointer. `ptr4` will actually be a
+regular int variable. To fix this declaration, ensure the `*` precedes
+the pointer.
 
 ``` c
 int *ptr3, *ptr4;
@@ -1809,18 +1850,20 @@ struct person *ptr3;
 
 #### Reading / Writing with pointers
 
-Let’s say that we declare a pointer . For the sake of discussion, let us
-assume that contains the memory address . If we want to write to a
-pointer, we can dereference and assign .
+Let’s say that we declare a pointer `int ptr`. For the sake of
+discussion, let us assume that `ptr` contains the memory address
+`0x1000`. If we want to write to a pointer, we can dereference and
+assign `*ptr`.
 
 ``` c
 *ptr = 0; // Writes some memory.
 ```
 
-What C does is take the type of the pointer which is an and write bytes
-from the start of the pointer, meaning that bytes , , , will all be
-zero. The number of bytes written depends on the pointer type. It is the
-same for all primitive types but structs are a little different.
+What C does is take the type of the pointer which is an `int` and write
+`sizeof(int)` bytes from the start of the pointer, meaning that bytes
+`0x1000`, `0x1001`, `0x1002`, `0x1003` will all be zero. The number of
+bytes written depends on the pointer type. It is the same for all
+primitive types but structs are a little different.
 
 Reading works roughly the same way, except you put the variable in the
 spot that it needs the value.
@@ -1888,8 +1931,8 @@ return 0;
 Because pointer arithmetic in C is always automatically scaled by the
 size of the type that is pointed to, you can’t perform pointer
 arithmetic on void pointers by POSIX standards. Having said that,
-compilers will often treat the underlying type as . You can think of
-pointer arithmetic in C as essentially doing the following:
+compilers will often treat the underlying type as `char`. You can think
+of pointer arithmetic in C as essentially doing the following:
 
 ``` c
 int *ptr1 = ...;
@@ -1923,13 +1966,13 @@ void *give_me_space = malloc(10);
 char *string = give_me_space;
 ```
 
-This does not require a cast because C automatically promotes to its
-appropriate type. **Note:**
+This does not require a cast because C automatically promotes `void*` to
+its appropriate type. **Note:**
 
-and are not totally ISO C compliant, meaning that they will let you do
-arithmetic on a void pointer. They will treat it as a pointer. Do not do
-this because it is not portable – it is not guaranteed to work with all
-compilers\!
+`gcc` and `clang` are not totally ISO C compliant, meaning that they
+will let you do arithmetic on a void pointer. They will treat it as a
+`char` pointer. Do not do this because it is not portable – it is not
+guaranteed to work with all compilers\!
 
 ## Common Bugs
 
@@ -2037,10 +2080,11 @@ for( ; i >= 0; i--) array[i] = i;
 ```
 
 C does not check that pointers are valid. The above example writes into
-which is outside the array bounds. This can cause memory corruption
-because that memory location is probably being used for something else.
-In practice, this can be harder to spot because the overflow/underflow
-may occur in a library call. Here is our old friend gets.
+`array[10]` which is outside the array bounds. This can cause memory
+corruption because that memory location is probably being used for
+something else. In practice, this can be harder to spot because the
+overflow/underflow may occur in a library call. Here is our old friend
+gets.
 
 ``` c
 gets(array); // Let's hope the input is shorter than my array!
@@ -2143,7 +2187,7 @@ time_t start = time();
 The system function ‘time’ actually takes a parameter a pointer to some
 memory that can receive the time\_t structure or NULL. The compiler did
 not catch this error because the programmer did not provide a valid
-function prototype by including .
+function prototype by including `time.h`.
 
 More confusingly this could compile, work for decades and then crash.
 The reason for that is that time would be found at link time, not
@@ -2238,7 +2282,7 @@ productivity metric.
     ```
 
   - What are the differences between the following two declarations?
-    What does return for one of them?
+    What does `sizeof` return for one of them?
     
     ``` c
     char str1[] = "bhuvan";
@@ -2247,8 +2291,9 @@ productivity metric.
 
   - What is a string in C?
 
-  - Code up a simple . How about , , or ? Bonus: Code the functions
-    while only going through the strings *once*.
+  - Code up a simple `my_strcmp`. How about `my_strcat`, `my_strcpy`, or
+    `my_strdup`? Bonus: Code the functions while only going through the
+    strings *once*.
 
   - What should each of the following lines usually return?
     
@@ -2258,10 +2303,10 @@ productivity metric.
     sizeof(*ptr);
     ```
 
-  - What is ? How is it different than . Once memory is ed how can I use
-    ?
+  - What is `malloc`? How is it different than `calloc`. Once memory is
+    `malloc`ed how can I use `realloc`?
 
-  - What is the operator? How about ?
+  - What is the `&` operator? How about `*`?
 
   - Pointer Arithmetic. Assume the following addresses. What are the
     following shifts?
@@ -2272,16 +2317,21 @@ productivity metric.
     ptr[1] = malloc(20); //0x300
     ```
     
-      - 
-      - 
-      - 
-      - 
-      - 
+      - `ptr + 2`
+    
+      - `ptr + 4`
+    
+      - `ptr[0] + 4`
+    
+      - `ptr[1] + 2000`
+    
+      - `*((int)(ptr + 1)) + 3`
+
   - How do we prevent double free errors?
 
-  - What is the printf specifier to print a string, , or ?
+  - What is the printf specifier to print a string, `int`, or `char`?
 
-  - Is the following code valid? If so, why? Where is located?
+  - Is the following code valid? If so, why? Where is `output` located?
     
     ``` c
     char *foo(int var){
@@ -2296,8 +2346,8 @@ productivity metric.
     print reverses the string (try using the POSIX API for this).
 
   - What are some differences between the POSIX file descriptor model
-    and C’s (i.e. what function calls are used and which is buffered)?
-    Does POSIX use C’s internally or vice versa?
+    and C’s `FILE*` (i.e. what function calls are used and which is
+    buffered)? Does POSIX use C’s `FILE*` internally or vice versa?
 
 ## Rapid Fire: Pointer Arithmetic
 
@@ -2315,13 +2365,20 @@ int **int_ptr; // sizeof(int*) == 8;
 
 How many bytes are moved over from the following additions?
 
-1.  
-2.  
-3.  
-4.  
-5.  
-6.  
-7.  
+1.  `int_ + 1`
+
+2.  `long_ + 7`
+
+3.  `short_ - 6`
+
+4.  `short_ - sizeof(long)`
+
+5.  `long_ - sizeof(long) + sizeof(int_)`
+
+6.  `long_ - sizeof(long) / sizeof(int)`
+
+7.  `(char*)(int_ptr + sizeof(long)) + sizeof(int_)`
+
 ### Rapid Fire Solutions
 
 1.  4

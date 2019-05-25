@@ -47,13 +47,13 @@ overview on the tasks performed by the kernel.
     firmware.
 
 2.  The operating system then executes a bootloader, which often
-    conforms to the Extensible Firmware Interface (), which is an
+    conforms to the Extensible Firmware Interface (`EFI`), which is an
     interface between the system firmware and the operating system.
 
 3.  The bootloader’s boot manager loads the operating system kernels,
     based on the boot settings.
 
-4.  Your kernel executes to
+4.  Your kernel executes `init` to
     <a href="https://en.wikipedia.org/wiki/Bootstrapping">https://en.wikipedia.org/wiki/Bootstrapping</a>
     itself from nothing.
 
@@ -71,9 +71,10 @@ important services to programs.
   - Handling synchronization primitives (futexes, mutexes, semaphores
     etc.)
 
-  - Providing system calls such as or
+  - Providing system calls such as `write` or `read`
 
-  - Managing virtual memory and low level binary devices such as drivers
+  - Managing virtual memory and low level binary devices such as `USB`
+    drivers
 
   - Managing filesystems
 
@@ -89,11 +90,11 @@ instructions. However, a single failure can crash your entire computer –
 ouch. These services are what you will be interacting with in this
 class.
 
-The kernel creates the first process (an alternative is system.d).
-*init.d* boots up programs such as graphical user interfaces, terminals
-etc – by default, this is the only process explicitly created by the
-system. All other processes are instantiated by using the system calls
-and from that single process.
+The kernel creates the first process `init.d` (an alternative is
+system.d). *init.d* boots up programs such as graphical user interfaces,
+terminals etc – by default, this is the only process explicitly created
+by the system. All other processes are instantiated by using the system
+calls `fork` and `exec` from that single process.
 
 ## File Descriptors
 
@@ -179,8 +180,8 @@ the following:
     to reserve space for the variable. This segment of the stack is
     writable but not executable. This behavior is controlled by the
     no-execute (NX) bit, sometimes called the W^X (write XOR execute)
-    bit, which helps prevent malicious code, such as from being run on
-    the stack.
+    bit, which helps prevent malicious code, such as `shellcode` from
+    being run on the stack.
     
     If the stack grows too far – meaning that it either grows beyond a
     preset boundary or intersects the heap – you will get a stack
@@ -196,8 +197,8 @@ the following:
     to create a heap variable.
     
     The heap starts at the top of the text segment and grows upward,
-    meaning sometimes when you call that it asks the operating system to
-    push the heap boundary (called the program break) upward.
+    meaning sometimes when you call `malloc` that it asks the operating
+    system to push the heap boundary (called the program break) upward.
     
     We will explore this in more depth in our chapter on memory
     allocation. This area is also writable but not executable. One can
@@ -215,8 +216,8 @@ the following:
         
         This section starts at the end of the text segment and starts at
         a constant size because the number of globals is known at
-        compile time. The end of the data segment is called the , and
-        can be extended via the use of brk / sbrk.
+        compile time. The end of the data segment is called the `program
+        break`, and can be extended via the use of brk / sbrk.
         
         This section is be writable (Van der Linden
         <a href="#ref-van1994expert">#ref-van1994expert</a> P. 124).
@@ -285,8 +286,8 @@ the following:
 
 To keep track of all these processes, your operating system gives each
 process a number called the process ID (PID). Processes are also given
-the PID of their parent process, called parent process ID (). Every
-process has a parent, that parent could be .
+the PID of their parent process, called parent process ID (`PPID`).
+Every process has a parent, that parent could be `init.d`.
 
 Processes could also contain the following information:
 
@@ -297,22 +298,23 @@ Processes could also contain the following information:
   - File Descriptors - A list of mappings from integers to real devices
     (files, USB flash drives, sockets)
 
-  - Permissions - What the file is running on and what the process
-    belongs to. The process can then only perform operations based on
-    the permissions given to the or , such as accessing files. There are
-    tricks to make a program not be the user who started the program
-    i.e. takes a program that a starts and executes it as . More
-    specifically, a process has a real user ID (identifies the owner of
-    the process), an effective user ID (used for non-privileged users
-    trying to access files only accessible by superusers), and a saved
-    user ID (used when privileged users perform non-privileged actions).
+  - Permissions - What `user` the file is running on and what `group`
+    the process belongs to. The process can then only perform operations
+    based on the permissions given to the `user` or `group`, such as
+    accessing files. There are tricks to make a program not be the user
+    who started the program i.e. `sudo` takes a program that a `user`
+    starts and executes it as `root`. More specifically, a process has a
+    real user ID (identifies the owner of the process), an effective
+    user ID (used for non-privileged users trying to access files only
+    accessible by superusers), and a saved user ID (used when privileged
+    users perform non-privileged actions).
 
   - Arguments - a list of strings that tell your program what parameters
     to run under.
 
   - Environment Variables - a list of key-value pair strings in the form
-    that one can modify. These are often used to specify paths to
-    libraries and binaries, program configuration settings etc.
+    `NAME=VALUE` that one can modify. These are often used to specify
+    paths to libraries and binaries, program configuration settings etc.
 
 According to the POSIX specification, a process only needs a thread and
 address space, but most kernel developers and users know that only these
@@ -326,15 +328,15 @@ aren’t enough (“Definitions”
 Process forking is a powerful and dangerous tool. If you make a mistake
 resulting in a fork bomb, **you can bring down an entire system**. To
 reduce the chances of this, limit your maximum number of processes to a
-small number e.g. 40 by typing into a command line. Note, this limit is
-only for the user, which means if you fork bomb, then you won’t be able
-to kill all of the processes you just created since calling requires
-your shell to … isn’t this ironic? One solution is to spawn another
-shell instance as another user (for example root) beforehand, and kill
-processes from there.
+small number e.g. 40 by typing `ulimit -u 40` into a command line. Note,
+this limit is only for the user, which means if you fork bomb, then you
+won’t be able to kill all of the processes you just created since
+calling `killall` requires your shell to `fork()` … isn’t this ironic?
+One solution is to spawn another shell instance as another user (for
+example root) beforehand, and kill processes from there.
 
-Another is to use the built in command to kill all the user processes
-(you only have one attempt at this).
+Another is to use the built in `exec` command to kill all the user
+processes (you only have one attempt at this).
 
 Finally, you could reboot the system, but you only have one shot at this
 with the exec function.
@@ -350,12 +352,12 @@ n.b. Fork can be **extremely** dangerous if you aren’t prepared for it.
 
 ### Fork Functionality
 
-The system call clones the current process to create a new process,
-called a child process. This occurs by duplicating the state of the
-existing process with a few minor differences.
+The `fork` system call clones the current process to create a new
+process, called a child process. This occurs by duplicating the state of
+the existing process with a few minor differences.
 
   - The child process does not start from main. Instead it executes the
-    next line after the just as the parent process does.
+    next line after the `fork()` just as the parent process does.
 
   - Just as a side remark, in older UNIX systems, the entire address
     space of the parent process was directly copied regardless of
@@ -378,7 +380,8 @@ Here is a very simple example:
 ```
 
 Here is a simple example of this address space cloning. The following
-program may print out 42 twice - but the is after the \!? Why?
+program may print out 42 twice - but the `fork()` is after the
+`printf`\!? Why?
 
 ``` c
   #include <unistd.h> /*fork declared here*/
@@ -391,39 +394,42 @@ program may print out 42 twice - but the is after the \!? Why?
   }
 ```
 
-The line *is* executed only once however notice that the printed
-contents is not flushed to standard out. There’s no newline printed, we
-didn’t call , or change the buffering mode. The output text is therefore
-still in process memory waiting to be sent. When is executed the entire
-process memory is duplicated including the buffer. Thus, the child
-process starts with a non-empty output buffer which may be flushed when
-the program exits. We say may because the contents may be unwritten
-given a bad program exit as well.
+The `printf` line *is* executed only once however notice that the
+printed contents is not flushed to standard out. There’s no newline
+printed, we didn’t call `fflush`, or change the buffering mode. The
+output text is therefore still in process memory waiting to be sent.
+When `fork()` is executed the entire process memory is duplicated
+including the buffer. Thus, the child process starts with a non-empty
+output buffer which may be flushed when the program exits. We say may
+because the contents may be unwritten given a bad program exit as well.
 
 To write code that is different for the parent and child process, check
-the return value of . If returns -1, that implies something went wrong
-in the process of creating a new child. One should check the value
-stored in *errno* to determine what kind of error occurred. Common
-errors include and Which are essentially "try again – resource
-temporarily unavailable", and "no such file or directory".
+the return value of `fork()`. If `fork()` returns -1, that implies
+something went wrong in the process of creating a new child. One should
+check the value stored in *errno* to determine what kind of error
+occurred. Common errors include `EAGAIN` and `ENOENT` Which are
+essentially "try again – resource temporarily unavailable", and "no such
+file or directory".
 
 Similarly, a return value of 0 indicates that we are operating in the
 context of the child process, whereas a positive integer shows that we
 are in the context of the parent process.
 
-The positive value returned by is the process id (*pid*) of the child.
+The positive value returned by `fork()` is the process id (*pid*) of the
+child.
 
 A way to remember what is represented by the return value of fork is,
 that the child process can find its parent - the original process that
-was duplicated - by calling - so does not need any additional return
-information from . However, the parent process may have many parents,
-and therefore needs to be explicitly informed of its child PIDs.
+was duplicated - by calling `getppid()` - so does not need any
+additional return information from `fork()`. However, the parent process
+may have many parents, and therefore needs to be explicitly informed of
+its child PIDs.
 
 According to the POSIX standard, every process only has a single parent
 process.
 
 The parent process can only know the PID of the new child process from
-the return value of :
+the return value of `fork`:
 
 ``` c
   pid_t id = fork();
@@ -483,7 +489,8 @@ CPU time and memory to a very large number of processes that are ready
 to run. System administrators don’t like them, and may set upper limits
 on the number of processes each user can have, or revoke login rights
 because they create disturbances in the Force for other users’ programs.
-You can limit the number of child processes created by using .
+You can limit the number of child processes created by using
+`setrlimit()`.
 
 Fork bombs are not necessarily malicious - they occasionally occur due
 to programming errors. Below is a simple example that is malicious.
@@ -523,12 +530,13 @@ especially in a loop. Can you spot the fork bomb here?
   }
 ```
 
-We misspelled , so the call fails. What does this mean? Instead of
-creating 10 processes, we just created *1024 processes, fork bombing our
-machine*. **How could we prevent this? Add an exit right after exec, so
-that if exec fails, we won’t end up calling fork an unbounded number of
-times.** There are various other ways. What if we removed the binary?
-What if the binary itself creates a fork bomb?
+We misspelled `ehco`, so the `exec` call fails. What does this mean?
+Instead of creating 10 processes, we just created *1024 processes, fork
+bombing our machine*. **How could we prevent this? Add an exit right
+after exec, so that if exec fails, we won’t end up calling fork an
+unbounded number of times.** There are various other ways. What if we
+removed the `echo` binary? What if the binary itself creates a fork
+bomb?
 
 ### Signals
 
@@ -617,7 +625,8 @@ what is relevant:
 
 Key differences between the parent and the child include:
 
-  - The process id returned by . The parent process id returned by .
+  - The process id returned by `getpid()`. The parent process id
+    returned by `getppid()`.
 
   - The parent is notified via a signal, SIGCHLD, when the child process
     finishes but not vice versa.
@@ -631,8 +640,8 @@ Key differences between the parent and the child include:
 ## Waiting and Execing
 
 If the parent process wants to wait for the child to finish, it must use
-(or ), both of which wait for a child to change process states, which
-can be one of the following:
+`waitpid` (or `wait`), both of which wait for a child to change process
+states, which can be one of the following:
 
 1.  the child terminated
 
@@ -657,12 +666,12 @@ immediately, letting you know if the child has exited.
   }
 ```
 
-is a simpler version of . accepts a pointer to an integer and waits on
-any child process. After the first one changes state, returns. Here is
-the behavior of :
+`wait` is a simpler version of `waitpid`. `wait` accepts a pointer to an
+integer and waits on any child process. After the first one changes
+state, `wait` returns. Here is the behavior of `waitpid`:
 
 You *can* wait on a specific process, or you can pass in special values
-for the to do different things (check the man pages).
+for the `pid` to do different things (check the man pages).
 
 The last parameter to waitpid is an option parameter. The options are
 listed below:
@@ -682,9 +691,9 @@ calls above are explained below.
 
 ### Exit statuses
 
-To find the return value of or value included in ), Use the `Wait
-macros` - typically you will use and . See / man page for more
-information.
+To find the return value of `main()` or value included in `exit()`), Use
+the `Wait macros` - typically you will use `WIFEXITED` and `WEXITSTATUS`
+. See `wait`/`waitpid` man page for more information.
 
 ``` c
 [language=C]
@@ -711,12 +720,13 @@ kernel developers are free to change it at will. Remember: these macros
 only make sense if the precondition is met. For example, a process’ exit
 status won’t be defined if the process isn’t signaled. The macros will
 not do the checking for you, so it’s up to the programmer to make sure
-the logic is correct. As an example above, you should use the to check
-if a process was stopped and then the to find the signal that stopped
-it. As such there is no need to memorize the following. This is just a
-high level overview of how information is stored inside the status
-variables. From the of an old Berkeley Standard Distribution(BSD) kernel
-(“Source to Sys/Wait.h,” <a href="#ref-sys/wait.h">#ref-sys/wait.h</a>):
+the logic is correct. As an example above, you should use the
+`WIFSTOPPED` to check if a process was stopped and then the `WSTOPSIG`
+to find the signal that stopped it. As such there is no need to memorize
+the following. This is just a high level overview of how information is
+stored inside the status variables. From the `sys/wait.h` of an old
+Berkeley Standard Distribution(BSD) kernel (“Source to Sys/Wait.h,”
+<a href="#ref-sys/wait.h">#ref-sys/wait.h</a>):
 
 ``` c
 [language=C]
@@ -755,11 +765,12 @@ Having said that, it is worth mentioning that you don’t always need to
 wait for your children\! Your parent process can continue to execute
 code without having to wait for the child process. If a parent dies
 without waiting on its children, a process can orphan its children. Once
-a parent process completes, any of its children will be assigned to -
-the first process, whose PID is 1. Therefore, these children would see
-return a value of 1. These orphans will eventually finish and for a
-brief moment become a zombie. The init process automatically waits for
-all of its children, thus removing these zombies from the system.
+a parent process completes, any of its children will be assigned to
+`init` - the first process, whose PID is 1. Therefore, these children
+would see `getppid()` return a value of 1. These orphans will eventually
+finish and for a brief moment become a zombie. The init process
+automatically waits for all of its children, thus removing these zombies
+from the system.
 
 ### Extra: How can I asynchronously wait for my child using SIGCHLD?
 
@@ -800,7 +811,8 @@ The above example however misses a couple of subtle points.
 2.  SIGCHLD signals can be sent for other reasons (e.g. a child process
     has temporarily stopped)
 
-3.  It uses the deprecated code, instead of the more portable sigaction.
+3.  It uses the deprecated `signal` code, instead of the more portable
+    sigaction.
 
 A more robust code to reap zombies is shown below.
 
@@ -817,11 +829,12 @@ A more robust code to reap zombies is shown below.
 
 To make the child process execute another program, use one of the
 <a href="http://man7.org/linux/man-pages/man3/exec.3.html">http://man7.org/linux/man-pages/man3/exec.3.html</a>
-functions after forking. The set of functions replaces the process image
-with that of the specified program. This means that any lines of code
-after the call are replaced with those of the ’d program. Any other work
-you want the child process to do should be done before the call. The
-naming schemes can be shortened mnemonically.
+functions after forking. The `exec` set of functions replaces the
+process image with that of the specified program. This means that any
+lines of code after the `exec` call are replaced with those of the
+`exec`’d program. Any other work you want the child process to do should
+be done before the `exec` call. The naming schemes can be shortened
+mnemonically.
 
 1.  e – An array of pointers to environment variables is explicitly
     passed to the new process image.
@@ -838,7 +851,7 @@ naming schemes can be shortened mnemonically.
 Note that if you pass information via an array, the last element must be
 followed by a NULL element to terminate the array.
 
-An example of this code is below. This code executes
+An example of this code is below. This code executes `ls`
 
 ``` c
   #include <unistd.h>
@@ -891,14 +904,16 @@ The example writes "Captain’s Log" to a file then prints everything in
 /usr/include to the same file. There’s no error checking in the above
 code (we assume close, open, chdir etc. work as expected).
 
-1.  – will use the lowest available file descriptor (i.e. 1) ; so
+1.  `open` – will use the lowest available file descriptor (i.e. 1) ; so
     standard out(stdout) is now redirected to the log file.
 
-2.  – Change the current directory to /usr/include
+2.  `chdir` – Change the current directory to /usr/include
 
-3.  – Replace the program image with /bin/ls and call its main() method
+3.  `execl` – Replace the program image with /bin/ls and call its main()
+    method
 
-4.  – We don’t expect to get here - if we did then failed.
+4.  `perror` – We don’t expect to get here - if we did then `exec`
+    failed.
 
 5.  We need the "return 0;" because compilers complain if we don’t have
     it.
@@ -936,7 +951,7 @@ the following bullet points.
 
 ### Shortcuts
 
-pre-packs the above code (Jones
+`system` pre-packs the above code (Jones
 <a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 371). Here is how
 to use it:
 
@@ -951,19 +966,20 @@ to use it:
   }
 ```
 
-The call will fork, execute the command passed by parameter and the
-original parent process will wait for this to finish. This also means
-that is a blocking call. The parent process can’t continue until the
-process started by exits. Also, actually creates a shell which is then
-given the string, which is more overhead than just using directly. The
-standard shell will use the environment variable to search for a
-filename that matches the command. Using system will usually be
-sufficient for many simple run-this-command problems but can quickly
-become limiting for more complex or subtle problems, and it hides the
-mechanics of the fork-exec-wait pattern so we encourage you to learn and
-use and instead. It also tends to be a huge security risk. By allowing
-someone to access a shell version of the environment, you can run into
-all sorts of problems:
+The `system` call will fork, execute the command passed by parameter and
+the original parent process will wait for this to finish. This also
+means that `system` is a blocking call. The parent process can’t
+continue until the process started by `system` exits. Also, `system`
+actually creates a shell which is then given the string, which is more
+overhead than just using `exec` directly. The standard shell will use
+the `PATH` environment variable to search for a filename that matches
+the command. Using system will usually be sufficient for many simple
+run-this-command problems but can quickly become limiting for more
+complex or subtle problems, and it hides the mechanics of the
+fork-exec-wait pattern so we encourage you to learn and use `fork`
+`exec` and `waitpid` instead. It also tends to be a huge security risk.
+By allowing someone to access a shell version of the environment, you
+can run into all sorts of problems:
 
 ``` c
   int main(int argc, char**argv) {
@@ -978,10 +994,11 @@ security risk called
 
 ## The fork-exec-wait Pattern
 
-A common programming pattern is to call followed by and . The original
-process calls fork, which creates a child process. The child process
-then uses exec to start execution of a new program. Meanwhile the parent
-uses (or ) to wait for the child process to finish.
+A common programming pattern is to call `fork` followed by `exec` and
+`wait`. The original process calls fork, which creates a child process.
+The child process then uses exec to start execution of a new program.
+Meanwhile the parent uses `wait` (or `waitpid`) to wait for the child
+process to finish.
 
 ``` c
 [language=C]
@@ -1017,8 +1034,8 @@ can check some of these
     $ echo $PATH
     /usr/local/sbin:/usr/bin:...
 
-How would you get and set these in C/C++? You can use the and function
-respectively.
+How would you get and set these in C/C++? You can use the `getenv` and
+`setenv` function respectively.
 
 ``` c
   char* home = getenv("HOME"); // Will return /home/bhuvy
@@ -1075,21 +1092,24 @@ Read the man pages and the POSIX groups
   - What is the difference between execs with a p and without a p? What
     does the operating system
 
-  - How do you pass in command line arguments to ? How about ? What
-    should be the first command line argument by convention?
+  - How do you pass in command line arguments to `execl*`? How about
+    `execv*`? What should be the first command line argument by
+    convention?
 
-  - How do you know if or failed?
+  - How do you know if `exec` or `fork` failed?
 
-  - What is the pointer passed into wait? When does wait fail?
+  - What is the `int status` pointer passed into wait? When does wait
+    fail?
 
-  - What are some differences between , , , ? What are the default
-    behaviors? Which ones can you set up a signal handler for?
+  - What are some differences between `SIGKILL`, `SIGSTOP`, `SIGCONT`,
+    `SIGINT`? What are the default behaviors? Which ones can you set up
+    a signal handler for?
 
-  - What signal is sent when you press ?
+  - What signal is sent when you press `CTRL-C`?
 
   - My terminal is anchored to PID = 1337 and has just become
     unresponsive. Write me the terminal command and the C code to send
-    to it.
+    `SIGQUIT` to it.
 
   - Can one process alter another processes memory through normal means?
     Why?
@@ -1103,7 +1123,7 @@ Read the man pages and the POSIX groups
     parent?
 
   - Don’t you hate it when your parents tell you that you can’t do
-    something? Write me a program that sends to your parent.
+    something? Write me a program that sends `SIGSTOP` to your parent.
 
   - Write a function that fork exec waits an executable, and using the
     wait macros tells me if the process exited normally or if it was

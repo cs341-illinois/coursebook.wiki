@@ -40,37 +40,38 @@ memory is one of the most common operations in any application. The heap
 at the system level is contiguous series of addresses that the program
 can expand or contract and use as its own accord (“Overview of Malloc”
 <a href="#ref-mallocinternals">#ref-mallocinternals</a>). In POSIX, this
-is called the system break. We use to move the system break. Most
+is called the system break. We use `sbrk` to move the system break. Most
 programs don’t interact directly with this call, they use a memory
 allocation system around it to handle chunking up and keeping track of
 which memory is allocated and which is freed.
 
 We will mainly be looking into simple allocators. Just know that there
 are other ways of dividing up memory like with `mmap` or other
-allocation schemes and methods like .
+allocation schemes and methods like `jemalloc`.
 
 ## C Memory Allocation API
 
-  - is a C library call and is used to reserve a contiguous block of
-    memory that may be uninitialized (Jones
+  - `malloc(size_t bytes)` is a C library call and is used to reserve a
+    contiguous block of memory that may be uninitialized (Jones
     <a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 348). Unlike
-    stack memory, the memory remains allocated until is called with the
-    same pointer. If can either return a pointer to at least that much
-    free space requested or `NULL`. That means that malloc can return
-    NULL even if there is some spaces. Robust programs should check the
-    return value. If your code assumes succeeds, and it does not, then
-    your program will likely crash (segfault) when it tries to write to
-    address 0. Also, malloc may not zero out memory because of
-    performance – check your code to make sure that you are not using
-    uninitialized values.
+    stack memory, the memory remains allocated until `free` is called
+    with the same pointer. If `malloc` can either return a pointer to at
+    least that much free space requested or `NULL`. That means that
+    malloc can return NULL even if there is some spaces. Robust programs
+    should check the return value. If your code assumes `malloc`
+    succeeds, and it does not, then your program will likely crash
+    (segfault) when it tries to write to address 0. Also, malloc may not
+    zero out memory because of performance – check your code to make
+    sure that you are not using uninitialized values.
 
-  - allows you to resize an existing memory allocation that was
-    previously allocated on the heap (via malloc, calloc, or realloc)
-    (Jones <a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 349).
-    The most common use of realloc is to resize memory used to hold an
-    array of values. There are two gotchas with realloc. One, a new
-    pointer may be returned. Two, it can fail. A naive but readable
-    version of realloc is suggested below with sample usage.
+  - `realloc(void *space, size_t bytes)` allows you to resize an
+    existing memory allocation that was previously allocated on the heap
+    (via malloc, calloc, or realloc) (Jones
+    <a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 349). The
+    most common use of realloc is to resize memory used to hold an array
+    of values. There are two gotchas with realloc. One, a new pointer
+    may be returned. Two, it can fail. A naive but readable version of
+    realloc is suggested below with sample usage.
     
     ``` c
     void * realloc(void * ptr, size_t newsize) {
@@ -94,9 +95,9 @@ allocation schemes and methods like .
     }
     ```
     
-    The above code is not robust. If fails then the array is a memory
-    leak. Robust code checks for the return value and only reassigns the
-    original pointer if not null.
+    The above code is not robust. If `realloc` fails then the array is a
+    memory leak. Robust code checks for the return value and only
+    reassigns the original pointer if not null.
     
     ``` c
     int main() {
@@ -118,15 +119,17 @@ allocation schemes and methods like .
     }
     ```
 
-  - initializes memory contents to zero and also takes two arguments:
-    the number of items and the size in bytes of each item. An advanced
-    discussion of these limitations is
+  - `calloc(size_t nmemb, size_t size)` initializes memory contents to
+    zero and also takes two arguments: the number of items and the size
+    in bytes of each item. An advanced discussion of these limitations
+    is
     <a href="http://locklessinc.com/articles/calloc/">http://locklessinc.com/articles/calloc/</a>.
-    Programmers often use rather than explicitly calling after , to set
-    the memory contents to zero because certain performance
-    considerations are taken into account. Note is identical to , but
-    you should follow the conventions of the manual. A naive
-    implementation of calloc is below.
+    Programmers often use `calloc` rather than explicitly calling
+    `memset` after `malloc`, to set the memory contents to zero because
+    certain performance considerations are taken into account. Note
+    `calloc(x,y)` is identical to `calloc(y,x)`, but you should follow
+    the conventions of the manual. A naive implementation of calloc is
+    below.
     
     ``` c
     void *calloc(size_t n, size_t size) {
@@ -143,8 +146,8 @@ allocation schemes and methods like .
     }
     ```
 
-  - takes a pointer to the start of a piece of memory and makes it
-    available for use in the subsequent calls to the other allocation
+  - `free` takes a pointer to the start of a piece of memory and makes
+    it available for use in the subsequent calls to the other allocation
     functions. This is important because we don’t want every process in
     our address space to take an enormous amount of memory. Once we are
     done using memory, we stop using it with free. A simple usage is
@@ -163,24 +166,24 @@ allocation schemes and methods like .
 
 The heap is part of the process memory, and it does not have a fixed
 size. Heap memory allocation is performed by the C library when you call
-(, ) and . By calling the C library can increase the size of the heap as
-your program demands more heap memory. As the heap and stack need to
-grow, we put them at opposite ends of the address space. Stacks don’t
-grow like a heap, new parts of the stack are allocated for new threads.
-So for typical architectures the heap will grow upwards and the stack
-grows downwards.
+`malloc` (`calloc`, `realloc`) and `free`. By calling `sbrk` the C
+library can increase the size of the heap as your program demands more
+heap memory. As the heap and stack need to grow, we put them at opposite
+ends of the address space. Stacks don’t grow like a heap, new parts of
+the stack are allocated for new threads. So for typical architectures
+the heap will grow upwards and the stack grows downwards.
 
-Nowadays, Modern operating system memory allocators no longer need -
-instead they can request independent regions of virtual memory and
-maintain multiple memory regions. For example, gibibyte requests may be
-placed in a different memory region than small allocation requests.
+Nowadays, Modern operating system memory allocators no longer need
+`sbrk` - instead they can request independent regions of virtual memory
+and maintain multiple memory regions. For example, gibibyte requests may
+be placed in a different memory region than small allocation requests.
 However this detail is an unwanted complexity.
 
 Programs don’t need to call `brk` or `sbrk` typically, though calling
-can be interesting because it tells you where your heap currently ends.
-Instead programs use ,, and which are part of the C library. The
-internal implementation of these functions may call when additional heap
-memory is required.
+`sbrk(0)` can be interesting because it tells you where your heap
+currently ends. Instead programs use `malloc`,`calloc`,`realloc` and
+`free` which are part of the C library. The internal implementation of
+these functions may call `sbrk` when additional heap memory is required.
 
 ``` c
 void *top_of_heap = sbrk(0);
@@ -195,9 +198,9 @@ obtained by the operating system must be zeroed out. If the operating
 system did not zero out contents of physical RAM, it might be possible
 for one process to learn about the memory of another process that had
 previously used the memory. This would be a security leak. Unfortunately
-this means that for requests before any memory has been freed is *often*
-zero. This is unfortunate because, many programmers mistaken write C
-programs that assume malloc’d memory will *always* be zero.
+this means that for `malloc` requests before any memory has been freed
+is *often* zero. This is unfortunate because, many programmers mistaken
+write C programs that assume malloc’d memory will *always* be zero.
 
 ``` c
 char* ptr = malloc(300);
@@ -258,14 +261,15 @@ Let’s say that our heap looks like the following table.
 | free  | allocated | free | allocated | free  | allocated | free |
 
   
-If a new malloc request for 2KiB is executed (), where should reserve
-the memory? It could use the last 2KiB hole, which happens to be the
-perfect size\! Or it could split one of the other two free holes. These
-choices represent different placement strategies. Whichever hole is
-chosen, the allocator will need to split the hole into two. The newly
-allocated space, which will be returned to the program and a smaller
-hole if there is spare space left over. A perfect-fit strategy finds the
-smallest hole that is of sufficient size (at least 2KiB):  
+If a new malloc request for 2KiB is executed (`malloc(2048)`), where
+should `malloc` reserve the memory? It could use the last 2KiB hole,
+which happens to be the perfect size\! Or it could split one of the
+other two free holes. These choices represent different placement
+strategies. Whichever hole is chosen, the allocator will need to split
+the hole into two. The newly allocated space, which will be returned to
+the program and a smaller hole if there is spare space left over. A
+perfect-fit strategy finds the smallest hole that is of sufficient size
+(at least 2KiB):  
 
 | 16KiB |   10KiB   | 1KiB |   1KiB    | 30KiB |   4KiB    |  2KiB   |
 | :---: | :-------: | :--: | :-------: | :---: | :-------: | :-----: |
@@ -411,7 +415,7 @@ Some additional notes we make
 A memory allocator needs to keep track of which bytes are currently
 allocated and which are available for use. This section introduces the
 implementation and conceptual details of building an allocator, or the
-actual code that implements and .
+actual code that implements `malloc` and `free`.
 
 Conceptually we are thinking about creating linked lists and lists of
 blocks\! Please enjoy the following ASCII art. bt is short for boundary
@@ -472,22 +476,23 @@ amount of bytes over.
 
 The calling program never sees these values. They are internal to the
 implementation of the memory allocator. As an example, suppose your
-allocator is asked to reserve 80 bytes () and requires 8 bytes of
-internal header data. The allocator would need to find an unallocated
-space of at least 88 bytes. After updating the heap data it would return
-a pointer to the block. However, the returned pointer does not point to
-the start of the block because that’s where the internal size data is
-stored\! Instead we would return the start of the block + 8 bytes. In
-the implementation, remember that pointer arithmetic depends on type.
-For example, adds , not necessarily 8 bytes\!
+allocator is asked to reserve 80 bytes (`malloc(80)`) and requires 8
+bytes of internal header data. The allocator would need to find an
+unallocated space of at least 88 bytes. After updating the heap data it
+would return a pointer to the block. However, the returned pointer does
+not point to the start of the block because that’s where the internal
+size data is stored\! Instead we would return the start of the block + 8
+bytes. In the implementation, remember that pointer arithmetic depends
+on type. For example, `p += 8` adds `8  sizeof(p)`, not necessarily 8
+bytes\!
 
 ### Implementing malloc
 
 The simplest implementation uses first fit. Start at the first block,
 assuming it exists, and iterate until a block that represents
 unallocated space of sufficient size is found, or we’ve checked all the
-blocks. If no suitable block is found, it’s time to call again to
-sufficiently extend the size of the heap. For the purposes of this
+blocks. If no suitable block is found, it’s time to call `sbrk()` again
+to sufficiently extend the size of the heap. For the purposes of this
 class, we will try to serve every memory request until the operating
 system tells us we are going to run out of heap space. Other
 applications may limit themselves to a certain heap size and cause
@@ -563,12 +568,12 @@ greater - the program will crash with a
 Most of you experienced this in your architecture classes if there was
 no memory protection.
 
-As does not know how the user will use the allocated memory, the pointer
-returned to the program needs to be aligned for the worst case, which is
-architecture dependent.
+As `malloc` does not know how the user will use the allocated memory,
+the pointer returned to the program needs to be aligned for the worst
+case, which is architecture dependent.
 
-From glibc documentation, the glibc uses the following heuristic
-(“Virtual Memory Allocation and Paging”
+From glibc documentation, the glibc `malloc` uses the following
+heuristic (“Virtual Memory Allocation and Paging”
 <a href="#ref-vma_paging">#ref-vma_paging</a>)
 
 > The block that malloc gives you is guaranteed to be aligned so that it
@@ -584,8 +589,8 @@ int s = (requested_bytes + tag_overhead_bytes + 15) / 16
 ```
 
 The additional constant ensures incomplete units are rounded up. Note,
-real code is more likely to symbol sizes e.g. , rather than coding
-numerical constant 15.
+real code is more likely to symbol sizes e.g. `sizeof(x) - 1`, rather
+than coding numerical constant 15.
 <a href="http://www.ibm.com/developerworks/library/pa-dalign/">http://www.ibm.com/developerworks/library/pa-dalign/</a>
 
 Another added effect is could be internal fragmentation happens when the
@@ -599,11 +604,11 @@ overhead for that allocation which is what we are trying to avoid.
 
 ### Implementing free
 
-When is called we need to re-apply the offset to get back to the ‘real’
-start of the block – to where we stored the size information. A naive
-implementation would simply mark the block as unused. If we are storing
-the block allocation status in a bit field, then we just need to clear
-the bit:
+When `free` is called we need to re-apply the offset to get back to the
+‘real’ start of the block – to where we stored the size information. A
+naive implementation would simply mark the block as unused. If we are
+storing the block allocation status in a bit field, then we just need to
+clear the bit:
 
 ``` c
 p->info.is_free = 0;
@@ -804,7 +809,7 @@ internally by the Linux Kernel. See
   - Let’s say that we are using a buddy allocator with a new slab of
     64kb. How does it go about allocating 1.5kb?
 
-  - When does the 5 line implementation of malloc have a use?
+  - When does the 5 line `sbrk` implementation of malloc have a use?
 
   - What is natural alignment?
 

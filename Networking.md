@@ -155,16 +155,16 @@ like "1F45:0000:0000:0000:0000:0000:0000:0000". Since that can get
 unruly, we can omit the zeros "1F45::". A machine can have an IPv6
 address and an IPv4 address.
 
-There are special IP Addresses. One such in IPv4 is , IPv6 as or also
-known as localhost. Packets sent to 127.0.0.1 will never leave the
-machine; the address is specified to be the same machine. There are a
-lot of others that are denoted by certain octets being zeros or 255, the
-maximum value. You won’t need to know all the terminology, just keep in
-mind that the actual number of IP addresses that a machine can have
-globally over the internet is smaller than the number of “raw”
-addresses. For the purposes of the class, you need to know at this layer
-that IP deals with routing, fragmenting, and reassembling upper level
-protocols. A more in-depth aside follows.
+There are special IP Addresses. One such in IPv4 is `127.0.0.1`, IPv6 as
+`0:0:0:0:0:0:0:1` or `::1` also known as localhost. Packets sent to
+127.0.0.1 will never leave the machine; the address is specified to be
+the same machine. There are a lot of others that are denoted by certain
+octets being zeros or 255, the maximum value. You won’t need to know all
+the terminology, just keep in mind that the actual number of IP
+addresses that a machine can have globally over the internet is smaller
+than the number of “raw” addresses. For the purposes of the class, you
+need to know at this layer that IP deals with routing, fragmenting, and
+reassembling upper level protocols. A more in-depth aside follows.
 
 ### Extra: In-depth IPv4 Specification
 
@@ -335,12 +335,12 @@ traffic.
 
 ### What’s My Address?
 
-To obtain a linked list of IP addresses of the current machine use which
-will return a linked list of IPv4 and IPv6 IP addresses among other
-interfaces as well. We can examine each entry and use to print the
-host’s IP address. The struct includes the family but does not include
-the sizeof the struct. Therefore we need to manually determine the
-struct sized based on the
+To obtain a linked list of IP addresses of the current machine use
+`getifaddrs` which will return a linked list of IPv4 and IPv6 IP
+addresses among other interfaces as well. We can examine each entry and
+use `getnameinfo` to print the host’s IP address. The `ifaddrs` struct
+includes the family but does not include the sizeof the struct.
+Therefore we need to manually determine the struct sized based on the
 family.
 
 ``` c
@@ -370,7 +370,8 @@ for (ifa = myaddrs; ifa != NULL; ifa = ifa->ifa_next) {
 }
 ```
 
-To get your IP Address from the command line use or Windows’ .
+To get your IP Address from the command line use `ifconfig` or Windows’
+`ipconfig`.
 
 However, this command generates a lot of output for each interface, so
 we can filter the output using grep.
@@ -384,9 +385,10 @@ we can filter the output using grep.
         inet6 fe80::7256:81ff:fe9a:9141%en1 prefixlen 64 scopeid 0x5
         inet 192.168.1.100 netmask 0xffffff00 broadcast 192.168.1.255
 
-To actually grab the IP Address of a remote website, The function can
-convert a human readable domain name (e.g. ) into an IPv4 and IPv6
-address. In fact it will return a linked-list of addrinfo structs:
+To actually grab the IP Address of a remote website, The function
+`getaddrinfo` can convert a human readable domain name (e.g.
+`www.illinois.edu`) into an IPv4 and IPv6 address. In fact it will
+return a linked-list of addrinfo structs:
 
 ``` c
 struct addrinfo {
@@ -402,9 +404,10 @@ struct addrinfo {
 ```
 
 For example, suppose you wanted to find out the numeric IPv4 address of
-a web server at . We do this in two stages. First use getaddrinfo to
-build a linked-list of possible connections. Secondly use to convert the
-binary address of one of those into a readable form.
+a web server at `www.bbc.com`. We do this in two stages. First use
+getaddrinfo to build a linked-list of possible connections. Secondly use
+`getnameinfo` to convert the binary address of one of those into a
+readable form.
 
 ``` c
 #include <stdio.h>
@@ -444,9 +447,9 @@ Possible output.
     212.58.244.70
     212.58.244.71
 
-In addition to specifying IPv4 or IPv6, one can specify either with .
-Just replace the ai\_family attribute in the above code with the
-following.
+In addition to specifying IPv4 or IPv6, one can specify either with
+`AF_UNSPEC`. Just replace the ai\_family attribute in the above code
+with the following.
 
     hints.ai_family = AF_UNSPEC
 
@@ -485,8 +488,8 @@ protocol UDP.
     processes with super-user (root) access can listen on ports less
     than 1024. Any process can listen on ports 1024 or higher. An often
     used port is port 80: Port 80 is used for unencrypted HTTP requests
-    or web pages. For example, if a web browser connects to then it will
-    be connecting to port 80.
+    or web pages. For example, if a web browser connects to
+    `http://www.bbc.com/` then it will be connecting to port 80.
 
 2.  Retransmission Packets can get dropped due to network errors or
     congestion. As such, they need to be retransmitted but at the same
@@ -571,18 +574,18 @@ most-significant byte first. Either approach is reasonable as long as
 the machine itself is internally consistent. For network communications
 we need to standardize on agreed format.
 
-returns the 16 bit unsigned integer ‘short’ value xyz in network byte
-order. returns the 32 bit unsigned integer ‘long’ value xyz in network
-byte order. Any longer integers need to have the computers specify the
-order.
+`htons(xyz)` returns the 16 bit unsigned integer ‘short’ value xyz in
+network byte order. `htonl(xyz)` returns the 32 bit unsigned integer
+‘long’ value xyz in network byte order. Any longer integers need to
+have the computers specify the order.
 
-These functions are read as ‘host to network’. The inverse functions (,
-) convert network ordered byte values to host-ordered ordering. So, is
-host-ordering little-endian or big-endian? The answer is - it depends on
-your machine\! It depends on the actual architecture of the host running
-the code. If the architecture happens to be the same as network ordering
-then the result of these functions is just the argument. For x86
-machines, the host and network ordering is different.
+These functions are read as ‘host to network’. The inverse functions
+(`ntohs`, `ntohl`) convert network ordered byte values to host-ordered
+ordering. So, is host-ordering little-endian or big-endian? The answer
+is - it depends on your machine\! It depends on the actual architecture
+of the host running the code. If the architecture happens to be the same
+as network ordering then the result of these functions is just the
+argument. For x86 machines, the host and network ordering is different.
 
 Unless agreed otherwise whenever you read or write the low level C
 network structures, for example port and address information, remember
@@ -611,14 +614,18 @@ interact well with each other. Obviously include relevant XKCD here.
 There are three basic system calls you need to connect to a remote
 machine.
 
-1.  The call if successful, creates a linked-list of structs and sets
-    the given pointer to point to the first one.
+1.  `int getaddrinfo(const char *node, const char *service, const struct
+    addrinfo *hints, struct addrinfo **res);`
+    
+    The `getaddrinfo` call if successful, creates a linked-list of
+    `addrinfo` structs and sets the given pointer to point to the first
+    one.
     
     In addition, you can use the hints struct to only grab certain
     entries like certain IP protocols etc. The addrinfo structure that
-    is passed into to define the kind of connection you’d like. For
-    example, to specify stream-based protocols over IPv6, you can use
-    the following snippet.
+    is passed into `getaddrinfo` to define the kind of connection you’d
+    like. For example, to specify stream-based protocols over IPv6, you
+    can use the following snippet.
     
     ``` c
     struct addrinfo hints;
@@ -634,9 +641,9 @@ machine.
     version. Naturally, you get the version in the field back if you
     specified UNSPEC.
     
-    Error handling with is a little different. The return value *is* the
-    error code. To convert to a human-readable error use to get the
-    equivalent short English error text.
+    Error handling with `getaddrinfo` is a little different. The return
+    value *is* the error code. To convert to a human-readable error use
+    `gai_strerror` to get the equivalent short English error text.
     
     ``` c
     int result = getaddrinfo(...);
@@ -646,58 +653,66 @@ machine.
     }
     ```
 
-2.  The socket call creates an network socket and returns a descriptor
-    that can be used with and . In this sense it is the network analog
-    of that opens a file stream – except that we haven’t connected the
-    socket to anything yet\!
+2.  `int socket(int domain, int socket_type, int protocol);`
     
-    Sockets are created with a domain for or for , is whether to use UDP
-    or TCP or other socket type, is an optional choice of protocol
+    The socket call creates an network socket and returns a descriptor
+    that can be used with `read` and `write`. In this sense it is the
+    network analog of `open` that opens a file stream – except that we
+    haven’t connected the socket to anything yet\!
+    
+    Sockets are created with a domain `AF_INET` for `IPv4` or `AF_INET6`
+    for `IPv6`, `socket_type` is whether to use UDP or TCP or other
+    socket type, `protocol` is an optional choice of protocol
     configuration for our examples this we can just leave this as 0 for
     default. This call creates a socket object in the kernel with which
     one can communicate with the outside world/network. You can use the
-    result of to fill in the parameters, or provide them manually.
+    result of `getaddressinfo` to fill in the `socket` parameters, or
+    provide them manually.
     
     The socket call returns an integer - a file descriptor - and, for
     TCP clients, you can use it like a regular file descriptor. You can
-    use and to receive or send packets.
+    use `read` and `write` to receive or send packets.
     
-    TCP sockets are similar to and are often used in situations that
-    require IPC. We don’t mention it in the previous chapters because it
-    is overkill using a device suited for network to simply communicate
-    between processes on a single thread.
+    TCP sockets are similar to `pipes` and are often used in situations
+    that require IPC. We don’t mention it in the previous chapters
+    because it is overkill using a device suited for network to simply
+    communicate between processes on a single thread.
 
-3.  Finally the connect call attempts the connection to the remote
+3.  `connect(int sockfd, const struct sockaddr *addr, socklen_t
+    addrlen);`
+    
+    Finally the connect call attempts the connection to the remote
     machine. We pass the original socket descriptor and also the socket
     address information which is stored inside the addrinfo structure.
     There are different kinds of socket address structures which can
     require more memory. So in addition to passing the pointer, the size
     of the structure is also passed. To help identify errors and
     mistakes it is good practice to check the return value of all
-    networking calls, including
+    networking calls, including `connect`
     
     ``` c
     // Pull out the socket address info from the addrinfo struct:
     connect(sockfd, p->ai_addr, p->ai_addrlen)
     ```
 
-4.  (Optional) To clean up code call on the first level struct.
+4.  (Optional) To clean up code call `freeaddrinfo(struct addrinfo *ai)`
+    on the first level `addrinfo` struct.
 
-There is an old function is deprecated. It’s the old way convert a
-hostname into an IP address. The port address still needs to be manually
-set using function. It’s much easier to write code to support IPv4 AND
-IPv6 using the newer
+There is an old function `gethostbyname` is deprecated. It’s the old way
+convert a hostname into an IP address. The port address still needs to
+be manually set using `htons` function. It’s much easier to write code
+to support IPv4 AND IPv6 using the newer `getaddrinfo`
 
 This is all that is needed to create a *simple* TCP client. However,
 network communications offers many different levels of abstraction and
 several attributes and options that can be set at each level of
-abstraction. For example, we haven’t talked about which can manipulate
-options for the socket. You can also mess around with lower layer
-protocols as the kernel provides primitives that contribute to this.
-Note that you need to be root to create a raw socket. In addition, you
-need to have a lot of “set up” or starter code, be prepared to have your
-datagrams be dropped due to bad form as well. For more information see
-this
+abstraction. For example, we haven’t talked about `setsockopt` which can
+manipulate options for the socket. You can also mess around with lower
+layer protocols as the kernel provides primitives that contribute to
+this. Note that you need to be root to create a raw socket. In addition,
+you need to have a lot of “set up” or starter code, be prepared to have
+your datagrams be dropped due to bad form as well. For more information
+see this
 <a href="http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html">http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html</a>.
 
 ### Sending some data
@@ -935,8 +950,9 @@ whether the request is successful using a 3 digit response code.
 
     HTTP/1.1 200 OK
 
-If the client had requested a non existing file, e.g. Then the first
-line includes the response code is the well-known response code.
+If the client had requested a non existing file, e.g. `GET
+/nosuchfile.html HTTP/1.0` Then the first line includes the response
+code is the well-known `404` response code.
 
     HTTP/1.1 404 Not Found
 
@@ -944,11 +960,13 @@ TODO: **Cite RFC 7231 about message syntax and content**
 
 ## Layer 4: TCP Server
 
-The minimal four system calls required to create a TCP server are , and
-. Each has a specific purpose and should be called in roughly the above
-order
+The minimal four system calls required to create a TCP server are
+`socket`, `bind` `listen` and `accept`. Each has a specific purpose and
+should be called in roughly the above order
 
-1.  To create a endpoint for networking communication. A new socket by
+1.  `int socket(int domain, int socket_type, int protocol)`
+    
+    To create a endpoint for networking communication. A new socket by
     itself is not particularly useful. Though we’ve specified either a
     packet or stream-based connections, it is not bound to a particular
     network interface or port. Instead socket returns a network
@@ -970,18 +988,22 @@ order
     active sockets, so that incoming packets can be correctly routed to
     the correct socket.
 
-2.  The call associates an abstract socket with an actual network
+2.  `int bind(int sockfd, const struct sockaddr *addr, socklen_t
+    addrlen);`
+    
+    The `bind` call associates an abstract socket with an actual network
     interface and port. It is possible to call bind on a TCP client. The
     port information used by bind can be set manually (many older
-    IPv4-only C code examples do this), or be created using .
+    IPv4-only C code examples do this), or be created using
+    `getaddrinfo`.
     
     By default a port is not immediately released when the server socket
     is closed. Instead, the port enters a “TIMED-WAIT” state. This can
     lead to significant confusion during development because the timeout
     can make valid networking code appear to fail.
     
-    To be able to immediately reuse a port, specify before binding to
-    the port.
+    To be able to immediately reuse a port, specify `SO_REUSEPORT`
+    before binding to the port.
     
     ``` c
       int optval = 1;
@@ -993,31 +1015,37 @@ order
     Here’s
     <a href="http://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t">http://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t</a>.
 
-3.  The call specifies the queue size for the number of incoming,
-    unhandled connections. There are the connections that have not yet
-    been assigned a network descriptor by . Typical values for a high
-    performance server are 128 or more.
+3.  `int listen(int sockfd, int backlog);`
+    
+    The `listen` call specifies the queue size for the number of
+    incoming, unhandled connections. There are the connections that have
+    not yet been assigned a network descriptor by `accept`. Typical
+    values for a high performance server are 128 or more.
 
-4.  Once the server socket has been initialized the server calls to wait
-    for new connections. Unlike and , this call will block, unless the
-    nonblocking option has been set. If there are no new connections,
-    this call will block and only return when a new client connects. The
-    returned TCP socket is associated with a particular tuple and will
-    be used for all future incoming and outgoing TCP packets that match
-    this tuple.
+4.  `int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen);`
     
-    Note the call returns a new file descriptor. This file descriptor is
-    specific to a particular client. It is common programming mistake to
-    use the original server socket descriptor for server I/O and then
-    wonder why networking code has failed.
+    Once the server socket has been initialized the server calls
+    `accept` to wait for new connections. Unlike `socket` `bind` and
+    `listen`, this call will block, unless the nonblocking option has
+    been set. If there are no new connections, this call will block and
+    only return when a new client connects. The returned TCP socket is
+    associated with a particular tuple `(client IP, client port, server
+    IP, server port)` and will be used for all future incoming and
+    outgoing TCP packets that match this tuple.
     
-    The system call can optionally provide information about the remote
-    client, by passing in a sockaddr struct. Different protocols have
-    differently variants of the , which are different sizes. The
-    simplest struct to use is the which is sufficiently large to
-    represent all possible types of sockaddr. Notice that C does not
-    have any model of inheritance. Therefore we need to explicitly cast
-    our struct to the ‘base type’ struct sockaddr.
+    Note the `accept` call returns a new file descriptor. This file
+    descriptor is specific to a particular client. It is common
+    programming mistake to use the original server socket descriptor for
+    server I/O and then wonder why networking code has failed.
+    
+    The `accept` system call can optionally provide information about
+    the remote client, by passing in a sockaddr struct. Different
+    protocols have differently variants of the `struct sockaddr`, which
+    are different sizes. The simplest struct to use is the
+    `sockaddr_storage` which is sufficiently large to represent all
+    possible types of sockaddr. Notice that C does not have any model of
+    inheritance. Therefore we need to explicitly cast our struct to the
+    ‘base type’ struct sockaddr.
     
     ``` c
       struct sockaddr_storage clientaddr;
@@ -1027,15 +1055,15 @@ order
               &clientaddrsize);
     ```
     
-    We’ve already seen that can build a linked list of addrinfo entries
-    and each one of these can include socket configuration data. What if
-    we wanted to turn socket data into IP and port addresses? Enter that
-    can be used to convert a local or remote socket information into a
-    domain name or numeric IP. Similarly, the port number can be
-    represented as a service name. For example, port 80 is commonly used
-    as the incoming connection port for incoming HTTP requests. In the
-    example below, we request numeric versions for the client IP address
-    and client port number.
+    We’ve already seen `getaddrinfo` that can build a linked list of
+    addrinfo entries and each one of these can include socket
+    configuration data. What if we wanted to turn socket data into IP
+    and port addresses? Enter `getnameinfo` that can be used to convert
+    a local or remote socket information into a domain name or numeric
+    IP. Similarly, the port number can be represented as a service name.
+    For example, port 80 is commonly used as the incoming connection
+    port for incoming HTTP requests. In the example below, we request
+    numeric versions for the client IP address and client port number.
     
     ``` c
       socklen_t clientaddrsize = sizeof(clientaddr);
@@ -1046,30 +1074,34 @@ order
             NI_NUMERICHOST | NI_NUMERICSERV);
     ```
     
-    One can use the macros to denote the maximum length of a hostname,
-    and to denote the maximum length of a port. gets the hostname as a
-    numeric IP address and similarly for though the port is usually
-    numeric to begin with. The
+    One can use the macros `NI_MAXHOST` to denote the maximum length of
+    a hostname, and to denote the maximum length of a port.
+    `NI_NUMERICHOST` gets the hostname as a numeric IP address and
+    similarly for `NI_NUMERICSERV` though the port is usually numeric to
+    begin with. The
     <a href="https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST">https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST</a>
 
-5.  and
+5.  `int close(int fd)` and `int shutdown(int fd, int how)`
     
-    Use the call when you no longer need to read any more data from the
-    socket, write more data, or have finished doing both. When you
-    shutdown a socket for further writing or reading, that information
-    is also sent to the other end of the connection. For example if you
-    shutdown the socket for further writing at the server end, then a
-    moment later, a blocked call could return 0 to indicate that no more
-    bytes are expected. Similarly a write to a a TCP connection that has
-    been shutdown for reading will generate a SIGPIPE
+    Use the `shutdown` call when you no longer need to read any more
+    data from the socket, write more data, or have finished doing both.
+    When you shutdown a socket for further writing or reading, that
+    information is also sent to the other end of the connection. For
+    example if you shutdown the socket for further writing at the server
+    end, then a moment later, a blocked `read` call could return 0 to
+    indicate that no more bytes are expected. Similarly a write to a a
+    TCP connection that has been shutdown for reading will generate a
+    SIGPIPE
     
-    Use when your process no longer needs the socket file descriptor.
+    Use `close` when your process no longer needs the socket file
+    descriptor.
     
-    If you -ed after creating a socket file descriptor, all processes
-    need to close the socket before the socket resources can be reused.
-    If you shutdown a socket for further read, all process are be
-    affected because you’ve changed the socket, not just the file
-    descriptor. Well written code will a socket before calling it.
+    If you `fork`-ed after creating a socket file descriptor, all
+    processes need to close the socket before the socket resources can
+    be reused. If you shutdown a socket for further read, all process
+    are be affected because you’ve changed the socket, not just the file
+    descriptor. Well written code will `shutdown` a socket before
+    calling `close` it.
 
 There are a few gotchas to creating a server.
 
@@ -1082,16 +1114,16 @@ There are a few gotchas to creating a server.
 
   - Not initializing the unused struct entries
 
-  - The call will fail if the port is currently in use. Ports are per
-    machine – not per process or user. In other words, you cannot use
-    port 1234 while another process is using that port. Worse, ports are
-    by default ‘tied up’ after a process has finished.
+  - The `bind` call will fail if the port is currently in use. Ports are
+    per machine – not per process or user. In other words, you cannot
+    use port 1234 while another process is using that port. Worse, ports
+    are by default ‘tied up’ after a process has finished.
 
 ### Server code example
 
 A working simple server example is shown below. Note this example is
 incomplete - for example it does not close either socket descriptor, or
-free up memory created by
+free up memory created by `getaddrinfo`
 
 ``` c
 #include <string.h>
@@ -1240,8 +1272,8 @@ between UDP over TCP isn’t just the above factors.
 UDP Clients are pretty versatile below is a simple client that sends a
 packet to a server specified through the command line. Note that this
 client sends a packet and doesn’t wait for acknowledgement. It fires and
-forgets. The example below also uses because some legacy functionality
-still works pretty well for setting up a client.
+forgets. The example below also uses `gethostbyname` because some legacy
+functionality still works pretty well for setting up a client.
 
 ``` c
 struct sockaddr_in addr;
@@ -1255,9 +1287,9 @@ if (!serv) {
 }
 ```
 
-The previous code grabs an entry that matches by hostname. Even though
-this isn’t portable, it definitely gets the job done. The full example
-follows.
+The previous code grabs an entry `hostent` that matches by hostname.
+Even though this isn’t portable, it definitely gets the job done. The
+full example follows.
 
 ``` c
   // Relevant headers ..
@@ -1325,10 +1357,10 @@ if the packet arrives, is processed etc.
 ### UDP Server
 
 There are a variety of function calls available to send UDP sockets. We
-will use the newer to help set up a socket structure. Remember that UDP
-is a simple packet-based (‘datagram’) protocol. There is no connection
-to set up between the two hosts. First, initialize the hints addrinfo
-struct to request an IPv6, passive datagram socket.
+will use the newer `getaddrinfo` to help set up a socket structure.
+Remember that UDP is a simple packet-based (‘datagram’) protocol. There
+is no connection to set up between the two hosts. First, initialize the
+hints addrinfo struct to request an IPv6, passive datagram socket.
 
 ``` c
 memset(&hints, 0, sizeof(hints));
@@ -1350,13 +1382,13 @@ sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
 bind(sockfd, res->ai_addr, res->ai_addrlen);
 ```
 
-The port number is less than 1024, so the program will need privileges.
-We could have also specified a service name instead of a numeric port
-value.
+The port number is less than 1024, so the program will need `root`
+privileges. We could have also specified a service name instead of a
+numeric port value.
 
 So far, the calls have been similar to a TCP server. For a stream-based
-service, we would call and accept. For our UDP-server, we can just start
-waiting for the arrival of a packet on the socket.
+service, we would call `listen` and accept. For our UDP-server, we can
+just start waiting for the arrival of a packet on the socket.
 
 ``` c
 struct sockaddr_storage addr;
@@ -1368,9 +1400,9 @@ byte_count = recvfrom(sockfd, buf, sizeof(buf), 0, &addr, &addrlen);
 ```
 
 The addr struct will hold sender (source) information about the arriving
-packet. Note the type is a sufficiently large enough to hold all
-possible types of socket addresses – IPv4, IPv6 or any other internet
-protocol. The full UDP server code is below.
+packet. Note the `sockaddr_storage` type is a sufficiently large enough
+to hold all possible types of socket addresses – IPv4, IPv6 or any other
+internet protocol. The full UDP server code is below.
 
 ``` c
 #include <string.h>
@@ -1498,17 +1530,18 @@ performant servers to route requests.
 
 ## Non Blocking IO
 
-When you call if the data is not available yet it will wait until the
-data is ready before the function returns. When you’re reading data from
-a disk, that delay may not be long, but when you’re reading from a slow
-network connection, it may take a long time for that data to arrive. And
-the data may never arrive, leaving to an unexpected close.
+When you call `read()` if the data is not available yet it will wait
+until the data is ready before the function returns. When you’re reading
+data from a disk, that delay may not be long, but when you’re reading
+from a slow network connection, it may take a long time for that data to
+arrive. And the data may never arrive, leaving to an unexpected close.
 
-POSIX lets you set a flag on a file descriptor such that any call to on
-that file descriptor will return immediately, whether it has finished or
-not. With your file descriptor in this mode, your call to will start the
-read operation, and while it’s working you can do other useful work.
-This is called “non-blocking” mode, since the call to doesn’t block.
+POSIX lets you set a flag on a file descriptor such that any call to
+`read()` on that file descriptor will return immediately, whether it has
+finished or not. With your file descriptor in this mode, your call to
+`read()` will start the read operation, and while it’s working you can
+do other useful work. This is called “non-blocking” mode, since the call
+to `read()` doesn’t block.
 
 To set a file descriptor to be non-blocking.
 
@@ -1518,30 +1551,32 @@ int flags = fcntl(fd, F_GETFL, 0);
 fcntl(fd, F_SETFL, flags | O_NONBLOCK);
 ```
 
-For a socket, you can create it in non-blocking mode by adding to the
-second argument to :
+For a socket, you can create it in non-blocking mode by adding
+`SOCK_NONBLOCK` to the second argument to `socket()`:
 
 ``` c
 fd = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK, 0);
 ```
 
-When a file is in non-blocking mode and you call , it will return
-immediately with whatever bytes are available. Say 100 bytes have
-arrived from the server at the other end of your socket and you call .
-Read will return immediately with a value of 100, meaning it read 100 of
-the 150 bytes you asked for. Say you tried to read the remaining data
-with a call to , but the last 50 bytes still hadn’t arrived yet. would
-return -1 and set the global error variable **errno** to either or .
+When a file is in non-blocking mode and you call `read()`, it will
+return immediately with whatever bytes are available. Say 100 bytes have
+arrived from the server at the other end of your socket and you call
+`read(fd, buf, 150)`. Read will return immediately with a value of 100,
+meaning it read 100 of the 150 bytes you asked for. Say you tried to
+read the remaining data with a call to `read(fd, buf+100, 50)`, but the
+last 50 bytes still hadn’t arrived yet. `read()` would return -1 and set
+the global error variable **errno** to either `EAGAIN` or `EWOULDBLOCK`.
 That’s the system’s way of telling you the data isn’t ready yet.
 
-also works in non-blocking mode. Say you want to send 40,000 bytes to a
-remote server using a socket. The system can only send so many bytes at
-a time. Common systems can send about 23,000 bytes at a time TODO:
-**citation needed**. In non-blocking mode, would return the number of
-bytes it was able to send immediately, or about 23,000. If you called
-right away again, it would return -1 and set errno to or .. That’s the
-system’s way of telling you that it’s still busy sending the last chunk
-of data and isn’t ready to send more yet.
+`write()` also works in non-blocking mode. Say you want to send 40,000
+bytes to a remote server using a socket. The system can only send so
+many bytes at a time. Common systems can send about 23,000 bytes at a
+time TODO: **citation needed**. In non-blocking mode, `write(fd,
+buf, 40000)` would return the number of bytes it was able to send
+immediately, or about 23,000. If you called `write()` right away again,
+it would return -1 and set errno to `EAGAIN` or `EWOULDBLOCK`.. That’s
+the system’s way of telling you that it’s still busy sending the last
+chunk of data and isn’t ready to send more yet.
 
 There are a few ways to check that your IO has arrived. Let’s see how to
 do it using *select* and *epoll*. The first interface we have is select.
@@ -1556,27 +1591,28 @@ int select(int nfds,
            struct timeval *timeout);
 ```
 
-Given three sets of file descriptors, will wait for any of those file
-descriptors to become ‘ready’.
+Given three sets of file descriptors, `select()` will wait for any of
+those file descriptors to become ‘ready’.
 
-1.  \- a file descriptor in is ready when there is data that can be read
-    or EOF has been reached.
+1.  `readfds` - a file descriptor in `readfds` is ready when there is
+    data that can be read or EOF has been reached.
 
-2.  \- a file descriptor in is ready when a call to write() will
-    succeed.
+2.  `writefds` - a file descriptor in `writefds` is ready when a call to
+    write() will succeed.
 
-3.  \- system-specific, not well-defined. Just pass NULL for this.
+3.  `exceptfds` - system-specific, not well-defined. Just pass NULL for
+    this.
 
-returns the total number of file descriptors that are ready. If none of
-them become ready during the time defined by *timeout*, it will return
-0. After returns, the caller will need to loop through the file
-descriptors in readfds and/or writefds to see which ones are ready. As
-readfds and writefds act as both input and output parameters, when
-indicates that there are file descriptors which are ready, it would have
-overwritten them to reflect only the file descriptors which are ready.
-Unless it is the caller’s intention to call only once, it would be a
-good idea to save a copy of readfds and writefds before calling it. Here
-is a comprehensive snippet.
+`select()` returns the total number of file descriptors that are ready.
+If none of them become ready during the time defined by *timeout*, it
+will return 0. After `select()` returns, the caller will need to loop
+through the file descriptors in readfds and/or writefds to see which
+ones are ready. As readfds and writefds act as both input and output
+parameters, when `select()` indicates that there are file descriptors
+which are ready, it would have overwritten them to reflect only the file
+descriptors which are ready. Unless it is the caller’s intention to call
+`select()` only once, it would be a good idea to save a copy of readfds
+and writefds before calling it. Here is a comprehensive snippet.
 
 ``` c
 fd_set readfds, writefds;
@@ -1636,7 +1672,8 @@ int epfd = epoll_create(1);
 For each file descriptor you want to monitor with epoll, you’ll need to
 add it to the epoll data structures using
 <a href="http://linux.die.net/man/2/epoll_ctl">http://linux.die.net/man/2/epoll_ctl</a>
-with the option. You can add any number of file descriptors to it.
+with the `EPOLL_CTL_ADD` option. You can add any number of file
+descriptors to it.
 
 ``` c
 struct epoll_event event;
@@ -1661,8 +1698,9 @@ if (num_ready > 0) {
 ```
 
 Say you were waiting to write data to a file descriptor, but now you
-want to wait to read data from it. Just use with the option to change
-the type of operation you’re monitoring.
+want to wait to read data from it. Just use `epoll_ctl()` with the
+`EPOLL_CTL_MOD` option to change the type of operation you’re
+monitoring.
 
 ``` c
 event.events = EPOLLOUT;
@@ -1671,7 +1709,7 @@ epoll_ctl(epfd, EPOLL_CTL_MOD, mypointer->fd, &event);
 ```
 
 To unsubscribe one file descriptor from epoll while leaving others
-active, use with the option.
+active, use `epoll_ctl()` with the `EPOLL_CTL_DEL` option.
 
 ``` c
 epoll_ctl(epfd, EPOLL_CTL_DEL, mypointer->fd, NULL);
@@ -1683,11 +1721,12 @@ To shut down an epoll instance, close its file descriptor.
 close(epfd);
 ```
 
-In addition to non-blocking and , any calls to on a non-blocking socket
-will also be non-blocking. To wait for the connection to complete, use
-or epoll to wait for the socket to be writable. There are definitely
-reasons to use epoll over select but due to to interface, there are
-fundamental problems with doing
+In addition to non-blocking `read()` and `write()`, any calls to
+`connect()` on a non-blocking socket will also be non-blocking. To wait
+for the connection to complete, use `select()` or epoll to wait for the
+socket to be writable. There are definitely reasons to use epoll over
+select but due to to interface, there are fundamental problems with
+doing
 so.
 
 <a href="https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/">https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/</a>
@@ -2016,9 +2055,11 @@ parsing XML, Json or YAML, switch to protocol buffers\!
 
   - What is the difference between a socket shutdown and closing?
 
-  - When can you use and ? How about and ?
+  - When can you use `read` and `write`? How about `recvfrom` and
+    `sendto`?
 
-  - What are some advantages to over ? How about over ?
+  - What are some advantages to `epoll` over `select`? How about
+    `select` over `epoll`?
 
   - What is a remote procedure call? When should I use it?
 

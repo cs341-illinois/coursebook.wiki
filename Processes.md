@@ -145,10 +145,10 @@ This is very important because if you have a large system (let’s say the
 University of Illinois Engineering Workstations (EWS)) then it is likely
 that you want some processes to have higher privileges than your average
 user. One certainly doesn’t want the average user to be able to bring
-down the entire system, either on purpose or by accidentally by
-modifying a process. As most of you have realized by now, if you stuck
-the following code snippet into a program, the variables would not be
-shared between two parallel invocations of the program.
+down the entire system, either on purpose or accidentally by modifying a
+process. As most of you have realized by now, if you stuck the following
+code snippet into a program, the variables would not be shared between
+two parallel invocations of the program.
 
 ``` c
 int secrets;
@@ -167,14 +167,14 @@ of other processes.
 ### Memory Layout
 
 When a process starts, it gets its own address space. Each process gets
-the following:
+the following.
 
   - **A Stack**. The stack is the place where automatically allocated
     variables and function call return addresses are stored. Every time
     a new variable is declared, the program moves the stack pointer down
     to reserve space for the variable. This segment of the stack is
     writable but not executable. This behavior is controlled by the
-    no-execute (NX) bit, sometimes called the W^X (write XOR execute)
+    no-execute (NX) bit, sometimes called the WX̂ (write XOR execute)
     bit, which helps prevent malicious code, such as `shellcode` from
     being run on the stack.
     
@@ -201,10 +201,11 @@ the following:
     out of addresses, a phenomenon that is more common on a 32-bit
     system.
 
-  - **A Data Segment** This segment contains two parts, an initialized
-    data segment, and an uninitialized segment. Furthermore, the
-    initialized data segment is divided into a read-only and writable
-    section.
+  - **A Data Segment**
+    
+    This segment contains two parts, an initialized data segment, and an
+    uninitialized segment. Furthermore, the initialized data segment is
+    divided into a readable and writable section.
     
       - **Initialized Data Segment** This contains all of a program’s
         globals and any other static variables.
@@ -232,7 +233,7 @@ the following:
         Example:
         
         ``` c
-                    int assumed_to_be_zero;
+        int assumed_to_be_zero;
         ```
         
         It is not an error to assume that this will be zero because
@@ -276,6 +277,9 @@ the following:
         
         Having said that, this address can be made constant, if a
         program is compiled with the DEBUG flag.
+
+![Process address
+space](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/processes/drawings/address_space.png)
 
 ### Other Contents
 
@@ -366,27 +370,27 @@ the existing process with a few minor differences.
 
 Here is a very simple example:
 
-``` c
-  printf("I'm printed once!\n");
-  fork();
-  // Now there are two processes running if fork succeeded
-  // and each process will print out the next line.
-  printf("You see this line twice!\n");
+``` C
+printf("I'm printed once!\n");
+fork();
+// Now there are two processes running if fork succeeded
+// and each process will print out the next line.
+printf("You see this line twice!\n");
 ```
 
 Here is a simple example of this address space cloning. The following
 program may print out 42 twice - but the `fork()` is after the
 `printf`\!? Why?
 
-``` c
-  #include <unistd.h> /*fork declared here*/
-  #include <stdio.h> /* printf declared here*/
-  int main() {
-    int answer = 84 >> 1;
-    printf("Answer: %d", answer);
-    fork();
-    return 0;
-  }
+``` C
+#include <unistd.h> /*fork declared here*/
+#include <stdio.h> /* printf declared here*/
+int main() {
+  int answer = 84 >> 1;
+  printf("Answer: %d", answer);
+  fork();
+  return 0;
+}
 ```
 
 The `printf` line *is* executed only once however notice that the
@@ -426,33 +430,33 @@ process.
 The parent process can only know the PID of the new child process from
 the return value of `fork`:
 
-``` c
-  pid_t id = fork();
-  if (id == -1) exit(1); // fork failed
-  if (id > 0) {
-    // I'm the original parent and
-    // I just created a child process with id 'id'
-    // Use waitpid to wait for the child to finish
-  } else { // returned zero
-    // I must be the newly made child process
-  }
+``` C
+pid_t id = fork();
+if (id == -1) exit(1); // fork failed
+if (id > 0) {
+  // I'm the original parent and
+  // I just created a child process with id 'id'
+  // Use waitpid to wait for the child to finish
+} else { // returned zero
+  // I must be the newly made child process
+}
 ```
 
 A slightly silly example is shown below. What will it print? Try running
 this program with multiple arguments.
 
-``` c
-  #include <unistd.h>
-  #include <stdio.h>
-  int main(int argc, char **argv) {
-    pid_t id;
-    int status;
-    while (--argc && (id=fork())) {
-      waitpid(id,&status,0); /* Wait for child*/
-    }
-    printf("%d:%s\n", argc, argv[argc]);
-    return 0;
+``` C
+#include <unistd.h>
+#include <stdio.h>
+int main(int argc, char **argv) {
+  pid_t id;
+  int status;
+  while (--argc && (id=fork())) {
+    waitpid(id,&status,0); /* Wait for child*/
   }
+  printf("%d:%s\n", argc, argv[argc]);
+  return 0;
+}
 ```
 
 Another example is below. This is the amazing parallel apparent-O(N)
@@ -462,18 +466,25 @@ A version of this awful but amusing sorting algorithm is shown below.
 This sorting algorithm is not guaranteed to produce the correct output.
 
 ``` c
-  int main(int c, char **v) {
-    while (--c > 1 && !fork());
-    int val  = atoi(v[c]);
-    sleep(val);
-    printf("%d\n", val);
-    return 0;
-  }
+int main(int c, char **v) {
+  while (--c > 1 && !fork());
+  int val  = atoi(v[c]);
+  sleep(val);
+  printf("%d\n", val);
+  return 0;
+}
 ```
+
+Imagine that we ran this program like so
+
+    $ ./ssort 1 3 2 4
+
+![Timing of sorting 1, 3, 2,
+4](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/processes/drawings/sleepsort_timing.png)
 
 The algorithm isn’t actually O(N) because of how the system scheduler
 works. In essence, this program outsources the actual sorting to the
-operating system (particularly the scheduler).
+operating system.
 
 ### What is a fork bomb?
 
@@ -554,17 +565,17 @@ terminating the program, or ignoring the signal.
 Here is an example of a simple user defined signal handler:
 
 ``` c
-  void handler(int signum) {
-    write(1, "signaled!", 9);
-    // we don't need the signum because we are only catching SIGINT
-    // if you want to use the same piece of code for multiple
-    // signals, check the signum
-  }
-  int main() {
-    signal(SIGINT, handler);
-    while(1) ;
-    return 0;
-  }
+void handler(int signum) {
+  write(1, "signaled!", 9);
+  // we don't need the signum because we are only catching SIGINT
+  // if you want to use the same piece of code for multiple
+  // signals, check the signum
+}
+int main() {
+  signal(SIGINT, handler);
+  while(1) ;
+  return 0;
+}
 ```
 
 A signal has four states in its life cycle: generated, sent, pending,
@@ -638,27 +649,27 @@ If the parent process wants to wait for the child to finish, it must use
 `waitpid` (or `wait`), both of which wait for a child to change process
 states, which can be one of the following:
 
-1.  the child terminated
+1.  The child terminated
 
-2.  the child was stopped by a signal
+2.  The child was stopped by a signal
 
-3.  the child was resumed by a signal
+3.  The child was resumed by a signal
 
-Note: These can be set to be non-blocking, which means they will return
-immediately, letting you know if the child has exited.
+Note that waitpid can be set to be non-blocking, which means they will
+return immediately, letting you know if the child has exited.
 
 ``` c
-  pid_t child_id = fork();
-  if (child_id == -1) { perror("fork"); exit(EXIT_FAILURE);}
-  if (child_id > 0) {
-    // We have a child! Get their exit code
-    int status;
-    waitpid( child_id, &status, 0 );
-    // code not shown to get exit status from child
-  } else { // In child ...
-    // start calculation
-    exit(123);
-  }
+pid_t child_id = fork();
+if (child_id == -1) { perror("fork"); exit(EXIT_FAILURE);}
+if (child_id > 0) {
+  // We have a child! Get their exit code
+  int status;
+  waitpid( child_id, &status, 0 );
+  // code not shown to get exit status from child
+} else { // In child ...
+  // start calculation
+  exit(123);
+}
 ```
 
 `wait` is a simpler version of `waitpid`. `wait` accepts a pointer to an
@@ -691,19 +702,21 @@ the `Wait macros` - typically you will use `WIFEXITED` and `WEXITSTATUS`
 . See `wait`/`waitpid` man page for more information.
 
 ``` c
-  int status;
-  pid_t child = fork();
-  if (child == -1) return 1; //Failed
-  if (child > 0) { /* I am the parent - wait for the child to finish */
-    pid_t pid = waitpid(child, &status, 0);
-    if (pid != -1 && WIFEXITED(status)) {
-      int low8bits = WEXITSTATUS(status);
-      printf("Process %d returned %d" , pid, low8bits);
-    }
-  } else { /* I am the child */
-    // do something interesting
-    execl("/bin/ls", "/bin/ls", ".", (char *) NULL); // "ls ."
+int status;
+pid_t child = fork();
+if (child == -1) {
+    return 1; //Failed
+}
+if (child > 0) { /* I am the parent - wait for the child to finish */
+  pid_t pid = waitpid(child, &status, 0);
+  if (pid != -1 && WIFEXITED(status)) {
+    int exit_status = WEXITSTATUS(status);
+    printf("Process %d returned %d" , pid, exit_status);
   }
+} else { /* I am the child */
+  // do something interesting
+  execl("/bin/ls", "/bin/ls", ".", (char *) NULL); // "ls ."
+}
 ```
 
 A process can only have 256 return values, the rest of the bits are
@@ -723,14 +736,14 @@ Berkeley Standard Distribution(BSD) kernel (“Source to Sys/Wait.h,”
 <a href="#ref-sys/wait.h">#ref-sys/wait.h</a>):
 
 ``` c
-  /* If WIFEXITED(STATUS), the low-order 8 bits of the status. */
-  #define _WSTATUS(x) (_W_INT(x) & 0177)
-  #define _WSTOPPED 0177    /* _WSTATUS if process is stopped */
-  #define WIFSTOPPED(x) (_WSTATUS(x) == _WSTOPPED)
-  #define WSTOPSIG(x) (_W_INT(x) >> 8)
-  #define WIFSIGNALED(x)  (_WSTATUS(x) != _WSTOPPED && _WSTATUS(x) != 0)
-  #define WTERMSIG(x) (_WSTATUS(x))
-  #define WIFEXITED(x)  (_WSTATUS(x) == 0)
+/* If WIFEXITED(STATUS), the low-order 8 bits of the status. */
+#define _WSTATUS(x) (_W_INT(x) & 0177)
+#define _WSTOPPED 0177    /* _WSTATUS if process is stopped */
+#define WIFSTOPPED(x) (_WSTATUS(x) == _WSTOPPED)
+#define WSTOPSIG(x) (_W_INT(x) >> 8)
+#define WIFSIGNALED(x)  (_WSTATUS(x) != _WSTOPPED && _WSTATUS(x) != 0)
+#define WTERMSIG(x) (_WSTATUS(x))
+#define WIFEXITED(x)  (_WSTATUS(x) == 0)
 ```
 
 There is a convention about exit codes. If the process exited normally
@@ -773,27 +786,27 @@ so the signal handler can wait on the process. A slightly simplified
 version is shown below.
 
 ``` c
-  pid_t child;
+pid_t child;
 
-  void cleanup(int signal) {
-    int status;
-    waitpid(child, &status, 0);
-    write(1,"cleanup!\n",9);
-  }
-  int main() {
-    // Register signal handler BEFORE the child can finish
-    signal(SIGCHLD, cleanup); // or better - sigaction
-    child = fork();
-    if (child == -1) { exit(EXIT_FAILURE);}
+void cleanup(int signal) {
+  int status;
+  waitpid(child, &status, 0);
+  write(1,"cleanup!\n",9);
+}
+int main() {
+  // Register signal handler BEFORE the child can finish
+  signal(SIGCHLD, cleanup); // or better - sigaction
+  child = fork();
+  if (child == -1) { exit(EXIT_FAILURE);}
 
-    if (child == 0) { /* I am the child!*/
-      // Do background stuff e.g. call exec
-    } else { /* I'm the parent! */
-      sleep(4); // so we can see the cleanup
-      puts("Parent is done");
-    }
-    return 0;
+  if (child == 0) { /* I am the child!*/
+    // Do background stuff e.g. call exec
+  } else { /* I'm the parent! */
+    sleep(4); // so we can see the cleanup
+    puts("Parent is done");
   }
+  return 0;
+}
 ```
 
 The above example however misses a couple of subtle points.
@@ -810,12 +823,12 @@ The above example however misses a couple of subtle points.
 A more robust code to reap zombies is shown below.
 
 ``` c
-  void cleanup(int signal) {
-    int status;
-    while (waitpid((pid_t) (-1), 0, WNOHANG) > 0) {
+void cleanup(int signal) {
+  int status;
+  while (waitpid((pid_t) (-1), 0, WNOHANG) > 0) {
 
-    }
   }
+}
 ```
 
 ## exec
@@ -847,50 +860,50 @@ followed by a NULL element to terminate the array.
 An example of this code is below. This code executes `ls`
 
 ``` c
-  #include <unistd.h>
-  #include <sys/types.h>
-  #include <sys/wait.h>
-  #include <stdlib.h>
-  #include <stdio.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+#include <stdlib.h>
+#include <stdio.h>
 
-  int main(int argc, char**argv) {
-    pid_t child = fork();
-    if (child == -1) return EXIT_FAILURE;
-    if (child) { /* I have a child! */
-      int status;
-      waitpid(child , &status ,0);
-      return EXIT_SUCCESS;
+int main(int argc, char**argv) {
+  pid_t child = fork();
+  if (child == -1) return EXIT_FAILURE;
+  if (child) { /* I have a child! */
+    int status;
+    waitpid(child , &status ,0);
+    return EXIT_SUCCESS;
 
-    } else { /* I am the child */
-      // Other versions of exec pass in arguments as arrays
-      // Remember first arg is the program name
-      // Last arg must be a char pointer to NULL
+  } else { /* I am the child */
+    // Other versions of exec pass in arguments as arrays
+    // Remember first arg is the program name
+    // Last arg must be a char pointer to NULL
 
-      execl("/bin/ls", "/bin/ls", "-alh", (char *) NULL);
+    execl("/bin/ls", "/bin/ls", "-alh", (char *) NULL);
 
-      // If we get to this line, something went wrong!
-      perror("exec failed!");
-    }
+    // If we get to this line, something went wrong!
+    perror("exec failed!");
   }
+}
 ```
 
 Try to decode the following example
 
 ``` c
-  #include <unistd.h>
-  #include <fcntl.h> // O_CREAT, O_APPEND etc. defined here
+#include <unistd.h>
+#include <fcntl.h> // O_CREAT, O_APPEND etc. defined here
 
-  int main() {
-    close(1); // close standard out
-    open("log.txt", O_RDWR | O_CREAT | O_APPEND, S_IRUSR | S_IWUSR);
-    puts("Captain's log");
-    chdir("/usr/include");
-    // execl( executable,  arguments for executable including program name and NULL at the end)
+int main() {
+  close(1); // close standard out
+  open("log.txt", O_RDWR | O_CREAT | O_APPEND, S_IRUSR | S_IWUSR);
+  puts("Captain's log");
+  chdir("/usr/include");
+  // execl( executable,  arguments for executable including program name and NULL at the end)
 
-    execl("/bin/ls", /* Remaining items sent to ls*/ "/bin/ls", ".", (char *) NULL); // "ls ."
-    perror("exec failed");
-    return 0;
-  }
+  execl("/bin/ls", /* Remaining items sent to ls*/ "/bin/ls", ".", (char *) NULL); // "ls ."
+  perror("exec failed");
+  return 0;
+}
 ```
 
 The example writes "Captain’s Log" to a file then prints everything in
@@ -945,18 +958,17 @@ the following bullet points.
 ### Shortcuts
 
 `system` pre-packs the above code (Jones
-<a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 371). Here is how
-to use it:
+<a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 371). The
+following is a snippet of how to use system..
 
 ``` c
+#include <unistd.h>
+#include <stdlib.h>
 
-  #include <unistd.h>
-  #include <stdlib.h>
-
-  int main(int argc, char**argv) {
-    system("ls"); // execl("/bin/sh", "/bin/sh", "-c", "\\"ls\\"")
-    return 0;
-  }
+int main(int argc, char**argv) {
+  system("ls"); // execl("/bin/sh", "/bin/sh", "-c", "\\"ls\\"")
+  return 0;
+}
 ```
 
 The `system` call will fork, execute the command passed by parameter and
@@ -975,10 +987,10 @@ By allowing someone to access a shell version of the environment, you
 can run into all sorts of problems:
 
 ``` c
-  int main(int argc, char**argv) {
-    char *to_exec = asprintf("ls %s", argv[1]);
-    system(to_exec);
-  }
+int main(int argc, char**argv) {
+  char *to_exec = asprintf("ls %s", argv[1]);
+  system(to_exec);
+}
 ```
 
 Passing something along the lines of argv\[1\] = "; sudo su" is a huge
@@ -993,22 +1005,25 @@ The child process then uses exec to start execution of a new program.
 Meanwhile the parent uses `wait` (or `waitpid`) to wait for the child
 process to finish.
 
+![Fork, exec, wait
+diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/processes/drawings/fork_exec_wait.png)
+
 ``` c
 [language=C]
-  #include <unistd.h>
+#include <unistd.h>
 
-  int main() {
-    pid_t pid = fork();
-    if (pid < 0) { // fork failure
-      exit(1);
-    } else if (pid > 0) { // I am the parent
-      int status;
-      waitpid(pid, &status, 0);
-    } else { // I am the child
-      execl("/bin/ls", "/bin/ls", NULL);
-      exit(1); // For safety.
-    }
+int main() {
+  pid_t pid = fork();
+  if (pid < 0) { // fork failure
+    exit(1);
+  } else if (pid > 0) { // I am the parent
+    int status;
+    waitpid(pid, &status, 0);
+  } else { // I am the child
+    execl("/bin/ls", "/bin/ls", NULL);
+    exit(1); // For safety.
   }
+}
 ```
 
 You may ask why we didn’t just execute ls directly. The reason is that
@@ -1031,8 +1046,8 @@ How would you get and set these in C/C++? You can use the `getenv` and
 `setenv` function respectively.
 
 ``` c
-  char* home = getenv("HOME"); // Will return /home/bhuvy
-  setenv("HOME", "/home/bhuvan", 1 /*set overwrite to true*/ );
+char* home = getenv("HOME"); // Will return /home/bhuvy
+setenv("HOME", "/home/bhuvan", 1 /*set overwrite to true*/ );
 ```
 
 Environment variables are important because they are inherited between

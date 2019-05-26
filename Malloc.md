@@ -4,8 +4,8 @@
           - [Heaps and sbrk](#heaps-and-sbrk)
       - [Intro to Allocating](#intro-to-allocating)
           - [Placement Strategies](#placement-strategies)
-          - [Placement Strategy pros and
-            cons](#placement-strategy-pros-and-cons)
+          - [Placement Strategy Pros and
+            Cons](#placement-strategy-pros-and-cons)
       - [Memory Allocator Tutorial](#memory-allocator-tutorial)
           - [Implementing malloc](#implementing-malloc)
           - [Alignment and rounding up
@@ -249,13 +249,11 @@ requests. The memory allocator needs to keep track of which parts of the
 heap are currently allocated and which are parts are available. Suppose
 our current heap size is 64K, though not all of it is in use because
 some earlier malloc’d memory has already been freed by the program.
-Let’s say that our heap looks like the following table.  
+Let’s say that our heap looks like the following table.
 
-| 16KiB |   10KiB   | 1KiB |   1KiB    | 30KiB |   4KiB    | 2KiB |
-| :---: | :-------: | :--: | :-------: | :---: | :-------: | :--: |
-| free  | allocated | free | allocated | free  | allocated | free |
+![Empty heap
+blocks](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_empty.png)
 
-  
 If a new malloc request for 2KiB is executed (`malloc(2048)`), where
 should `malloc` reserve the memory? It could use the last 2KiB hole,
 which happens to be the perfect size\! Or it could split one of the
@@ -264,45 +262,38 @@ strategies. Whichever hole is chosen, the allocator will need to split
 the hole into two. The newly allocated space, which will be returned to
 the program and a smaller hole if there is spare space left over. A
 perfect-fit strategy finds the smallest hole that is of sufficient size
-(at least 2KiB):  
+(at least 2KiB):
 
-| 16KiB |   10KiB   | 1KiB |   1KiB    | 30KiB |   4KiB    |  2KiB   |
-| :---: | :-------: | :--: | :-------: | :---: | :-------: | :-----: |
-| free  | allocated | free | allocated | free  | allocated | `HERE!` |
+![Best fit finds an exact
+match](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_best_fit.png)
 
-  
 A worst-fit strategy finds the largest hole that is of sufficient size
-so break the 30KiB hole into
-two:  
+so break the 30KiB hole into two:
 
-| 16KiB |   10KiB   | 1KiB |   1KiB    |  2KiB   | 28KiB |   4KiB    | 2KiB |
-| :---: | :-------: | :--: | :-------: | :-----: | :---: | :-------: | :--: |
-| free  | allocated | free | allocated | `HERE!` | free  | allocated | free |
+![Worst fit finds the worst
+match](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_worst_fit.png)
 
-  
 A first-fit strategy finds the first available hole that is of
-sufficient size so break the 16KiB hole into
-two:  
+sufficient size so break the 16KiB hole into two. We don’t even have to
+look through the entire heap\!
 
-|  2KiB   | 14KiB |   10KiB   | 1KiB |   1KiB    | 30KiB |   4KiB    | 2KiB |
-| :-----: | :---: | :-------: | :--: | :-------: | :---: | :-------: | :--: |
-| `HERE!` | free  | allocated | free | allocated | free  | allocated | free |
+![First fit finds the first
+match](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_first_fit.png)
 
-  
+One thing to keep in mind is that placement strategies don’t need to
+replace the block. For example, our first fit allocator could’ve just
+returned the original block unbroken. Notice that this would lead to
+about 14KiB of space to be unused by the user and the allocator. We call
+this internal fragmentation.
+
 To introduce another concept, external fragmentation is that even though
 we have enough memory in the heap, it may be divided up in a way that
-wear are not able to give the full amount. In the example below, of the
-64KiB of heap memory, 17KiB is allocated, and 47KiB is free. However the
-largest available block is only 30KiB because our available unallocated
-heap memory is fragmented into smaller pieces.  
+wear are not able to give the full amount. In our previous example, of
+the 64KiB of heap memory, 17KiB is allocated, and 47KiB is free.
+However, the largest available block is only 30KiB because our available
+unallocated heap memory is fragmented into smaller pieces.
 
-| 16KiB |   10KiB   | 1KiB |   1KiB    | 30KiB |   4KiB    | 2KiB |
-| :---: | :-------: | :--: | :-------: | :---: | :-------: | :--: |
-| free  | allocated | free | allocated | free  | allocated | free |
-
-  
-
-### Placement Strategy pros and cons
+### Placement Strategy Pros and Cons
 
 The challenges of writing a heap allocator are
 
@@ -348,7 +339,7 @@ they need a quick memory allocation scheme that they can throw away.
 In practice, we’ll be using the result from a more rigorous survey
 conducted in 2005 (Wilson et al.
 <a href="#ref-10.1007/3-540-60368-9_19">#ref-10.1007/3-540-60368-9_19</a>).
-The paper makes sure to note that memory allocation is a moving target.
+The survey makes sure to note that memory allocation is a moving target.
 A good allocation scheme to one program may not be a good allocation
 scheme to another program. Programs don’t uniformly follow the
 distribution of allocations, so very. The survey talks about all the
@@ -362,7 +353,7 @@ Here are some summarized takeaways
     frequently under regular work load. In addition, the worst case
     behavior of best fit is bad, but doesn’t usually happen p. 43.
 
-2.  The paper also talks about an important distinction of first fit.
+2.  The survey also talks about an important distinction of first fit.
     There are multiple notions of first. First could be ordered in terms
     of time of free, or it could be ordered through the addresses of the
     start of the block, or it could be ordered by the time of last free
@@ -371,7 +362,7 @@ Here are some summarized takeaways
     ordered and least recently used lists ended up with better
     performance than the most recently used first.
 
-3.  The paper concludes by first saying that under simulated random
+3.  The survey concludes by first saying that under simulated random
     (assuming uniform at random) work loads, best fit and first fit do
     as well. Even in practice, both best and address ordered first fit
     do about as equally as well with a splitting threshold and
@@ -412,28 +403,22 @@ allocated and which are available for use. This section introduces the
 implementation and conceptual details of building an allocator, or the
 actual code that implements `malloc` and `free`.
 
-Conceptually we are thinking about creating linked lists and lists of
+Conceptually, we are thinking about creating linked lists and lists of
 blocks\! Please enjoy the following ASCII art. bt is short for boundary
 tag.
 
-    | I am one block  | I am another   | Tiny block  |
-    |-----------------|----------------|-------------|
-    | meta | space |bt| meta | space|bt| meta |spc|bt|
-    |-----------------|----------------|-------------|
+![3 Adjacent Memory
+blocks](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/malloc_patching.png)
 
 We will have implicit pointers in our next block, meaning that we can
 get from one block to another using addition. This is in contrast to an
 explicit `metadata *next` field in our meta block.
 
-    |-----------------|
-    p                 |
-    |-----------------|----------------|-------------|
-    | meta | space |bt| meta | space|bt| meta |spc|bt|
-    |-----------------|----------------|-------------|
-    
-    If p is char pointer to the start of our block, to get to the next block would be
-    
-    p + sizeof(meta) + p->space + sizeof(boundary_tag)
+![Malloc
+addition](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/malloc_addition.png)
+
+One can grab the next block by finding the end of the current one. That
+is what we mean by “implicit list”.
 
 The actual spacing may be different. The metadata can contain different
 things. A minimal metadata would simply have the size of the block.
@@ -455,7 +440,7 @@ of each block. Let’s think of it in terms of a simple implementation.
     char data[0];
   } block;
   block *p = sbrk(100);
-  p->size = 100 - sizeof(*p) - sizeof(boundary_tag);
+  p->size = 100 - sizeof(*p) - sizeof(BTag);
   // Other block allocations
 ```
 
@@ -463,7 +448,7 @@ We could navigate from one block to the next block just by adding the
 block’s size.
 
 ``` c
-p + sizeof(meta) + p->block_size + sizeof(boundary_tag)
+p + sizeof(metadata) + p->block_size + sizeof(BTag)
 ```
 
 Make sure to get your casting right\! Otherwise you will move an extreme
@@ -533,19 +518,11 @@ appropriate fields
 
 Here is a visual representation of what happens. As for some more ascii
 art, if we assume that we have a block that looks like this, we want to
-spit if the allocation is let’s say 16 bytes
+spit if the allocation is let’s say 16 bytes The split we’ll have to do
+is the following.
 
-    Check if this block is free
-    
-    |-------------------------------------------------|
-    | meta | 40 bytes ---------------------------->|bt|
-    |-------------------------------------------------|
-
-Here is what the heap will look like after
-
-    |-------------------------|-----------------------|
-    | meta | 16 bytes ---->|bt| meta | 12 bytes -->|bt|
-    |-------------------------|-----------------------|
+![Malloc
+split](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/malloc_split.png)
 
 This is before alignment concerns as well.
 
@@ -628,15 +605,8 @@ this information you can now jump backwards\!
 Take for example a double coalesce. If we wanted to free the middle
 block we need to turn the surrounding blocks into one big blocks
 
-    |-----------------|----------------|-------------|
-    | free | space |bt| meta | space|bt| free |spc|bt|
-    |-----------------|----------------|-------------|
-
-Becomes a single free block as below
-
-    |------------------------------------------------|
-    | free | space ------------------------------>|bt|
-    |------------------------------------------------|
+![Free double
+coalesce](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/malloc_double_coalesce.png)
 
 ### Performance
 
@@ -677,18 +647,8 @@ typedef struct {
 
 Here is what that would look like along with our implicit linked list
 
-    Free list pointers above and below
-    
-    >--++                                ++---------->
-       \/                                /\
-    |-----------------|----------------|-------------|
-    | free | space |bt| meta | space|bt| free |spc|bt|
-    |-----------------|----------------|-------------|
-       \/                                /\
-       ++--------------------------------++
-
-Again apologies for the ascii art, we are really system programmers not
-computer graphics people.
+![Free
+list](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/free_list.png)
 
 Where do we store the pointers of our linked list? A simple trick is to
 realize that the block itself is not being used and store the next and
@@ -702,6 +662,16 @@ the first sufficiently large link. However, since the link order can be
 modified, this corresponds to different placement strategies. For
 example if the links are maintained from largest to smallest, then this
 produces a ‘Worst-Fit’ placement strategy.
+
+There are edge cases though, consider how you’d maintain your free list
+if you also have to perform a double coalesce. We’ve included a figure
+with a common mistake.
+
+![Free list good and bad
+coalesce](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/free_list_ptrs.png)
+
+We recommend when trying to implement malloc that you draw out all the
+cases conceptually and then write the code.
 
 #### Explicit linked list insertion policy
 

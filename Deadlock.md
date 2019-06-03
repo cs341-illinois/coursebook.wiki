@@ -40,9 +40,9 @@ systems, Deadlock is just avoided by ignore the entire concept
 <a href="#ref-silberschatz2006operating">#ref-silberschatz2006operating</a>,
 P.237). Have you heard about turn it on and off again? For products
 where the stakes are low (User Operating Systems, Phones), it may be
-more efficient not prevent deadlock. But in the cases where "failure is
-not an option" - Apollo 13, you need a system that tracks deadlock and
-breaks it or better yet prevents it entirely. Apollo 13 may have not
+more efficient not prevent deadlock. But in the cases where “failure is
+not an option” - Apollo 13, you need a system that tracks and breaks
+deadlock or better yet prevents it entirely. Apollo 13 may have not
 failed because of deadlock, but probably wouldn’t be good to restart the
 system on liftoff.
 
@@ -50,14 +50,12 @@ Mission critical operating systems need this guarantee formally because
 playing the odds with people’s lives isn’t a good idea. Okay so how do
 we do this? We model the problem. Even though it is a common statistical
 phrase that all models are wrong, the more accurate the model is to the
-system the better chance that it’ll work
-better.
+system the better chance that it’ll work better.
 
 ## Resource Allocation Graphs
 
-<span>r</span><span>.35</span>
-
-![image](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/images/resource_allocation.png)
+![Resource allocation
+graph<span label="ragfigure"></span>](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/rag.png)
 
 One such way is modeling the system with a resource allocation graph
 (RAG). A resource allocation graph tracks which resource is held by
@@ -77,7 +75,7 @@ traversal algorithm, such as the Depth First Search (DFS). This graph is
 considered as a directed graph and we can treat both the processes and
 resources as nodes.
 
-``` c
+``` C
 typedef struct {
     int node_id; // Node in this particular graph
     Graph **reachable_nodes; // List of nodes that can be reached from this node
@@ -103,7 +101,8 @@ int isCyclic(Graph *G, int* is_visited) {
 }
 ```
 
-![image](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/images/colorful.png)
+![Graph based
+Deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/deadlock.png)
 
 ## Coffman conditions
 
@@ -380,18 +379,16 @@ but nothing too bad. There are a fair bit of downsides to this though
 ## Dining Philosophers
 
 The Dining Philosophers problem is a classic synchronization problem.
-Imagine I invite $$ n $$ (let’s say 5) philosophers to a meal. We will
-sit them at a table with 5 chopsticks, one between each philosopher. A
+Imagine I invite $$ n $$ (let’s say 6) philosophers to a meal. We will
+sit them at a table with 6 chopsticks, one between each philosopher. A
 philosopher alternates between wanting to eat or think. To eat the
 philosopher must pick up the two chopsticks either side of their
 position. The original problem required each philosopher to have two
 forks, but one can eat with a single fork so we rule this out. However
-these chopsticks are shared with his
-neighbor.
+these chopsticks are shared with his neighbor.
 
-<span>r</span><span>.3</span>
-
-![image](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/images/5DiningPhilosophers.png)
+![Dining
+Philosophers](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining.png)
 
 Is it possible to design an efficient solution such that all
 philosophers get to eat? Or, will some philosophers starve, never
@@ -426,8 +423,14 @@ important to note that deadlock doesn’t happen all the time and the
 probability that this solution deadlocks goes down as the number of
 philosophers goes up. What is really important to note is that
 eventually that this solution will deadlock, letting threads starve
-which is bad. So now you are thinking about breaking one of the Coffman
-conditions. Let’s break Hold and Wait\!
+which is bad. Here is a simple resource allocation graph that shows how
+the system could be deadlocked
+
+![Left right dining philosopher
+cycle](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_naive.png)
+
+So now you are thinking about breaking one of the Coffman conditions.
+Let’s break Hold and Wait\!
 
 ``` c
 void* philosopher(void* forks){
@@ -458,8 +461,13 @@ If it’s available, they eat. If it’s not available, they put the left
 fork down and try again. No deadlock\! But, there is a problem. What if
 all the philosophers pick up their left at the same time, try to grab
 their right, put their left down, pick up their left, try to grab their
-right…. We have now livelocked our solution\! Our poor philosopher are
-still starving, so let’s give them some proper solutions.
+right…. Here is what a time evolution of the system would look like.
+
+![Livelock
+Failure](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_livelock.png)
+
+We have now livelocked our solution\! Our poor philosopher are still
+starving, so let’s give them some proper solutions.
 
 ## Viable Solutions
 
@@ -505,6 +513,9 @@ we needed to show.
   
 **(Optional) ■**  
 
+![Arbitrator
+Diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_arbitrator.png)
+
 ### Leaving the Table (Stallings’ Solution)
 
 Why does the first solution deadlock? Well there are $$ n $$
@@ -535,23 +546,25 @@ times.
 
   
 **(Optional) Proof:**  
-Stallings’ Solution Doesn’t Deadlock.
-
-Let’s number the philosophers $$ \{p_0, p_1, .., p_{n-1}\} $$ and the
-resources $$ \{r_0, r_1, .., r_{n-1}\} $$. A philosopher $$ p_i $$ needs
-resource $$ r_{i-1 \mod n} $$ and $$ r_{i + 1 \mod n} $$. Without loss
-of generality, let us take $$ p_i $$ out of the picture. Each resource
-had exactly two philosophers that could use it. Now resources
+Stallings’ Solution Doesn’t Deadlock. Let’s number the philosophers
+$$ \{p_0, p_1, .., p_{n-1}\} $$ and the resources
+$$ \{r_0, r_1, .., r_{n-1}\} $$. A philosopher $$ p_i $$ needs resource
+$$ r_{i-1 \mod n} $$ and $$ r_{i + 1 \mod n} $$. Without loss of
+generality, let us take $$ p_i $$ out of the picture. Each resource had
+exactly two philosophers that could use it. Now resources
 $$ r_{i-1 \mod n} $$ and $$ r_{i + 1 \mod n} $$ only have on philosopher
 waiting on it. Even if hold and wait, no preemption, and mutual
 exclusion or present, the resources can never enter a state where one
 philosopher requests them and they are held by another philosopher
 because only one philosopher can request them. Since there is no way to
 generate a cycle otherwise, circular wait cannot hold. Since circular
-wait cannot hold, deadlock cannot happen.
-
-  
+wait cannot hold, deadlock cannot happen.  
 **(Optional) ■**  
+Here is a visualization of the worst-case. The system is about to
+deadlock, but the approach resolves it.
+
+![Stalling solution almost
+deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_stalling.png)
 
 ### Partial Ordering (Dijkstra’s Solution)
 
@@ -611,6 +624,9 @@ show.
   
 **(Optional) ■**  
 
+![Stalling solution partial
+deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_partial.png)
+
 ### Extra: Clean/Dirty Forks (Chandy/Misra Solution)
 
 There are many more advanced solutions. One such solution is by Chandy
@@ -622,7 +638,7 @@ Basically though, it is a solution that ensures fairness. It in essence
 defines a series of rounds that a philosopher must eat in a given round
 before going to the next one.
 
-We won’t detain the proof here because it is a little more involved, but
+We won’t detail the proof here because it is a little more involved, but
 feel free to read at the citation.
 
 ### Advanced Solutions: Actor Model (other Message passing models)

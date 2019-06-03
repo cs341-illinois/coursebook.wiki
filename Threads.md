@@ -93,20 +93,8 @@ In a multi threaded program, there are multiple stack but only one
 address space. The pthread library allocates some stack space and uses
 the `clone` function call to start the thread at that stack address.
 
-    +-------+
-    |       | <- Maybe some reserved space
-    +-------+
-    |       | <- The first stack is the main thread stack
-    | Stack |
-    |   1   |
-    |       |
-    +-------+
-    |       | <- This is the first additional thread stack
-    | Stack |
-    |   2   |
-    |       |
-    +-------+
-    |  ...  |
+![Thread stack
+visualization](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/threads/drawings/thread_stack.png)
 
 You can have more than one thread running inside a process. You get the
 first thread for free\! It runs the code you write inside ‘main’. If you
@@ -118,25 +106,8 @@ The threads you create all live inside the same virtual memory because
 they are part of the same process. Thus they can all see the heap, the
 global variables and the program code etc.
 
-    +-------+
-    |       |
-    +-------+
-    |       | # Stack 1
-    |int *a2|-----------+
-    |       |           |
-    |       |           |
-    +-------+           |
-    |       | # Stack 2 |
-    |int *a1|--+        |
-    |       |  |        |
-    |       |  |        |
-    +-------+  |        |
-    |  ...  |  |        |
-    +-------+  |        |
-    |       |  |        |
-    |   1   |<-+--------+
-    |       |
-    |       | # Heap
+![Threads pointing to same place in
+heap](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/threads/drawings/thread_stack_pointer.png)
 
 Thus you can have two (or more) CPUs working on your program at the same
 time and inside the same process. It’s up to the operating system to
@@ -303,9 +274,10 @@ the threads could produce inaccurate results. The following is the
 canonical race condition.
 
 ``` c
-void *thread_main(void *data) {
-  int *int_ptr = data;
-  *int_ptr += *int_ptr;
+void *thread_main(void *p) {
+  int x = *p;
+  x += x;
+  *p = x;
   return NULL;
 }
 
@@ -326,29 +298,20 @@ code. We will assume that data is stored in the `eax` register. The code
 to increment is the following with no optimization (assume int\_ptr
 contains eax).
 
-    mov     eax, DWORD PTR [rbp-4]    # Loads int_ptr
-    add     eax, eax                  # Does the addition
-    mov     DWORD PTR [rbp-4], eax    # Stores it back
+    mov eax, DWORD PTR [rbp-4]    ;Loads int_ptr
+    add eax, eax                  ;Does the addition
+    mov DWORD PTR [rbp-4], eax    ;Stores it back
 
-This is a fine access pattern
+Consider this access pattern.
 
-|           Thread 1           |           Thread 2           |
-| :--------------------------: | :--------------------------: |
-| mov eax, DWORD PTR \[rbp-4\] |                              |
-|         add eax, eax         |                              |
-| mov DWORD PTR \[rbp-4\], eax |                              |
-|                              | mov eax, DWORD PTR \[rbp-4\] |
-|                              |         add eax, eax         |
-|                              | mov DWORD PTR \[rbp-4\], eax |
+![Thread access - not a race
+condition](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/threads/drawings/thread_nonrace_timing.png)
 
 This access pattern will cause the variable `data` to be 4. The problem
 is when the instructions are executed in parallel.
 
-|           Thread 1           |           Thread 2           |
-| :--------------------------: | :--------------------------: |
-| mov eax, DWORD PTR \[rbp-4\] | mov eax, DWORD PTR \[rbp-4\] |
-|         add eax, eax         |         add eax, eax         |
-| mov DWORD PTR \[rbp-4\], eax | mov DWORD PTR \[rbp-4\], eax |
+![Thread access - race
+condition](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/threads/drawings/thread_race_timing.png)
 
 This access pattern will cause the variable `data` to be 2. This is
 undefined behavior and a race condition. What we want is one thread to
@@ -356,7 +319,7 @@ access the part of the code at a time.
 
 You may also ask, well when I compile the code with `-O2` then I get
 
-    shl     dword ptr [rdi]   # Optimized way of doing the add
+    shl dword ptr [rdi]   # Optimized way of doing the add
 
 Shouldn’t that fix it? It is a single assembly instructions so no
 interleaving? Well it doesn’t fix the problems that the *hardware
@@ -541,7 +504,7 @@ thread for the left half, and one for the right half. Given that your
 CPU has multiple real cores, you will see a speedup in accordance with
 <a href="https://en.wikipedia.org/wiki/Amdahl's_law">https://en.wikipedia.org/wiki/Amdahl's_law</a>.
 The time complexity analysis gets interesting here as well. The parallel
-algorithm runs in $$ O(\log^3(n)) $$ running time because we the
+algorithm runs in $$ O(\log^3(n)) $$ running time because we have the
 analysis assumes that we have a lot of cores.
 
 In practice though, we typically do two changes. One, once the array

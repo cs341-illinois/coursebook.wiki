@@ -101,9 +101,8 @@ model is as follows
     different operating systems like translating newlines to windows
     newlines.
 
-7.  Layer 7: The application layer. The application layer is where many
-    different protocols live. HTTP and FTP are both defined at this
-    level. This is typically where we define protocols across the
+7.  Layer 7: The application layer. HTTP and FTP are both defined at
+    this level. This is typically where we define protocols across the
     internet. As programmers, we only go lower when we think we can
     create algorithms that are more suited to our needs than all of the
     below.
@@ -164,10 +163,10 @@ reassembling upper level protocols. A more in-depth aside follows.
 ### Extra: In-depth IPv4 Specification
 
 The internet protocol deals with routing, fragmentation, and reassembly
-of fragments. Datagrams are formatted as
-such
+of fragments. Datagrams are formatted as such
 
-![image](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/networking/images/ipv4_header.png)
+![IP Datagram
+divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/networking/drawings/ip_datagram.png)
 
 1.  The first octet is the version number, either 4 or 6
 
@@ -217,12 +216,14 @@ such
 11. Destination address is where you want the packet to be sent to. This
     is crucial in the routing process as you need that to route.
 
-12. After: Your data\! All layer of higher order protocols are put in
-    there
+12. Additional options: Hosts of additional options, this is variadic in
+    size.
 
-13. Additional options: Hosts of additional options
+13. Footer: A bit of padding to make sure your data is a multiple of 4
+    octets.
 
-14. Footer: A bit of padding to make sure your data is a multiple of 8
+14. After: Your data\! All data of higher order protocols are put
+    following the header.
 
 ### Extra: Routing
 
@@ -304,6 +305,9 @@ could flood the network fast.
 
 ### What’s the deal with IPv6?
 
+![IPv6 Datagram
+divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/networking/drawings/ipv6_datagram.png)
+
 One of the big features of IPv6 is the address space. The world ran out
 of IP addresses a while ago and has been using hacks to get around that.
 With IPv6 there are enough internal and external addresses, so that
@@ -339,7 +343,7 @@ Therefore we need to manually determine the struct sized based on the
 family.
 
 ``` c
- (family == AF_INET) ? sizeof(struct sockaddr_in) : sizeof(struct sockaddr_in6)
+(family == AF_INET) ? sizeof(struct sockaddr_in) : sizeof(struct sockaddr_in6)
 ```
 
 The complete code is shown below.
@@ -461,6 +465,9 @@ non-preferred IP address. You may just get slower loading times.
 
 ## Layer 4: TCP and Client
 
+![Extra: TCP Header
+Specification](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/networking/drawings/tcp_header.png)
+
 Most services on the Internet today use TCP because it efficiently hides
 the complexity of lower, packet-level nature of the Internet. TCP or
 Transport Control Protocol is a connection-based protocol that is built
@@ -566,7 +573,7 @@ There are a list of things that TCP doesn’t provide though
 
 Integers can be represented in least significant byte first or
 most-significant byte first. Either approach is reasonable as long as
-the machine itself is internally consistent. For network communications
+the machine itself is internally consistent. For network communications,
 we need to standardize on agreed format.
 
 `htons(xyz)` returns the 16 bit unsigned integer ‘short’ value xyz in
@@ -719,7 +726,8 @@ sort of meaningful results back. There are libraries to do this, usually
 you don’t connect at the socket level. The number of bytes read or
 written may be smaller than expected. Thus it is important to check the
 return value of read and write. A simple HTTP client that sends a
-request to compliant URL is below.
+request to compliant URL is below. First, we’ll start with the boring
+stuff and the parsing code.
 
 ``` c
 #include <stdio.h>
@@ -742,14 +750,6 @@ typedef struct _host_info {
     char *port;
     char *resource;
 } host_info;
-
-host_info *get_info(char *uri);
-void free_info(host_info *info);
-host_info *send_request(host_info *info);
-
-ssize_t min(ssize_t a, ssize_t b) {
-    return a < b ? a : b;
-}
 
 host_info *get_info(char *uri) {
 
@@ -825,10 +825,9 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-The above is all set up or helper code. The actual code that sends the
-request is below. The first thing that we have to do is connect to an
-address. We’ll write up a nice helper function that does the error
-checking for us.
+The actual code that sends the request is below. The first thing that we
+have to do is connect to an address. We’ll write up a nice helper
+function that does the error checking for us.
 
 ``` c
 static void connect_to_address(int sock_fd, host_info *info) {
@@ -852,17 +851,17 @@ static void connect_to_address(int sock_fd, host_info *info) {
 The next piece of code actually sends the request. Here is what each
 header means.
 
-1.  "GET %s HTTP/1.0̊" This is the request verb interpolated with the
+1.  "GET %s HTTP/1.0" This is the request verb interpolated with the
     path. This means perform the GET verb on the path using the HTTP/1.0
     method.
 
-2.  "Connection: close̊" Means that as soon as the connection is over,
+2.  "Connection: close" Means that as soon as the request is over,
     please close the connection. This line won’t be used for any other
     connections. This is a little redundant given that HTTP 1.0 doesn’t
     allow you to send multiple requests, but it is better to be explicit
     given there are non-conformant technologies.
 
-3.  "Accept: \*/\*̊̊" This means that the client is willing to accept
+3.  "Accept: \*/\*" This means that the client is willing to accept
     anything.
 
 A more robust piece of code would also check if write fails or if the
@@ -1070,7 +1069,7 @@ should be called in roughly the above order
     ```
     
     One can use the macros `NI_MAXHOST` to denote the maximum length of
-    a hostname, and to denote the maximum length of a port.
+    a hostname, and `NI_MAXSERV` to denote the maximum length of a port.
     `NI_NUMERICHOST` gets the hostname as a numeric IP address and
     similarly for `NI_NUMERICSERV` though the port is usually numeric to
     begin with. The
@@ -1287,17 +1286,15 @@ Even though this isn’t portable, it definitely gets the job done. The
 full example follows.
 
 ``` c
-  // Relevant headers ..
+// Relevant headers ..
 
 int connect_to_udp(int port, char *hostname, struct sockaddr_in *ipaddr) {
-
   int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
   if (sockfd < 0) {
     perror("socket");
     exit(1);
   }
   int optval = 1;
-  // Let them reuse
     setsockopt(sockfd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
 
   // Get host by name TODO: Refactor to getaddrinfo
@@ -1329,21 +1326,16 @@ int connect_to_udp(int port, char *hostname, struct sockaddr_in *ipaddr) {
     return sockfd;
 }
 
-int main(int argc, char **argv) {
-  char *hostname = argv[1];
-  int port = strtoll(argv[2], NULL, 10);
-  struct sock_addr_in ipaddr;
+// later
 
-  int port_fd = connect_to_udp(port, hostname, &ipaddr, 0)
-  char *to_send = "Hello!"
+int port_fd = connect_to_udp(port, hostname, &ipaddr, 0)
+char *to_send = "Hello!"
 
-  // sendto may error, but that isn't because the packet wasn't
-  // delivered. There could be bad addresses, bad port sends etc
-  int send_ret = sendto(port_fd, to_send, packet_size, 0,
-            (struct sockaddr *)&ipaddr,
-            sizeof(ipaddr));
-  return 0;
-}
+// sendto may error, but that isn't because the packet wasn't
+// delivered. There could be bad addresses, bad port sends etc
+int send_ret = sendto(port_fd, to_send, packet_size, 0,
+    (struct sockaddr *)&ipaddr,
+    sizeof(ipaddr));
 ```
 
 The above code simply sends “Hello” through a UDP. There is no idea of

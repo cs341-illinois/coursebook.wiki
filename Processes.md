@@ -98,13 +98,9 @@ you a quick reminder about file descriptors. Here is a zine from Julia
 Evans that gives some details: (Evans
 <a href="#ref-evans_2018">#ref-evans_2018</a>).
 
-![File
-Descriptors](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/processes/images/file-descriptors.png)
-
-As the little zine shows, the kernel keeps track of the file descriptors
-and what they point to. Later we will learn two things: that file
-descriptors need not point to actual files and that the operating system
-keeps track of them for you.
+The kernel keeps track of the file descriptors and what they point to.
+Later we will learn two things: that file descriptors need not point to
+actual files and that the operating system keeps track of them for you.
 
 Notice that file descriptors may be reused between processes, but inside
 of a process, they are unique. File descriptors may have a notion of

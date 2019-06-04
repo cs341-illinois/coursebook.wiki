@@ -217,11 +217,6 @@ there are three key terms we will be using.
     block that keeps track of which sectors are governed by which
     superblocks. This tends to help with fragmentation.
 
-These structures all are presented in the diagram below.
-
-![Disk block
-diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/disk.gif)
-
 It may seem overwhelming, but by the end of this chapter, we will be
 able to make sense of every part of the filesystem.
 
@@ -262,9 +257,6 @@ information we need to have a usable file.
   - File data
 
 ### File Contents
-
-![Inode with
-contents](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/inode_with_signatures.jpg)
 
 From
 <a href="http://en.wikipedia.org/wiki/Inode">http://en.wikipedia.org/wiki/Inode</a>:
@@ -1365,9 +1357,6 @@ additional disk. If any one disk including the parity disk is lost, then
 its contents can still be computed using the contents of the other
 disks.
 
-![Raid
-diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/raid.gif)
-
 One disadvantage of RAID-3 is that whenever a disk block is written, the
 parity block will always be written too. This means that there is
 effectively a bottleneck in a separate disk. In practice, this is more
@@ -1405,9 +1394,6 @@ read and write performance than RAID-3 because there is no longer the
 bottleneck of the single parity disk. The one drawback is that you need
 more disks to have this setup and there are more complicated algorithms
 need to be used.
-
-![Raid 5
-striping](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/raid_5.png)
 
 Failure is the common case. Google reports 2-10% of disks fail per year.
 Multiplying that by 60,000+ disks in a single warehouse. Services must

@@ -133,29 +133,21 @@ frames might be currently unused or assigned to other running processes,
 or used internally by the operating system. You can imagine a page table
 just as that
 
-    | page_num | frame_num |
-    |----------+-----------|
-    |    0     |     45    |
-    |    1     |     30    |
+![Explicit Frame
+Table](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/frame_table.png)
 
 In practice we will omit the first column because it will always be
 sequentially 0, 1, 2, etc and instead we’ll use the offset from the
 start of the table as the entry number.
 
-    | frame_num |
-    |-----------|
-    |     45    | <- 0
-    |     30    | <- 1
-
 Now to go through the actual calculations. We will assume that a 32 bit
-machine has 4KiB pages Naturally to address all the possible entries
-there are $$ 2^{20} $$ frames. A process can have. Since there are
-$$ 2^{20} $$ possible frames, we will need 20 bits to number all of the
-possible frames meaning `frame_num` must be 2.5 bytes long. In practice,
-we’ll round that up to 4 bytes and do something interesting with the
-rest of the bits. With 4 bytes per entry x $$ 2^{20} $$ entries = 4 MiB
-of physical memory are required to hold the entire page table for a
-process.
+machine has 4KiB pages Naturally to address all the possible entries,
+there are $$ 2^{20} $$ frames. Since there are $$ 2^{20} $$ possible
+frames, we will need 20 bits to number all of the possible frames
+meaning `Frame Number` must be 2.5 bytes long. In practice, we’ll round
+that up to 4 bytes and do something interesting with the rest of the
+bits. With 4 bytes per entry x $$ 2^{20} $$ entries = 4 MiB of physical
+memory are required to hold the entire page table for a process.
 
 Remember our page table maps pages to frames, but each frame is a block
 of contiguous addresses. How do we calculate which particular byte to
@@ -167,33 +159,19 @@ is reading the following address- `VirtualAddress
 So to give an example say we have the virtual address above. How would
 we split it up using a one page table to frame scheme?
 
-``` 
-                 |== Page Number ===|
-                 |                  | 
-VirtualAddress = 11110000111100001111000010101010
-                                     |          |
-                                     |= offset =|
-```
+![Splitting
+Address](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/address_split.png)
 
-We first go to the page table and find the frame number – with pointer
-arithmetic this would be `page_table_entry *ptr + num`
+We can imagine the steps to dereference as one process. In general, it
+looks like the following.
 
-    | frame_num |
-    |-----------|
-    |    ...    | <- ...
-    |    101    | <- 11110000111100001111
-    |    ...    | <- ...
+![One level
+dereference](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/level_split.png)
 
-Then after, we go to that particular frame and find that byte this would
-be `char *frame + offset`
+The way to read from a particular address above is visualized below.
 
-    Frame number 101 in memory
-    
-    | frame_bytes |
-    |-------------|
-    |     ...     | <- 000010101001
-    |     0x2     | <- 000010101010
-    |     ...     | <- 000010101011
+![One level dereference
+example](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/level_split_filled.png)
 
 And if we were reading from it, ’return’ that value. This sounds like a
 perfect solution. Take each address and map it to a virtual address in
@@ -225,10 +203,8 @@ level page table. Each table is a list of pointers that point to the
 next level of tables, not all sub-tables need to exist. An example, two
 level page table for a 32 bit architecture is shown below.
 
-    VirtualAddress = 11110000111111110000000010101010 (binary)
-                     |-Index1-||        ||          | 10 bit Directory index
-                               |-Index2-||          | 10 bit Sub-table index
-                                         |--offset--| 12 bit offset (passed directly to RAM)
+![Three way Address
+Split](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/three_address_split.png)
 
 So what is the intuition for dereferencing an address? First, you take
 the top level page table and find the `Index1`’th entry. That will
@@ -239,35 +215,15 @@ about earlier. Then you add the offset and do the read or write.
 
 #### Visualizing The Dereference
 
-For those of you who love ASCII art or need another way of describing
-it, let’s do it through the scheme as before. First, we find our “base”
-level pages table. We use that `Index1` to find the first level index.
+In one diagram, the dereference looks like the following image.
 
-    | page_table_num |
-    |----------------|
-    |       ...      | <- 111100000
-    |       402      | <- 111100001 // Index1
-    |       ...      | <- 111100010
+![Full page table
+dereference](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/multi_level_split.png)
 
-Then after we go to the 402’th `page_table`
+Following our example, here is what the dereference would look like.
 
-    Page table #402
-    
-    | frame_num |
-    |-----------|
-    |    ...    | <- ...
-    |    703    | <- 1111110000 // Index2
-    |    ...    | <- ...
-
-Same as before, just another level of indirection
-
-    Frame number #703
-    
-    | frame_bytes |
-    |-------------|
-    |     ...     | <- 000010101001
-    |     0x5     | <- 000010101010
-    |     ...     | <- 000010101011
+![Full page example
+dereference](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/multi_level_filled.png)
 
 #### Calculating Size Concerns
 
@@ -375,7 +331,7 @@ and write pixels to the screen – this is mainly hardware dependent.
 
 #### Bits on Pages
 
-This is *Heavily* dependent on the chipset. We will include some bits
+This is *heavily* dependent on the chipset. We will include some bits
 that have historically been popular in chipsets.
 
 1.  The read-only bit marks the page as read-only. Attempts to write to
@@ -626,8 +582,32 @@ main(int argc, char *argv[])
 ### MMAP Communication
 
 So how would we use mmap to communicate across processes? Conceptually,
-it would be the same as using threading. Let’s go through a complete
-example
+it would be the same as using threading. Let’s go through a broken down
+example. First, we need to allocate some space. We can do that with the
+`mmap` call. We’ll also allocate space for 100 integers
+
+``` c
+int size = 100 * sizeof(int);
+void *addr = mmap(0, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+int *shared = addr;
+```
+
+Then, we need to fork and perform some communication. Our parent will
+store some values, and our child will read those values.
+
+``` c
+pid_t mychild = fork();
+if (mychild > 0) {
+  shared[0] = 10;
+  shared[1] = 20;
+} else {
+  sleep(1); // Check the synchronization chapter for a better way
+  printf("%d\n", shared[1] + shared[0]);
+}
+```
+
+Now, there is no assurance that the values will be communicated because
+the process used `sleep` not a mutex. Most of the time this will work.
 
 ``` c
 #include <stdio.h>
@@ -644,6 +624,7 @@ int main() {
 
   int size = 100 * sizeof(int);
   void *addr = mmap(0, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+
   printf("Mapped at %p\n", addr);
 
   int *shared = addr;
@@ -696,7 +677,7 @@ other uses today – you can read more
 Consider if you type the following into your terminal.
 
 ``` bash
-$ ls -1 | cut -d'.' -f1 | sort | uniq | tee dir_contents
+$ ls -1 | cut -d'.' -f1 | sort | uniq | tee dirents
 ```
 
 What does the following code do? Well it `ls`’s the current directory.
@@ -706,10 +687,10 @@ lines, `uniq` makes sure all the lines are uniq. Finally `tee` outputs
 the contents to the file `dir_contents` and the terminal for your
 perusal. The important part is that bash creates **5 separate
 processes** and connects their standard outs/stdins with pipes the trail
-looks something like
-    this.
+looks something like this.
 
-    (0) ls (1)------>(0) cut (1)------->(0) uniq (1)------>(0) sort (1)------>(0) tee (1)
+![Pipe Process Filedescriptor
+redirection](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/pipe_process.png)
 
 The numbers in the pipes are the file descriptors for each process and
 the arrow represents the redirect or where the output of the pipe is
@@ -737,10 +718,9 @@ if (child > 0) { /* I must be the parent */
 
 There are two file descriptors that pipe creates. `filedes[0]` contains
 the read end. `filedes[1]` contains the write end. How your friendly
-neighborhood TA Bhuvan remembered it is you have to *read before you can
-write, or reading comes before writing*. You can groan all you want at
-it, but it is helpful to remember what is the read end and what is the
-write end.
+neighborhood TAs remember it is one *reads before you can write, or
+reading comes before writing*. You can groan all you want at it, but it
+is helpful to remember what is the read end and what is the write end.
 
 One can use pipes inside of the same process, but there tends to be no
 added benefit. Here’s an example program that sends a message to itself.
@@ -1005,8 +985,8 @@ your processes to finish.
 
 ### Pipe Conveniences
 
-If you already have a file descriptor then you can ‘wrap’ it yourself
-into a FILE pointer using `fdopen` :
+If you already have a file descriptor, you can ‘wrap’ it yourself into a
+FILE pointer using `fdopen`.
 
 ``` c
 #include <sys/types.h>

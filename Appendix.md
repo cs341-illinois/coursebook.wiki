@@ -246,8 +246,8 @@ the exploit function instead.
 #include <unistd.h>
 
 void breakout() {
-    puts("Welcome. Have a shell...");
-    system("/bin/sh");
+  puts("Welcome. Have a shell...");
+  system("/bin/sh");
 }
 void input() {
   void *p;
@@ -257,15 +257,15 @@ void input() {
   *((&p)+2) = breakout;
 }
 int main() {
-    printf("main() code starts at %p\n",main);
+  printf("main() code starts at %p\n",main);
 
-    input();
-    while (1) {
-        puts("Hello");
-        sleep(1);
-    }
+  input();
+  while (1) {
+    puts("Hello");
+    sleep(1);
+  }
 
-    return 0;
+  return 0;
 }
 ```
 

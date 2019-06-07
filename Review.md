@@ -153,9 +153,9 @@ A non-comprehensive list of topics is below.
     static int b;
     
     void func() {
-       static int c;
-       int d;
-       printf("%d %d %d %d\n",a,b,c,d);
+      static int c;
+      int d;
+      printf("%d %d %d %d\n",a,b,c,d);
     }
     ```
 
@@ -164,12 +164,12 @@ A non-comprehensive list of topics is below.
     
     ``` c
     void func() {
-       int* ptr1 = malloc( sizeof(int) );
-       int* ptr2 = realloc(NULL, sizeof(int) );
-       int* ptr3 = calloc( 1, sizeof(int) );
-       int* ptr4 = calloc( sizeof(int) , 1);
+      int* ptr1 = malloc( sizeof(int) );
+      int* ptr2 = realloc(NULL, sizeof(int) );
+      int* ptr3 = calloc( 1, sizeof(int) );
+      int* ptr4 = calloc( sizeof(int) , 1);
     
-       printf("%d %d %d %d\n",*ptr1,*ptr2,*ptr3,*ptr4);
+      printf("%d %d %d %d\n",*ptr1,*ptr2,*ptr3,*ptr4);
     }
     ```
 
@@ -177,9 +177,9 @@ A non-comprehensive list of topics is below.
     
     ``` c
     char* copy(char*src) {
-     char*result = malloc( strlen(src) );
-     strcpy(result, src);
-     return result;
+      char*result = malloc( strlen(src) );
+      strcpy(result, src);
+      return result;
     }
     ```
 
@@ -188,9 +188,9 @@ A non-comprehensive list of topics is below.
     
     ``` c
     char* copy(char*src) {
-     char*result = malloc( strlen(src) +1 );
-     strcat(result, src);
-     return result;
+      char*result = malloc( strlen(src) +1 );
+      strcat(result, src);
+      return result;
     }
     ```
 
@@ -199,9 +199,9 @@ A non-comprehensive list of topics is below.
     
     ``` c
     char* copy(char*src) {
-     char result[sizeof(src)];
-     strcpy(result, src);
-     return result;
+      char result[sizeof(src)];
+      strcpy(result, src);
+      return result;
     }
     ```
 
@@ -270,7 +270,7 @@ A non-comprehensive list of topics is below.
     int score = ......
     FILE *f = fopen("result.txt",_____);
     if(f) {
-        _____
+      _____
     }
     fclose(f);
     ```
@@ -283,9 +283,9 @@ A non-comprehensive list of topics is below.
     
     ``` c
     char* toString(int a, char*mesg, double val, void* ptr) {
-       char* result = malloc( strlen(mesg) + 50);
-        _____
-       return result;
+      char* result = malloc( strlen(mesg) + 50);
+      _____
+      return result;
     }
     ```
 
@@ -388,10 +388,10 @@ A non-comprehensive list of topics is below.
     
     void* func(void* mesg) {
       while(1) {
-    // Add mutex lock and condition variable calls ...
+        // Add mutex lock and condition variable calls ...
     
         while(turn == mesg) {
-            /* poll again ... Change me - This busy loop burns CPU time! */
+          /* poll again ... Change me - This busy loop burns CPU time! */
         }
     
         /* Do stuff on this thread */
@@ -419,12 +419,12 @@ A non-comprehensive list of topics is below.
     ``` c
     int total;
     void add(int value) {
-     if(value < 1) return;
-     total += value;
+      if(value < 1) return;
+      total += value;
     }
     void sub(int value) {
-     if(value < 1) return;
-     total -= value;
+      if(value < 1) return;
+      total -= value;
     }
     ```
 
@@ -508,8 +508,8 @@ A non-comprehensive list of topics is below.
     // Get both locks or none.
     pthread_mutex_lock( a );
     if( pthread_mutex_trylock( b ) ) { /*failed*/
-       pthread_mutex_unlock( a );
-       ...
+      pthread_mutex_unlock( a );
+      ...
     }
     ```
 

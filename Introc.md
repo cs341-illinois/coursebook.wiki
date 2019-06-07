@@ -134,8 +134,8 @@ way back when hasn’t changed that much.
 ``` c
 #include <stdio.h>
 int main(void) {
-    printf("Hello World\n");
-    return 0;
+  printf("Hello World\n");
+  return 0;
 }
 ```
 
@@ -291,11 +291,11 @@ equal to zeros, that branch is not taken.
 
 ``` c
 int main() {
-#ifdef __GNUC__
-    return 1;
-#else
-    return 0;
-#endif
+  #ifdef __GNUC__
+  return 1;
+  #else
+  return 0;
+  #endif
 }
 ```
 
@@ -303,7 +303,7 @@ Using `gcc` your compiler would preprocess the source to the following.
 
 ``` c
 int main() {
-    return 1;
+  return 1;
 }
 ```
 
@@ -311,7 +311,7 @@ Using `clang` your compiler would preprocess to this.
 
 ``` c
 int main() {
-    return 0;
+  return 0;
 }
 ```
 
@@ -1349,7 +1349,7 @@ size.
 ``` c
 // ssize_t getline(char **lineptr, size_t *n, FILE *stream);
 
- /* set buffer and size to 0; they will be changed by getline */
+/* set buffer and size to 0; they will be changed by getline */
 char *buffer = NULL;
 size_t size = 0;
 
@@ -1357,7 +1357,7 @@ ssize_t chars = getline(&buffer, &size, stdin);
 
 // Discard newline character if it is present,
 if (chars > 0 && buffer[chars-1] == '\n')
-    buffer[chars-1] = '\0';
+buffer[chars-1] = '\0';
 
 // Read another line.
 // The existing buffer will be re-used, or, if necessary,
@@ -1376,12 +1376,12 @@ error to stderr.
 
 ``` c
 int main(){
-    int ret = open("IDoNotExist.txt", O_RDONLY);
-    if(ret < 0){
-        perror("Opening IDoNotExist:");
-    }
-    //...
-    return 0;
+  int ret = open("IDoNotExist.txt", O_RDONLY);
+  if(ret < 0){
+    perror("Opening IDoNotExist:");
+  }
+  //...
+  return 0;
 }
 ```
 
@@ -1470,17 +1470,17 @@ Any behavior not in the documentation, such as the result of
     pages a contrived example is below.
     
     ``` c
-    #include <stdio.h>
-    #include <string.h>
+            #include <stdio.h>
+            #include <string.h>
     
-    int main(){
-        char* upped = strdup("strtok,is,tricky,!!");
-        char* start = strtok(upped, ",");
-        do{
-            printf("%s\n", start);
-        }while((start = strtok(NULL, ",")));
-        return 0;
-    }
+            int main(){
+              char* upped = strdup("strtok,is,tricky,!!");
+              char* start = strtok(upped, ",");
+              do{
+                printf("%s\n", start);
+              }while((start = strtok(NULL, ",")));
+              return 0;
+            }
     ```
     
     **Output**
@@ -1493,7 +1493,7 @@ Any behavior not in the documentation, such as the result of
     Why is it tricky? Well what happens when I change `upped` like this?
     
     ``` c
-    char* upped = strdup("strtok,is,tricky,,,!!");
+            char* upped = strdup("strtok,is,tricky,,,!!");
     ```
 
   - For integer parsing use `long int strtol(const char *nptr, char
@@ -1505,12 +1505,12 @@ Any behavior not in the documentation, such as the result of
     optional pointer `endptr` and returns a parsed value.
     
     ``` c
-    int main(){
-        const char *nptr = "1A2436";
-        char* endptr;
-        long int result = strtol(nptr, &endptr, 16);
-        return 0;
-    }
+            int main(){
+              const char *nptr = "1A2436";
+              char* endptr;
+              long int result = strtol(nptr, &endptr, 16);
+              return 0;
+            }
     ```
     
     Be careful though\! Error handling is tricky because the function
@@ -1519,18 +1519,18 @@ Any behavior not in the documentation, such as the result of
     error. This often involves an errno trampoline as shown below.
     
     ``` c
-    int main(){
-        const char *input = "0"; // or "!##@" or ""
-        char* endptr;
-        int saved_errno = errno;
-        errno = 0
-        long int parsed = strtol(input, &endptr, 10);
-        if(parsed == 0 && errno != 0){
-          // Definitely an error
-        }
-        errno = saved_errno;
-        return 0;
-    }
+            int main(){
+              const char *input = "0"; // or "!##@" or ""
+              char* endptr;
+              int saved_errno = errno;
+              errno = 0
+              long int parsed = strtol(input, &endptr, 10);
+              if(parsed == 0 && errno != 0){
+                // Definitely an error
+              }
+              errno = saved_errno;
+              return 0;
+            }
     ```
 
   - `void *memcpy(void *dest, const void *src, size_t n)` moves `n`
@@ -1561,9 +1561,9 @@ Consider the contact struct declared above.
 
 ``` c
 struct contact {
-    char firstname[20];
-    char lastname[20];
-    unsigned int phone;
+  char firstname[20];
+  char lastname[20];
+  unsigned int phone;
 };
 
 struct contact bhuvan;
@@ -1577,7 +1577,7 @@ typedef struct contact contact;
 contact bhuvan;
 
 typedef struct optional_name {
-    ...
+  ...
 } contact;
 ```
 
@@ -1601,8 +1601,8 @@ following hack that you see in a lot of kernel code.
 ``` c
 
 typedef struct {
-    int length;
-    char c_str[0];
+  int length;
+  char c_str[0];
 } string;
 
 const char* to_convert = "bhuvan";
@@ -1671,10 +1671,10 @@ that were multiples of block sizes. Meaning that
 
 ``` c
 struct picture{
-    int height;
-    pixel** data;
-    int width;
-    char* encoding;
+  int height;
+  pixel** data;
+  int width;
+  char* encoding;
 }
 ```
 
@@ -1689,12 +1689,12 @@ However, with struct packing, it would conceptually look like this:
 
 ``` c
 struct picture{
-    int height;
-    char slop1[4];
-    pixel** data;
-    int width;
-    char slop2[4];
-    char* encoding;
+  int height;
+  char slop1[4];
+  pixel** data;
+  int width;
+  char slop2[4];
+  char* encoding;
 }
 ```
 
@@ -1712,10 +1712,10 @@ processor will figure out the rest. To enable this, set an attribute.
 
 ``` c
 struct __attribute__((packed, aligned(4))) picture{
-    int height;
-    pixel** data;
-    int width;
-    char* encoding;
+  int height;
+  pixel** data;
+  int width;
+  char* encoding;
 }
 ```
 
@@ -1727,10 +1727,10 @@ this is not always possible
 
 ``` c
 struct picture{
-    int height;
-    int width;
-    pixel** data;
-    char* encoding;
+  int height;
+  int width;
+  pixel** data;
+  char* encoding;
 }
 ```
 
@@ -1937,21 +1937,21 @@ can’t be copied. Here is an example of assigning a struct pointer:
 #include <stdio.h>
 
 typedef struct {
-    int a1;
-    int a2;
+  int a1;
+  int a2;
 } pair;
 
 int main() {
-    pair obj;
-    pair zeros;
-    zeros.a1 = 0;
-    zeros.a2 = 0;
-    pair *ptr = &obj;
-    obj.a1 = 1;
-    obj.a2 = 2;
-    *ptr = zeros;
-    printf("a1: %d, a2: %d\n", ptr->a1, ptr->a2);
-    return 0;
+  pair obj;
+  pair zeros;
+  zeros.a1 = 0;
+  zeros.a2 = 0;
+  pair *ptr = &obj;
+  obj.a1 = 1;
+  obj.a2 = 2;
+  *ptr = zeros;
+  printf("a1: %d, a2: %d\n", ptr->a1, ptr->a2);
+  return 0;
 }
 ```
 
@@ -2045,8 +2045,8 @@ In the above code it simply changes the dest pointer to point to source
 string. Also the NUL bytes are not copied. Here is a better version -
 
 ``` c
-  while( *src ) { *dest = *src; src ++; dest++; }
-  *dest = *src;
+while( *src ) { *dest = *src; src ++; dest++; }
+*dest = *src;
 ```
 
 Note that it is also common to see the following kind of implementation,
@@ -2055,7 +2055,7 @@ NUL byte. However, this is not good style, as a result of doing multiple
 operations in the same line.
 
 ``` c
-  while( (*dest++ = *src++ )) {};
+while( (*dest++ = *src++ )) {};
 ```
 
 ### Double Frees
@@ -2085,10 +2085,10 @@ p = NULL; // Now you can't use this pointer by mistake
 
 ``` c
 int *f() {
-    int result = 42;
-    static int imok;
-    return &imok; // OK - static variables are not on the stack
-    return &result; // Not OK
+  int result = 42;
+  static int imok;
+  return &imok; // OK - static variables are not on the stack
+  return &result; // Not OK
 }
 ```
 
@@ -2100,7 +2100,7 @@ use the memory.
 
 ``` c
 struct User {
-   char name[100];
+  char name[100];
 };
 typedef struct User user_t;
 
@@ -2114,7 +2114,7 @@ below.
 
 ``` c
 struct User {
-   char name[100];
+  char name[100];
 };
 typedef struct User user_t;
 
@@ -2150,13 +2150,13 @@ Every string must have a null byte after the last characters. To store
 the string “Hi” it takes 3 bytes: \[H\] \[i\] \[\\0\].
 
 ``` c
-  char *strdup(const char *input) {  /* return a copy of 'input' */
-    char *copy;
-    copy = malloc(sizeof(char*));     /* nope! this allocates space for a pointer, not a string */
-    copy = malloc(strlen(input));     /* Almost...but what about the null terminator? */
-    copy = malloc(strlen(input) + 1); /* That's right. */
-    strcpy(copy, input);   /* strcpy will provide the null terminator */
-    return copy;
+char *strdup(const char *input) {  /* return a copy of 'input' */
+  char *copy;
+  copy = malloc(sizeof(char*));     /* nope! this allocates space for a pointer, not a string */
+  copy = malloc(strlen(input));     /* Almost...but what about the null terminator? */
+  copy = malloc(strlen(input) + 1); /* That's right. */
+  strcpy(copy, input);   /* strcpy will provide the null terminator */
+  return copy;
 }
 ```
 
@@ -2166,7 +2166,7 @@ the string “Hi” it takes 3 bytes: \[H\] \[i\] \[\\0\].
 int myfunction() {
   int x;
   int y = x + 2;
-...
+  ...
 ```
 
 Automatic variables hold garbage or bit pattern happened to be in memory
@@ -2177,8 +2177,8 @@ to zero.
 
 ``` c
 void myfunct() {
-   char array[10];
-   char *p = malloc(10);
+  char array[10];
+  char *p = malloc(10);
 ```
 
 Automatic (temporary variables) are not automatically initialized to
@@ -2197,8 +2197,8 @@ value. Most of the time it is ignored. We can use it to initialize
 multiple things on the same line.
 
 ``` c
-  int p1, p2;
-  p1 = p2 = 0;
+int p1, p2;
+p1 = p2 = 0;
 ```
 
 More confusingly, if we forget an equals sign in the equality operator
@@ -2264,7 +2264,7 @@ However, the following code is perfectly OK.
 
 ``` c
 for(int i = 0; i < 5; i++){
-    printf("%d\n", i);;;;;;;;;;;;;
+  printf("%d\n", i);;;;;;;;;;;;;
 }
 ```
 

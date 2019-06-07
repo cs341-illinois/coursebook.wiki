@@ -127,7 +127,7 @@ arguments:
 
 ``` c
 int pthread_create(pthread_t *thread, const pthread_attr_t *attr,
-                   void *(*start_routine) (void *), void *arg);
+void *(*start_routine) (void *), void *arg);
 ```
 
   - The first is a pointer to a variable that will hold the id of the
@@ -150,15 +150,15 @@ the function is wrapped with `(* .... )`
 #include <pthread.h>
 
 void *busy(void *ptr) {
-    // ptr will point to "Hi"
-    puts("Hello World");
-    return NULL;
+  // ptr will point to "Hi"
+  puts("Hello World");
+  return NULL;
 }
 int main() {
-    pthread_t id;
-    pthread_create(&id, NULL, busy, "Hi");
-    void *result;
-    pthread_join(id, &result);
+  pthread_t id;
+  pthread_create(&id, NULL, busy, "Hi");
+  void *result;
+  pthread_join(id, &result);
 }
 ```
 
@@ -235,10 +235,10 @@ Here are some common pthread functions to help you get going.
     
     ``` c
     // ...
-      void* result;
-      pthread_join(tid1, &result);
-      pthread_join(tid2, &result);
-      return 42;
+    void* result;
+    pthread_join(tid1, &result);
+    pthread_join(tid2, &result);
+    return 42;
     // ...
     ```
 
@@ -341,19 +341,19 @@ what we expect. Can you see why?
 ``` c
 #include <pthread.h>
 void* myfunc(void* ptr) {
-    int i = *((int *) ptr);
-    printf("%d ", i);
-    return NULL;
+  int i = *((int *) ptr);
+  printf("%d ", i);
+  return NULL;
 }
 
 int main() {
-    // Each thread gets a different value of i to process
-    int i;
-    pthread_t tid;
-    for(i =0; i < 10; i++) {
-        pthread_create(&tid, NULL, myfunc, &i); // ERROR
-    }
-    pthread_exit(NULL);
+  // Each thread gets a different value of i to process
+  int i;
+  pthread_t tid;
+  for(i =0; i < 10; i++) {
+    pthread_create(&tid, NULL, myfunc, &i); // ERROR
+  }
+  pthread_exit(NULL);
 }
 ```
 
@@ -367,19 +367,19 @@ it by value.
 
 ``` c
 void* myfunc(void* ptr) {
-    int data = ((int) ptr);
-    printf("%d ", data);
-    return NULL;
+  int data = ((int) ptr);
+  printf("%d ", data);
+  return NULL;
 }
 
 int main() {
-    // Each thread gets a different value of i to process
-    int i;
-    pthread_t tid;
-    for(i =0; i < 10; i++) {
-        pthread_create(&tid, NULL, myfunc, (void *)i);
-    }
-    pthread_exit(NULL);
+  // Each thread gets a different value of i to process
+  int i;
+  pthread_t tid;
+  for(i =0; i < 10; i++) {
+    pthread_create(&tid, NULL, myfunc, (void *)i);
+  }
+  pthread_exit(NULL);
 }
 ```
 
@@ -394,10 +394,10 @@ time, one would corrupt the other.
 
 ``` c
 char *to_message(int num) {
-    static char result [256];
-    if (num < 10) sprintf(result, "%d : blah blah" , num);
-    else strcpy(result, "Unknown");
-    return result;
+  static char result [256];
+  if (num < 10) sprintf(result, "%d : blah blah" , num);
+  else strcpy(result, "Unknown");
+  return result;
 }
 ```
 
@@ -492,11 +492,11 @@ algorithm, Merge Sort\!
 
 ``` c
 void merge_sort(int *arr, size_t len){
-   if(len > 1){
-   //Mergesort the left half
-   //Mergesort the right half
-   //Merge the two halves
-   }
+  if(len > 1){
+    //Mergesort the left half
+    //Mergesort the right half
+    //Merge the two halves
+  }
 ```
 
 With your new understanding of threads, all you need to do is create a
@@ -563,9 +563,9 @@ parallelize a for loop
 
 ``` c
 #pragma omp parallel for
-  for (int i = 0; i < n; i++) {
-     // Do stuff
-  }
+for (int i = 0; i < n; i++) {
+  // Do stuff
+}
 
 // Specify the scheduling as follows
 // #pragma omp parallel for scheduling(static)
@@ -670,27 +670,27 @@ int thread_start(void *arg) {
 }
 
 int main() {
-    // Allocate stack space for the child
-    char *child_stack = malloc(STACK_SIZE);
-    // Remember stacks work by growing down, so we need
-    // to give the top of the stack
-    char *stack_top = stack + STACK_SIZE;
+  // Allocate stack space for the child
+  char *child_stack = malloc(STACK_SIZE);
+  // Remember stacks work by growing down, so we need
+  // to give the top of the stack
+  char *stack_top = stack + STACK_SIZE;
 
-    // clone create thread
-    pid_t pid = clone(thread_start, stack_top, SIGCHLD, NULL);
-    if (pid == -1) {
-      perror("clone");
-      exit(1);
-    }
-    printf("Child pid %ld\n", (long) pid);
+  // clone create thread
+  pid_t pid = clone(thread_start, stack_top, SIGCHLD, NULL);
+  if (pid == -1) {
+    perror("clone");
+    exit(1);
+  }
+  printf("Child pid %ld\n", (long) pid);
 
-    // Wait just like any child
-    if (waitpid(pid, NULL, 0) == -1) {
-      perror("waitpid");
-      exit(1);
-    }
+  // Wait just like any child
+  if (waitpid(pid, NULL, 0) == -1) {
+    perror("waitpid");
+    exit(1);
+  }
 
-    return 0;
+  return 0;
 }
 ```
 

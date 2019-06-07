@@ -40,7 +40,7 @@ This was a back door into most shells. The bug allowed an attacher to
 exploit an environment variable to execute arbitrary code.
 
 ``` bash
-> env x='() { :;}; echo vulnerable' bash -c "echo this is a test"
+$ env x='() { :;}; echo vulnerable' bash -c "echo this is a test"
 vulnerable...
 ```
 
@@ -279,9 +279,9 @@ C/Appending
 There was a simple bug in steam that caused steam to remove all of your
 files in the form of something like this
 
-``` 
-  > ROOT=$(cd $0/; echo $PWD);
-  > rm -rf $ROOT
+``` bash
+$ ROOT=$(cd $0/; echo $PWD);
+$ rm -rf $ROOT
 ```
 
 Well what happens if $0 or the first parameter passed into a script

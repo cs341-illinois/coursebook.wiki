@@ -216,11 +216,11 @@ version.
 void* malloc(size_t size)
 // Ask the system for more bytes by extending the heap space.
 // sbrk Returns -1 on failure
-   void *p = sbrk(size);
-   if(p == (void *) -1) return NULL; // No space left
-   return p;
+void *p = sbrk(size);
+if(p == (void *) -1) return NULL; // No space left
+return p;
 }
-void free() {/* Do nothing */}
+  void free() {/* Do nothing */}
 ```
 
 Above is the simplest implementation of malloc, there are a few
@@ -435,13 +435,13 @@ is implicit in the form of block size information that we store as part
 of each block. Let’s think of it in terms of a simple implementation.
 
 ``` c
-  typedef struct {
-    size_t block_size;
-    char data[0];
-  } block;
-  block *p = sbrk(100);
-  p->size = 100 - sizeof(*p) - sizeof(BTag);
-  // Other block allocations
+typedef struct {
+  size_t block_size;
+  char data[0];
+} block;
+block *p = sbrk(100);
+p->size = 100 - sizeof(*p) - sizeof(BTag);
+// Other block allocations
 ```
 
 We could navigate from one block to the next block just by adding the
@@ -487,14 +487,14 @@ ways to do this if you want to keep the overhead small. We recommend
 first for going with readability.
 
 ``` c
-  typedef struct {
-    size_t block_size;
-    int is_free;
-    char data[0];
-  } block;
-  block *p = sbrk(100);
-  p->size = 100 - sizeof(*p) - sizeof(boundary_tag);
-  // Other block allocations
+typedef struct {
+  size_t block_size;
+  int is_free;
+  char data[0];
+} block;
+block *p = sbrk(100);
+p->size = 100 - sizeof(*p) - sizeof(boundary_tag);
+// Other block allocations
 ```
 
 If you want certain bits to hold different pieces of information, use
@@ -502,13 +502,13 @@ bit fields\!
 
 ``` c
 typedef struct {
-   unsigned int block_size : 7;
-   unsigned int is_free : 1;
+  unsigned int block_size : 7;
+  unsigned int is_free : 1;
 } size_free;
 
 typedef struct {
-    size_free info;
-    char data[0];
+  size_free info;
+  char data[0];
 } block;
 ```
 
@@ -639,9 +639,9 @@ to look like this
 
 ``` c
 typedef struct {
-    size_t info;
-    struct block *next;
-    char data[0];
+  size_t info;
+  struct block *next;
+  char data[0];
 } block;
 ```
 

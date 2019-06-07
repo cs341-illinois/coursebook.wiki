@@ -217,7 +217,7 @@ the following.
         initialized with a static initializer, as follows:
         
         ``` c
-                    int global = 1;
+        int global = 1;
         ```
     
       - **Uninitialized Data Segment / BSS** BSS stands for an old
@@ -701,7 +701,7 @@ the `Wait macros` - typically you will use `WIFEXITED` and `WEXITSTATUS`
 int status;
 pid_t child = fork();
 if (child == -1) {
-    return 1; //Failed
+  return 1; //Failed
 }
 if (child > 0) { /* I am the parent - wait for the child to finish */
   pid_t pid = waitpid(child, &status, 0);

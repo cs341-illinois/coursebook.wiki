@@ -218,10 +218,10 @@ aoo. It gets a little more serious if the snippet starts out as
 
 ``` c
 int main() {
-    char pass_hash[10];
-    char in[10];
-    read_user_password(pass_hash, 10);
-    // ...
+  char pass_hash[10];
+  char in[10];
+  read_user_password(pass_hash, 10);
+  // ...
 }
 ```
 
@@ -259,19 +259,19 @@ are speculatively executed due to out-of-order instruction execution.
 The following snippet is a high level proof of concept.
 
 ``` c
-  char *a[10];
-  for (int i = 10; i != 1; --i) {
-    a[i] = calloc(1, 1);
+char *a[10];
+for (int i = 10; i != 1; --i) {
+  a[i] = calloc(1, 1);
+}
+a[0] = 0xCAFE;
+int val;
+int j = 10; // This will be in a register
+int i = 10; // This will be in main memory
+for (int i = 10; i != 0; --i, --j) {
+  if (i) {
+    val = *a[j];
   }
-  a[0] = 0xCAFE;
-  int val;
-  int j = 10; // This will be in a register
-  int i = 10; // This will be in main memory
-  for (int i = 10; i != 0; --i, --j) {
-    if (i) {
-        val = *a[j];
-    }
-  }
+}
 ```
 
 Let’s analyze this code. The first loop allocates 9 elements through a

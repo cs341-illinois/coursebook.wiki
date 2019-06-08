@@ -319,13 +319,13 @@ scheduler needs to know how long this program will run over time before
 it ran the program.
 
 Technical Note: A realistic SJF implementation would not use the total
-execution time of the process but the burst time. The total CPU time
-including future computational execution before the process will no
-longer be ready to run. The expected burst time can be estimated by
-using an exponentially decaying weighted rolling average based on the
-previous burst time TODO: **Citation Needed**. For this exposition we
-will simplify this discussion to use the total running time of the
-process as a proxy for the burst time.
+execution time of the process but the burst time or the amount of CPU
+cycles needed to finish a program. The expected burst time can be
+estimated by using an exponentially decaying weighted rolling average
+based on the previous burst time (Silberschatz, Galvin, and Gagne
+<a href="#ref-silberschatz2005operating">#ref-silberschatz2005operating</a>
+Chapter 6). For this exposition we will simplify this discussion to use
+the total running time of the process as a proxy for the burst time.
 
 **Advantages**
 
@@ -847,6 +847,14 @@ Harchol-Balter, M. 2013. *Performance Modeling and Design of Computer
 Systems: Queueing Theory in Action*. Performance Modeling and Design of
 Computer Systems: Queueing Theory in Action. Cambridge University Press.
 <a href="https://books.google.com/books?id=75SbigDGK0kC">https://books.google.com/books?id=75SbigDGK0kC</a>.
+
+</div>
+
+<div id="ref-silberschatz2005operating">
+
+Silberschatz, A., P.B. Galvin, and G. Gagne. 2005. *Operating System
+Concepts*. Wiley.
+<a href="https://books.google.com/books?id=FH8fAQAAIAAJ">https://books.google.com/books?id=FH8fAQAAIAAJ</a>.
 
 </div>
 

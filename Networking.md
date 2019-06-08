@@ -602,14 +602,14 @@ systems – it may be worth it to negotiate if they are on similar endians
 to send in little endian order.
 
 Why is network order defined to be big endian? The simple answer is that
-<a href="https://tools.ietf.org/html/rfc1700">https://tools.ietf.org/html/rfc1700</a>
-RFC1700 says so. If you want more information, we’ll cite the famous
-article located
-<a href="https://www.ietf.org/rfc/ien/ien137.txt">https://www.ietf.org/rfc/ien/ien137.txt</a>
-that argued for a particular version. The most important part is that it
-is standard. What happens when we don’t have one standard? We have 4
-different USB plug types (Regular, Micro, Mini, and USB-C) that don’t
-interact well with each other. Obviously include relevant XKCD here.
+RFC1700 says so (Reynolds and Postel
+<a href="#ref-RFC1700">#ref-RFC1700</a>). If you want more information,
+we’ll cite the famous article located that argued for a particular
+version (Cohen <a href="#ref-cohen_1980">#ref-cohen_1980</a>). The most
+important part is that it is standard. What happens when we don’t have
+one standard? We have 4 different USB plug types (Regular, Micro, Mini,
+and USB-C) that don’t interact well with each other. Obviously include
+relevant XKCD here.
 
 ### TCP Client
 
@@ -1557,13 +1557,12 @@ That’s the system’s way of telling you the data isn’t ready yet.
 
 `write()` also works in non-blocking mode. Say you want to send 40,000
 bytes to a remote server using a socket. The system can only send so
-many bytes at a time. Common systems can send about 23,000 bytes at a
-time TODO: **citation needed**. In non-blocking mode, `write(fd,
-buf, 40000)` would return the number of bytes it was able to send
-immediately, or about 23,000. If you called `write()` right away again,
-it would return -1 and set errno to `EAGAIN` or `EWOULDBLOCK`.. That’s
-the system’s way of telling you that it’s still busy sending the last
-chunk of data and isn’t ready to send more yet.
+many bytes at a time. In non-blocking mode, `write(fd, buf, 40000)`
+would return the number of bytes it was able to send immediately, or
+about 23,000. If you called `write()` right away again, it would return
+-1 and set errno to `EAGAIN` or `EWOULDBLOCK`.. That’s the system’s way
+of telling you that it’s still busy sending the last chunk of data and
+isn’t ready to send more yet.
 
 There are a few ways to check that your IO has arrived. Let’s see how to
 do it using *select* and *epoll*. The first interface we have is select.
@@ -2053,6 +2052,20 @@ parsing XML, Json or YAML, switch to protocol buffers\!
   - What is marshalling/unmarshalling? Why is HTTP *not* an RPC?
 
 <div id="refs" class="references">
+
+<div id="ref-cohen_1980">
+
+Cohen, Danny. 1980. “ON Holy Wars and a Plea for Peace.” *IETF*. IETF.
+<a href="https://www.ietf.org/rfc/ien/ien137.txt">https://www.ietf.org/rfc/ien/ien137.txt</a>.
+
+</div>
+
+<div id="ref-RFC1700">
+
+Reynolds, J., and J. Postel. 1994. “Assigned Numbers.” RFC 1700. RFC
+Editor; Internet Requests for Comments; RFC Editor.
+
+</div>
 
 <div id="ref-internet_society_2018">
 

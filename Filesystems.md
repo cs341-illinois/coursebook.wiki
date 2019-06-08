@@ -49,12 +49,13 @@
 Filesystems are important because they allow you to persist data after a
 computer is shut down, crashes, or has memory corruption. Back in the
 day, filesystems were expensive to use. Writing to the filesystem (FS)
-involved writing to a magnetic tape and reading from that tape TODO:
-**citation needed**. It was slow, heavy, and prone to errors.
+involved writing to a magnetic tape and reading from that tape
+(“International,” <a href="#ref-iec">#ref-iec</a>). It was slow,
+heavy, and prone to errors.
 
 Nowadays most of our files are stored on disk – though not all of them\!
-The disk is still slower than memory by an order of magnitude or two
-TODO: **citation needed**.
+The disk is still slower than memory by an order of magnitude at the
+least.
 
 Some terminology before we begin this chapter. A **filesystem**, as
 we’ll define more concretely later, is anything that satisfies the API
@@ -101,11 +102,11 @@ bit could take one of two states, it would be naturally to call a Kilo-
 prefix 1024 because it was about 1000. Network developers had to deal
 with bits, real time signal processing, and various other factors, so
 they went with the already accepted convention that Kilo- means a 1000
-of something TODO: **citation needed**. What you need to know is if you
-see KB in the wild, that it may be 1024 based on the context. If any
-time in this class (CS 241 @ Illinois) you see KB or any of the family
-refer to a filesystems question, you can safely infer that they are
-referring to 1024 as the base unit.
+of something (“International,” <a href="#ref-iec">#ref-iec</a>). What
+you need to know is if you see KB in the wild, that it may be 1024 based
+on the context. If any time in this class (CS 241 @ Illinois) you see KB
+or any of the family refer to a filesystems question, you can safely
+infer that they are referring to 1024 as the base unit.
 
 ## What is a filesystem?
 
@@ -1133,7 +1134,7 @@ none on /proc/sys/fs/binfmt_misc type binfmt_misc (rw)
 #### Filesystem Mounting
 
 Suppose you had downloaded a bootable linux disk image from the
-<a href="http://cosmos.cites.illinois.edu/pub/archlinux/iso/2015.04.01/archlinux-2015.04.01-dual.iso">http://cosmos.cites.illinois.edu/pub/archlinux/iso/2015.04.01/archlinux-2015.04.01-dual.iso</a>
+<a href="https://www.archlinux.org/download/">https://www.archlinux.org/download/</a>
 
 ``` bash
 $ wget $URL
@@ -1667,3 +1668,14 @@ directories\! Meaning, we can just easily delete it.
 
   - “ls -l” shows the size of each file in a directory. Is the size
     stored in the directory or in the file’s inode?
+
+<div id="refs" class="references">
+
+<div id="ref-iec">
+
+“International.” n.d. *IEC*. IEC.
+<a href="https://www.iec.ch/si/binary.htm">https://www.iec.ch/si/binary.htm</a>.
+
+</div>
+
+</div>

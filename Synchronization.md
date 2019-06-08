@@ -1331,13 +1331,13 @@ Is the following a correct solution to CSP?
     turn = yourid
     lower my flag
 
-One instructor and another CS faculty member initially thought so TODO:
-**citation needed**\! However, analyzing these solutions is tricky. Even
-peer-reviewed papers on this specific subject contain incorrect
-solutions\! At first glance, it appears to satisfy Mutual Exclusion,
-Bounded Wait and Progress The turn-based flag is only used in the event
-of a tie, so Progress and Bounded Wait is allowed and mutual exclusion
-appears to be satisfied. Perhaps you can find a counter-example?
+Analyzing these solutions is tricky. Even peer-reviewed papers on this
+specific subject contain incorrect solutions
+(<span class="citeproc-not-found" data-reference-id="Hyman:1966:CPC:365153.365167">**???**</span>)\!
+At first glance, it appears to satisfy Mutual Exclusion, Bounded Wait
+and Progress The turn-based flag is only used in the event of a tie, so
+Progress and Bounded Wait is allowed and mutual exclusion appears to be
+satisfied. Perhaps you can find a counter-example?
 
 Candidate \#4 fails because a thread does not wait until the other
 thread lowers their flag. After some thought or inspiration, the

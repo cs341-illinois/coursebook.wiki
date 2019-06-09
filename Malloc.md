@@ -723,7 +723,9 @@ nearest block size. For example, a 68-byte allocation will require a
 
 There are many other allocation schemes. One of three allocators used
 internally by the Linux Kernel. See
-<a href="http://man7.org/linux/man-pages/man3/malloc.3.html">http://man7.org/linux/man-pages/man3/malloc.3.html</a>\!
+<a href="http://man7.org/linux/man-pages/man3/malloc.3.html">http://man7.org/linux/man-pages/man3/malloc.3.html</a>
+or the appendix of the book
+    <a href="#man_malloc">#man_malloc</a>\!
 
   - <a href="http://en.wikipedia.org/wiki/SLUB_%28software%29">http://en.wikipedia.org/wiki/SLUB_%28software%29</a>
     (wikipedia)

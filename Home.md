@@ -171,7 +171,8 @@ This book is an introduction to programming in C, and system programming (proces
 ## 17. [Appendix](./Appendix) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/appendix.pdf) 
 1. [Shell](./Appendix#shell)
 2. [Stack Smashing](./Appendix#stack-smashing)
-3. [System Programming Jokes](./Appendix#system-programming-jokes)
+3. [Assorted Man Pages](./Appendix#assorted-man-pages)
+4. [System Programming Jokes](./Appendix#system-programming-jokes)
 
 ## 18. [Post Mortems](./Post_Mortems) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/post_mortems.pdf) 
 1. [Shell Shock](./Post_Mortems#shell-shock)

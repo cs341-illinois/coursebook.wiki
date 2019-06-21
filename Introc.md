@@ -595,7 +595,7 @@ should know briefly as of C99.
     ```
 
 10. `inline` is a compiler keyword that tells the compiler it’s okay not
-    to create a new function in the assembly. Instead, the compile is
+    to create a new function in the assembly. Instead, the compiler is
     hinted at substituting the function body directly into the calling
     function. This is not always recommended explicitly as the compiler
     is usually smart enough to know when to `inline` a function for you.

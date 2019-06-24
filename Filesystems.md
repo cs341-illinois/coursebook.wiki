@@ -373,7 +373,7 @@ on requests to read a directory.
 
 2.  `..` represents the parent directory
 
-3.  `  ` is the name of the home directory usually
+3.  `~` is the name of the home directory usually
 
 Counterintuitively, `...` does not refer to the ‘grandparent’ directory
 (parent of the parent). Only the current directory and the parent
@@ -523,26 +523,24 @@ links:
     the same inode using the `‘ln’` command:
     
     ``` bash
-                $ ln file1.txt blip.txt
+    $ ln file1.txt blip.txt
     ```
     
     However, blip.txt *is* the same file. If I edit blip, I’m editing
     the same file as ‘file1.txt\!’. We can prove this by showing that
     both file names refer to the same inode.
     
-    ``` 
-            $ ls -i file1.txt blip.txt
-            134235 file1.txt
-            134235 blip.txt
-    ```
+        $ ls -i file1.txt blip.txt
+        134235 file1.txt
+        134235 blip.txt
     
     The equivalent C call is `link`
     
     ``` c
-            // Function Prototype
-            int link(const char *path1, const char *path2);
+    // Function Prototype
+    int link(const char *path1, const char *path2);
     
-            link("file1.txt", "blip.txt");
+    link("file1.txt", "blip.txt");
     ```
     
     For simplicity, the above examples made hard links inside the same
@@ -593,7 +591,7 @@ links:
     link.
     
     ``` c
-            symlink(const char *target, const char *symlink);
+    symlink(const char *target, const char *symlink);
     ```
     
     Some advantages of symbolic links are

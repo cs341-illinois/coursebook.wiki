@@ -3,11 +3,14 @@
           - [Memory and Strings](#memory-and-strings)
           - [Printing](#printing)
           - [Input parsing](#input-parsing)
-      - [Threading](#threading)
+      - [Processes](#processes)
+      - [Memory](#memory)
+      - [Threading and Synchronization](#threading-and-synchronization)
       - [Deadlock](#deadlock)
       - [IPC](#ipc)
       - [Filesystems](#filesystems)
       - [Networking](#networking)
+      - [Security](#security)
       - [Signals](#signals)
 
 
@@ -16,130 +19,6 @@
 # Review
 
 A non-comprehensive list of topics is below.
-
-1.  CSP (critical section problems)
-
-2.  HTTP
-
-3.  SIGINT
-
-4.  TCP
-
-5.  TLB
-
-6.  Virtual Memory
-
-7.  arrays
-
-8.  barrier
-
-9.  c strings
-
-10. chmod
-
-11. client/server
-
-12. Coffman conditions
-
-13. condition variables
-
-14. context switch
-
-15. deadlock
-
-16. dining philosophers
-
-17. epoll
-
-18. exit
-
-19. file I/O
-
-20. file system representation
-
-21. fork/exec/wait
-
-22. fprintf
-
-23. free
-
-24. heap allocator
-
-25. heap/stack
-
-26. inode vs name
-
-27. malloc
-
-28. mkfifo
-
-29. mmap
-
-30. mutexes
-
-31. network ports
-
-32. open/close
-
-33. operating system terms
-
-34. page fault
-
-35. page tables
-
-36. pipes
-
-37. pointer arithmetic
-
-38. pointers
-
-39. printing (printf)
-
-40. producer/consumer
-
-41. progress/mutex
-
-42. race conditions
-
-43. read/write
-
-44. reader/writer
-
-45. resource allocation graphs
-
-46. ring buffer
-
-47. scanf
-
-48. buffering
-
-49. scheduling
-
-50. select
-
-51. semaphores
-
-52. signals
-
-53. sizeof
-
-54. stat
-
-55. stderr/stdout
-
-56. symlinks
-
-57. thread control (pthread\_create, pthread\_join, pthread\_exit)
-
-58. variable initializers
-
-59. variable scope
-
-60. vm thrashing
-
-61. wait macros
-
-62. write/read with errno, EINTR and partial data
 
 ## C
 
@@ -164,10 +43,10 @@ A non-comprehensive list of topics is below.
     
     ``` c
     void func() {
-      int* ptr1 = malloc( sizeof(int) );
-      int* ptr2 = realloc(NULL, sizeof(int) );
-      int* ptr3 = calloc( 1, sizeof(int) );
-      int* ptr4 = calloc( sizeof(int) , 1);
+      int* ptr1 = malloc(sizeof(int));
+      int* ptr2 = realloc(NULL, sizeof(int));
+      int* ptr3 = calloc(1, sizeof(int));
+      int* ptr4 = calloc(sizeof(int), 1);
     
       printf("%d %d %d %d\n",*ptr1,*ptr2,*ptr3,*ptr4);
     }
@@ -315,9 +194,71 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-## Threading
+## Processes
 
-1.  Is the following code thread-safe? Redesign the following code to be
+1.  What is a process?
+
+2.  What attributes are carried over from a process on fork? How about
+    on a successful exec call?
+
+3.  What is a fork bomb? How can we avoid one?
+
+4.  What is the wait system call used for?
+
+5.  What is a zombie? How do we avoid them?
+
+6.  What is an orphan? What happens to them?
+
+7.  How do we check the status of a process that has exited?
+
+8.  What is a common pattern of processes?
+
+## Memory
+
+1.  What are the calls in C to allocate memory?
+
+2.  What must malloc memory be aligned to? Why is it important?
+
+3.  What is Knuth’s Allocation Scheme?
+
+4.  How would you handle a request in a buddy allocation scheme?
+
+5.  What is a free list?
+
+6.  What are some different ways of inserting into a free list?
+
+7.  What are the benefits and drawbacks to first fit, worst fit, best
+    fit?
+
+8.  When would a trivial malloc implementation
+    
+    ``` c
+    void *malloc(int size) {
+      return (void *)sbrk(size);
+    }
+    ```
+    
+    Be acceptable?
+
+## Threading and Synchronization
+
+1.  What is a thread? What do threads share?
+
+2.  How does one create a thread?
+
+3.  Where are the stacks for a thread located in memory?
+
+4.  What is a mutex? What problem does it solve?
+
+5.  What is a condition variable? What problem does it solve?
+
+6.  Write a thread safe linked list that supports insert front, back,
+    pop front, and pop back. Make sure it doesn’t busy wait\!
+
+7.  What is Peterson’s Solution to the critical section problem? How
+    about Dekker’s?
+
+8.  Is the following code thread-safe? Redesign the following code to be
     thread-safe. Hint: A mutex is unnecessary if the message memory is
     unique to each call.
     
@@ -333,7 +274,7 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-2.  Which one of the following does not cause a process to exit?
+9.  Which one of the following does not cause a process to exit?
     
     1.  Returning from the pthread’s starting function in the last
         running thread.
@@ -347,7 +288,7 @@ A non-comprehensive list of topics is below.
     5.  Calling `pthread_exit` in the main thread with other threads
         still running.
 
-3.  Write a mathematical expression for the number of “W” characters
+10. Write a mathematical expression for the number of “W” characters
     that will be printed by the following program. Assume a,b,c,d are
     small positive integers. Your answer may use a ‘min’ function that
     returns its lowest valued argument.
@@ -373,7 +314,7 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-4.  Complete the following code. The following code is supposed to print
+11. Complete the following code. The following code is supposed to print
     alternating `A` and `B`. It represents two threads that take turns
     to execute. Add condition variable calls to `func` so that the
     waiting thread does not need to continually check the `turn`
@@ -410,7 +351,7 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-5.  Identify the critical sections in the given code. Add mutex locking
+12. Identify the critical sections in the given code. Add mutex locking
     to make the code thread safe. Add condition variable calls so that
     `total` never becomes negative or above 1000. Instead the call
     should block until it is safe to proceed. Explain why
@@ -428,7 +369,7 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-6.  A non-threadsafe data structure has `size()` `enq` and `deq`
+13. A non-threadsafe data structure has `size()` `enq` and `deq`
     methods. Use condition variable and mutex lock to complete the
     thread-safe, blocking versions.
     
@@ -443,7 +384,7 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-7.  Your startup offers path planning using latest traffic information.
+14. Your startup offers path planning using latest traffic information.
     Your overpaid intern has created a non-threadsafe data structure
     with two functions: `shortest` (which uses but does not modify the
     graph) and `set_edge` (which modifies the graph).
@@ -462,7 +403,7 @@ A non-comprehensive list of topics is below.
     the same time but the graph can only be modified by one thread when
     no threads other are executing inside `shortest` or `set_edge`.
 
-8.  Use mutex lock and condition variables to implement a reader-writer
+15. Use mutex lock and condition variables to implement a reader-writer
     solution. An incomplete attempt is shown below. Though this attempt
     is threadsafe (thus sufficient for demo day\!), it does not allow
     multiple threads to calculate `shortest` path at the same time and
@@ -482,19 +423,27 @@ A non-comprehensive list of topics is below.
     }
     ```
 
+16. How many of the following statements are true for the reader-writer
+    problem?
+    
+      - There can be multiple active readers
+    
+      - There can be multiple active writers
+    
+      - When there is an active writer the number of active readers must
+        be zero
+    
+      - If there is an active reader the number of active writers must
+        be zero
+    
+      - A writer must wait until the current active readers have
+        finished
+
 ## Deadlock
 
-1.  What do each of the Coffman conditions mean? Can you provide a
-    definition of each one and an example of breaking them using
-    mutexes?
-    
-    1.  Hold and wait
-    
-    2.  Circular wait
-    
-    3.  No pre-emption
-    
-    4.  Mutual exclusion
+1.  What do each of the Coffman conditions and what do they mean? Can
+    you provide a definition of each one and an example of breaking them
+    using mutexes?
 
 2.  Give a real life example of breaking each Coffman condition in turn.
     A situation to consider: Painters, paint and paint brushes. Hold and
@@ -533,21 +482,16 @@ A non-comprehensive list of topics is below.
     
       - P5 waits for R1
 
-5.  How many of the following statements are true for the reader-writer
-    problem?
+5.  What are the pros and cons for the following solutions to dining
+    philosophers
     
-      - There can be multiple active readers
+    1.  Arbitrator
     
-      - There can be multiple active writers
+    2.  Dijkstra
     
-      - When there is an active writer the number of active readers must
-        be zero
+    3.  Stalling’s
     
-      - If there is an active reader the number of active writers must
-        be zero
-    
-      - A writer must wait until the current active readers have
-        finished
+    4.  Trylock
 
 ## IPC
 
@@ -584,11 +528,11 @@ A non-comprehensive list of topics is below.
           char buffer[16];
           sprintf(buffer, ______,i);
           int fds[ ______];
-          pipe( fds);
-          write( fds[1], ______,______ ); // Write the buffer into the pipe
-          close(  ______ );
-          dup2( fds[0],  ______);
-          execlp( "cat", "cat",  ______ );
+          pipe(fds);
+          write(fds[1], ______,______ ); // Write the buffer into the pipe
+          close(______);
+          dup2(fds[0], ______);
+          execlp("cat", "cat",  ______);
           perror("exec"); exit(1);
         }
         waitpid(pid, NULL, 0);
@@ -633,24 +577,54 @@ A non-comprehensive list of topics is below.
     }
     ```
 
+9.  What is an MMU? What are the drawbacks to using it versus a direct
+    memory system?
+
+10. What is a pipe?
+
+11. What are the pros and cons between named and unnamed pipes?
+
 ## Filesystems
 
-1.  In an `ext2` filesystem how many inodes are read from disk to access
+1.  What is the file API?
+
+2.  Where are the names of the files stored?
+
+3.  What is contained in an inode?
+
+4.  What are the two special file names in every directory
+
+5.  How do you resolve the following path `a/../b/./c/../../c`
+
+6.  What are the rwx groups?
+
+7.  What is an UID? GID? What is the difference between UID and
+    Effective UID?
+
+8.  What is umask?
+
+9.  What is the sticky bit?
+
+10. What is a virtual file system?
+
+11. What is RAID?
+
+12. In an `ext2` filesystem how many inodes are read from disk to access
     the first byte of the file `/dir1/subdirA/notes.txt` ? Assume the
     directory names and inode numbers in the root directory (but not the
     inodes themselves) are already in memory.
 
-2.  In an `ext2` filesystem what is the minimum number of disk blocks
+13. In an `ext2` filesystem what is the minimum number of disk blocks
     that must be read from disk to access the first byte of the file
     `/dir1/subdirA/notes.txt` ? Assume the directory names and inode
     numbers in the root directory and all inodes are already in memory.
 
-3.  In an `ext2` filesystem with 32 bit addresses and 4KiB disk blocks,
+14. In an `ext2` filesystem with 32 bit addresses and 4KiB disk blocks,
     an inodes that can store 10 direct disk block numbers. What is the
     minimum file size required to require an single indirection table?
     ii) a double direction table?
 
-4.  Fix the shell command `chmod` below to set the permission of a file
+15. Fix the shell command `chmod` below to set the permission of a file
     `secret.txt` so that the owner can read,write,and execute
     permissions the group can read and everyone else has no access.
     
@@ -662,7 +636,30 @@ A non-comprehensive list of topics is below.
 
 1.  What is a socket?
 
-2.  What is special about listening on port 1000 vs port 2000?
+2.  What are the different layers of the internet?
+
+3.  What is IP? What is an IP address?
+
+4.  What is TCP? What is UDP? What are the differences?
+
+5.  Create a TCP client that send “Hello” to a server.
+
+6.  Create a simple TCP echo server. This is a server that reads bytes
+    from a client until it closes and echoes the bytes back to the
+    client.
+
+7.  Create a UDP client that would send a flood of packets to a hostname
+    at argv\[1\].
+
+8.  What is HTTP?
+
+9.  What is DNS?
+
+10. Why do we use non-blocking IO for networking?
+
+11. What is an RPC?
+
+12. What is special about listening on port 1000 vs port 2000?
     
       - Port 2000 is twice as slow as port 1000
     
@@ -672,22 +669,22 @@ A non-comprehensive list of topics is below.
     
       - Nothing
 
-3.  Describe one significant difference between IPv4 and IPv6
+13. Describe one significant difference between IPv4 and IPv6?
 
-4.  When and why would you use ntohs?
+14. When and why would you use ntohs?
 
-5.  If a host address is 32 bits which IP scheme am I most likely using?
+15. If a host address is 32 bits which IP scheme am I most likely using?
     128 bits?
 
-6.  Which common network protocol is packet based and may not
+16. Which common network protocol is packet based and may not
     successfully deliver the data?
 
-7.  Which common protocol is stream-based and will resend data if
+17. Which common protocol is stream-based and will resend data if
     packets are lost?
 
-8.  What is the SYN ACK ACK-SYN handshake?
+18. What is the SYN ACK ACK-SYN handshake?
 
-9.  Which one of the following is NOT a feature of TCP?
+19. Which one of the following is NOT a feature of TCP?
     
     1.  Packet re-ordering
     
@@ -699,44 +696,44 @@ A non-comprehensive list of topics is below.
     
     5.  Encryption
 
-10. What protocol uses sequence numbers? What is their initial value?
+20. What protocol uses sequence numbers? What is their initial value?
     And why?
 
-11. What are the minimum network calls are required to build a TCP
+21. What are the minimum network calls are required to build a TCP
     server? What is their correct order?
 
-12. What are the minimum network calls are required to build a TCP
+22. What are the minimum network calls are required to build a TCP
     client? What is their correct order?
 
-13. When would you call bind on a TCP client?
+23. When would you call bind on a TCP client?
 
-14. What is the purpose of socket bind listen accept ?
+24. What is the purpose of socket bind listen accept ?
 
-15. Which of the above calls can block, waiting for a new client to
+25. Which of the above calls can block, waiting for a new client to
     connect?
 
-16. What is DNS? What does it do for you? Which of the CS241 network
+26. What is DNS? What does it do for you? Which of the CS241 network
     calls will use it for you?
 
-17. For getaddrinfo, how do you specify a server socket?
+27. For getaddrinfo, how do you specify a server socket?
 
-18. Why may getaddrinfo generate network packets?
+28. Why may getaddrinfo generate network packets?
 
-19. Which network call specifies the size of the allowed backlog?
+29. Which network call specifies the size of the allowed backlog?
 
-20. Which network call returns a new file descriptor?
+30. Which network call returns a new file descriptor?
 
-21. When are passive sockets used?
+31. When are passive sockets used?
 
-22. When is epoll a better choice than select? When is select a better
+32. When is epoll a better choice than select? When is select a better
     choice than epoll?
 
-23. Will `write(fd, data, 5000)` always send 5000 bytes of data? When
+33. Will `write(fd, data, 5000)` always send 5000 bytes of data? When
     can it fail?
 
-24. How does Network Address Translation (NAT) work?
+34. How does Network Address Translation (NAT) work?
 
-25. Assuming a network has a 20ms One Way Transit Time between Client
+35. Assuming a network has a 20ms One Way Transit Time between Client
     and Server, how much time would it take to establish a TCP
     Connection?
     
@@ -748,12 +745,12 @@ A non-comprehensive list of topics is below.
     
     4.  60ms
 
-26. What are some of the differences between HTTP 1.0 and HTTP 1.1? How
+36. What are some of the differences between HTTP 1.0 and HTTP 1.1? How
     many ms will it take to transmit 3 files from server to client if
     the network has a 20ms transmit time? How does the time taken differ
     between HTTP 1.0 and HTTP 1.1?
 
-27. Writing to a network socket may not send all of the bytes and may be
+37. Writing to a network socket may not send all of the bytes and may be
     interrupted due to a signal. Check the return value of `write` to
     implement `write_all` that will repeatedly call `write` with any
     remaining data. If `write` returns -1 then immediately return -1
@@ -770,17 +767,32 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-28. Implement a multithreaded TCP server that listens on port 2000. Each
+38. Implement a multithreaded TCP server that listens on port 2000. Each
     thread should read 128 bytes from the client file descriptor and
     echo it back to the client, before closing the connection and ending
     the thread.
 
-29. Implement a UDP server that listens on port 2000. Reserve a buffer
+39. Implement a UDP server that listens on port 2000. Reserve a buffer
     of 200 bytes. Listen for an arriving packet. Valid packets are 200
     bytes or less and start with four bytes 0x65 0x66 0x67 0x68. Ignore
     invalid packets. For valid packets add the value of the fifth byte
     as an unsigned value to a running total and print the total so far.
     If the running total is greater than 255 then exit.
+
+## Security
+
+1.  What are the three measures for data security?
+
+2.  What is stack smashing?
+
+3.  What is buffer overflows?
+
+4.  How does an operating system provide security? What are some
+    examples from Networking and Filesystems?
+
+5.  What security features does TCP provide?
+
+6.  Is DNS secure?
 
 ## Signals
 
@@ -794,3 +806,9 @@ A non-comprehensive list of topics is below.
 
 4.  Write brief code that uses SIGACTION and a SIGNALSET to create a
     SIGALRM handler.
+
+5.  What is the difference between a disposition, mask, and pending
+    signal set?
+
+6.  What attributes are passed over to process children? How about
+    exec’ed processes?

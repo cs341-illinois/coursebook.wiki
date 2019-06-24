@@ -701,12 +701,12 @@ pthread_cond_signal(cv);
 
   
 
-|      Thread 1       | Thread 2 |
-| :-----------------: | :------: |
-| while(answer \< 42) |          |
-|                     | answer++ |
-|                     | pthread  |
-|       pthread       |          |
+|        Thread 1         |         Thread 2          |
+| :---------------------: | :-----------------------: |
+|   while(answer \< 42)   |                           |
+|                         |         answer++          |
+|                         | pthread\_cond\_signal(cv) |
+| pthread\_cond\_wait(cv) |                           |
 
   
 The problem here is that a programmer expects the signal to wake up the

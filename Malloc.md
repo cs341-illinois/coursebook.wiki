@@ -214,11 +214,12 @@ version.
 
 ``` c
 void* malloc(size_t size)
-// Ask the system for more bytes by extending the heap space.
-// sbrk Returns -1 on failure
-void *p = sbrk(size);
-if(p == (void *) -1) return NULL; // No space left
-return p;
+{
+    // Ask the system for more bytes by extending the heap space.
+    // sbrk returns -1 on failure
+    void *p = sbrk(size);
+    if(p == (void *) -1) return NULL; // No space left
+    return p;
 }
   void free() {/* Do nothing */}
 ```
@@ -287,10 +288,10 @@ about 14KiB of space to be unused by the user and the allocator. We call
 this internal fragmentation.
 
 To introduce another concept, external fragmentation is that even though
-we have enough memory in the heap, it may be divided up in a way that
-wear are not able to give the full amount. In our previous example, of
-the 64KiB of heap memory, 17KiB is allocated, and 47KiB is free.
-However, the largest available block is only 30KiB because our available
+we have enough memory in the heap, it may be divided up in a way that we
+are not able to give the full amount. In our previous example, of the
+64KiB of heap memory, 17KiB is allocated, and 47KiB is free. However,
+the largest available block is only 30KiB because our available
 unallocated heap memory is fragmented into smaller pieces.
 
 ### Placement Strategy Pros and Cons
@@ -374,15 +375,15 @@ Some additional notes we make
     perfect size or of perfect size within a threshold is found, that
     can be returned, depending on what edge-case policy you have.
 
-2.  Worst fit may not need to scan the entire heap as well. Depending on
-    how you set up data structures, your heap could represent the data
-    structure max-heap and each allocation call simply needs to pop the
-    top off, reheapify, and possibly insert a split memory block. Using
-    Fibonacci heaps, that can be extremely inefficient.
+2.  Worst fit may not need to scan the entire heap as well. Your heap
+    could be represented with the max-heap data structure and each
+    allocation call could simply pop the top off, reheapify, and
+    possibly insert a split memory block. Using Fibonacci heaps,
+    however, could be extremely inefficient.
 
 3.  First fit needs to have some sort of ordering. Most of the time
     people will default to linked lists which is a fine choice. There
-    isn’t too many improvements you can make with a least recently used
+    aren’t too many improvements you can make with a least recently used
     and most recently used linked list policy, but with address ordered
     linked lists you can speed up insertion from O(n) to O(log(n)) by
     using a randomized skip-list in conjunction with your singly linked

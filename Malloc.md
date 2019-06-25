@@ -25,12 +25,12 @@
 
 # Memory Allocators
 
-**Memory memory everywhere but not a allocation to be made** - **A
+**Memory memory everywhere but not an allocation to be made** - **A
 really fragmented heap**
 
 ## Introduction
 
-Memory allocation is very important\! Allocating and de-allocating heap
+Memory allocation is very important\! Allocating and deallocating heap
 memory is one of the most common operations in any application. The heap
 at the system level is contiguous series of addresses that the program
 can expand or contract and use as its own accord (“Overview of Malloc”
@@ -142,7 +142,7 @@ allocation schemes and methods like `jemalloc`.
     ```
 
   - `free` takes a pointer to the start of a piece of memory and makes
-    it available for use in the subsequent calls to the other allocation
+    it available for use in subsequent calls to the other allocation
     functions. This is important because we don’t want every process in
     our address space to take an enormous amount of memory. Once we are
     done using memory, we stop using it with free. A simple usage is
@@ -194,8 +194,8 @@ system did not zero out contents of physical RAM, it might be possible
 for one process to learn about the memory of another process that had
 previously used the memory. This would be a security leak. Unfortunately
 this means that for `malloc` requests before any memory has been freed
-is *often* zero. This is unfortunate because, many programmers mistaken
-write C programs that assume malloc’d memory will *always* be zero.
+is *often* zero. This is unfortunate because many programmers mistaken
+write C programs that assume allocated memory will *always* be zero.
 
 ``` c
 char* ptr = malloc(300);
@@ -244,12 +244,12 @@ memory away than it is to do the following placement strategies.
 
 ### Placement Strategies
 
-During program execution, memory is allocated and de-allocated, so there
-will be gap in the heap memory that can be re-used for future memory
+During program execution, memory is allocated and deallocated, so there
+will be a gap in the heap memory that can be re-used for future memory
 requests. The memory allocator needs to keep track of which parts of the
 heap are currently allocated and which are parts are available. Suppose
 our current heap size is 64K, though not all of it is in use because
-some earlier malloc’d memory has already been freed by the program.
+some earlier allocated memory has already been freed by the program.
 Let’s say that our heap looks like the following table.
 
 ![Empty heap
@@ -305,7 +305,7 @@ The challenges of writing a heap allocator are
   - Fiddly implementation – lots of pointer manipulation using linked
     lists and pointer arithmetic.
 
-  - Both fragmentation and performance depend on the application
+  - Both fragmentation and performance depends on the application
     allocation profile, which can be evaluated but not predicted and in
     practice, under-specific usage conditions, a special-purpose
     allocator can often out-perform a general purpose implementation.
@@ -351,7 +351,7 @@ Here are some summarized takeaways
     right size, and the remaining space is split so small that a program
     probably won’t use it. A way to get around this could be to set a
     threshold for splitting. This small splitting isn’t observed as
-    frequently under regular work load. In addition, the worst case
+    frequently under regular workload. In addition, the worst case
     behavior of best fit is bad, but doesn’t usually happen p. 43.
 
 2.  The survey also talks about an important distinction of first fit.
@@ -529,7 +529,7 @@ This is before alignment concerns as well.
 
 ### Alignment and rounding up considerations
 
-Many architectures expect multi-byte primitives to be aligned to some
+Many architectures expect multibyte primitives to be aligned to some
 multiple of 2 (4, 16, etc). For example, it’s common to require 4-byte
 types to be aligned to 4-byte boundaries and 8-byte types on 8-byte
 boundaries. If multi-byte primitives are not stored on a reasonable
@@ -538,8 +538,8 @@ be significantly impacted because it may require two memory read
 requests instead of one. On some architectures the penalty is even
 greater - the program will crash with a
 <a href="http://en.wikipedia.org/wiki/Bus_error#Unaligned_access">http://en.wikipedia.org/wiki/Bus_error#Unaligned_access</a>.
-Most of you experienced this in your architecture classes if there was
-no memory protection.
+Most of you have experienced this in your architecture classes if there
+was no memory protection.
 
 As `malloc` does not know how the user will use the allocated memory,
 the pointer returned to the program needs to be aligned for the worst
@@ -598,7 +598,7 @@ also need to find the previous block, so we store the block’s size at
 the end of the block, too. These are called “boundary tags” (Knuth
 <a href="#ref-knuth1973art">#ref-knuth1973art</a>). These are Knuth’s
 solution to the coalescing problem both ways. As the blocks are
-contiguous, the end of one blocks sits right next to the start of the
+contiguous, the end of one block sits right next to the start of the
 next block. So the current block (apart from the first one) can look a
 few bytes further back to lookup the size of the previous block. With
 this information you can now jump backwards\!
@@ -621,9 +621,9 @@ linked list entry.
 
 Using this allocator it is possible to experiment with different
 placement strategies. For example, you could start searching from where
-you last free’d a block, or where you last allocated from. If you do
-store pointers to blocks, you need to be very careful that they always
-remain valid Particularly when you malloc, free, calloc, realloc,
+you last deallocated a block, or where you last allocated from. If you
+do store pointers to blocks, you need to be very careful that they
+always remain valid Particularly when you malloc, free, calloc, realloc,
 coalesce, split, etc.
 
 ### Explicit Free Lists Allocators
@@ -634,9 +634,9 @@ traverse to the next free block and the previous free block. This can
 reduce the search time, because the linked list only includes
 unallocated blocks. A second advantage is that we now have some control
 over the ordering of the linked list. For example, when a block is
-free’d, we could choose to insert it into the beginning of the linked
-list rather than always between its neighbors. We may update our struct
-to look like this
+deallocated, we could choose to insert it into the beginning of the
+linked list rather than always between its neighbors. We may update our
+struct to look like this
 
 ``` c
 typedef struct {
@@ -664,9 +664,9 @@ modified, this corresponds to different placement strategies. For
 example if the links are maintained from largest to smallest, then this
 produces a ‘Worst-Fit’ placement strategy.
 
-There are edge cases though, consider how you’d maintain your free list
-if you also have to perform a double coalesce. We’ve included a figure
-with a common mistake.
+There are edge cases though, consider how you would maintain your free
+list if you also have to perform a double coalesce. We’ve included a
+figure with a common mistake.
 
 ![Free list good and bad
 coalesce](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/free_list_ptrs.png)
@@ -676,18 +676,18 @@ cases conceptually and then write the code.
 
 #### Explicit linked list insertion policy
 
-The newly free’d block can be inserted easily into two possible
+The newly deallocated block can be inserted easily into two possible
 positions: at the beginning or in address order. Inserting at the
 beginning creates a LIFO (last-in, first-out) policy. The most recently
-free’d spaces will be reused. Studies suggest fragmentation is worse
-than using address order (Wilson et al.
+deallocated spaces will be reused. Studies suggest fragmentation is
+worse than using address order (Wilson et al.
 <a href="#ref-10.1007/3-540-60368-9_19">#ref-10.1007/3-540-60368-9_19</a>).
 
-Inserting in address order (“Address ordered policy”) inserts free’d
-blocks so that the blocks are visited in increasing address order. This
-policy required more time to free a block because the boundary tags
-(size data) must be used to find the next and previous unallocated
-blocks. However, there is less fragmentation.
+Inserting in address order (“Address ordered policy”) inserts
+deallocated blocks so that the blocks are visited in increasing address
+order. This policy required more time to free a block because the
+boundary tags (size data) must be used to find the next and previous
+unallocated blocks. However, there is less fragmentation.
 
 ## Case study: Buddy Allocator, an example of a segregated list
 
@@ -710,7 +710,7 @@ blocks of the same size become unallocated, they can be coalesced back
 together into a single large block of twice the size.
 
 Buddy allocators are fast because the neighboring blocks to coalesce
-with can be calculated from the free’d block’s address, rather than
+with can be calculated from the deallocated block’s address, rather than
 traversing the size tags. Ultimate performance often requires a small
 amount of assembler code to use a specialized CPU instruction to find
 the lowest non-zero bit.

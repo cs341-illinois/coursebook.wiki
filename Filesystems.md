@@ -312,7 +312,7 @@ seriously.
 Except the problem of too many layers of indirection.
 
 To solve this problem, we introduce `indirect blocks`. A single indirect
-block is a block that store pointers to more data blocks. Similarly, a
+block is a block that stores pointers to more data blocks. Similarly, a
 double indirect block stores pointers to single indirect blocks, and the
 concept can be generalized to arbitrary levels of indirection. This is a
 very important concept, as inodes are stored in the superblock, or some
@@ -398,7 +398,7 @@ Additional facts about name-related conventions:
     security.
 
 3.  If you want to annoy your neighbor, create a file with the terminal
-    bell character. Ever single time the file is listed (by calling
+    bell character. Every single time the file is listed (by calling
     ‘ls’, for example), an audible bell will be heard.
 
 ### Directory API
@@ -431,7 +431,7 @@ int exists(char *directory, char *name)  {
 
 Did you find the bug? It leaks resources\! If a matching filename is
 found then ‘closedir’ is never called as part of the early return. Any
-file descriptors opened, and any memory allocated, by opendir are never
+file descriptors opened and any memory allocated by opendir are never
 released. This means eventually the process will run out of resources
 and an `open` or `opendir` call will fail.
 
@@ -444,11 +444,12 @@ released with all code paths.
 
 Given an open directory, after a call to `fork()`, either (XOR), the
 parent or the child can use `readdir()`, `rewinddir()` or `seekdir()`.
-If both the parent and the child use the above, behavior is undefined.
+If both the parent and the child use the above, the behavior is
+undefined.
 
 There are two main gotchas and one consideration. The `readdir` function
 returns “.” (current directory) and “..” (parent directory). If you are
-looking for sub-directories, you need to explicitly exclude these
+looking for subdirectories, you need to explicitly exclude these
 directories.
 
 For many applications, it’s reasonable to check the current directory
@@ -547,8 +548,8 @@ links:
     directory. Hard links can be created anywhere inside the same
     filesystem.
 
-2.  `Soft Links` The second kind of link is a soft link - or a symbolic
-    link or a symlink. A symbolic link is different because it does not
+2.  `Soft Links` The second kind of link is called a soft link, symbolic
+    link, or symlink. A symbolic link is different because it does not
     deal with inode numbers directly. Instead, a symbolic link is a file
     on disk with a special bit set and stores a path to another file.
     Quite simply, without the special bit, it is nothing more than a
@@ -740,7 +741,7 @@ if (0 == stat(name, &s)) {
   if (S_ISDIR( s.st_mode)) puts("is a directory");
   if (S_ISREG( s.st_mode)) puts("is a regular file");
 } else {
-  perror("stat failed - are you sure I can read this file's meta data?");
+  perror("stat failed - are you sure I can read this file's metadata?");
 }
 ```
 
@@ -806,13 +807,13 @@ of the file. This owner’s user ID (`uid`) can be found inside the
 group ID (`gid`) is set as well.
 
 Every process can determine its `uid` and `gid` with `getuid` and
-`getgid`. When a processes tries to open a file with a specific mode,
-it’s `uid` and `gid` are compared with the `uid` and `gid` of the
-file. If the `uid`s match, then the process’s request to open the file
-will be compared with the bits on the user field of the file’s
-permissions. Similarly if the `gid`s match, then the process’s request
-will be compared with the group field of the permissions. Finally if
-none of the IDs match, then the other field will apply.
+`getgid`. When a process tries to open a file with a specific mode, it’s
+`uid` and `gid` are compared with the `uid` and `gid` of the file. If
+the `uid`s match, then the process’s request to open the file will be
+compared with the bits on the user field of the file’s permissions.
+Similarly if the `gid`s match, then the process’s request will be
+compared with the group field of the permissions. Finally if none of the
+IDs match, then the other field will apply.
 
 ### Reading / Changing file permissions
 
@@ -871,7 +872,7 @@ Example: `chmod 755 myfile`
 
 The umask *subtracts* (reduces) permission bits from `777` and is used
 when new files and new directories are created by open, mkdir etc. By
-default the umask is set to `022` (octal), which means that group and
+default, the umask is set to `022` (octal), which means that group and
 other privileges will not include the writable bit . Each process has a
 current umask value. When forking, the child inherits the parent’s umask
 value.
@@ -992,13 +993,12 @@ filesystems:
 | `/proc` |      A list of resources used by each process and (by tradition) set of system information       |
 | `/sys`  |                          An organized list of internal kernel entities                           |
 
-For example if I want a continuous stream of 0s, I can run `cat
-/dev/zero`.
+If we want a continuous stream of 0s, we can run `cat /dev/zero`.
 
 Another example is the file `/dev/null`, a great place to store bits
-that you never need to read\! Bytes sent to `/dev/null/` are never
-stored, but are simply discarded. A common use of `/dev/null` is to
-discard standard output. For example,
+that you never need to read. Bytes sent to `/dev/null/` are never stored
+and simply discarded. A common use of `/dev/null` is to discard standard
+output. For example,
 
 ``` bash
 $ ls . >/dev/null
@@ -1332,7 +1332,7 @@ write. Compared to using a single disk, the cost of storage per byte has
 doubled.
 
 Another common RAID scheme is RAID-0, meaning that a file could be split
-up among two disks, but if any one of the disks fail then the files are
+up among two disks, but if any one of the disks fails then the files are
 irrecoverable. This has the benefit of halving write times because one
 part of the file could be writing to hard disk one and another part to
 hard disk two.
@@ -1448,21 +1448,21 @@ We will assume that a data block is 4 KiB.
 
 Note that a file will fill up each of its data blocks completely before
 requesting an additional data block. We will refer to this property as
-as the file being *compact*. The file presented above is interesting
-since it uses all of it’s direct blocks, one of the entries for it’s
-indirect block and partially uses another indirect block.
+the file being *compact*. The file presented above is interesting since
+it uses all of it’s direct blocks, one of the entries for it’s indirect
+block and partially uses another indirect block.
 
 The following subsections will all refer to the file presented above.
 
 ### How big is our file?
 
 The size of a file is not something that we can compute by staring at
-it’s structure. We need additional information that is typically
-stored in the inode. This is because the filesystem isn’t aware of the
-actual contents of what is in a file - that data is considered the
-user’s and should only be manipulated by the user. However, we can
-compute an upper and lower bounds on the filesize by only looking at how
-many blocks the file uses.
+its structure. We need additional information that is typically stored
+in the inode. This is because the filesystem isn’t aware of the actual
+contents of what is in a file - that data is considered the user’s and
+should only be manipulated by the user. However, we can compute an upper
+and lower bounds on the filesize by only looking at how many blocks the
+file uses.
 
 There are two full direct blocks, which together store
 $$ 2*sizeof(data\_block)=2*4KiB=8KiB $$.
@@ -1518,10 +1518,10 @@ While it would seem like we always want this ideal scenario, it puts a
 very restrictive limit on the maximum filesize. Attempting to remedy
 this by increasing the number of direct blocks seems promising, but note
 that this requires increasing the size of an inode and reducing the
-amount of space availible to store user data – a tradeoff you will have
+amount of space available to store user data – a tradeoff you will have
 to evaluate for yourself. Alternatively always trying to split your data
 up into chunks that never use indirect blocks is also not necessarily
-wise since it could exhaust the limited pool of availible inodes.
+wise since it could exhaust the limited pool of available inodes.
 
 ### Performing Reads
 

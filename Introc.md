@@ -64,13 +64,13 @@ C is the de-facto programming language to do serious system serious
 programming. Why? Most kernels are written in largely in C. The Linux
 kernel (Love <a href="#ref-Love">#ref-Love</a>) and the XNU kernel Inc.
 (<a href="#ref-xnukernel">#ref-xnukernel</a>) of which Mac OS X is based
-are written in C and have C API - Application Programming Interface. The
-Windows Kernel uses C++, but doing system programming on that is much
-harder on windows that UNIX for novice system programmers. C doesn’t
-have nice abstractions like classes and Resource Acquisition Is
-Initialization (RAII) to clean up memory. C also gives you much more of
-an opportunity to shoot yourself in the foot, but it lets you do things
-at a much more fine-grained level.
+on are written in C and have C API - Application Programming Interface.
+The Windows Kernel uses C++, but doing system programming on that is
+much harder on windows that UNIX for novice system programmers. C
+doesn’t have nice abstractions like classes and Resource Acquisition
+Is Initialization (RAII) to clean up memory. C also gives you much more
+of an opportunity to shoot yourself in the foot, but it lets you do
+things at a much more fine-grained level.
 
 ## History of C
 
@@ -93,9 +93,9 @@ Ritchie’s book (Kernighan and Ritchie
 <a href="#ref-kernighan1988c">#ref-kernighan1988c</a>). It is still
 widely regarded today as the only portable set of C instructions. The
 K\&R book is known as the de-facto standard for learning C. There were
-different standards of C from ANSI to ISO, though ISO largerly won out
-as a language specification. We will be mainly focusing on is the POSIX
-C library. Now to get the elephant out of the room, the Linux kernel is
+different standards of C from ANSI to ISO, though ISO largely won out as
+a language specification. We will be mainly focusing on is the POSIX C
+library. Now to get the elephant out of the room, the Linux kernel is
 not entirely POSIX compliant. Mostly, this is so because the Linux
 developers didn’t want to pay the fee for compliance. It is also because
 they did not want to be fully compliant with a multitude of different
@@ -162,7 +162,7 @@ int main(void) {
 3.  `printf("Hello World");` is what we call a function call. `printf`
     is defined as a part of `stdio.h`. The function has been compiled
     and lives somewhere else on our machine - the location of the C
-    standard library. Just remember include the header and call the
+    standard library. Just remember to include the header and call the
     function with the appropriate parameters (a string literal `"Hello
     World"`). If the newline isn’t included, the buffer will not be
     flushed (i.e. the write will not complete immediately). It is by
@@ -646,8 +646,8 @@ should know briefly as of C99.
     }
     ```
 
-13. `signed` is a modifier which is rarely used, but it forces an type
-    to be signed instead of unsigned. The reason that this is so rarely
+13. `signed` is a modifier which is rarely used, but it forces a type to
+    be signed instead of unsigned. The reason that this is so rarely
     used is because types are signed by default and need to have the
     `unsigned` modifier to make them unsigned but it may be useful in
     cases where you want the compiler to default to a signed type such
@@ -1955,7 +1955,7 @@ int main() {
 }
 ```
 
-As for reading structure pointers, it is not advised do it directly.
+As for reading structure pointers, it is not advised to do it directly.
 Instead, programmers create abstractions for creating, copying, and
 destroying structs. If this sounds familiar, it is what C++ originally
 intended to do before the standards committee went off the deep end.
@@ -2228,7 +2228,7 @@ while ((nread = getline(&line, &len, stream)) != -1)
 This piece of code calls getline, and assigns the return value or the
 number of bytes read to nread. It also in the same line checks if that
 value is -1 and if so terminates the loop. It is always good practice to
-put parenthesis around any assignment condition.
+put parentheses around any assignment condition.
 
 ### Undeclared or incorrectly prototyped functions
 

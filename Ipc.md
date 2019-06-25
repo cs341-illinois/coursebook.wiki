@@ -62,7 +62,7 @@ byte of physical memory (“RAM”). Memory addresses no longer map to
 physical addresses The process runs inside virtual memory. Virtual
 memory not only keeps processes safe because one process cannot directly
 read or modify another process’s memory. Virtual memory also allows the
-system to efficiently allocate and re-allocate portions of memory to
+system to efficiently allocate and reallocate portions of memory to
 different processes. The modern process of translating memory is as
 follows.
 
@@ -93,7 +93,7 @@ where one address is one byte. Imagine we had a large table for every
 possible address where we will store the ‘real’ i.e.  physical address.
 Each physical address will need 4 bytes – to hold the 32 bits.
 Naturally, This scheme would require 16 billion bytes to store all of
-entries. It should be painfully obvious that our lookup scheme would
+the entries. It should be painfully obvious that our lookup scheme would
 consume all of the memory that we could possibly buy for our 4GB
 machine. Our lookup table better be smaller than the memory we have
 otherwise we will have no space left for our actual programs and
@@ -186,14 +186,13 @@ The remaining upper bits will be the page number
 (111100001111000011110000). This offset is treated as a binary number
 and is added to the start of the frame when we get it.
 
-We do a have a problem with 64 bit operating systems. For a 64 bit
-machine with 4KiB pages, each entry needs 52 bits. Meaning we need
-roughly With $$ 2^{52} $$ entries thats $$ 2^{55} $$ bytes (roughly 40
-petabytes). So our page table is too large. In 64 bit architectures
-memory addresses are sparse, so we need a mechanism to reduce the page
-table size, given that most of the entries will never be used. We’ll
-take about this below. There is one last piece of terminology that needs
-to be covered.
+We do have a problem with 64 bit operating systems. For a 64 bit machine
+with 4KiB pages, each entry needs 52 bits. Meaning we need roughly With
+$$ 2^{52} $$ entries thats $$ 2^{55} $$ bytes (roughly 40 petabytes). So
+our page table is too large. In 64 bit architectures memory addresses
+are sparse, so we need a mechanism to reduce the page table size, given
+that most of the entries will never be used. We’ll take about this
+below. There is one last piece of terminology that needs to be covered.
 
 ### Multi-level page tables
 
@@ -336,7 +335,7 @@ that have historically been popular in chipsets.
 
 1.  The read-only bit marks the page as read-only. Attempts to write to
     the page will cause a page fault. The page fault will then be
-    handled by the Kernel. Two examples of the read-only page include
+    handled by the Kernel. Two examples of the read-only page includes
     sharing the c runtime library between multiple processes for
     security you wouldn’t want to allow one process to modify the
     library and Copy-On-Write where the cost of duplicating a page can
@@ -395,12 +394,12 @@ Page Faults
 
 What does this have to do with IPC? Well internally before this point in
 your programming career you knew that processes had isolation. But, you
-one didn’t really know how that isolation mapped. Two, you may have not
-know how you can break this isolation. To break any memory level
-isolation you have two avenues. One is to ask the kernel to provide some
-kind of interface. The other is to ask the kernel to map two pages of
-memory to the same virtual memory area, and handle all the
-synchronization yourself.
+one didn’t really know how that isolation mapped. Two, you may not know
+how you can break this isolation. To break any memory level isolation
+you have two avenues. One is to ask the kernel to provide some kind of
+interface. The other is to ask the kernel to map two pages of memory to
+the same virtual memory area, and handle all the synchronization
+yourself.
 
 ## mmap
 
@@ -409,7 +408,7 @@ mapping a page to just a frame, that frame can be backed by a file on
 disk, or the frame can be shared among processes. We can use that to
 read from a file on disk efficiently or sync changes to the file. One of
 the big optimizations is that this does not mean that the file is
-malloc’ed to memory right away. Take the following code for example.
+allocated to memory right away. Take the following code for example.
 
 ``` c
 int fd = open(...); //File is 2 Pages
@@ -548,7 +547,7 @@ main(int argc, char *argv[])
   /*
   Here are the arguments for MMAP
   1. NULL, this tells mmap we don't need any particular address to start from
-  2. length + offset - pa_offset, mmaps the ``rest'' of the file into memory (starting form offset)
+  2. length + offset - pa_offset, mmaps the ``rest'' of the file into memory (starting from offset)
   3. PROT_READ, we want to read the file
   4. MAP_PRIVATE, tell the OS, we don't want to share our mapping
   5. fd, object descriptor that we refer to
@@ -663,8 +662,8 @@ prevent these from happening.
 
 You’ve seen the virtual memory way of IPC, but there are more standard
 versions of IPC that are provided by the kernel. One of the big
-utilities is UNIX, now POSIX, pipes. A pipe simply takes in a stream of
-bytes and spits out a sequence of bytes.
+utilities is POSIX pipes. A pipe simply takes in a stream of bytes and
+spits out a sequence of bytes.
 
 One of the big starting points of pipes was way back in the PDP-10 days.
 In those days, a write to the disk or even your terminal was very slow
@@ -699,7 +698,7 @@ bytes down one end and they will appear at the other end in the same
 order. Unlike real pipes however, the flow is always in the same
 direction, one file descriptor is used for reading and the other for
 writing. The `pipe` system call is used to create a pipe. These file
-descriptors can be used with `read` and with `write`. A common method of
+descriptors can be used with `read` and `write`. A common method of
 using pipes is to create the pipe before forking in order to communicate
 with a child process
 
@@ -789,7 +788,7 @@ int main() {
 
   pid_t p = fork();
   if (p > 0) {
-    /* I have a child therefore I am the parent*/
+    /* I have a child, therefore I am the parent */
     write(fd[1],"Hi Child!",9);
 
     /*don't forget your child*/
@@ -823,10 +822,10 @@ while ((bytesread = read(fd[0], &buf, 1)) > 0) {
 
 Okay so we know that when a process tries to read from a pipe where
 there are still writers, the process blocks. If no pipe has no writers,
-read returns 0. If a process tries to write with some readers the read
-goes through, or fails – partially or completely – if the pipe is full.
-Why happens when a process tries to write when there are no readers
-left?
+read returns 0. If a process tries to write with some reader’s read goes
+through, or fails – partially or completely – if the pipe is full. Why
+happens when a process tries to write when there are no readers
+    left?
 
     If all file descriptors referring to the read end of a pipe have been closed,
     then a write(2) will cause a SIGPIPE signal to be generated for the calling process.
@@ -870,9 +869,9 @@ int main() {
 }
 ```
 
-The mistake in above code is that there is still a reader for the pipe\!
-The child still has the pipe’s first file descriptor open and remember
-the specification? All readers must be closed
+The mistake in the above code is that there is still a reader for the
+pipe\! The child still has the pipe’s first file descriptor open and
+remember the specification? All readers must be closed
 
 When forking, *It is common practice* to close the unnecessary (unused)
 end of each pipe in the child and parent process. For example the parent
@@ -1003,7 +1002,7 @@ int main() {
 
 For writing to files this is unnecessary - just use `fopen` which does
 the same as `open` and `fdopen` However for pipes, we already have a
-file descriptor - so this is great time to use `fdopen`
+file descriptor - so this is a great time to use `fdopen`
 
 Here’s a complete example using pipes that almost works\! Can you spot
 the error? Hint: The parent never prints anything\!
@@ -1053,11 +1052,11 @@ improve performance by only flushing when it’s internal buffer is full
 or the file is closed.
 
 **Even though we have a section on it, it is highly not recommended to
-fdopen() anything that doesn’t point to an underlying file descriptor**.
+fdopen() anything that doesn’t point to an underlying file descriptos**.
 The reason being is that while we get conveniences we also get
 annoyances like the buffering example we mentioned, caching, etc etc.
-The basic UNIX motto is that anything that you can `fseek` or move to an
-arbitrary position in, you should be able to `fdopen`. Files satisfy
+The basic C library motto is that anything that you can `fseek` or move
+to an arbitrary position, you should be able to `fdopen`. Files satisfy
 this behavior, shared memory also, terminals, etc. When it comes to
 pipes, sockets, epoll objects, etc, don’t do it.
 
@@ -1204,8 +1203,8 @@ But you don’t get the expressiveness that Linux gives you with system
 calls you can convert back and forth between them with
 `int fileno(FILE* stream)` and `FILE* fdopen(int fd...)` Another
 important aspect to note is the C files are **buffered** meaning that
-their contents may not be written right away by default. You can can
-change that with C options.
+their contents may not be written right away by default. You can change
+that with C options.
 
 **Danger** With portability you lose something important, the ability to
 tell an error. Take for example the advice that we gave you above. You
@@ -1273,7 +1272,7 @@ continue to use their own file-handle. Remember, everything is copied
 over when a child is created, even the relative positions of the files.
 As you might have observed with using `fork`, there is a quirk of the
 implementation of files and their caches on Ubuntu that will rewind a
-file descriptor once a file has closed. As such, make sure to close
+file descriptor once a file has been closed. As such, make sure to close
 before forking or at least don’t trigger a cache inconsistency which is
 much harder.
 
@@ -1304,7 +1303,7 @@ front. The key is that you don’t jump around too much. Jumping around
 too much causes thrashing and loses all the benefits of using mmap. The
 other case of mmap is a direct memory inter-process communication. This
 means that you can store structures in a piece of mmap’ed memory and
-share them between two processes. Python and ruby use this mapping all
+share them between two processes. Python and Ruby use this mapping all
 the time to utilize copy on write semantics.
 
 ## Topics
@@ -1389,7 +1388,7 @@ the time to utilize copy on write semantics.
 14. Write a function that uses fseek and ftell to replace the middle
     character of a file with an ’X’
 
-15. Write a function that create a pipe and uses write to send 5 bytes,
+15. Write a function that creates a pipe and uses write to send 5 bytes,
     "HELLO" to the pipe. Return the read file descriptor of the pipe.
 
 16. What happens when you mmap a file?

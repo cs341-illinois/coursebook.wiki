@@ -133,7 +133,7 @@ ideally this isn’t a good thing to leave to chance.
 
 Moral of the lesson? Don’t have the applications themselves deal with
 the synchronization. Define a module that handles mutex locking and have
-module communicate with each others through files, IPC, etc etc.
+module communicate through files, IPC, etc etc.
 
 ## Mars Again
 
@@ -142,13 +142,13 @@ Malloc
 
 <a href="https://www.computerworld.com/article/2574759/data-storage-solutions/out-of-memory-problem-caused-mars-rover-s-glitch.html">https://www.computerworld.com/article/2574759/data-storage-solutions/out-of-memory-problem-caused-mars-rover-s-glitch.html</a>
 
-The short of it is they ran out of memory. The long of it is they ran
-out of memory, disk space, and swap space. The moral of the story? Make
-sure to write code that can handle file failures and can handle files
-when they close and go out of memory, so the operating system can
-hotswap file to free up memory. Also clean up files, assume that your
-tmp directory is roughly a hundredth or a thousandth of the total size
-and use that.
+The short of it is that they ran out of memory. The long of it is that
+they ran out of memory, disk space, and swap space. The moral of the
+story? Make sure to write code that can handle file failures and can
+handle files when they close and go out of memory, so the operating
+system can hot swap file to free up memory. Also clean up files, assume
+that your tmp directory is roughly a hundredth or a thousandth of the
+total size and use that.
 
 ## Year 2038
 
@@ -157,13 +157,13 @@ C
 
 <a href="https://en.wikipedia.org/wiki/Year_2038_problem">https://en.wikipedia.org/wiki/Year_2038_problem</a>
 
-This is actual a fundamental problem that hasn’t happened yet. Unix time
-stamps are kept as the number of seconds from a particular day (Jan 1st
-1970). This is stored as a 32 bit signed integer. In March of 2038, this
-number will overflow. This isn’t a problem for most modern operating
-system who store 64 bit signed integers which is enough to keep us going
-until the end of time, but it is a problem for embedded devices that we
-can’t change the internal hardware to. Stay tuned to see what happens.
+This is problem that hasn’t happened yet. Unix timestamps are kept as
+the number of seconds from a particular day (Jan 1st 1970). This is
+stored as a 32 bit signed integer. In March of 2038, this number will
+overflow. This isn’t a problem for most modern operating system who
+store 64 bit signed integers which is enough to keep us going until the
+end of time, but it is a problem for embedded devices that we can’t
+change the internal hardware to. Stay tuned to see what happens.
 
 Lessons learned: Plan like your application will be huge one day.
 
@@ -175,11 +175,11 @@ Synchronization
 <a href="https://en.wikipedia.org/wiki/Northeast_blackout_of_2003">https://en.wikipedia.org/wiki/Northeast_blackout_of_2003</a>
 
 Very simply put a race condition triggered a series of undefined events
-in a system that cause the blackout of most of the northeastern part of
+in a system that caused the blackout of most of the northeastern part of
 North America for quite some time. This bug also turned off or caused
-the backup system and the logging systems to fail so people didn’t even
-know of the bug for an hour. The exact bits that were flipped are not
-known, but patches have been put into place.
+the backup system and logging systems to fail so people didn’t even know
+of the bug for an hour. The exact bits that were flipped are not known,
+but patches have been put into place.
 
 Lessons Learned: Modularize your code to localize failures (i.e. keeping
 race conditions different between processes). If you need to synchronize
@@ -193,8 +193,8 @@ C
 
 <a href="http://appleinsider.com/articles/15/05/26/bug-in-ios-notifications-handling-crashes-iphones-with-a-simple-text">http://appleinsider.com/articles/15/05/26/bug-in-ios-notifications-handling-crashes-iphones-with-a-simple-text</a>
 
-Wonder why we teach string parsing? Because it is hard thing to do even
-for professional software developers. This bug allowed a lot of
+Wonder why we teach string parsing? Because it is a hard thing to do
+even for professional software developers. This bug allowed a lot of
 undefined behavior when trying to parse a series of unicode characters.
 Apple probably knows why this happened, but my guess is that the parsing
 of the string happens somewhere inside the kernel and a segfault is
@@ -287,9 +287,9 @@ $ rm -rf $ROOT
 Well what happens if $0 or the first parameter passed into a script
 doesn’t exist? You move to root, and you delete your entire computer.
 
-Lessons Learned: Do parameter checks, always always always set `set -e`
-on a script and if you expect a command to fail, explicitly list it. You
-can also alias rm to mv and then delete the trash later.
+Lessons Learned: Do parameter checks, always always always `set -e` on a
+script and if you expect a command to fail, explicitly list it. You can
+also alias rm to mv and then delete the trash later.
 
 ## Appnexus Double Free
 

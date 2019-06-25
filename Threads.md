@@ -111,11 +111,11 @@ heap](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/threads
 
 Thus you can have two (or more) CPUs working on your program at the same
 time and inside the same process. It’s up to the operating system to
-assign the threads to CPUs. If you have more active threads than CPUs
-then the kernel will assign the thread to a CPU for a short duration or
-until it runs out of things to do and then will automatically switch the
-CPU to work on another thread. For example, one CPU might be processing
-the game AI while another thread is computing the graphics output.
+assign the threads to CPUs. If you have more active threads than CPUs,
+the kernel will assign the thread to a CPU for a short duration or until
+it runs out of things to do and then will automatically switch the CPU
+to work on another thread. For example, one CPU might be processing the
+game AI while another thread is computing the graphics output.
 
 ## Simple Usage
 
@@ -175,13 +175,13 @@ though.
 Here are some common pthread functions to help you get going.
 
   - `pthread_create`. Creates a new thread. Every thread that gets
-    created gets a new stack. For example if you call `pthread_create`
-    twice, Your process will contain three stacks - one for each thread.
-    The first thread is created when the process starts, and you created
-    two more. Actually there can be more stacks than this, but let’s
-    keep it simple. The important idea is that each thread requires a
-    stack because the stack contains automatic variables and the old CPU
-    PC register, so that it can back to executing the calling function
+    created gets a new stack. If you call `pthread_create` twice, Your
+    process will contain three stacks - one for each thread. The first
+    thread is created when the process starts, and you created two more.
+    Actually there can be more stacks than this, but let’s keep it
+    simple. The important idea is that each thread requires a stack
+    because the stack contains automatic variables and the old CPU PC
+    register, so that it can go back to executing the calling function
     after the function is finished.
 
   - `pthread_cancel` stops a thread. Note the thread may not actually be
@@ -199,14 +199,14 @@ Here are some common pthread functions to help you get going.
     running. `pthread_exit(...)` is equivalent to returning from the
     thread’s function; both finish the thread and also set the return
     value (void \*pointer) for the thread. Calling `pthread_exit` in the
-    the `main` thread is a common way for simple programs to ensure that
-    all threads finish. For example, in the following program, the
-    `myfunc` threads will probably not have time to get started. On the
-    other hand `exit()` exits the entire process and sets the processes
-    exit value. This is equivalent to `return ();` in the main method.
-    All threads inside the process are stopped. Note the `pthread_exit`
+    `main` thread is a common way for simple programs to ensure that all
+    threads finish. For example, in the following program, the `myfunc`
+    threads will probably not have time to get started. On the other
+    hand `exit()` exits the entire process and sets the process’ exit
+    value. This is equivalent to `return ();` in the main method. All
+    threads inside the process are stopped. Note the `pthread_exit`
     version creates thread zombies, however this is not a long-running
-    processes, so we don’t care.
+    process, so we don’t care.
     
     ``` c
     int main() {
@@ -242,8 +242,7 @@ Here are some common pthread functions to help you get going.
     // ...
     ```
 
-To be clear, now we have a whole host of way to exit threads. Here is a
-non-complete list.
+There are many ways to exit threads. Here is a non-complete list.
 
   - Returning from the thread function
 
@@ -493,9 +492,9 @@ algorithm, Merge Sort\!
 ``` c
 void merge_sort(int *arr, size_t len){
   if(len > 1){
-    //Mergesort the left half
-    //Mergesort the right half
-    //Merge the two halves
+    // Merge Sort the left half
+    // Merge Sort the right half
+    // Merge the two halves
   }
 ```
 
@@ -508,7 +507,7 @@ algorithm runs in $$ O(\log^3(n)) $$ running time because we have the
 analysis assumes that we have a lot of cores.
 
 In practice though, we typically do two changes. One, once the array
-gets small enough, we ditch the parallel Mergesort algorithm and do a
+gets small enough, we ditch the parallel Merge Sort algorithm and do a
 quicksort or other algorithm that works fast on small arrays, usually
 cache coherency rules at this level. The other thing that we know is
 that CPUs don’t have infinite cores. To get around that, we typically
@@ -550,8 +549,8 @@ OpenMP framework (Silberschatz, Galvin, and Gagne
     scheduling will take
 
   - `guided scheduling` This is a mix of the above with a mix of the
-    benefits and the tradeoffs. You start with a static scheduling and
-    move slowly to dynamic if needed
+    benefits and tradeoffs. You start with a static scheduling and move
+    slowly to dynamic if needed
 
   - `runtime scheduling` You have absolutely no idea how long the
     problems are going to take. Instead of deciding it yourself, let the
@@ -626,11 +625,11 @@ have the standard POSIX threads, OpenMP threads, we also have a new C11
 threading library that is built into the standard. This library provides
 restricted functionality.
 
-You may be asking to yourself, why would I use the restricted
-functionality? The key is in the name. Since this is the C standard
-library, it has to be implemented on all operating systems that are
-compliant which are pretty much all of them. This means there is
-first-class portability when using threads.
+You ask yourself, why would I use the restricted functionality? The key
+is in the name. Since this is the C standard library, it has to be
+implemented on all operating systems that are compliant which are pretty
+much all of them. This means there is first-class portability when using
+threads.
 
 We won’t drone on about the functions. Most of them are just renaming of
 pthread functions anyway. If you ask why we don’t teach these, there are
@@ -641,7 +640,7 @@ a few reasons
     have been ironed out.
 
 2.  You lose expressivity. This is a concept that we’ll talk about in
-    later chapters, but when you make something portable, you lose some
+    layer chapters, but when you make something portable, you lose some
     expressivity with the host hardware. That means that the threads.h
     library is pretty bare bones. It is hard to set CPU affinities.
     Schedule threads together. Efficiently look at the internals for

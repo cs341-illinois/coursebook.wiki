@@ -19,11 +19,11 @@
           - [First Come First Served](#first-come-first-served)
           - [Round Robin or Processor
             Sharing](#round-robin-or-processor-sharing)
-          - [Non Pre-emptive Priority](#non-pre-emptive-priority)
+          - [Non Preemptive Priority](#non-preemptive-priority)
           - [Shortest Job First](#shortest-job-first)
-          - [Pre-emptive Priority](#pre-emptive-priority)
-          - [Pre-emptive Shortest Job
-            First](#pre-emptive-shortest-job-first)
+          - [Preemptive Priority](#preemptive-priority)
+          - [Preemptive Shortest Job
+            First](#preemptive-shortest-job-first)
       - [Topics](#topics)
       - [Questions](#questions)
 
@@ -53,7 +53,7 @@ of cycles context switching. It is a hard balance it get right.
 
 The additional complexity of multi-threaded and multiple CPU cores are
 considered a distraction to this initial exposition so are ignored here.
-Another gotcha for non-native speakers is the dual meanings of “Time”:
+Another gotcha for non-native speakers is the dual meaning of “Time”:
 The word “Time” can be used in both clock and elapsed duration context.
 For example “The arrival time of the first process was 9:00am.” and,
 “The running time of the algorithm is 3 seconds”.
@@ -87,16 +87,15 @@ states.
     point the operating system knows it needs to create a new process.
 
 2.  A process moves from the new state to the ready. This means any
-    structs in the kernel are allocated an there are only a few low
-    latency steps (by comparison) needed to perform a context process
-    switch. From there it can go into ready suspended or running.
+    structs in the kernel are allocated. From there, it can go into
+    ready suspended or running.
 
 3.  Running is the state that we hope most of our processes are in,
     meaning they are doing useful work. A process could either get
-    pre-empted, blocked, or terminate. Pre-emption brings the process
-    back to the ready state. If a process is blocked, that means it
-    could be waiting on a mutex lock, or it could’ve called sleep –
-    either way it willingly gave up control.
+    preempted, blocked, or terminate. Preemption brings the process back
+    to the ready state. If a process is blocked, that means it could be
+    waiting on a mutex lock, or it could’ve called sleep – either way it
+    willingly gave up control.
 
 4.  On the blocked state the operating system can either turn the
     process ready or it can go into a deeper state called blocked
@@ -154,7 +153,7 @@ is added to the ready queue. Without preemption, P3 will run 10ms later
 evicted from the CPU and instead placed back in the ready queue, and P3
 will be executed instead by the CPU.
 
-Any scheduler that doesn’t use some form of pre-emption can result in
+Any scheduler that doesn’t use some form of preemption can result in
 starvation because earlier processes may never be scheduled to run
 (assigned a CPU). For example with SJF, longer jobs may never be
 scheduled if the system continues to have many short jobs to schedule.
@@ -222,15 +221,15 @@ Suppose the CPU is currently assigned to a CPU intensive task and there
 is a set of I/O intensive processes that are in the ready queue. These
 processes require just a tiny amount of CPU time but they are unable to
 proceed because they are waiting for the CPU-intensive task to be
-removed from the processor. These processes are starved until the the
-CPU bound process releases the CPU. But, the CPU will rarely be
-released. For example in the case of a FCFS scheduler, we must wait
-until the processes is blocked due to an I/O request. The I/O intensive
-processes can now finally satisfy their CPU needs, which they can do
-quickly because their CPU needs are small and the CPU is assigned back
-to the CPU-intensive process again. Thus the I/O performance of the
-whole system suffers through an indirect effect of starvation of CPU
-needs of all processes.
+removed from the processor. These processes are starved until the CPU
+bound process releases the CPU. But, the CPU will rarely be released.
+For example in the case of a FCFS scheduler, we must wait until the
+process is blocked due to an I/O request. The I/O intensive process can
+now finally satisfy their CPU needs, which they can do quickly because
+their CPU needs are small and the CPU is assigned back to the
+CPU-intensive process again. Thus the I/O performance of the whole
+system suffers through an indirect effect of starvation of CPU needs of
+all processes.
 
 This effect is usually discussed in the context of FCFS scheduler,
 however a round robin scheduler can also exhibit the Convoy effect for
@@ -250,11 +249,11 @@ for more information.
 Here is how the CFS schedules
 
   - The CPU creates a Red-Black tree with the processes virtual runtime
-    (runtime / nice\_value) and sleeper fairness flag (if the process is
-    waiting on something give it the CPU when it is done waiting).
+    (runtime / nice\_value) and sleeper fairness flag – if the process
+    is waiting on something, give it the CPU when it is done waiting.
 
-  - (Nice values are the kernel’s way of giving priority to certain
-    processes, the lower nice value the higher priority)
+  - Nice values are the kernel’s way of giving priority to certain
+    processes, the lower nice value the higher priority.
 
   - The kernel chooses the lowest one based on this metric and schedules
     that process to run next, taking it off the queue. Since the
@@ -463,22 +462,22 @@ process.
 
 ## Scheduling Conceptually
 
-Okay so we’ve given you a bunch of tools, but if your co-worker came up
-to you now and asked you what scheduling algorithm to use, you wouldn’t
-really know what to say. So let’s think about scheduling algorithms at a
-high level and break them down by their times. We will be evaluating
-this in the context of a random process timing, meaning that each
-process takes a random but finite amount of time to finish.
+Okay so we’ve given you a bunch of tools, but if your co-worker asked
+you what scheduling algorithm to use, you may not know what to say. So,
+let’s think about scheduling algorithms at a high level and break them
+down by their times. We will be evaluating this in the context of a
+random process timing, meaning that each process takes a random but
+finite amount of time to finish.
 
 Just a refresher, here are the
 terms.
 
-|   Concept    |                             Meaning                              |
-| :----------: | :--------------------------------------------------------------: |
-|  Start time  |            The time the scheduler first started work             |
-|   End time   |             When the scheduler finished the process              |
-| Arrival time |           When the job first arrived at the scheduler            |
-|   Run time   | How long does the process take to run if there is no pre-emption |
+|   Concept    |                             Meaning                             |
+| :----------: | :-------------------------------------------------------------: |
+|  Start time  |            The time the scheduler first started work            |
+|   End time   |             When the scheduler finished the process             |
+| Arrival time |           When the job first arrived at the scheduler           |
+|   Run time   | How long does the process take to run if there is no preemption |
 
 And here are the measures we are trying to optimize.
 
@@ -519,7 +518,7 @@ need to know that will help simplify the theories.
     the number of people waiting is the arrival rate times the expected
     waiting time (assuming the queue is in a steady state).
 
-3.  We won’t make many assumptions about how much time it’ll take to run
+3.  We won’t make many assumptions about how much time it takes to run
     each process except that it will take a finite amount of time –
     otherwise this gets almost impossible to evaluate. We will however
     denote two variables that $$ \frac{1}{μ} $$ is the mean of the
@@ -566,7 +565,7 @@ All results are from Jorma Virtamo’s lectures on the matter (Virtamo,
 3.  A discussion of the results is shows something very cool discovered
     by Conway and Al (Conway, Maxwell, and Miller
     <a href="#ref-conway1967theory">#ref-conway1967theory</a>). Any
-    scheduling discipline that isn’t pre-emptive and doesn’t take into
+    scheduling discipline that isn’t preemptive and doesn’t take into
     account the run time of the process or a priority will have the same
     wait, response, and turnaround time. We will often use this as a
     baseline.
@@ -640,11 +639,11 @@ theory.
     time is roughly the same, but notice that nothing about the
     variation of the jobs is put in. That’s because RR doesn’t have to
     deal with the convoy effect and any variances associated, otherwise
-    FCFS is faster in a strict sense. It also takes more times for the
+    FCFS is faster in a strict sense. It also takes more time for the
     jobs to finish, but the overall turnaround time is lower under high
     variance loads.
 
-### Non Pre-emptive Priority
+### Non Preemptive Priority
 
 We will introduce the notation that there are $$ k $$ different
 priorities and $$ ρ_i > 0 $$ is the average load contribution for
@@ -722,17 +721,16 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
 
 4.  This isn’t even to mention the idea of utility. Utility means that
     if we gain an amount of happiness by having certain jobs finish,
-    priority and pre-emptive priority maximize that while balancing out
+    priority and preemptive priority maximize that while balancing out
     other measures of efficiency.
 
 ### Shortest Job First
 
 This is a wonderful reduction to the priority. Instead of having
-discrete priorities, we’ll introduce that a process that takes $$ S_t $$
-time to get serviced. $$ T $$ is the maximum amount of time a process
-can run for, our processes cannot run infinitely long. That means the
-following definitions hold, overriding the previous definitions in
-priority
+discrete priorities, we’ll introduce a process that takes $$ S_t $$ time
+to get serviced. $$ T $$ is the maximum amount of time a process can run
+for, our processes cannot run infinitely long. That means the following
+definitions hold, overriding the previous definitions in priority
 
 1.  Let $$ ρ(x) = \int_0^x ρ_u du $$ Be the average load contribution up
     to this point.
@@ -748,9 +746,9 @@ priority
 5.  This means if you want low wait times on average compared to FCFS,
     your distribution needs to be right skewed.
 
-### Pre-emptive Priority
+### Preemptive Priority
 
-We will describe priority and sjf’s pre-emptive version in the same
+We will describe priority and sjf’s preemptive version in the same
 section because it is essentially the same as we’ve shown above. We’ll
 use the same notation as before. We will also introduce an additional
 term $$ C_i $$ which denotes the variation among a particular class
@@ -761,7 +759,7 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     $$ E[R_i] = \frac{\sum\limits_{j=0}^i\frac{(1 + C_j)}{2}}{(1 - ρ(x))*( 1 - ρ(x-1))} * E[S_i] $$
     
     If this looks familiar it should. This is the average wait time in
-    the non-pre-emptive case with a small change. Instead of using the
+    the nonpreemptive case with a small change. Instead of using the
     variance of the entire distribution, we are looking at the variance
     of each job coming in. The whole response times are
     
@@ -770,16 +768,17 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     If lower priorities jobs come in at a higher service time variance,
     that means our average response times could go down, but not if they
     make up most of the jobs that come in. Think of the extreme cases.
-    If 99% of jobs are high priority jobs and the rest make up the other
-    percent, then the other jobs will get frequently interrupted, but
-    high priority jobs will make up most of the jobs, so the expectation
-    is still low. The other extreme is if one percent of jobs are high
-    priority and they come in a very low variance. That means the
-    chances us of the system getting a really high priority jobs that
-    will take a long time is low, thus making our response times lower
-    on average. We only run into trouble if high priority jobs make up a
-    non-negligible amount, and they have a high variance in service
-    times. This brings down response times as well as wait times.
+    If 99% of the jobs are high priority jobs and the rest make up the
+    other percent, then the other jobs will get frequently interrupted,
+    but high priority jobs will make up most of the jobs, so the
+    expectation is still low. The other extreme is if one percent of
+    jobs are high priority and they come in a very low variance. That
+    means the chances us of the system getting a really high priority
+    jobs that will take a long time is low, thus making our response
+    times lower on average. We only run into trouble if high priority
+    jobs make up a non-negligible amount, and they have a high variance
+    in service times. This brings down response times as well as wait
+    times.
 
 2.  Waiting Time $$ E[W_i] = E[R_i] + \frac{E[S_i]}{1 - ρ(i)} $$
     
@@ -800,15 +799,15 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     have a lot of jobs with small service times then the wait time goes
     down for both additive pieces. It can be analytically shown that
     this is better given certain probability distributions. For example,
-    try with the uniform versus FCFS or the non pre-emptive version.
-    What happens? As always the proof is left to the reader.
+    try with the uniform versus FCFS or the non preemptive version. What
+    happens? As always the proof is left to the reader.
 
 3.  Turnaround Time is the same formula $$ E[T] = E[S] + E[W] $$. This
     means that given a distribution of jobs that has either low waiting
     time as described above, we will get low turnaround time – we can’t
     really control the distribution of service times.
 
-### Pre-emptive Shortest Job First
+### Preemptive Shortest Job First
 
 Unfortunately we can’t use the same trick as before because an
 infinitesimal point doesn’t have a well controlled variance. You can
@@ -824,7 +823,7 @@ imagine the comparisons though as the same as the previous section.
 
   - What is scheduling?
 
-  - What is turnaround time? Response Time? Wait time?
+  - What is Turnaround Time? Response Time? Wait Time?
 
   - What is the convoy effect?
 

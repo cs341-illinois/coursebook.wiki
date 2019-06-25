@@ -154,11 +154,11 @@ A non-comprehensive list of topics is below.
     fclose(f);
     ```
 
-3.  How would you print the values of variables a,mesg,val and ptr to a
-    string? Print a as an integer, mesg as C string, val as a double val
-    and ptr as a hexadecimal pointer. You may assume the mesg points to
-    a short C string(\<50 characters). Bonus: How would you make this
-    code more robust or able to cope with?
+3.  How would you print the values of the variables `a`, `mesg`, `val`
+    and `ptr` to a string? Print a as an integer, mesg as C string, val
+    as a double val and ptr as a hexadecimal pointer. You may assume the
+    mesg points to a short C string(\<50 characters). Bonus: How would
+    you make this code more robust or able to cope with?
     
     ``` c
     char* toString(int a, char*mesg, double val, void* ptr) {
@@ -369,7 +369,7 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-13. A non-threadsafe data structure has `size()` `enq` and `deq`
+13. An thread unsafe data structure has `size()` `enq` and `deq`
     methods. Use condition variable and mutex lock to complete the
     thread-safe, blocking versions.
     
@@ -384,10 +384,10 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-14. Your startup offers path planning using latest traffic information.
-    Your overpaid intern has created a non-threadsafe data structure
-    with two functions: `shortest` (which uses but does not modify the
-    graph) and `set_edge` (which modifies the graph).
+14. Your startup offers path planning using the latest traffic
+    information. Your overpaid intern has created a thread unsafe data
+    structure with two functions: `shortest` (which uses but does not
+    modify the graph) and `set_edge` (which modifies the graph).
     
     ``` c
     graph_t* create_graph(char* filename); // called once
@@ -405,7 +405,7 @@ A non-comprehensive list of topics is below.
 
 15. Use mutex lock and condition variables to implement a reader-writer
     solution. An incomplete attempt is shown below. Though this attempt
-    is threadsafe (thus sufficient for demo day\!), it does not allow
+    is thread safe (thus sufficient for demo day\!), it does not allow
     multiple threads to calculate `shortest` path at the same time and
     will not have sufficient throughput.
     
@@ -446,8 +446,15 @@ A non-comprehensive list of topics is below.
     using mutexes?
 
 2.  Give a real life example of breaking each Coffman condition in turn.
-    A situation to consider: Painters, paint and paint brushes. Hold and
-    wait Circular wait No pre-emption Mutual exclusion
+    A situation to consider: Painters, paint and paint brushes.
+    
+    1.  Hold and wait
+    
+    2.  Circular wait
+    
+    3.  No preemption
+    
+    4.  Mutual exclusion
 
 3.  Identify when Dining Philosophers code causes a deadlock (or not).
     For example, if you saw the following code snippet which Coffman
@@ -554,8 +561,8 @@ A non-comprehensive list of topics is below.
     process
 
 7.  This advanced challenge uses pipes to get an “AI player” to play
-    itself until the game is complete. The program `tictactoe` accepts a
-    line of input - the sequence of turns made so far, prints the same
+    itself until the game is complete. The program `tic tac toe` accepts
+    a line of input - the sequence of turns made so far, prints the same
     sequence followed by another turn, and then exits. A turn is
     specified using two characters. For example “A1” and “C3” are two
     opposite corner positions. The string `B2A1A3` is a game of 3
@@ -620,9 +627,9 @@ A non-comprehensive list of topics is below.
     numbers in the root directory and all inodes are already in memory.
 
 14. In an `ext2` filesystem with 32 bit addresses and 4KiB disk blocks,
-    an inodes that can store 10 direct disk block numbers. What is the
-    minimum file size required to require an single indirection table?
-    ii) a double direction table?
+    an inode can store 10 direct disk block numbers. What is the minimum
+    file size required to require a single indirection table? ii) a
+    double direction table?
 
 15. Fix the shell command `chmod` below to set the permission of a file
     `secret.txt` so that the owner can read,write,and execute
@@ -811,4 +818,4 @@ A non-comprehensive list of topics is below.
     signal set?
 
 6.  What attributes are passed over to process children? How about
-    exec’ed processes?
+    exececuted processes?

@@ -35,7 +35,7 @@ Spectre**
 To understand what a process is, you need to understand the concept of a
 boot order. In the beginning, there is a kernel. The operating system
 kernel is a special piece of software. This is the piece of software
-that is loaded up before all other programs. The following is an brief
+that is loaded up before all other programs. The following is a brief
 overview on the tasks performed by the kernel.
 
 1.  The operating system executes code from read-only memory, called
@@ -183,9 +183,9 @@ the following.
   - **A Heap**. The heap is a contiguous, expanding region of memory
     (“Overview of Malloc”
     <a href="#ref-mallocinternals">#ref-mallocinternals</a>). If you
-    want to allocate a object whose memory you want to manually control,
-    or whose size cannot be determined at compile time, you would want
-    to create a heap variable.
+    want to allocate an object whose memory you want to manually
+    control, or whose size cannot be determined at compile time, you
+    would want to create a heap variable.
     
     The heap starts at the top of the text segment and grows upward,
     meaning sometimes when you call `malloc` that it asks the operating
@@ -930,7 +930,7 @@ the following bullet points.
     a file, and you forget to close it, it remains open in the child.
     This is a problem because usually the child doesn’t know about those
     file descriptors. Nevertheless, they take up a slot in the file
-    descriptor table and could possible prevent other processes from
+    descriptor table and could possibly prevent other processes from
     accessing the file. The one exception to this is if the file
     descriptor has the Close-On-Exec flag set (O\_CLOEXEC) – we will go
     over setting flags later.
@@ -945,10 +945,10 @@ the following bullet points.
 4.  The operating system may open up 0, 1, 2 – stdin, stdout, stderr, if
     they are closed after exec, most of the time they leave them closed.
 
-5.  The exec’ed process runs as the same PID and has the same parent and
-    process group as the previous process.
+5.  The executed process runs as the same PID and has the same parent
+    and process group as the previous process.
 
-6.  The exec’ed process is run on the same user and group with the same
+6.  The executed process is run on the same user and group with the same
     working directory
 
 ### Shortcuts
@@ -1047,7 +1047,7 @@ setenv("HOME", "/home/bhuvan", 1 /*set overwrite to true*/ );
 ```
 
 Environment variables are important because they are inherited between
-processes and can be used the specify a standard set of behaviors
+processes and can be used to specify a standard set of behaviors
 (“Environment Variables”
 <a href="#ref-env_std_2018">#ref-env_std_2018</a>), although you don’t
 need to memorize the options. Another security related concern is that

@@ -29,7 +29,7 @@
           - [Extra: KQueue](#extra-kqueue)
       - [Remote Procedure Calls](#remote-procedure-calls)
           - [Privilege Separation](#privilege-separation)
-          - [Stub code and Marshalling](#stub-code-and-marshalling)
+          - [Stub code and Marshaling](#stub-code-and-marshaling)
           - [Interface Description
             Language](#interface-description-language)
           - [Transferring Structured
@@ -57,18 +57,18 @@ each connection to write highly performant programs.
 As an addendum that you’ll read more about in the next chapter, we will
 be very strict in our notation for sizes. That means that when we refer
 to the SI prefixes of Kilo- Mega- etc etc, then we are always referring
-to a power of 10. A kilobyte is one thousand bytes, megabyte is thousand
-kilobytes etc etc. If we need to refer to `1024` bytes, we will use the
-more accurate term Kibibyte. Mibibyte and Gibibyte are the analogues of
-Megabyte and Gigabyte respectively. We make this distinction in order to
-make sure that we aren’t off by 24. The reasons for this misnomer will
-be explained in the filesystems chapter.
+to a power of 10. A kilobyte is one thousand bytes, a megabyte is a
+thousand kilobytes and so on. If we need to refer to `1024` bytes, we
+will use the more accurate term Kibibyte. Mibibyte and Gibibyte are the
+analogues of Megabyte and Gigabyte respectively. We make this
+distinction in order to make sure that we aren’t off by 24. The reasons
+for this misnomer will be explained in the filesystems chapter.
 
 ## The OSI Model
 
 The Open Source Interconnection 7 layer model (OSI Model) is a sequence
 of segments that define standards for both infrastructure and protocols
-for forms of radio communication, in our case the internet. The 7 layer
+for forms of radio communication, in our case the Internet. The 7 layer
 model is as follows
 
 1.  Layer 1: The physical layer. These are the actual waves that carry
@@ -81,7 +81,7 @@ model is as follows
     certain events (error detection, noisy channels, etc). This is where
     Ethernet and WiFi live.
 
-3.  Layer 3: The network layer. This is the heart of the internet. The
+3.  Layer 3: The network layer. This is the heart of the Internet. The
     bottom two protocols deal with communication between two different
     computers that are directly connected. This layer deals with routing
     packets from one endpoint to another.
@@ -93,7 +93,7 @@ model is as follows
 
 5.  Layer 5: The session layer. This layer makes sure that if a
     connection in the previous layers is dropped, a new connection in
-    the lower layers can be established, and it looks like a nothing
+    the lower layers can be established, and it looks like nothing
     happened to the end user.
 
 6.  Layer 6: The presentation layer. This layer deals with encryption,
@@ -103,13 +103,13 @@ model is as follows
 
 7.  Layer 7: The application layer. HTTP and FTP are both defined at
     this level. This is typically where we define protocols across the
-    internet. As programmers, we only go lower when we think we can
+    Internet. As programmers, we only go lower when we think we can
     create algorithms that are more suited to our needs than all of the
     below.
 
 This book won’t cover networking in depth. We will focus on some aspects
 of layers 3, 4, and 7 because they are essential to know if you are
-going to be doing something with the internet, which at some point in
+going to be doing something with the Internet, which at some point in
 your career you will be. As for another definition, a protocol is a set
 of specifications put forward by the Internet Engineering Task Force
 that govern how implementers of protocol have their program or circuit
@@ -122,7 +122,7 @@ primary way to send datagrams of information from one machine to
 another. “IP4”, or more precisely, IPv4 is version 4 of the Internet
 Protocol that describes how to send packets of information across a
 network from one machine to another. Even as of 2018, IPv4 still
-dominates internet traffic, but google reports that 24 countries now
+dominates Internet traffic, but google reports that 24 countries now
 supply 15% of their traffic through IPv6 (“State of Ipv6 Deployment
 2018”
 <a href="#ref-internet_society_2018">#ref-internet_society_2018</a>). A
@@ -136,7 +136,7 @@ typically in a sequence of four octets delimited by periods
 Each IPv4 datagram includes a very small header - typically 20 octets,
 that includes a source and destination address. Conceptually the source
 and destination addresses can be split into two: a network number the
-upper bits and the lower bits represent a particular host number on that
+upper bits and lower bits represent a particular host number on that
 network.
 
 A newer packet protocol IPv6 solves many of the limitations of IPv4 like
@@ -155,14 +155,14 @@ There are special IP Addresses. One such in IPv4 is `127.0.0.1`, IPv6 as
 the same machine. There are a lot of others that are denoted by certain
 octets being zeros or 255, the maximum value. You won’t need to know all
 the terminology, just keep in mind that the actual number of IP
-addresses that a machine can have globally over the internet is smaller
+addresses that a machine can have globally over the Internet is smaller
 than the number of “raw” addresses. For the purposes of the class, you
 need to know at this layer that IP deals with routing, fragmenting, and
 reassembling upper level protocols. A more in-depth aside follows.
 
 ### Extra: In-depth IPv4 Specification
 
-The internet protocol deals with routing, fragmentation, and reassembly
+The Internet Protocol deals with routing, fragmentation, and reassembly
 of fragments. Datagrams are formatted as such
 
 ![IP Datagram
@@ -227,10 +227,10 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
 
 ### Extra: Routing
 
-The internet protocol routing is an amazing intersection of theory and
-application. We can imagine the entire internet as a set of graphs. Most
+The Internet Protocol routing is an amazing intersection of theory and
+application. We can imagine the entire Internet as a set of graphs. Most
 peers are connected to what we call "peering points" these are the WiFi
-routers and the Ethernet ports that one finds in their house, work, or
+routers and Ethernet ports that one finds in their house, work, or
 public. These peering points are then connected to a wired network of
 routers, switches, and servers that all route themselves. At a top level
 there are two types of routing
@@ -242,7 +242,7 @@ there are two types of routing
 
 2.  External Routing Protocols. These typically happen to be ISP to ISP
     protocol. Certain routers are designated as border routers. These
-    routers talk to routers from ISPs have have different policies from
+    routers talk to routers from ISPs have different policies from
     accepting or receiving packets. If an evil ISP is trying to dump all
     network traffic onto your ISP, these routers would deal with that.
     These protocols also deal with gathering information about the
@@ -277,7 +277,7 @@ reason being is
 3.  There are physical limitations, keeping a laser beam in optics
     working continuously may cause bit errors.
 
-If the internet protocol receives a packet that is too big for the
+If the Internet Protocol receives a packet that is too big for the
 maximum size, it must chunk it up. TCP calculates how many datagrams
 that it needs to construct a packet and ensures that they are all
 transmitted and reconstructed at the end receiver. The reason that we
@@ -313,7 +313,7 @@ of IP addresses a while ago and has been using hacks to get around that.
 With IPv6 there are enough internal and external addresses, so that
 unless we discover alien civilizations, we probably won’t run out. The
 other benefit is that these addresses are leased not bought, meaning
-that if something drastic happens in let’s say the internet of things
+that if something drastic happens in let’s say the Internet of things
 and there needs to be a change in the block addressing scheme, it can be
 done.
 
@@ -322,14 +322,14 @@ little to no security in mind. As such, now there is a key exchange
 similar to TLS in higher layers that allows you to encrypt
 communication.
 
-Another feature is simplified processing. In order to make the internet
+Another feature is simplified processing. In order to make the Internet
 fast, IPv4 and IPv6 headers verification are actually implemented in
 hardware. That means that all header options are processed in circuits
 as they come in. The problem is that as the IPv4 spec grew to include a
 copious amount of headers, the hardware had to become more and more
 advanced to support those headers. IPv6 reorders the headers so that
 packets can be dropped and routed with less hardware cycles. In the case
-of the internet, every cycle matters when trying to route the world’s
+of the Internet, every cycle matters when trying to route the world’s
 traffic.
 
 ### What’s My Address?
@@ -452,8 +452,8 @@ with the following.
 
     hints.ai_family = AF_UNSPEC
 
-If you are wondering how the the computer maps hostnames to addresses,
-we will talk about that in Layer 7. Spoiler: It is a service called DNS.
+If you are wondering how the computer maps hostnames to addresses, we
+will talk about that in Layer 7. Spoiler: It is a service called DNS.
 Before we move onto the next section, it is important to note that a
 single website can have multiple IP addresses. This may be to be
 efficient with machines. If Google or Facebook has a single server
@@ -482,11 +482,11 @@ protocol UDP.
 
 1.  Ports With IP, you are only allowed to send packets to a machine. If
     you want one machine to handle multiple flows of data, you have to
-    do it manually with IP. TCP abstracts that an gives the programmer a
+    do it manually with IP. TCP abstracts that gives the programmer a
     set of virtual sockets. Clients specify the socket that you want the
     packet sent to and the TCP protocol makes sure that applications
     that are waiting for packets on that port receive that. A process
-    can listen for incoming packets on a particular port. However only
+    can listen for incoming packets on a particular port. However, only
     processes with super-user (root) access can listen on ports less
     than 1024. Any process can listen on ports 1024 or higher. An often
     used port is port 80: Port 80 is used for unencrypted HTTP requests
@@ -513,7 +513,7 @@ protocol UDP.
 6.  Flow Control. Flow control is performed on the receiver side. This
     may be done so that a slow receiver doesn’t get overwhelmed with
     packets. Servers especially that may handle 10000 or 10 million
-    concurrent connection may need to tell receivers to slow down, but
+    concurrent connections may need to tell receivers to slow down, but
     not disconnect due to load. There are also other problem of making
     sure the local network is not overwhelmed
 
@@ -576,8 +576,8 @@ most-significant byte first. Either approach is reasonable as long as
 the machine itself is internally consistent. For network communications,
 we need to standardize on agreed format.
 
-`htons(xyz)` returns the 16 bit unsigned integer ‘short’ value xyz in
-network byte order. `htonl(xyz)` returns the 32 bit unsigned integer
+`htons(xyz)` returns the 16-bit unsigned integer ‘short’ value xyz in
+network byte order. `htonl(xyz)` returns the 32-bit unsigned integer
 ‘long’ value xyz in network byte order. Any longer integers need to
 have the computers specify the order.
 
@@ -657,7 +657,7 @@ machine.
 
 2.  `int socket(int domain, int socket_type, int protocol);`
     
-    The socket call creates an network socket and returns a descriptor
+    The socket call creates a network socket and returns a descriptor
     that can be used with `read` and `write`. In this sense it is the
     network analog of `open` that opens a file stream – except that we
     haven’t connected the socket to anything yet\!
@@ -931,7 +931,7 @@ Transfer Protocol. In General, there are six parts
 
 3.  The protocol “HTTP/1.0”
 
-4.  A New lines (`  r n `). Requests always have a carriage return.
+4.  A new line (`  r n `). Requests always have a carriage return.
 
 5.  Any other knobs or switch parameters
 
@@ -960,7 +960,7 @@ should be called in roughly the above order
 
 1.  `int socket(int domain, int socket_type, int protocol)`
     
-    To create a endpoint for networking communication. A new socket by
+    To create an endpoint for networking communication. A new socket by
     itself is not particularly useful. Though we’ve specified either a
     packet or stream-based connections, it is not bound to a particular
     network interface or port. Instead socket returns a network
@@ -1020,7 +1020,7 @@ should be called in roughly the above order
     
     Once the server socket has been initialized the server calls
     `accept` to wait for new connections. Unlike `socket` `bind` and
-    `listen`, this call will block, unless the nonblocking option has
+    `listen`, this call will block, unless the non blocking option has
     been set. If there are no new connections, this call will block and
     only return when a new client connects. The returned TCP socket is
     associated with a particular tuple `(client IP, client port, server
@@ -1028,13 +1028,13 @@ should be called in roughly the above order
     outgoing TCP packets that match this tuple.
     
     Note the `accept` call returns a new file descriptor. This file
-    descriptor is specific to a particular client. It is common
+    descriptor is specific to a particular client. It is a common
     programming mistake to use the original server socket descriptor for
     server I/O and then wonder why networking code has failed.
     
     The `accept` system call can optionally provide information about
     the remote client, by passing in a sockaddr struct. Different
-    protocols have differently variants of the `struct sockaddr`, which
+    protocols have different variants of the `struct sockaddr`, which
     are different sizes. The simplest struct to use is the
     `sockaddr_storage` which is sufficiently large to represent all
     possible types of sockaddr. Notice that C does not have any model of
@@ -1104,7 +1104,7 @@ There are a few gotchas to creating a server.
 
   - Not specifying SOCK\_STREAM requirement for getaddrinfo
 
-  - Not being able to re-use an existing port.
+  - Not being able to reuse an existing port.
 
   - Not initializing the unused struct entries
 
@@ -1386,10 +1386,10 @@ int addrlen = sizeof(addr);
 byte_count = recvfrom(sockfd, buf, sizeof(buf), 0, &addr, &addrlen);
 ```
 
-The addr struct will hold sender (source) information about the arriving
-packet. Note the `sockaddr_storage` type is a sufficiently large enough
-to hold all possible types of socket addresses – IPv4, IPv6 or any other
-internet protocol. The full UDP server code is below.
+The addr struct will hold the sender (source) information about the
+arriving packet. Note the `sockaddr_storage` type is a sufficiently
+large enough to hold all possible types of socket addresses – IPv4, IPv6
+or any other Internet Protocol. The full UDP server code is below.
 
 ``` c
 #include <string.h>
@@ -1441,8 +1441,8 @@ space, use 64 KiB as storage space.
 ## Layer 7: HTTP
 
 Layer 7 of the OSI layer deals with application level interfaces.
-Meaning that you can ignore everything below this layer and treat an
-internet as a way of communicating with another computer than can be
+Meaning that you can ignore everything below this layer and treat the
+Internet as a way of communicating with another computer than can be
 secure and the session may reconnect. Common layer 7 protocols are the
 following
 
@@ -1711,8 +1711,7 @@ In addition to non-blocking `read()` and `write()`, any calls to
 `connect()` on a non-blocking socket will also be non-blocking. To wait
 for the connection to complete, use `select()` or epoll to wait for the
 socket to be writable. There are definitely reasons to use epoll over
-select but due to to interface, there are fundamental problems with
-doing
+select but due to interface, there are fundamental problems with doing
 so.
 
 <a href="https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/">https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/</a>
@@ -1798,7 +1797,7 @@ detailed below.
 
 ### Assorted Epoll Gotchas
 
-There are number of problems with using epoll. Here we will detail a
+There are a number of problems with using epoll. Here we will detail a
 few.
 
 1.  There are two modes. Level triggered and edge triggered. Level
@@ -1876,19 +1875,19 @@ perform unwanted actions. For example, an RPC implementation may
 implicitly trust any connected client to perform any action, rather than
 a subset of actions on a subset of the data.
 
-### Stub code and Marshalling
+### Stub code and Marshaling
 
 The stub code is the necessary code to hide the complexity of performing
 a remote procedure call. One of the roles of the stub code is to
-*marshall* the necessary data into a format that can be sent as a byte
+*marshal* the necessary data into a format that can be sent as a byte
 stream to a remote server.
 
 ``` c
 // On the outside 'getHiscore' looks like a normal function call
-// On the inside the stub code performs all of the work to send and receive the data to and from the remote machine.
+// On the inside the stub code performs all of the work to send and receive data to and from the remote machine.
 
 int getHighScore(char* game) {
-  // Marshall the request into a sequence of bytes:
+  // Marshal the request into a sequence of bytes:
   char* buffer;
   asprintf(&buffer,"getHiscore(%s)!", name);
 
@@ -1908,10 +1907,10 @@ int getHighScore(char* game) {
 ```
 
 Using a string format may be a little inefficient. A good example of
-this marshalling is golang’s grpc or google RPC. There is a version in C
+this marshaling is golang’s grpc or google RPC. There is a version in C
 as well if you want to check that out.
 
-The server stub code will receive the request, unmarshall the request
+The server stub code will receive the request, unmarshal the request
 into a valid in-memory data call the underlying implementation and send
 the result back to the caller. Often the underlying library will do this
 for you.
@@ -1928,14 +1927,14 @@ integer has several common choices.
 
 4.  Little or Big endian binary format if using binary?
 
-To marshall a struct, decide which fields need to be serialized. It may
+To marshal a struct, decide which fields need to be serialized. It may
 not be necessary to send all data items. For example, some items may be
 irrelevant to the specific RPC or can be re-computed by the server from
 the other data items present.
 
-For example to marshall a linked list, it is unnecessary to send the
-link pointers, just stream the values. As part of unmarshalling, the
-server can recreate a linked list structure from the byte sequence.
+For example to marshal a linked list, it is unnecessary to send the link
+pointers, just stream the values. As part of unmarshaling, the server
+can recreate a linked list structure from the byte sequence.
 
 By starting at the head node/vertex, a simple tree can be recursively
 visited to create a serialized version of the data. A cyclic graph will
@@ -1946,13 +1945,13 @@ processed exactly once.
 
 Writing stub code by hand is painful, tedious, error prone, difficult to
 maintain and difficult to reverse engineer the wire protocol from the
-implemented code. A better approach is specify the data objects,
+implemented code. A better approach is to specify the data objects,
 messages and services and automatically generate the client and server
 code. A modern example of an Interface Description Language is Google’s
 Protocol Buffer .proto files.
 
 Even then, Remote Procedure Calls are significantly slower (10x to 100x)
-and more complex than local calls. An RPC must marshall data into a
+and more complex than local calls. An RPC must marshal data into a
 wire-compatible format. This may require multiple passes through the
 data structure, temporary memory allocation and transformation of the
 data representation.
@@ -1964,7 +1963,7 @@ clients that are still running an early version of the stub code.
 A secure RPC will need to implement additional security checks including
 authentication and authorization, validate data and encrypt
 communication between the client and host. A lot of the time, the RPC
-system can do this efficiently for you. Consider if you have both a RPC
+system can do this efficiently for you. Consider if you have both an RPC
 client and server on the same machine. Starting up a thrift of grpc
 server could validate and route the request to a local socket which
 wouldn’t be sent over the network.
@@ -1986,7 +1985,7 @@ Google Protocol Buffers is an open-source efficient binary protocol that
 places a strong emphasis on high throughput with low CPU overhead and
 minimal memory copying. This means client and server stub code in
 multiple languages can be generated from the .proto specification file
-to marshall data to and from a binary
+to marshal data to and from a binary
 stream.
 
 <a href="https://developers.google.com/protocol-buffers/docs/overview">https://developers.google.com/protocol-buffers/docs/overview</a>
@@ -1995,7 +1994,7 @@ present in a message. See the introduction to Protocol Buffers for more
 information.
 
 The general chain is to abstract away the actual business logic and the
-various marshalling code. If your application ever becomes CPU bound
+various marshaling code. If your application ever becomes CPU bound
 parsing XML, Json or YAML, switch to protocol buffers\!
 
 ## Topics
@@ -2049,7 +2048,7 @@ parsing XML, Json or YAML, switch to protocol buffers\!
 
   - What is a remote procedure call? When should I use it?
 
-  - What is marshalling/unmarshalling? Why is HTTP *not* an RPC?
+  - What is marshaling/unmarshaling? Why is HTTP *not* an RPC?
 
 <div id="refs" class="references">
 

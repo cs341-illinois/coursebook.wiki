@@ -38,7 +38,7 @@ the field of making programs do what you want to do.
 ## Security Terminology and Ethics
 
 There is some terminology that needs to be explained to get someone who
-has little to no experiences in computer security up to speed
+has little to no experience in computer security up to speed
 
 1.  An **Attacker** is typically the user who is trying to break into
     the system. Breaking into the system means performing an action that
@@ -88,7 +88,7 @@ Needed**. If not possible, try to go through the engineering steps
 
 3.  Figure out a reasonable estimate of what the cost is to “hacking”
     the system. Get that reasonable estimate checked out with a few
-    engineers so they can highlight things that you may’ve missed. Try
+    engineers so they can highlight things that you may have missed. Try
     to get someone to sign off on the plan.
 
 4.  Execute the plan with caution. If at any point something seems
@@ -168,8 +168,8 @@ with the correct flags, we can actually get access to a shell\! Consider
 if that file is owned by root, and instead we put in some valid bytecode
 (x86 opcodes) as the string. What will happen is we’ll try to execute
 `execve(’/bin/sh’, ’/bin/sh’, NULL , NULL)` that is compiled to the
-bytecode of the operating system and pass that it as part of our string.
-With some luck we will get access to a root shell.
+bytecode of the operating system and pass it as part of our string. With
+some luck we will get access to a root shell.
 
 ``` 
   $ ./a.out <payload>
@@ -238,7 +238,7 @@ accesses and other I/O driven applications. This means that a processor
 while it is waiting for an operation to complete will execute the next
 few operations. If any of the operations would possibly alter the final
 result, there is a barrier, or if the re-ordering violates the data
-dependences of the instructions, the processor will not reorder the
+dependencies of the instructions, the processor will not reorder the
 instructions (Guide
 <a href="#ref-guide2011intel">#ref-guide2011intel</a> P. 296).
 
@@ -291,9 +291,9 @@ the processor will try to dereference that address. This should result
 in a SEGFAULT. Since the address was never logically reached by the
 program, the result is just discarded.
 
-Now here is the trick. Even though the value of the calculation would’ve
-resulted in a SEGFAULT, the bug doesn’t clear the cache that refers to
-the physical memory where 0xCAFE is located. This not an exact
+Now here is the trick. Even though the value of the calculation would
+have resulted in a SEGFAULT, the bug doesn’t clear the cache that refers
+to the physical memory where 0xCAFE is located. This is not an exact
 explanation, but essentially how it works. Since it is still in the
 cache, if you again trick the processor to read form the cache using
 `val` then you will read a memory value that you wouldn’t be able to
@@ -371,7 +371,7 @@ earlier. An exhaustive list of features is at
     access to a safe subdirectory and watch it receive the SIGKILL
     signal if it tries to access system files in the root directory, for
     example. This could be useful for your program as well. If you want
-    to ensure that no user data is lost during a update (which is what
+    to ensure that no user data is lost during an update (which is what
     happened with a Steam system update), then the system could only
     reveal the program’s installation directory. If an attacker manages
     to find an exploit in the executable, it can only compromise the
@@ -380,7 +380,7 @@ earlier. An exhaustive list of features is at
 3.  sudo. Sudo is an openBSD project that runs everywhere\! Before to
     run commands as root, one would have to drop to a root shell. Some
     times that would also mean giving users scary system capabilities.
-    Sudo gives you the access to perform commands as root for one-offs
+    Sudo gives you access to perform commands as root for one-offs
     without giving a long list of capabilities to all of your users.
 
 ### Virtualization Security
@@ -390,9 +390,9 @@ environment for a program to run on. Though that definition might be
 bent a little with the advent of new-age bare metal Virtual Machines,
 the abstraction is still there. One can imagine a single Operating
 System per motherboard. Virtualization in the software sense is
-providing “virtual” mother board features like USB ports or monitors
-that another program (the bridge) communicates with the actual hardware
-to perform a task. A simple example is running a virtual machine on your
+providing “virtual” motherboard features like USB ports or monitors that
+another program (the bridge) communicates with the actual hardware to
+perform a task. A simple example is running a virtual machine on your
 host desktop\! One can spin up an entirely different operating system
 whose instructions are fed through another program and executed on the
 host system. There are many forms of virtualization that we use today.
@@ -430,7 +430,7 @@ provided through virtualization
     emulating instructions. As such, there can be switches enabled by
     the user that allows the operating system to flip into a
     virtualization mode where instructions are run as normal, but are
-    monitered for malicious activity. This helps the performance and
+    monitored for malicious activity. This helps the performance and
     increases security of virtualized environments.
 
 ### Security through scrubbing
@@ -477,10 +477,10 @@ understand how we can protect against these attacks
 
 2.  Identity Verification. In TCP, there is no way to verify the
     identity of who the program is connecting to. There are no checks or
-    federated databases in place. One just has to trust the the DNS
-    server gave a resonable response which is almost always the
-    incorrect answer. Apart from systems that have a approved white list
-    or a “secret” connection protocol, there is little at the TCP level
+    federated databases in place. One just has to trust the DNS server
+    gave a reasonable response which is almost always the incorrect
+    answer. Apart from systems that have an approved white list or a
+    “secret” connection protocol, there is little at the TCP level
     that one can do to stop.
 
 3.  Syn-Ack Sequence Number. This is a security improvement. TCP
@@ -538,7 +538,7 @@ bank.
 
 2.  Security in local C programs
 
-3.  Security in Cyber Space
+3.  Security in CyberSpace
 
 ## Review
 

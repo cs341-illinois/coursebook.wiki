@@ -12,7 +12,7 @@ greetings.** - **Alma Mater**
 At the University of Illinois at Urbana-Champaign, I fundamentally
 believe that we have a right to make the university better for all
 students who enter in the future. It is a message etched into our Alma
-Mater and makes up the DNA of our course staffs. As such, we created the
+Mater and makes up the DNA of our course staff. As such, we created the
 coursebook. The coursebook is a free and open systems programming
 textbook that anyone can read, contribute to, and modify for now and
 forever. We don’t think information should be behind a walled garden,
@@ -32,8 +32,7 @@ book better for students a year and ten years from now.
 
 This work is based off of the original coursebook located at
 <a href="https://github.com/angrave/SystemProgramming/wiki">https://github.com/angrave/SystemProgramming/wiki</a>.
-This book was remixed under Creative Commons License 3.0. All the
-people’s hard work is included in the section below.
+All the people’s hard work is included in the section below.
 
 Thanks again and happy reading\!
 

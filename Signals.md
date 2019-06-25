@@ -104,7 +104,7 @@ around.
 | SIGCONT | Continues a process                  | Starts after a stop       |
 | SIGKILL | Terminate Process (Cannot be caught) | You want the process gone |
 
-One of our favorite anecodotes is to never use `kill -9` for a host of
+One of our favorite anecdotes is to never use `kill -9` for a host of
 reasons. The following is an excerpt from
 <a href="http://porkmail.org/era/unix/award.html">http://porkmail.org/era/unix/award.html</a>
 
@@ -230,7 +230,7 @@ kill(getpid(), int sig); // Same as above
 ```
 
 For non-root processes, signals can only be sent to processes of the
-same user. You cant just SIGKILL my processes\! `man -s2 kill` for more
+same user. You can’t just SIGKILL any process\! `man -s2 kill` for more
 details.
 
 ## Handling Signals
@@ -480,7 +480,7 @@ int main(int argc, char *argv[]) {
 void *signal_thread(void *arg) {
   int sig_caught;
 
-  /* Use same mask as the set of signals that we'd like to know about! */
+  /* Use the same mask as the set of signals that we'd like to know about! */
   sigwait(&signal_mask, &sig_caught);
   switch (sig_caught) {
     case SIGINT:

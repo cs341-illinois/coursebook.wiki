@@ -35,7 +35,7 @@ which a set of processes can move from one state to another, where a
 state is either working or waiting for a particular resource. Forward
 progress is defined as if there is at least one process working or we
 can award a process waiting for a resource that resource. In a lot of
-systems, Deadlock is just avoided by ignore the entire concept
+systems, Deadlock is just avoided by ignoring the entire concept
 (Silberschatz, Galvin, and Gagne
 <a href="#ref-silberschatz2006operating">#ref-silberschatz2006operating</a>,
 P.237). Have you heard about turn it on and off again? For products
@@ -85,7 +85,7 @@ typedef struct {
 // isCyclic() traverses a graph using DFS and detects whether it has a cycle
 // isCyclic() uses a recursive approach
 // G points to a node in a graph, can be either a resource or a process
-// is_visited is an array indexed with node_id and initialized with zeroes(false) to record whether a particular node has been visited
+// is_visited is an array indexed with node_id and initialized with zeros (false) to record whether a particular node has been visited
 int isCyclic(Graph *G, int* is_visited) {
     if (this graph has been visited) {
         // Oh! the cycle is found
@@ -93,7 +93,7 @@ int isCyclic(Graph *G, int* is_visited) {
     } else {
         1. Mark this node as visited
         2. Traverse through all nodes in the reachable_nodes
-        3. Call isCyclic() for each nodes
+        3. Call isCyclic() for each node
         4. Evaluate the return value of isCyclic()
     }
     // Nope, this graph does not have any cycle
@@ -232,8 +232,8 @@ to get the pen and then the paper and if a student fails to grab the
 paper then they release the pen. This introduces a new problem called
 *livelock* which will be discussed latter. Breaking preemption means
 that if the two students are in deadlock the teacher can come in and
-break up the deadlock by giving one of the students one the held on
-items or tell both students to put the items down.
+break up the deadlock by giving one of the students a held item or tell
+both students to put the items down.
 
 livelock relates to deadlock but it is not exactly deadlock. Consider
 the breaking hold and wait solution as above. Though deadlock is
@@ -357,7 +357,7 @@ done – but not due to deadlock. This analogy expands to higher orders of
 magnitude but requires that either a process can do its work entirely or
 there exists a process whose combination of resources can be satisfied,
 which makes the algorithm a little more tricky (an additional for loop)
-but nothing too bad. There are a fair bit of downsides to this though
+but nothing too bad. There are some notable downsides.
 
   - The program first needs to know how much of each resource a process
     needs. A lot of times that is impossible or the process requests the
@@ -472,7 +472,7 @@ starving, so let’s give them some proper solutions.
 ## Viable Solutions
 
 The naive arbitrator solution is have one arbitrator a mutex for
-example. Have each of the philosopher ask the arbitrator for permission
+example. Have each of the philosophers ask the arbitrator for permission
 to eat or trylock an arbitrator mutex. This solution allows one
 philosopher to eat at a time. When they are done, another philosopher
 can ask for permission to eat. This prevents deadlock because there is
@@ -574,7 +574,7 @@ propose this problem on an exam. Why does the first solution deadlock?
 Dijkstra thought that the last philosopher who picks up his left fork
 (causing the solution to deadlock) should pick up his right. He
 accomplishes it by number the forks $$ 1..n $$, and tells each of the
-philosopher to pick up his lower number fork. Let’s run through the
+philosophers to pick up his lower number fork. Let’s run through the
 deadlock condition again. Everyone tries to pick up their lower number
 fork first. Philosopher $$ 1 $$ gets fork $$ 1 $$, Philosopher $$ 2 $$
 gets fork $$ 2 $$, and so on until we get to Philosopher $$ n $$. They
@@ -583,15 +583,15 @@ held up by philosopher $$ 1 $$, so they can’t pick up that fork, meaning
 he won’t pick up fork $$ n $$. We have broken circular wait\! Meaning
 deadlock isn’t possible.
 
-The problems to this is that an entity either needs to know the finite
-set of resources or be able to produce a consistent partial order suck
-that circular wait cannot happen. This also implies that there needs to
-be some entity, either the operating system or another process, deciding
-on the number and all of the philosophers need to agree on the number as
-new resources come in. As we have also see with previous solutions, this
-relies on context switching so this prioritizes philosophers that have
-already eaten but can be made more fair by introducing random sleeps and
-waits.
+Some problems are that an entity either needs to know the finite set of
+resources in advance or be able to produce a consistent partial order
+suck that circular wait cannot happen. This also implies that there
+needs to be some entity, either the operating system or another process,
+deciding on the number and all of the philosophers need to agree on the
+number as new resources come in. As we have also seen with previous
+solutions, this relies on context switching. This prioritizes
+philosophers that have already eaten but can be made more fair by
+introducing random sleeps and waits.
 
   
 **(Optional) Proof:**  
@@ -648,7 +648,7 @@ do anything with negotiating locks or waiting. The idea is very simple.
 Each actor can either perform work, create more actors, send messages,
 or respond to messages. Any time an actor needs something from another
 actor, it sends a message. Most importantly, an actor is only
-responsible for one things. If we were implementing a real world
+responsible for one thing. If we were implementing a real world
 application, we may have an actor that handles the database, one that
 handles the incoming connections, one that services the connections, etc
 etc. These actors would pass messages to each other like “there is a new
@@ -670,7 +670,7 @@ spurring the need for shadow actors who service the same job.
 As mentioned, there are frameworks like
 <a href="https://en.wikipedia.org/wiki/Message_Passing_Interface">https://en.wikipedia.org/wiki/Message_Passing_Interface</a>
 that is somewhat based on the actor model and allows distributed systems
-in high performance computing to work effectively, but your mileage my
+in high performance computing to work effectively, but your mileage may
 vary You don’t need to know *any* of the specifics of the model, just
 the high level description given above. If you want to read further on
 the model, feel free to glance over the wikipedia page listed below.

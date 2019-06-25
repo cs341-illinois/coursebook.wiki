@@ -150,10 +150,10 @@ Which leads us to our first synchronization primitive, a Mutex.
 
 ## Mutex
 
-To ensure only one thread at a time can access a global variable, use a
-mutex – short for Mutual Exclusion. If one thread is currently inside a
-critical section we would like another thread to wait until the first
-thread is complete. A mutex isn’t a primitive in the truest sense,
+To ensure that only one thread at a time can access a global variable,
+use a mutex – short for Mutual Exclusion. If one thread is currently
+inside a critical section we would like another thread to wait until the
+first thread is complete. A mutex isn’t a primitive in the truest sense,
 though it is one of the smallest pieces of data structures that has some
 threading API sense. A mutex also isn’t really a data structure. It is
 an abstract data type, much like you learned in your data structures
@@ -790,8 +790,8 @@ We have atomic instructions in hardware by providing the lock prefix
     lock ...
 
 But Atomicity also applies to higher orders of operations. We say a data
-structure operation is an atomic if it happens all at once and
-successfully or not at all.
+structure operation is atomic if it happens all at once and successfully
+or not at all.
 
 As such, we can use synchronization primitives in order to make our data
 structures thread safe. For the most part, we will be using mutexes
@@ -915,7 +915,7 @@ int is_empty() {
 Version 3 is thread-safe. We have ensured mutual exclusion for all of
 the critical sections. There are a few things to note.
 
-  - `is_empty` is thread-safe but its result may already be out-of date.
+  - `is_empty` is thread-safe but its result may already be out-of-date.
     The stack may no longer be empty by the time the thread gets the
     result\! This is usually why in thread safe data structures,
     functions that return sizes are removed or deprecated.
@@ -925,7 +925,7 @@ the critical sections. There are a few things to note.
 
 The last point can be fixed using counting semaphores. The
 implementation assumes a single stack. A more general purpose version
-might include the mutex as part of the memory struct and use
+might include the mutex as part of the memory structure and use
 `pthread_mutex_init` to initialize the mutex. For example,
 
 ``` c
@@ -1233,12 +1233,12 @@ of two threads running around the same time.
 
 To simplify the discussion, we consider only two threads. Note these
 arguments work for threads and processes and the classic CS literature
-discusses these problem in terms of two processes that need exclusive
+discusses these problems in terms of two processes that need exclusive
 access to a critical section or shared resource. Raising a flag
 represents a thread/process’s intention to enter the critical section.
 
 There are three main desirable properties that we desire in a solution
-the critical section problem
+to the critical section problem.
 
 1.  Mutual Exclusion. The thread/process gets exclusive access. Others
     must wait until it exits the critical section.
@@ -1249,7 +1249,7 @@ the critical section problem
 3.  Progress. If no thread/process is inside the critical section, the
     thread/process should be able to proceed without having to wait.
 
-With these ideas in mind let’s examine another candidate solution that
+With these ideas in mind, let’s examine another candidate solution that
 uses a turn-based flag only if two threads both required access at the
 same time.
 
@@ -1269,9 +1269,9 @@ Is there anything wrong with candidate solution described below?
     // Do Critical Section stuff
     lower my flag
 
-Answer: Candidate solution \#1 also suffers a race condition because
-both threads/processes could read each other’s flag value as lowered and
-continue.
+Answer: Candidate solution \#1 also suffers from a race condition
+because both threads/processes could read each other’s flag value as
+lowered and continue.
 
 This suggests we should raise the flag *before* checking the other
 thread’s flag, which is candidate solution \#2 below.
@@ -1312,12 +1312,12 @@ Candidate \#3 satisfies mutual exclusion. Each thread or process gets
 exclusive access to the Critical Section. However, both
 threads/processes must take a strict turn-based approach to using the
 critical section. They are forced into an alternating critical section
-access pattern. For example if thread 1 wishes to read a hash table
-every millisecond, but another thread writes to a hash table every
-second, then the reading thread would have to wait another 999ms before
-being able to read from the hash table again. This ‘solution’ is not
-effective because our threads should be able to make progress and enter
-the critical section if no other thread is currently in the critical
+access pattern. If thread 1 wishes to read a hash table every
+millisecond, but another thread writes to a hash table every second,
+then the reading thread would have to wait another 999ms before being
+able to read from the hash table again. This ‘solution’ is not effective
+because our threads should be able to make progress and enter the
+critical section if no other thread is currently in the critical
 section.
 
 ### Turn and Flag solutions
@@ -1350,12 +1350,12 @@ Critical Section, the second thread arrives. The second thread can
 immediately continue into the Critical
 Section\!
 
-| Time | Turn | Thread \# 1                               | Thread \# 2                                         |
-| :--- | :--- | :---------------------------------------- | :-------------------------------------------------- |
-| 1    | 2    | Raise my flag                             |                                                     |
-| 2    | 2    | If your flag is raise, wait until my turn | Raise my flag                                       |
-| 3    | 2    | // Do Critical Section Stuff              | If your flag is raised, wait until my turn (TRUE\!) |
-| 4    | 2    | // Do Critical Section Stuff              | Do Critical Section Stuff - OOPS                    |
+| Time | Turn | Thread \# 1                                | Thread \# 2                                         |
+| :--- | :--- | :----------------------------------------- | :-------------------------------------------------- |
+| 1    | 2    | Raise my flag                              |                                                     |
+| 2    | 2    | If your flag is raised, wait until my turn | Raise my flag                                       |
+| 3    | 2    | // Do Critical Section Stuff               | If your flag is raised, wait until my turn (TRUE\!) |
+| 4    | 2    | // Do Critical Section Stuff               | Do Critical Section Stuff - OOPS                    |
 
 ## Working Solutions
 
@@ -1448,11 +1448,11 @@ until thread 2 lowers the flag.
 
 ### Extra: Can I just implement Software Exclusion in C?
 
-Yes - and with a bit searching it is possible even today to find it in
-production for specific simple mobile processors. Peterson’s algorithm
-is used to implement low-level Linux Kernel locks for the Tegra mobile
-processor (a system-on-chip ARM process and GPU core by Nvidia)
-<a href="Link to Lock Source">Link to Lock Source</a>
+Yes - and with a bit of searching it is possible even today to find it
+in production for specific simple mobile processors. Peterson’s
+algorithm is used to implement low-level Linux Kernel locks for the
+Tegra mobile processor (a system-on-chip ARM process and GPU core by
+Nvidia) <a href="Link to Lock Source">Link to Lock Source</a>
 
 However in general, CPUs and C compilers can re-order CPU instructions
 or use CPU-core-specific local cache values that are stale if another
@@ -1477,10 +1477,10 @@ A related challenge is that CPU cores include a data cache to store
 recently read or modified main memory values. Modified values may not be
 written back to main memory or re-read from memory immediately. Thus
 data changes, such as the state of a flag and turn variable in the above
-examples, may not be shared between two CPU codes.
+example, may not be shared between two CPU codes.
 
-But there is happy ending. Modern hardware addresses these issues using
-‘memory fences’ also known as memory barrier. This prevents
+But there is a happy ending. Modern hardware addresses these issues
+using ‘memory fences’ also known as memory barrier. This prevents
 instructions from getting ordered before or after the barrier. There is
 a performance loss, but it is needed for correct programs\!
 
@@ -1558,7 +1558,7 @@ Our implementation of `sem_wait` may need to sleep if the semaphore’s
 count is zero. Just like `sem_post`, we wrap the critical section using
 the lock, so only one thread can be executing our code at a time. Notice
 if the thread does need to wait then the mutex will be unlocked,
-allowing another thread to enter `sem_post` and waken us from our
+allowing another thread to enter `sem_post` and awaken us from our
 sleep\!
 
 Also notice that even if a thread is woken up, before it returns from
@@ -1713,7 +1713,7 @@ void cond_broadcast(cond_t *cv) {
 }
 ```
 
-So how does this work? Instead of malloc’ing space which could lead to
+So how does this work? Instead of allocating space which could lead to
 deadlock. We keep the data structures or the linked list nodes on each
 thread’s stack. The linked list in the wait function is created **While
 the thread has the mutex lock** this is important because otherwise we
@@ -1741,8 +1741,8 @@ wakeup in this case? Consider this series of events.
 
 2.  Another thread calls broadcast.
 
-3.  That thread calling broadcast is SIGSTOP’ed before it flip any
-    threads to awake.
+3.  That thread calling broadcast is stopped before it flip any threads
+    to awake.
 
 4.  Another thread calls wait on the condition variable and adds itself
     to the queue.
@@ -1751,7 +1751,7 @@ wakeup in this case? Consider this series of events.
 
 There is no assurance as to *when* broadcast was called and when threads
 were added in a high performance mutex. The ways to prevent this
-behavior are to include Lamport time stamps or require that broadcast be
+behavior are to include Lamport timestamps or require that broadcast be
 called with the mutex in question. That way something that
 *happens-before* the broadcast call doesn’t get signaled after. The same
 argument is put forward for signal too.
@@ -2292,18 +2292,18 @@ contiguous memory is treated as if it is circular, and two index
 counters keep track of the current beginning and end of the queue. As
 array indexing is not circular, the index counters must wrap around to
 zero when moved past the end of the array. As data is added (enqueued)
-to the front of the queue or removed (dequeued) from tail of the queue,
-the current items in the buffer form a train that appears to circle the
-track
+to the front of the queue or removed (dequeued) from the tail of the
+queue, the current items in the buffer form a train that appears to
+circle the track
 
 ![Ring Buffer
 Visualization](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/synchronization/drawings/ring_buffer.png)
 
 A simple (single-threaded) implementation is shown below. Note, enqueue
 and dequeue do not guard against underflow or overflow. It’s possible to
-add an item when when the queue is full and possible to remove an item
-when the queue is empty. For example if we added 20 integers (1,2,3…) to
-the queue and did not dequeue any items then values, `17,18,19,20` would
+add an item when the queue is full and possible to remove an item when
+the queue is empty. For example if we added 20 integers (1,2,3…) to the
+queue and did not dequeue any items then values, `17,18,19,20` would
 overwrite the `1,2,3,4`. We won’t fix this problem right now, instead
 when we create the multi-threaded version we will ensure enqueue-ing and
 dequeue-ing threads are blocked while the ring buffer is full or empty
@@ -2339,11 +2339,11 @@ b[ (in++) % N ] = value;
 }
 ```
 
-This method would appear to work (pass simple tests etc) but contains a
-subtle bug. With a bit more than two billion enqueue operations, the int
-value of `in` will overflow and become negative\! The modulo (or
-‘remainder’) operator `%` preserves the sign. Thus, you might end up
-writing into `b[-14]` for example\!
+This method would appear to work but contains a subtle bug. With a bit
+more than two billion enqueue operations, the int value of `in` will
+overflow and become negative\! The modulo (or ‘remainder’) operator `%`
+preserves the sign. Thus, you might end up writing into `b[-14]` for
+example\!
 
 A compact form is correct uses bit masking provided N is a power of two.
 (16,32,64,…)
@@ -2598,7 +2598,7 @@ madness. For example,
 
 ### Solution
 
-You can create mutex before fork-ing - however the child and parent
+You can create a mutex before fork-ing - however the child and parent
 process will not share virtual memory and each one will have a mutex
 independent of the other. Advanced note: There are advanced options
 using shared memory that allow a child and parent to share a mutex if
@@ -2711,7 +2711,7 @@ old.
                             printf("%d\n", x) // could be 1 or 0
 ```
 
-But that means that previous loads and stores don’t need to effect other
+But that means that previous loads and stores don’t need to affect other
 threads. In the previous example, the code can now fail.
 
 ### Acquire/Release

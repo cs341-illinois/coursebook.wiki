@@ -10,6 +10,7 @@
           - [What is a fork bomb?](#what-is-a-fork-bomb)
           - [Signals](#signals)
           - [POSIX Fork Details](#posix-fork-details)
+          - [Fork and FILEs](#fork-and-files)
       - [Waiting and Execing](#waiting-and-execing)
           - [Exit statuses](#exit-statuses)
           - [Zombies and Orphans](#zombies-and-orphans)
@@ -666,6 +667,203 @@ Key differences between the parent and the child include:
 
   - The child has its own set of environment variables.
 
+### Fork and FILEs
+
+There are some tricky edge cases when it comes to using `FILE` and
+forking. First, we have to make a technical distinction. A **File
+Description** is the struct that a file descriptor points to. File
+descriptors can point to many different structs, but for our purposes
+they’ll point to a struct that represents a file on a filesystem. This
+file description contains elements like paths, how far the descriptor
+has read into the file, etc. A file descriptor points to a file
+description. This is important because when a process is forked, only
+the file descriptor is cloned, not the description. The following
+snippet contains only one description.
+
+``` c
+  int file = open(...);
+  if(!fork) {
+    read(file, ...);
+  } else {
+    read(file, ...);
+  }
+```
+
+Which means that one process will read one part of the file, the other
+process will read another part of the file. In the following example,
+there are two descriptions caused by two different file handles.
+
+``` c
+  if(!fork) {
+    int file = open(...);
+    read(file, ...);
+  } else {
+    int file = open(...);
+    read(file, ...);
+  }
+```
+
+Let’s consider our motivating example.
+
+``` bash
+$ cat test.txt
+A
+B
+C
+```
+
+Take a look at this code, what would you expect that it does?
+
+``` c
+size_t buffer_cap = 0;
+char * buffer = NULL;
+ssize_t nread;
+FILE * file = fopen("test.txt", "r");
+int count = 0;
+while((nread = getline(&buffer, &buffer_cap, file) != -1) {
+  printf("%s", buffer);
+  if(fork() == 0) { 
+    exit(0);
+  }
+  wait(NULL);
+}
+```
+
+The initial thought may be that it prints the file line by line with
+some extra forking. It is actually undefined behavior because we didn’t
+prepare the file descriptors.
+
+To parse the
+<a href="http://pubs.opengroup.org/onlinepubs/9699919799.2008edition/functions/V2_chap02.html">http://pubs.opengroup.org/onlinepubs/9699919799.2008edition/functions/V2_chap02.html</a>,
+we’ll have to go deep into the terminology. The sentence that sets the
+expectation is the following
+
+> The result of function calls involving any one handle (the "active
+> handle") is defined elsewhere in this volume of POSIX.1-2008, but if
+> two or more handles are used, and any one of them is a stream, the
+> application shall ensure that their actions are coordinated as
+> described below. If this is not done, the result is undefined.
+
+What this means is that if we don’t follow POSIX to the letter when
+using two file descriptors that refer to the same description across
+processes, we get undefined behavior. To be technical, the file
+descriptor must have a “position” meaning that it needs to have a
+beginning and an end like a file, not like an arbitrary stream of bytes.
+POSIX then goes on to introduce the idea of active handle or active file
+descriptor. File descriptors don’t have a flag called “active”. An
+active file descriptor is one that is currently being used for reading
+and writing and other operations (such as `exit`). The standard says
+that before a `fork` that the *application* or your code must execute a
+series of steps to prepare the state of the file. In simplified terms,
+the descriptor needs to be closed, flushed, or read to its entirety –
+the gory details are explained later.
+
+> For a handle to become the active handle, the application shall ensure
+> that the actions below are performed between the last use of the
+> handle (the current active handle) and the first use of the second
+> handle (the future active handle). The second handle then becomes the
+> active handle. All activity by the application affecting the file
+> offset on the first handle shall be suspended until it again becomes
+> the active file handle. (If a stream function has as an underlying
+> function one that affects the file offset, the stream function shall
+> be considered to affect the file offset.)
+
+Which summarizes to if two file descriptors are actively being used, the
+behavior is undefined. The other note is that after a fork, the library
+code must prepare the file descriptor as if the other process were to
+make the file active at any time. The last bullet point concerns itself
+with how a process prepares a file descriptor in our case.
+
+> If the stream is open with a mode that allows reading and the
+> underlying open file description refers to a device that is capable of
+> seeking, the application shall either perform an fflush(), or the
+> stream shall be closed.
+
+The documentation says that the child needs to perform an fflush or
+close the stream because the file descriptor needs to be prepared in
+case the parent process needs to make it active. glibc is in a no-win
+situation if it closes a file descriptor that the parent may expect to
+be open, so it’ll opt for the fflush on exit because exit in POSIX
+terminology counts as accessing a file. That means that for our parent
+process, this clause gets triggered.
+
+> If any previous active handle has been used by a function that
+> explicitly changed the file offset, except as required above for the
+> first handle, the application shall perform an lseek() or fseek() (as
+> appropriate to the type of handle) to an appropriate location.
+
+Since the child calls fflush and the parent didn’t prepare, the
+operating system chooses to where the file gets reset. Different file
+systems will do different things which are supported by the standard.
+The OS may look at modification times and conclude that the file hasn’t
+changed so no resets are needed or may conclude that exit denotes a
+change and needs to rewind the file back to the beginning.
+
+So what should you take away from this long winded example to avoid
+undefined behavior?
+
+1.  You as the programmer need to make sure that all of your file
+    descriptors are prepared before forking.
+
+2.  If it is a file descriptor or an unbuffered `FILE*`, it is already
+    prepared.
+
+3.  If the `FILE*` is open for reading and has been read fully, it is
+    already prepared.
+
+4.  Otherwise, the `FILE*` **must** be `fflush`’ed or closed to be
+    prepared.
+
+5.  If the file descriptor is prepared, it must not be active in the
+    parent process if the child process is using it or vice versa. A
+    process is using it if it is read or written or if that process *for
+    whatever reason* calls `exit`. If the a process uses it when the
+    other process is as well, the whole application’s behavior is
+    undefined.
+
+So how would we fix the code? We’d just have to flush the file before
+forking and refrain from using it until after the `wait` call – more on
+the specifics of this next section.
+
+``` c
+size_t buffer_cap = 0;
+char * buffer = NULL;
+ssize_t nread;
+FILE * file = fopen("test.txt", "r");
+int count = 0;
+while((nread = getline(&buffer, &buffer_cap, file) != -1) {
+  printf("%s", buffer);
+  fflush(file);
+  if(fork() == 0) { 
+    exit(0);
+  }
+  wait(NULL);
+}
+```
+
+What if the parent process and the child process need to perform
+asynchronously and need to keep the file handle open? Due to ordering of
+events, we need to make sure that parent process knows that the child is
+finished using `wait`. We’ll talk about Inter-Process communication in a
+later chapter, but for now we can use the double fork method.
+
+``` c
+//... 
+fflush(file);
+pid_t child = fork();
+if(child == 0) { 
+  fclose(file);
+  if (fork() == 0) {
+    // Do asynchronous work
+    // Safe exit, this child doesn't know about
+    // the file descriptor
+    exit(0);
+  }
+  exit(0);
+}
+waitpid(child, NULL, 0);
+```
+
 ## Waiting and Execing
 
 If the parent process wants to wait for the child to finish, it must use
@@ -1060,10 +1258,12 @@ Environment variables are variables that the system keeps for all
 processes to use. Your system has these set up right now\! In Bash, you
 can check some of these
 
-    $ echo $HOME
-    /home/bhuvy
-    $ echo $PATH
-    /usr/local/sbin:/usr/bin:...
+``` bash
+$ echo $HOME
+/home/bhuvy
+$ echo $PATH
+/usr/local/sbin:/usr/bin:...
+```
 
 How would you get and set these in C/C++? You can use the `getenv` and
 `setenv` function respectively.

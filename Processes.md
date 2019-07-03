@@ -122,8 +122,8 @@ calls `fork` and `exec` from that single process.
 ## File Descriptors
 
 Although these were mentioned in the last chapter, we are going to give
-you a quick reminder about file descriptors. Here is a zine from Julia
-Evans that gives some details: (Evans
+you a quick reminder about file descriptors. A zine from Julia Evans
+that gives some details (Evans
 <a href="#ref-evans_2018">#ref-evans_2018</a>).
 
 The kernel keeps track of the file descriptors and what they point to.

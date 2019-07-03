@@ -1287,12 +1287,15 @@ threads to be inside the critical section at the same time. However,
 this code suffers from deadlock\! Suppose two threads wish to enter the
 critical section at the same time.
 
+  
+
 | Time |  Thread 1  |  Thread 2  |
 | :--- | :--------: | :--------: |
 | 1    | Raise Flag |            |
 | 2    |            | Raise Flag |
 | 3    |    Wait    |    Wait    |
 
+  
 Both processes are now waiting for the other one to lower their flags.
 Neither one will enter the critical section as both are now stuck
 forever\! This suggests we should use a turn-based variable to try to
@@ -1350,12 +1353,16 @@ Critical Section, the second thread arrives. The second thread can
 immediately continue into the Critical
 Section\!
 
+  
+
 | Time | Turn | Thread \# 1                                | Thread \# 2                                         |
 | :--- | :--- | :----------------------------------------- | :-------------------------------------------------- |
 | 1    | 2    | Raise my flag                              |                                                     |
 | 2    | 2    | If your flag is raised, wait until my turn | Raise my flag                                       |
 | 3    | 2    | // Do Critical Section Stuff               | If your flag is raised, wait until my turn (TRUE\!) |
 | 4    | 2    | // Do Critical Section Stuff               | Do Critical Section Stuff - OOPS                    |
+
+  
 
 ## Working Solutions
 
@@ -1369,7 +1376,7 @@ the algorithm is below.
 
     raise my flag
     while (your flag is raised) :
-       if it's your turn to win :
+       if it is your turn to win :
          lower my flag
          wait while your turn
          raise my flag

@@ -14,8 +14,10 @@
           - [Performance](#performance)
           - [Explicit Free Lists
             Allocators](#explicit-free-lists-allocators)
-      - [Case study: Buddy Allocator, an example of a segregated
+      - [Case Study: Buddy Allocator, an example of a segregated
         list](#case-study-buddy-allocator-an-example-of-a-segregated-list)
+      - [Case Study: SLUB Allocator, Slab
+        allocation](#case-study-slub-allocator-slab-allocation)
       - [Further Reading](#further-reading)
       - [Topics](#topics)
       - [Questions/Exercises](#questionsexercises)
@@ -689,7 +691,7 @@ order. This policy required more time to free a block because the
 boundary tags (size data) must be used to find the next and previous
 unallocated blocks. However, there is less fragmentation.
 
-## Case study: Buddy Allocator, an example of a segregated list
+## Case Study: Buddy Allocator, an example of a segregated list
 
 A segregated allocator is one that divides the heap into different areas
 that are handled by different sub-allocators dependent on the size of
@@ -720,6 +722,36 @@ The main disadvantage of the Buddy allocator is that they suffer from
 nearest block size. For example, a 68-byte allocation will require a
 128-byte block.
 
+## Case Study: SLUB Allocator, Slab allocation
+
+The SLUB allocator is a slab allocator that serves different needs for
+the Linux kernel
+<a href="http://en.wikipedia.org/wiki/SLUB_%28software%29">http://en.wikipedia.org/wiki/SLUB_%28software%29</a>.
+Imagine you are creating an allocator for the kernel, what are your
+requirements? Here is a hypothetical shortlist.
+
+1.  First and foremost is you want a low memory footprint to have the
+    kernel be able to be installed on all types of hardware from
+    embedded, to desktop, to supercomputer.
+
+2.  Then, you want the actual memory to be as contiguous as possible to
+    make use of caching. Every time a system call is performed, the
+    kernel’s pages need to get loaded into memory. This means that if
+    they are all contiguous, the processor will be able to cache them
+    more efficiently
+
+3.  Lastly, you want your allocations to be fast.
+
+Enter the SLUB allocator `kmalloc`. The SLUB allocator is a segregated
+list allocator with minimal splitting and coalescing. Its focus is on
+low overal memory footprint while keeping pages in cache. There are
+blocks of different sizes and the kernel rounds up each allocation
+request to the lowest block size that satisfies it. One of the big
+differences between this allocator and the others is that it usually
+conforms to page sizes. We’ll talk about virtual memory and pages in
+another chapter, but the kernel will be working with direct memory pages
+in spans of 4Kib or 4096 Bytes.
+
 ## Further Reading
 
 There are many other allocation schemes. One of three allocators used
@@ -728,8 +760,7 @@ internally by the Linux Kernel. See
 or the appendix of the book
     <a href="#man_malloc">#man_malloc</a>\!
 
-  - <a href="http://en.wikipedia.org/wiki/SLUB_%28software%29">http://en.wikipedia.org/wiki/SLUB_%28software%29</a>
-    (wikipedia)
+  - <a href="https://en.wikipedia.org/wiki/Slab_allocation">https://en.wikipedia.org/wiki/Slab_allocation</a>
 
   - <a href="http://en.wikipedia.org/wiki/Buddy_memory_allocation">http://en.wikipedia.org/wiki/Buddy_memory_allocation</a>
 

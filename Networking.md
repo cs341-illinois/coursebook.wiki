@@ -1812,8 +1812,9 @@ few.
     you will get an event from that file descriptor and the duplicated
     one.
 
-3.  You can add epoll to epoll. Edge triggered and level triggered modes
-    are the same because ctl will reset the state to zero events
+3.  You can add an epoll object to epoll. Edge triggered and level
+    triggered modes are the same because ctl will reset the state to
+    zero events
 
 4.  This is a real doozy. Depending on the conditions, you may get a
     file descriptor that was closed from Epoll. This isn’t actually a
@@ -1822,6 +1823,15 @@ few.
     lives longer and the right flags are set, a process could get a
     closed file descriptor. This also means that if you close the file
     descriptor, there is no way to remove the kernel object.
+
+5.  Epoll has the `EPOLLONESHOT` flag which will remove a file
+    descriptor after it has been returned in `epoll_wait`
+
+6.  Epoll using level triggered mode could starve certain file
+    descriptors because it is unknown how much data the application will
+    read from each descriptor.
+
+Read more at `man 7 epoll`
 
 ### Extra: KQueue
 

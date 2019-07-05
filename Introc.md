@@ -15,6 +15,7 @@
           - [System Calls](#system-calls)
           - [C System Calls](#c-system-calls)
       - [Common C Functions](#common-c-functions)
+          - [Handling Errors](#handling-errors)
           - [Input / Output](#input-output)
           - [stdin oriented functions](#stdin-oriented-functions)
           - [string.h](#string.h)
@@ -1213,6 +1214,61 @@ To find more information about any functions, please use the man pages.
 Note the man pages are organized into sections. Section 2 are System
 calls. Section 3 are C libraries. On the web, Google `man 7 open`. In
 the shell, `man -S2 open` or `man -S3 printf`
+
+### Handling Errors
+
+Before we get into the nitty gritty of all the functions, know that most
+functions in C handle errors return oriented. This is at odds with
+programming languages like C++ or Java where the errors are handled with
+exceptions. There are a number of arguments against exceptions.
+
+1.  Exceptions make control flow harder to understand.
+
+2.  Exception oriented languages need to keep stack traces and maintain
+    jump tables.
+
+3.  Exceptions may be complex objects.
+
+There are a few arguments for exceptions as well
+
+1.  Exceptions can come from several layers deep.
+
+2.  Exceptions help reduce global state.
+
+3.  Exceptions differentiate business logic and normal flow.
+
+Whatever the pros/cons are, we use the former because of backwards
+compatibility with languages like FORTRAN (“FORTRAN IV PROGRAMMER’S
+REFERENCE MANUAL” <a href="#ref-fortran72">#ref-fortran72</a> P. 84).
+Each thread will get a copy of `errno` because it is stored at the top
+of each thread’s stack – more on threads later. One makes a call to a
+function that could return an error and if that function returns an
+error according to the man pages, it is up to the programmer to check
+errno.
+
+``` c
+#include <errno.h>
+
+FILE *f = fopen("/does/not/exist.txt", "r");
+if (NULL == f) {
+    fprintf(stderr, "Errno is %d\n", errno);
+    fprintf(stderr, "Description is %s\n", strerror(errno));
+}
+```
+
+There is a shortcut function `perror` that prints the english
+description of errno. Also, a function may return the error code in the
+return value itself.
+
+``` c
+int s = getnameinfo(...);
+if (0 != s) {
+     fprintf(stderr, "getnameinfo: %s\n", gai_strerror(s));
+}
+```
+
+Be sure to check the man page for which type of function you are dealing
+with\!
 
 ### Input / Output
 
@@ -2459,6 +2515,14 @@ How many bytes are moved over from the following additions?
 Duff, Tom. n.d. “Tom Duff on Duff’s Device.” *Tom Duff on Duff’s
 Device*.
 <a href="https://www.lysator.liu.se/c/duffs-device.html">https://www.lysator.liu.se/c/duffs-device.html</a>.
+
+</div>
+
+<div id="ref-fortran72">
+
+“FORTRAN IV PROGRAMMER’S REFERENCE MANUAL.” 1972. Manual. Maynard,
+MASSACHUSETTS: DIGITAL EQUIPMENT CORPORATION.
+<a href="http://www.bitsavers.org/www.computer.museum.uq.edu.au/pdf/DEC-10-AFDO-D%20decsystem10%20FORTRAN%20IV%20Programmer%27s%20Reference%20Manual.pdf">http://www.bitsavers.org/www.computer.museum.uq.edu.au/pdf/DEC-10-AFDO-D%20decsystem10%20FORTRAN%20IV%20Programmer%27s%20Reference%20Manual.pdf</a>.
 
 </div>
 

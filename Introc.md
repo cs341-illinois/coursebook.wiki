@@ -61,16 +61,16 @@ issues, and make PRs. Instead, teach them to yearn for the vast and
 endless C.** - **Antoine de Saint-Exupéry (With edits from Bhuvy)**
 
 C is the de-facto programming language to do serious system serious
-programming. Why? Most kernels are written in largely in C. The Linux
-kernel (Love <a href="#ref-Love">#ref-Love</a>) and the XNU kernel Inc.
-(<a href="#ref-xnukernel">#ref-xnukernel</a>) of which Mac OS X is based
-on are written in C and have C API - Application Programming Interface.
-The Windows Kernel uses C++, but doing system programming on that is
-much harder on windows that UNIX for novice system programmers. C
-doesn’t have nice abstractions like classes and Resource Acquisition
-Is Initialization (RAII) to clean up memory. C also gives you much more
-of an opportunity to shoot yourself in the foot, but it lets you do
-things at a much more fine-grained level.
+programming. Why? Most kernels have their API accessible through C. The
+Linux kernel (Love <a href="#ref-Love">#ref-Love</a>) and the XNU kernel
+Inc. (<a href="#ref-xnukernel">#ref-xnukernel</a>) of which MacOS is
+based on are written in C and have C API - Application Programming
+Interface. The Windows Kernel uses C++, but doing system programming on
+that is much harder on windows that UNIX for novice system programmers.
+C doesn’t have abstractions like classes and Resource Acquisition Is
+Initialization (RAII) to clean up memory. C also gives you much more of
+an opportunity to shoot yourself in the foot, but it lets you do things
+at a much more fine-grained level.
 
 ## History of C
 
@@ -83,10 +83,10 @@ most popular computers at the time, such as the PDP-7. Secondly, it
 tried to remove some of the lower level constructs (managing registers,
 and programming assembly for jumps), and create a language that had the
 power to express programs procedurally (as opposed to mathematically
-like LISP) with more readable code. All this while still having the
-ability to interface with the operating system. It sounded like a tough
-feat. At first, it was only used internally at Bell Labs along with the
-UNIX operating system.
+like LISP) with readable code. All this while still having the ability
+to interface with the operating system. It sounded like a tough feat. At
+first, it was only used internally at Bell Labs along with the UNIX
+operating system.
 
 The first "real" standardization was with Brian Kernighan and Dennis
 Ritchie’s book (Kernighan and Ritchie
@@ -95,18 +95,18 @@ widely regarded today as the only portable set of C instructions. The
 K\&R book is known as the de-facto standard for learning C. There were
 different standards of C from ANSI to ISO, though ISO largely won out as
 a language specification. We will be mainly focusing on is the POSIX C
-library. Now to get the elephant out of the room, the Linux kernel is
-not entirely POSIX compliant. Mostly, this is so because the Linux
-developers didn’t want to pay the fee for compliance. It is also because
-they did not want to be fully compliant with a multitude of different
-standards because that meant increased development costs to maintain
-compliance.
+library which extends ISO. Now to get the elephant out of the room, the
+Linux kernel is not entirely POSIX compliant. Mostly, this is so because
+the Linux developers didn’t want to pay the fee for compliance. It is
+also because they did not want to be fully compliant with a multitude of
+different standards because that meant increased development costs to
+maintain compliance.
 
 We will aim to use C99, as it is the standard that most computers
 recognize, but sometimes use some of the newer C11 features. We will
 also talk about some off-hand features like `getline` because they are
 so widely used with the GNU C library. We’ll begin by providing a fairly
-comprehensive overview of the language with pairing facilities. Feel
+comprehensive overview of the language with language facilities. Feel
 free to gloss over if you have already worked with a C based language.
 
 ### Features
@@ -127,9 +127,9 @@ free to gloss over if you have already worked with a C based language.
 
 ## Crash course introduction to C
 
-The canonical way to start learning C is by starting with the *hello
-world* program. The original example that Kernighan and Ritchie proposed
-way back when hasn’t changed that much.
+The canonical way to start learning C is by starting with the hello
+world program. The original example that Kernighan and Ritchie proposed
+way back when hasn’t changed.
 
 ``` c
 #include <stdio.h>
@@ -165,13 +165,13 @@ int main(void) {
     standard library. Just remember to include the header and call the
     function with the appropriate parameters (a string literal `"Hello
     World"`). If the newline isn’t included, the buffer will not be
-    flushed (i.e. the write will not complete immediately). It is by
-    convention that buffered IO is not flushed until a newline.
+    flushed (i.e. the write will not complete immediately).
 
 4.  `return 0`. `main` has to return an integer. By convention,
     `return 0` means success and anything else means failure. Here are
     some exit codes / statuses with special meaning:
     <a href="http://tldp.org/LDP/abs/html/exitcodes.html">http://tldp.org/LDP/abs/html/exitcodes.html</a>.
+    In general though, assume 0 means success.
 
 <!-- end list -->
 
@@ -216,7 +216,7 @@ simple text substitutions, without semantics. For example, look at what
 can happen if a macro tries to perform an inline modification.
 
 ``` c
-#define min(a,b) ((a)<(b) ? (a) : (b))
+#define min(a,b) a < b ? a : b
 int main() {
   int x = 4;
   if(min(x++, 5)) printf("%d is six", x);
@@ -225,13 +225,16 @@ int main() {
 ```
 
 Macros are simple text substitution so the above example expands to
-`x++ < 100 ? x++ : 100` (parenthesis omitted for clarity). In this
-case, it is opaque what gets printed out, but it will be 6. Can you try
-to figure out why? Also, consider the edge case when operator precedence
-comes into play.
 
 ``` c
-#define min(a,b) a < b ? a : b
+  x++ < 100 ? x++ : 100
+```
+
+In this case, it is opaque what gets printed out, but it will be 6. Can
+you try to figure out why? Also, consider the edge case when operator
+precedence comes into play.
+
+``` c
 int x = 99;
 int r = 10 + min(99, 100); // r is 100!
 // This is what it is expanded to
@@ -2357,8 +2360,8 @@ productivity metric.
     sizeof(*ptr);
     ```
 
-  - What is `malloc`? How is it different than `calloc`. Once memory is
-    `malloc`ed how can I use `realloc`?
+  - What is `malloc`? How is it different from `calloc`. Once memory is
+    allocated how can I use `realloc`?
 
   - What is the `&` operator? How about `*`?
 
@@ -2385,7 +2388,7 @@ productivity metric.
 
   - What is the printf specifier to print a string, `int`, or `char`?
 
-  - Is the following code valid? If so, why? Where is `output` located?
+  - Is the following code valid? Why? Where is `output` located?
     
     ``` c
     char *foo(int var){

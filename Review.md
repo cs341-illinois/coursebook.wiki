@@ -693,11 +693,11 @@ A non-comprehensive list of topics is below.
 
 19. Which one of the following is NOT a feature of TCP?
     
-    1.  Packet re-ordering
+    1.  Packet reordering
     
     2.  Flow control
     
-    3.  Packet re-tranmission
+    3.  Packet retranmission
     
     4.  Simple error detection
     

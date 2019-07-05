@@ -25,8 +25,9 @@ This book is an introduction to programming in C, and system programming (proces
 2. [Debugging and Environments](./Background#debugging-and-environments)
 3. [Valgrind](./Background#valgrind)
 4. [GDB](./Background#gdb)
-5. [Homework 0](./Background#homework-0)
-6. [UIUC Specific Guidelines](./Background#uiuc-specific-guidelines)
+5. [Extra: Compiling and Linking](./Background#extra:-compiling-and-linking)
+6. [Homework 0](./Background#homework-0)
+7. [UIUC Specific Guidelines](./Background#uiuc-specific-guidelines)
 
 ## 3. [The C Programming Language](./Introc) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introc.pdf) 
 1. [History of C](./Introc#history-of-c)

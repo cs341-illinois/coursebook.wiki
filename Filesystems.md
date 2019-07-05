@@ -20,7 +20,7 @@
         filesystems](#virtual-filesystems-and-other-filesystems)
           - [Managing files and
             filesystems](#managing-files-and-filesystems)
-          - [Obtaining random data](#obtaining-random-data)
+          - [Obtaining Random Data](#obtaining-random-data)
           - [Copying Files](#copying-files)
           - [Updating Modification Time](#updating-modification-time)
           - [Managing Filesystems](#managing-filesystems)
@@ -1039,7 +1039,7 @@ the correct permissions from its inception.
 $ mkdir -m 700 /tmp/mystuff
 ```
 
-### Obtaining random data
+### Obtaining Random Data
 
 `/dev/random` is a file which contains number generator where the
 entropy is determined from environmental noise. Random will block/wait
@@ -1047,6 +1047,32 @@ until enough entropy is collected from the environment.
 
 `/dev/urandom` is like random, but differs in the fact that it allows
 for repetition (lower entropy threshold), thus won’t block.
+
+One can think of both of these as streams of characters from which a
+program can read as opposed to files with a start and end. To touch on a
+misconception, most of the time one should be using `/dev/urandom`. The
+only specific use case of `/dev/random` is when one needs
+cryptographically secure data on bootup and the system should block.
+Otherwise, there are the following reasons.
+
+1.  Empircally, they both produce numbers that look random enough.
+
+2.  `/dev/random` may block at an inconvenient time. If one is
+    programming a service for high scalability and relies on
+    `/dev/random`, an attacker can reliably exhaust the entropy pool and
+    cause the service to block.
+
+3.  Man page authors pose a hypothetical attack where an attacker
+    exhausts the entropy pool and guesses the seeding bits, but that
+    attack has yet to be implemented.
+
+4.  Some operating system don’t have a true `/dev/random` like MacOS.
+
+5.  Security experts will talk about Computational Security vs
+    Information Theoretic security, more on this article
+    <a href="https://www.2uo.de/myths-about-urandom">https://www.2uo.de/myths-about-urandom</a>.
+    Most encryption is computationally secure, which means
+    `/dev/urandom` is as well.
 
 ### Copying Files
 

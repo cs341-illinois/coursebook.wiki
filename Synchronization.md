@@ -2873,10 +2873,26 @@ Consume is similar to
     able to support the following functions
     
     ``` c
-    void reader_lock(rw_lock_t* lck);
-    void writer_lock(rw_lock_t* lck);
-    void reader_unlock(rw_lock_t* lck);
-    void writer_unlock(rw_lock_t* lck);
+    typedef struct {
+    
+    
+    } rw_lock_t;
+    
+    void reader_lock(rw_lock_t* lck) {
+    
+    }
+    
+    void writer_lock(rw_lock_t* lck) {
+    
+    }
+    
+    void reader_unlock(rw_lock_t* lck) {
+    
+    }
+    
+    void writer_unlock(rw_lock_t* lck) {
+    
+    }
     ```
     
     The only specification is that in between `reader_lock` and
@@ -2898,19 +2914,74 @@ Consume is similar to
 
   - Use CVs to implement a barrier for 15 threads.
 
+  - What does the following code do?
+    
+    ``` c
+    void main() {
+        pthread_mutex_t mutex;
+        pthread_cond_t cond;
+    
+        pthread_mutex_init(&mutex, NULL);
+        pthread_cond_init(&cond, NULL);
+    
+        pthread_cond_broadcast(&cond);
+        pthread_cond_wait(&cond,&mutex);
+    
+        return 0;
+    }
+    ```
+
+  - Is the following code correct? If it isn’t, could you fix it?
+    
+    ``` c
+    extern int money;
+    void deposit(int amount) {
+      pthread_mutex_lock(&m);
+      money += amount;
+      pthread_mutex_unlock(&m);
+    }
+    
+    void withdraw(int amount) {
+      if (money < amount) {
+        pthread_cond_wait(&cv);
+      }
+    
+      pthread_mutex_lock(&m);
+      money -= amount;
+      pthread_mutex_unlock(&m);
+    }
+    ```
+
+  - Sketch how to use a binary semaphore as a mutex. Remember in
+    addition to mutual exclusion, a mutex can only ever be unlocked by
+    the thread who called it.
+    
+    ``` c
+    sem_t sem;
+    
+    void lock() {
+    
+    }
+    
+    void unlock() {
+    
+    }
+    ```
+
   - How many of the following statements are true?
-
-  - There can be multiple active readers
-
-  - There can be multiple active writers
-
-  - When there is an active writer the number of active readers must be
-    zero
-
-  - If there is an active reader the number of active writers must be
-    zero
-
-  - A writer must wait until the current active readers have finished
+    
+      - There can be multiple active readers
+    
+      - There can be multiple active writers
+    
+      - When there is an active writer the number of active readers must
+        be zero
+    
+      - If there is an active reader the number of active writers must
+        be zero
+    
+      - A writer must wait until the current active readers have
+        finished
 
 <div id="refs" class="references">
 

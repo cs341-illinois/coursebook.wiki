@@ -252,8 +252,8 @@ copious memory barriers. Therefore, the programmer has to acknowledge
 that updates may not be seen among a series of threads, given that there
 is no barrier, on modern processors.
 
-One of the most prominent bugs with respect to this is Spectre
-(<span class="citeproc-not-found" data-reference-id="kocher2018spectre">**???**</span>).
+One of the most prominent bugs with respect to this is Spectre (Kocher
+et al. <a href="#ref-kocher2018spectre">#ref-kocher2018spectre</a>).
 Spectre is a bug where instructions that otherwise wouldn’t be executed
 are speculatively executed due to out-of-order instruction execution.
 The following snippet is a high level proof of concept.
@@ -587,6 +587,15 @@ bank.
 
 Guide, Part. 2011. “Intel 64 and Ia-32 Architectures Software
 Developer’s Manual.” *Volume 3B: System Programming Guide, Part* 2.
+
+</div>
+
+<div id="ref-kocher2018spectre">
+
+Kocher, Paul, Daniel Genkin, Daniel Gruss, Werner Haas, Mike Hamburg,
+Moritz Lipp, Stefan Mangard, Thomas Prescher, Michael Schwarz, and Yuval
+Yarom. 2018. “Spectre Attacks: Exploiting Speculative Execution.” *arXiv
+Preprint arXiv:1801.01203*.
 
 </div>
 

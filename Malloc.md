@@ -743,14 +743,16 @@ requirements? Here is a hypothetical shortlist.
 3.  Lastly, you want your allocations to be fast.
 
 Enter the SLUB allocator `kmalloc`. The SLUB allocator is a segregated
-list allocator with minimal splitting and coalescing. Its focus is on
-low overal memory footprint while keeping pages in cache. There are
-blocks of different sizes and the kernel rounds up each allocation
-request to the lowest block size that satisfies it. One of the big
-differences between this allocator and the others is that it usually
-conforms to page sizes. We’ll talk about virtual memory and pages in
-another chapter, but the kernel will be working with direct memory pages
-in spans of 4Kib or 4096 Bytes.
+list allocator with minimal splitting and coalescing. The difference
+here is that the segregated list focuses on more realistic allocation
+sizes, instead of powers of two. SLUB also focuses on low overall memory
+footprint while keeping pages in cache. There are blocks of different
+sizes and the kernel rounds up each allocation request to the lowest
+block size that satisfies it. One of the big differences between this
+allocator and the others is that it usually conforms to page sizes.
+We’ll talk about virtual memory and pages in another chapter, but the
+kernel will be working with direct memory pages in spans of 4Kib or 4096
+Bytes.
 
 ## Further Reading
 

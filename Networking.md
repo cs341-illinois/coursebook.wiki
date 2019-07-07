@@ -14,8 +14,8 @@
           - [TCP Client](#tcp-client)
           - [Sending some data](#sending-some-data)
       - [Layer 4: TCP Server](#layer-4-tcp-server)
-          - [Server code example](#server-code-example)
-          - [Sorry to interrupt](#sorry-to-interrupt)
+          - [Example Server](#example-server)
+          - [Sorry To Interrupt](#sorry-to-interrupt)
       - [Layer 4: UDP](#layer-4-udp)
           - [UDP Attributes](#udp-attributes)
           - [UDP Client](#udp-client)
@@ -24,12 +24,12 @@
           - [What’s my name?](#whats-my-name)
       - [Non Blocking IO](#non-blocking-io)
           - [epoll](#epoll)
-          - [Epoll Code Exploration](#epoll-code-exploration)
+          - [Epoll Example](#epoll-example)
           - [Assorted Epoll Gotchas](#assorted-epoll-gotchas)
-          - [Extra: KQueue](#extra-kqueue)
+          - [Extra: kqueue](#extra-kqueue)
       - [Remote Procedure Calls](#remote-procedure-calls)
           - [Privilege Separation](#privilege-separation)
-          - [Stub code and Marshaling](#stub-code-and-marshaling)
+          - [Stub Code and Marshaling](#stub-code-and-marshaling)
           - [Interface Description
             Language](#interface-description-language)
           - [Transferring Structured
@@ -730,21 +730,6 @@ request to compliant URL is below. First, we’ll start with the boring
 stuff and the parsing code.
 
 ``` c
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <string.h>
-#include <sys/types.h>
-#include <sys/socket.h>
-#include <netdb.h>
-#include <errno.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-#ifndef _GNU_SOURCE
-#define _GNU_SOURCE
-#endif
-
 typedef struct _host_info {
   char *hostname;
   char *port;
@@ -752,57 +737,11 @@ typedef struct _host_info {
 } host_info;
 
 host_info *get_info(char *uri) {
-
-  const char *http = "http://";
-  int http_len = strlen(http);
-  int uri_len = strlen(uri);
-  if (uri_len < http_len && !strncmp(uri, http, min(strlen(http), uri_len))) {
-    fprintf(stderr, "The uri must start with \"%s\"", http);
-    exit(1);
-  } else {
-    uri += http_len;
-    uri_len -= http_len;
-  }
-  char *hostname = malloc(uri_len+1);
-  char *port = malloc(6);
-  char *ptr = hostname;
-  while(*uri && *uri != '/' && *uri != ':') {
-    *ptr++ = *uri++;
-  }
-  *ptr = '\0';
-
-  if(*uri == ':') {
-    ptr = port;
-    uri++;
-    while(*uri != '/') {
-      *ptr++ = *uri++;
-    }
-    *ptr = '\0';
-  } else {
-    free(port);
-    port = strdup("80");
-  }
-  char *resource = NULL;
-  int len = strlen(uri);
-  if (len == 0) {
-    // Empty means get the index
-    resource = strdup("/");
-  } else {
-    resource = strdup(uri);
-  }
-
-  host_info *info = malloc(sizeof(*info));
-  info->hostname = hostname;
-  info->port = port;
-  info->resource = resource;
-  return info;
+  // ... Parses the URI/URL
 }
 
 void free_info(host_info *info) {
-  free(info->hostname);
-  free(info->port);
-  free(info->resource);
-  free(info);
+  // ... Frees any info
 }
 
 int main(int argc, char *argv[]) {
@@ -812,40 +751,27 @@ int main(int argc, char *argv[]) {
   }
   char *uri = argv[1];
   host_info *info = get_info(uri);
-  do {
-    host_info *temp = send_request(info);
-    free_info(info);
-    info = NULL;
-    if (temp) {
-      info = temp;
-    }
-  } while(info);
+  host_info *temp = send_request(info);
 
   return 0;
 }
 ```
 
-The actual code that sends the request is below. The first thing that we
-have to do is connect to an address. We’ll write up a nice helper
-function that does the error checking for us.
+The code that sends the request is below. The first thing that we have
+to do is connect to an address. We’ll write up a nice helper function,
+but no error checking
 
 ``` c
-static void connect_to_address(int sock_fd, host_info *info) {
-  struct addrinfo current, *result;
-  memset(&current, 0, sizeof(struct addrinfo));
-  current.ai_family = AF_INET;
-  current.ai_socktype = SOCK_STREAM;
-  int s = getaddrinfo(info->hostname, info->port, &current, &result);
-  if (s != 0) {
-    fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(s));
-    exit(1);
-  }
-  if(connect(sock_fd, result->ai_addr, result->ai_addrlen) == -1){
-    perror("connection error");
-    exit(1);
-  }
-  freeaddrinfo(result);
-}
+struct addrinfo current, *result;
+memset(&current, 0, sizeof(struct addrinfo));
+current.ai_family = AF_INET;
+current.ai_socktype = SOCK_STREAM;
+
+getaddrinfo(info->hostname, info->port, &current, &result);
+
+connect(sock_fd, result->ai_addr, result->ai_addrlen)
+
+freeaddrinfo(result);
 ```
 
 The next piece of code actually sends the request. Here is what each
@@ -868,17 +794,15 @@ A more robust piece of code would also check if write fails or if the
 call was interrupted.
 
 ``` c
-static void send_get_request(FILE *sock_file, host_info *info) {
-  char *buffer;
-  asprintf(&buffer,
+char *buffer;
+asprintf(&buffer,
   "GET %s HTTP/1.0\r\n"
   "Connection: close\r\n"
   "Accept: */*\r\n\r\n",
   info->resource);
-  int sock_fd = fileno(sock_file);
-  write(sock_fd, buffer, strlen(buffer));
-  free(buffer);
-}
+
+write(sock_fd, buffer, strlen(buffer));
+free(buffer);
 ```
 
 The last piece of code is driver code that sends the request. Feel free
@@ -888,12 +812,8 @@ set the buffering to zero otherwise you may double buffer the input,
 which would lead to performance needs.
 
 ``` c
-host_info *send_request(host_info *info) {
+void send_request(host_info *info) {
   int sock_fd = socket(AF_INET, SOCK_STREAM, 0);
-  if (sock_fd == -1) {
-    perror("socket");
-    exit(1);
-  }
   // Re-use address is a little overkill here because we are making a
   // Listen only server and we don't expect spoofed requests.
   int optval = 1;
@@ -903,27 +823,22 @@ host_info *send_request(host_info *info) {
     perror("setsockopt");
     exit(1);
   }
-  connect_to_address(sock_fd, info);
+  // Connect using code snippet
+
+  // Send the get request
 
   // Open so you can use getline
   FILE *sock_file = fdopen(sock_fd, "r+");
   setvbuf(sock_file, NULL, _IONBF, 0);
 
-  send_get_request(sock_file, info);
-  host_info *ret = NULL;
-  if (is_redirect(sock_file)) {
-    ret = handle_redirect(sock_file);
-  } else {
-    handle_okay(sock_file);
-  }
-
+  ret = handle_okay(sock_file);
   fclose(sock_file);
-  return ret;
+  close(sock_fd);
 }
 ```
 
 The example above demonstrates a request to the server using Hypertext
-Transfer Protocol. In General, there are six parts
+Transfer Protocol. In general, there are six parts
 
 1.  The method. GET,POST,…
 
@@ -950,11 +865,13 @@ code is the well-known `404` response code.
 
     HTTP/1.1 404 Not Found
 
-TODO: **Cite RFC 7231 about message syntax and content**
+For more information, RFC 7231 has the most current specifications on
+the most common HTTP method today (Fielding and Reschke
+<a href="#ref-rfc7231">#ref-rfc7231</a>).
 
 ## Layer 4: TCP Server
 
-The minimal four system calls required to create a TCP server are
+The four system calls required to create a minimal TCP server are
 `socket`, `bind` `listen` and `accept`. Each has a specific purpose and
 should be called in roughly the above order
 
@@ -1000,10 +917,10 @@ should be called in roughly the above order
     before binding to the port.
     
     ``` c
-      int optval = 1;
-      setsockopt(sfd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
+    int optval = 1;
+    setsockopt(sfd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
     
-      bind(...);
+    bind(...);
     ```
     
     Here’s
@@ -1042,9 +959,9 @@ should be called in roughly the above order
     ‘base type’ struct sockaddr.
     
     ``` c
-      struct sockaddr_storage clientaddr;
-      socklen_t clientaddrsize = sizeof(clientaddr);
-      int client_id = accept(passive_socket,
+    struct sockaddr_storage clientaddr;
+    socklen_t clientaddrsize = sizeof(clientaddr);
+    int client_id = accept(passive_socket,
       (struct sockaddr *) &clientaddr,
       &clientaddrsize);
     ```
@@ -1060,10 +977,10 @@ should be called in roughly the above order
     numeric versions for the client IP address and client port number.
     
     ``` c
-      socklen_t clientaddrsize = sizeof(clientaddr);
-      int client_id = accept(sock_id, (struct sockaddr *) &clientaddr, &clientaddrsize);
-      char host[NI_MAXHOST], port[NI_MAXSERV];
-      getnameinfo((struct sockaddr *) &clientaddr,
+     socklen_t clientaddrsize = sizeof(clientaddr);
+     int client_id = accept(sock_id, (struct sockaddr *) &clientaddr, &clientaddrsize);
+     char host[NI_MAXHOST], port[NI_MAXSERV];
+     getnameinfo((struct sockaddr *) &clientaddr,
       clientaddrsize, host, sizeof(host), port, sizeof(port),
       NI_NUMERICHOST | NI_NUMERICSERV);
     ```
@@ -1113,74 +1030,75 @@ There are a few gotchas to creating a server.
     use port 1234 while another process is using that port. Worse, ports
     are by default ‘tied up’ after a process has finished.
 
-### Server code example
+### Example Server
 
 A working simple server example is shown below. Note this example is
 incomplete - for example it does not close either socket descriptor, or
-free up memory created by `getaddrinfo`
+free up memory created by `getaddrinfo` First, we get the address info
+for our current machine.
 
 ``` c
-#include <string.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <sys/types.h>
-#include <sys/socket.h>
-#include <netdb.h>
-#include <unistd.h>
-#include <arpa/inet.h>
+struct addrinfo hints, *result;
+memset(&hints, 0, sizeof(struct addrinfo));
+hints.ai_family = AF_INET;
+hints.ai_socktype = SOCK_STREAM;
+hints.ai_flags = AI_PASSIVE;
 
-int main(int argc, char **argv) {
-  int s;
-
-  // Create the socket!
-  int sock_fd = socket(AF_INET, SOCK_STREAM, 0);
-
-  // Grab the IP address
-  struct addrinfo hints, *result;
-  memset(&hints, 0, sizeof(struct addrinfo));
-  hints.ai_family = AF_INET;
-  hints.ai_socktype = SOCK_STREAM;
-  hints.ai_flags = AI_PASSIVE;
-
-  s = getaddrinfo(NULL, "1234", &hints, &result);
-  if (s != 0) {
-    fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(s));
-    exit(1);
-  }
-
-  // Bind and listen
-  if (bind(sock_fd, result->ai_addr, result->ai_addrlen) != 0) {
-    perror("bind()");
-    exit(1);
-  }
-
-  if (listen(sock_fd, 10) != 0) {
-    perror("listen()");
-    exit(1);
-  }
-
-  struct sockaddr_in *result_addr = (struct sockaddr_in *) result->ai_addr;
-  printf("Listening on file descriptor %d, port %d\n", sock_fd, ntohs(result_addr->sin_port));
-
-  // Waiting for connections like a passive socket
-  printf("Waiting for connection...\n");
-  int client_fd = accept(sock_fd, NULL, NULL);
-  printf("Connection made: client_fd=%d\n", client_fd);
-
-  char buffer[1000];
-  // Could get interrupted
-  int len = read(client_fd, buffer, sizeof(buffer) - 1);
-  buffer[len] = '\0';
-
-  printf("Read %d chars\n", len);
-  printf("===\n");
-  printf("%s\n", buffer);
-
-  return 0;
+int s = getaddrinfo(NULL, "1234", &hints, &result);
+if (s != 0) {
+  fprintf(stderr, "getaddrinfo: %s\n", gai_strerror(s));
+  exit(1);
 }
 ```
 
-### Sorry to interrupt
+Then we set up the socket, bind it, and listen.
+
+``` c
+int sock_fd = socket(AF_INET, SOCK_STREAM, 0);
+
+// Bind and listen
+if (bind(sock_fd, result->ai_addr, result->ai_addrlen) != 0) {
+  perror("bind()");
+  exit(1);
+}
+
+if (listen(sock_fd, 10) != 0) {
+  perror("listen()");
+  exit(1);
+}
+```
+
+We are finally ready to listen for connections, so we’ll tell the user
+and accept our first
+client.
+
+``` c
+struct sockaddr_in *result_addr = (struct sockaddr_in *) result->ai_addr;
+printf("Listening on file descriptor %d, port %d\n", sock_fd, ntohs(result_addr->sin_port));
+
+// Waiting for connections like a passive socket
+printf("Waiting for connection...\n");
+int client_fd = accept(sock_fd, NULL, NULL);
+printf("Connection made: client_fd=%d\n", client_fd);
+```
+
+After that, we can treat the new file descriptor as a stream of bytes
+much like a pipe.
+
+``` c
+char buffer[1000];
+// Could get interrupted
+int len = read(client_fd, buffer, sizeof(buffer) - 1);
+buffer[len] = '\0';
+
+printf("Read %d chars\n", len);
+printf("===\n");
+printf("%s\n", buffer);
+```
+
+\[language=C\]
+
+### Sorry To Interrupt
 
 One concept that we need to make very clear is that you need to handle
 interrupts in your networking code. That means that the sockets or
@@ -1252,7 +1170,8 @@ send picture updates using UDP
     means that you can send a message to every peer connected to a
     particular router that is part of a particular group.
 
-TODO: **Include the main UDP RFC**
+The full gory description is available at the original RFC (“User
+Datagram Protocol” <a href="#ref-rfc768">#ref-rfc768</a>).
 
 While it may seem that you never want to use UDP for situations that you
 don’t want to lose data, a lot of protocols base their communication
@@ -1275,67 +1194,52 @@ memset(&addr, 0, sizeof(addr));
 addr.sin_family = AF_INET;
 addr.sin_port = htons((uint16_t)port);
 struct hostent *serv = gethostbyname(hostname);
-if (!serv) {
-  perror("gethostbyname");
-  exit(1);
-}
 ```
 
 The previous code grabs an entry `hostent` that matches by hostname.
-Even though this isn’t portable, it definitely gets the job done. The
-full example follows.
+Even though this isn’t portable, it definitely gets the job done. First
+thing is to connect to it and make it reusable – the same as a TCP
+socket. Note that we pass `SOCK_DGRAM` instead of stream.
 
 ``` c
-// Relevant headers ..
+int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
+int optval = 1;
+setsockopt(sockfd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
+```
 
-int connect_to_udp(int port, char *hostname, struct sockaddr_in *ipaddr) {
-  int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
-  if (sockfd < 0) {
-    perror("socket");
-    exit(1);
-  }
-  int optval = 1;
-  setsockopt(sockfd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
+Then, we can copy over our `hostent` struct into the `sockaddr_in`
+struct. Full definitions are provided in the man pages so it is safe to
+copy them over.
 
-  // Get host by name TODO: Refactor to getaddrinfo
-  struct sockaddr_in addr;
-  memset(&addr, 0, sizeof(addr));
-  addr.sin_family = AF_INET;
-  addr.sin_port = htons((uint16_t)port);
-  struct hostent *serv = gethostbyname(hostname);
-  if (!serv) {
-    perror("gethostbyname");
-    exit(1);
-  }
+``` c
+memcpy(&addr.sin_addr.s_addr, serv->h_addr, serv->h_length);
+```
 
-  // Full definitions of the structs are provided in the man
-  // pages so it is safe to copy them over
-  // meaning they aren't meant to be opaque types
-  memcpy(&addr.sin_addr.s_addr, serv->h_addr, serv->h_length);
+Then a final useful part of UDP is that we can time out receiving a
+packet as opposed to TCP because UDP isn’t connection oriented. The
+snippet to do that is below.
 
-  if (ipaddr) {
-    memcpy(ipaddr, &addr, sizeof(*ipaddr));
-  }
+``` c
+struct timeval tv;
+tv.tv_sec = 0;
+tv.tv_usec = SOCKET_TIMEOUT;
+setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+```
 
-  // Timeouts for resending acks and whatnot
-  struct timeval tv;
-  tv.tv_sec = 0;
-  tv.tv_usec = SOCKET_TIMEOUT;
-  setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+Now, the socket is connected and ready to use. We can use `sendto` to
+send a packet. We should also check the return value. Note that we won’t
+get an error if the packet isn’t delivered because that is a part of the
+UDP protocol. We will however get error codes for invalid structs, bad
+addresses, etc.
 
-  return sockfd;
-}
-
-// later
-
-int port_fd = connect_to_udp(port, hostname, &ipaddr, 0)
+``` c
 char *to_send = "Hello!"
-
-// sendto may error, but that isn't because the packet wasn't
-// delivered. There could be bad addresses, bad port sends etc
-int send_ret = sendto(port_fd, to_send, packet_size, 0,
-(struct sockaddr *)&ipaddr,
-sizeof(ipaddr));
+int send_ret = sendto(sock_fd, // Socket
+   to_send, // Data
+   strlen(to_send), // Length of data
+   0, // Flags
+   (struct sockaddr *)&ipaddr, // Address
+   sizeof(ipaddr)); // How long the address is
 ```
 
 The above code simply sends “Hello” through a UDP. There is no idea of
@@ -1433,10 +1337,9 @@ int main(int argc, char **argv) {
 }
 ```
 
-Another piece to note is that if you perform a partial read from a
-packet, the rest of that data is discarded. This is to delimit a packet.
-One call to recvfrom is one packet. To make sure that you have enough
-space, use 64 KiB as storage space.
+Note that if you perform a partial read from a packet, the rest of that
+data is discarded. One call to recvfrom is one packet. To make sure that
+you have enough space, use 64 KiB as storage space.
 
 ## Layer 7: HTTP
 
@@ -1639,7 +1542,7 @@ that isn’t much better.
 
 ### epoll
 
-*epoll* is not part of POSIX, but it is supported by Linux. It is a more
+`epoll` is not part of POSIX, but it is supported by Linux. It is a more
 efficient way to wait for many file descriptors. It will tell you
 exactly which descriptors are ready. It even gives you a way to store a
 small amount of data with each descriptor, like an array index or a
@@ -1716,30 +1619,24 @@ so.
 
 <a href="https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/">https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/</a>
 
-### Epoll Code Exploration
+### Epoll Example
 
-Below is the example code in the man pages of epoll. We’ll walk through
-step by step to show you what the code does.
+Let’s break down the epoll code in the man page. We’ll assume that we
+have a prepared TCP server socket `int listen_sock`. The first thing we
+have to do is create the epoll device.
 
 ``` c
-#define MAX_EVENTS 10
-
-// Epoll event structs are the way to deliver information to an epoll device
-struct epoll_event ev, events[MAX_EVENTS];
-
-// Listen sock is the incoming conn, conn_sock is the outgoing connection, nfds is number of file des
-// epollfd points to the epoll object
-int listen_sock, conn_sock, nfds, epollfd;
-
-/* Code to set up listening socket, 'listen_sock',
-(socket(), bind(), listen()) omitted */
-
 epollfd = epoll_create1(0);
 if (epollfd == -1) {
   perror("epoll_create1");
   exit(EXIT_FAILURE);
 }
+```
 
+The next step is to add the listen socket in level triggered
+mode.
+
+``` c
 // This file object will be `read` from (connect is technically a read operation)
 ev.events = EPOLLIN;
 ev.data.fd = listen_sock;
@@ -1749,50 +1646,49 @@ if (epoll_ctl(epollfd, EPOLL_CTL_ADD, listen_sock, &ev) == -1) {
   perror("epoll_ctl: listen_sock");
   exit(EXIT_FAILURE);
 }
+```
 
-for (;;) {
-  // Forever check if there is an event
-  nfds = epoll_wait(epollfd, events, MAX_EVENTS, -1);
-  if (nfds == -1) {
-    perror("epoll_wait");
-    exit(EXIT_FAILURE);
-  }
+Then in a loop, we wait and see if epoll has any events.
 
-  // For the number of file descriptors returned from wait
-  for (n = 0; n < nfds; ++n) {
-    // If we got our listen socket back, we have a new connection
-    if (events[n].data.fd == listen_sock) {
-      // Accept
-      conn_sock = accept(listen_sock,
-      (struct sockaddr *) &addr, &addrlen);
-      if (conn_sock == -1) {
-        perror("accept");
-        exit(EXIT_FAILURE);
-      }
-      // Must set to non-blocking
-      setnonblocking(conn_sock);
-
-      // We will read from this file, and we only want to return once
-      // we have something to read from. We don't want to keep getting
-      // reminded if there is still data left (edge triggered)
-      ev.events = EPOLLIN | EPOLLET;
-      ev.data.fd = conn_sock;
-      if (epoll_ctl(epollfd, EPOLL_CTL_ADD, conn_sock,
-      &ev) == -1) {
-        perror("epoll_ctl: conn_sock");
-        exit(EXIT_FAILURE);
-      }
-    } else {
-      // To make this function correct, it would have to `read` all the data
-      // from the file descriptor or epoll would never trigger
-      do_use_fd(events[n].data.fd);
-    }
-  }
+``` c
+struct epoll_event ev, events[MAX_EVENTS];
+nfds = epoll_wait(epollfd, events, MAX_EVENTS, -1);
+if (nfds == -1) {
+  perror("epoll_wait");
+  exit(EXIT_FAILURE);
 }
 ```
 
+If we get an event on a client socket, that means that the client has
+data ready to be read, and we perform that operation. Otherwise, we need
+to update our epoll structure with a new client.
+
+``` c
+if (events[n].data.fd == listen_sock) {
+  int conn_sock = accept(listen_sock, (struct sockaddr *) &addr, &addrlen);
+  // Must set to non-blocking
+  setnonblocking(conn_sock);
+
+  // We will read from this file, and we only want to return once
+  // we have something to read from. We don't want to keep getting
+  // reminded if there is still data left (edge triggered)
+  ev.events = EPOLLIN | EPOLLET;
+  ev.data.fd = conn_sock;
+  epoll_ctl(epollfd, EPOLL_CTL_ADD, conn_sock, &ev)
+}
+```
+
+The function above is missing some error checking for brevity as well.
+Note that this code is performant because we added the server socket in
+level triggered mode and we add each of the client file descriptors in
+edge triggered. Edge triggered mode leaves more calculations on the part
+of the application – the application must keep reading or writing until
+the file descriptor is out of bytes – but it prevents starvation. A more
+efficient implementation would also add the listening socket in edge
+triggered to clear out the backlog of connections as well.
+
 Please read through most of `man 7 epoll` before starting to program.
-There are many gotchas with epoll. Some of the more common ones will be
+There are a lot of gotchas. Some of the more common ones will be
 detailed below.
 
 ### Assorted Epoll Gotchas
@@ -1833,7 +1729,7 @@ few.
 
 Read more at `man 7 epoll`
 
-### Extra: KQueue
+### Extra: kqueue
 
 When it comes to Event Driven IO, the name of the game is to be fast.
 One extra system call too many is considered slow. OpenBSD and FreeBSD
@@ -1885,7 +1781,7 @@ perform unwanted actions. For example, an RPC implementation may
 implicitly trust any connected client to perform any action, rather than
 a subset of actions on a subset of the data.
 
-### Stub code and Marshaling
+### Stub Code and Marshaling
 
 The stub code is the necessary code to hide the complexity of performing
 a remote procedure call. One of the roles of the stub code is to
@@ -2069,6 +1965,15 @@ Cohen, Danny. 1980. “ON Holy Wars and a Plea for Peace.” *IETF*. IETF.
 
 </div>
 
+<div id="ref-rfc7231">
+
+Fielding, Roy T., and Julian Reschke. 2014. “Hypertext Transfer Protocol
+(HTTP/1.1): Semantics and Content.” Request for Comments. RFC 7231; RFC
+Editor.
+<a href="https://doi.org/10.17487/RFC7231">https://doi.org/10.17487/RFC7231</a>.
+
+</div>
+
 <div id="ref-RFC1700">
 
 Reynolds, J., and J. Postel. 1994. “Assigned Numbers.” RFC 1700. RFC
@@ -2081,6 +1986,14 @@ Editor; Internet Requests for Comments; RFC Editor.
 “State of Ipv6 Deployment 2018.” 2018. *Internet Society*. Internet
 Society.
 <a href="https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/">https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/</a>.
+
+</div>
+
+<div id="ref-rfc768">
+
+“User Datagram Protocol.” 1980. Request for Comments. RFC 768; RFC
+Editor.
+<a href="https://doi.org/10.17487/RFC0768">https://doi.org/10.17487/RFC0768</a>.
 
 </div>
 

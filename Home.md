@@ -85,9 +85,10 @@ This book is an introduction to programming in C, and system programming (proces
 8. [Ring Buffer](./Synchronization#ring-buffer)
 9. [Extra: Process Synchronization](./Synchronization#extra:-process-synchronization)
 10. [Extra: Higher Order Models of Synchronization](./Synchronization#extra:-higher-order-models-of-synchronization)
-11. [External Resources](./Synchronization#external-resources)
-12. [Topics](./Synchronization#topics)
-13. [Questions](./Synchronization#questions)
+11. [Extra: Actor Model and Goroutines](./Synchronization#extra:-actor-model-and-goroutines)
+12. [External Resources](./Synchronization#external-resources)
+13. [Topics](./Synchronization#topics)
+14. [Questions](./Synchronization#questions)
 
 ## 8. [Deadlock](./Deadlock) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/deadlock.pdf) 
 1. [Resource Allocation Graphs](./Deadlock#resource-allocation-graphs)

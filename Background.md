@@ -60,7 +60,7 @@ What is assembly? Assembly is the lowest that you’ll get to machine
 language without writing 1’s and 0’s. Each computer has an architecture,
 and that architecture has an associated assembly language. Each assembly
 command has a 1:1 mapping to a set of 1’s and 0’s that tell the computer
-exactly what to do. For example the following in the widely used x86
+exactly what to do. For example, the following in the widely used x86
 Assembly language add one to the memory address 20 (Wikibooks
 <a href="#ref-wiki:xxx">#ref-wiki:xxx</a>) – you can also look in (Guide
 <a href="#ref-guide2011intel">#ref-guide2011intel</a>) Section 2A under
@@ -90,7 +90,7 @@ variable and printing it out on most modern compilers, which will
 probably just use a register. The problem comes in if two processors try
 to do it at the same time. The two processors could at the same time
 copy the value of the memory address, add one, and store the same result
-back. Resulting in the value only being incremented once. That is why we
+back, resulting in the value only being incremented once. That is why we
 have a special set of instructions on modern systems called atomic
 operations. If an instruction is atomic, it makes sure that only one
 processor or thread performs any intermediate step at a time. With x86
@@ -108,28 +108,28 @@ assume the instructions are not locked.
 
 ### Caching
 
-Ah yes Caching. One of computer science’s greatest problems. Caching
-that we are referring is processor caching. Whenever you do a memory
-access if the particular address is already in the cache then the
-processor will perform the operation on the cache such as adding and
-update the actual memory later because updating memory is slow (Intel
+Ah yes, Caching. One of computer science’s greatest problems. Caching
+that we are referring is processor caching. If a particular address is
+already in the cache when reading or writing, the processor will perform
+the operation on the cache such as adding and update the actual memory
+later because updating memory is slow (Intel
 <a href="#ref-intel2015improving">#ref-intel2015improving</a> Section
-3.4). If it isn’t, the processor requests a chunk of memory from the the
-memory chip and stores it in cache, kicking out the least recently used
-page – this depends on caching policy, but Intel’s does use this. This
-is done because the l3 processor cache is roughly three times faster to
-reach than the memory in terms of time (Levinthal
+3.4). If it isn’t, the processor requests a chunk of memory from the
+memory chip and stores it in the cache, kicking out the least recently
+used page – this depends on caching policy, but Intel’s does use this.
+This is done because the l3 processor cache is roughly three times
+faster to reach than the memory in terms of time (Levinthal
 <a href="#ref-levinthal2009performance">#ref-levinthal2009performance</a>,
-22) though exact speeds will vary based on clock speed and architecture.
-Naturally this leads to problems because there are two different copies
-of the same value, in the cited paper this refers to an unshared line.
-This isn’t a class about caching, just know how this could impact your
-code. A short but non complete list could be
+22) though exact speeds will vary based on the clock speed and
+architecture. Naturally, this leads to problems because there are two
+different copies of the same value, in the cited paper this refers to an
+unshared line. This isn’t a class about caching, just know how this
+could impact your code. A short but non-complete list could be
 
 1.  Race Conditions\! If a value is stored in two different processor
     caches, then that value may not be shared.
 
-2.  Speed. With a cache you program may look slower or faster and you
+2.  Speed. With a cache, your program may look slower or faster and you
     may not know why. Just assume that reads and writes that either
     happened recently or are next to each other in memory are fast.
 
@@ -142,7 +142,7 @@ code. A short but non complete list could be
 
 Interrupts are a very important part of system programming. An interrupt
 is internally an electrical signal that is delivered to the processor
-when something happens – this is hardware interrupt (“Chapter 3.
+when something happens – this is a hardware interrupt (“Chapter 3.
 Hardware Interrupts,”
 <a href="#ref-redhat_hardware_int">#ref-redhat_hardware_int</a>). Then
 the hardware decides if this is something that it should handle (i.e.
@@ -160,7 +160,7 @@ certain hardware faults that can’t be ignored or masked away, but this
 class isn’t about teaching you to build an operating system.
 
 An important application of this is this is how system calls are
-served\! There is a well established set of registers that the arguments
+served\! There is a well-established set of registers that the arguments
 go in according to the kernel as well as a system call “number” again
 defined by the kernel. Then the operating system triggers an interrupt
 which the kernel catches and serves the system call (Garg
@@ -175,20 +175,20 @@ obvious out of the scope for this class, but it persists.
 ### Optional: Hyperthreading
 
 Hyperthreading is a new technology and is in no way shape or form
-multithreading. Hyperthreading is allowing one physical core appear as
+multithreading. Hyperthreading allows one physical core to appear as
 many virtual cores to the operating system (Guide
 <a href="#ref-guide2011intel">#ref-guide2011intel</a>, P.51). The
 operating system can then schedule processes on these virtual cores and
-one core will execute them. Each core interleaves processes or thread.
+one core will execute them. Each core interleaves processes or threads.
 While the core is waiting for one memory access to complete, it may
 perform a few instructions of another process thread. The overall result
-is more instructions executed in a shorter time. This is also
-potentially means that you can divide the number of cores you need to
-power smaller devices.
+is more instructions executed in a shorter time. This potentially means
+that you can divide the number of cores you need to power smaller
+devices.
 
 There be dragons here though. With hyperthreading, you must be wary of
 optimizations. A famous hyperthreading bug that caused programs to crash
-if at least two processes was scheduled on a physical core, using
+if at least two processes were scheduled on a physical core, using
 specific registers, in a tight loop. The actual problem is better
 explained through an architecture lens. But, the actual application was
 found through systems programmers working on OCaml’s mainline (Leroy
@@ -197,8 +197,8 @@ found through systems programmers working on OCaml’s mainline (Leroy
 ## Debugging and Environments
 
 I’m going to tell you a secret about this course: it is about working
-smarter *not* harder. The course can be time consuming but the reason
-that so many people see it as such (and why so many student’s don’t see
+smarter *not* harder. The course can be time-consuming but the reason
+that so many people see it as such (and why so many students don’t see
 it as such) is the relative familiarity of people with their tools.
 Let’s go through some of the common tools that you’ll be working on
 and need to be familiar with.
@@ -230,7 +230,7 @@ key pair, you can skip to the copy id stage.
 If you still think that that is too much typing, you can always alias
 hosts. You may need to restart your VM or reload sshd for this to take
 effect. The config file is available on Linux and Mac distros. For
-windows you’ll have to use the Windows Linux Subsystem or configure any
+Windows, you’ll have to use the Windows Linux Subsystem or configure any
 aliases in PuTTY
 
 ``` bash
@@ -272,11 +272,11 @@ $ git push origin master
 Now to explain git well, you need to understand that git for our
 purposes will look like a linked list. You will always be at the head of
 master, and you will do the edit-add-commit-push loop. We have a
-separate branch on github that we push feedback to under a specific
-branch which you can view on github website. The markdown file will have
+separate branch on Github that we push feedback to under a specific
+branch which you can view on Github website. The markdown file will have
 information on the test cases and results (like standard out).
 
-Every so often git can break. Here are a list of commands you probably
+Every so often git can break. Here is a list of commands you probably
 won’t need to fix your repo
 
 1.  git-cherry-pick
@@ -293,7 +293,7 @@ won’t need to fix your repo
 
 7.  git-branch
 
-In addition if you are currently on a branch, and you don’t see either
+If you are currently on a branch, and you don’t see either
 
 ``` bash
 $ git status
@@ -327,12 +327,12 @@ nothing to commit, working directory clean
 ```
 
 Don’t panic, but your repository may be in an unworkable state. If you
-aren’t nearing a deadline, come in to office hours or ask your question
-on Piazza, and we’d be happy to help. In an emergency scenario, delete
-your repository and re-clone (you’ll have to add the `release` as
-above). **This will lose any local uncommitted changes. Make sure to
-copy any files you were working on outside the directory, remove and
-copy them back in**
+aren’t nearing a deadline, come to office hours or ask your question on
+Piazza, and we’d be happy to help. In an emergency scenario, delete your
+repository and re-clone (you’ll have to add the `release` as above).
+**This will lose any local uncommitted changes. Make sure to copy any
+files you were working on outside the directory, remove and copy them
+back in**
 
 If you want to learn more about git, there are all but an endless number
 of tutorials and resources online that can help you. Here are some links
@@ -352,22 +352,22 @@ not so much. The first part is those of you who want to learn a new
 editor. In the editor war that spans decades, we have come to the battle
 of vim vs emacs.
 
-Vim is a text editor and Unix-like utility. You enter vim by typing `vim
-[file]`. This takes you into the editor. You start off in normal mode.
-In this mode you can move around with many keys with the most common
-ones being `jklh`. To exit vim from this mode, you need to type `:q`
-which quits. If you have any unsaved edits, you must either save them
-`:w`, save and quit `:wq`, or discard changes `:q!`. To make edits you
-can either type `i` to change you into insert mode or `a` to change to
-insert mode **a**fter the cursor. This is the very basics when it comes
-to vim
+Vim is a text editor and a Unix-like utility. You enter vim by typing
+`vim [file]`. This takes you into the editor. You start off in normal
+mode. In this mode, you can move around with many keys with the most
+common ones being `jklh`. To exit vim from this mode, you need to type
+`:q` which quits. If you have any unsaved edits, you must either save
+them `:w`, save and quit `:wq`, or discard changes `:q!`. To make edits
+you can either type `i` to change you into insert mode or `a` to change
+to insert mode **a**fter the cursor. This is the very basics when it
+comes to vim
 
 Emacs is more of a way of life, and I don’t mean that figuratively. A
-lot people when they switch to the emacs environment realize that it is
-a powerful operating system lacking a decent text editor. This means
-emacs can house a terminal, gdb session, ssh session, code and a whole
-lot more. It would not be fitting any other way to introduce you the
-gnu-emacs any other way than the gnu-docs
+lot of people say that emacs is a powerful operating system lacking a
+decent text editor. This means emacs can house a terminal, gdb session,
+ssh session, code and a whole lot more. It would not be fitting any
+other way to introduce you to the gnu-emacs any other way than the
+gnu-docs
 <a href="https://www.gnu.org/software/emacs/tour/">https://www.gnu.org/software/emacs/tour/</a>.
 Just note that emacs is *insanely* powerful. You can do almost anything
 with it. There are a fair number of students who like the IDE-aspect of
@@ -376,8 +376,8 @@ IDE, but you have to learn a bit of lisp
 <a href="http://martinsosic.com/development/emacs/2017/12/09/emacs-cpp-ide.html">http://martinsosic.com/development/emacs/2017/12/09/emacs-cpp-ide.html</a>.
 
 Then there are those of you who like to use your own editors. That is
-completely fine. For this we require sshfs which has ports on many
-different machines
+completely fine. For this, we require sshfs which has ports on many
+different machines.
 
 1.  Windows
     <a href="https://github.com/billziss-gh/sshfs-win">https://github.com/billziss-gh/sshfs-win</a>
@@ -388,8 +388,8 @@ different machines
 3.  Linux
     <a href="https://help.ubuntu.com/community/SSHFS">https://help.ubuntu.com/community/SSHFS</a>
 
-At that point the files on your VM are synced with the files on your
-machine and edits can be made and will be synced
+At that point, the files on your VM are synced with the files on your
+machine and edits can be made and will be synced.
 
 At the time of writing, Bhuvy (That’s me\!) really likes to use
 spacemacs <a href="http://spacemacs.org/">http://spacemacs.org/</a>
@@ -401,17 +401,17 @@ along with this course may be too much.
 1.  Extensible. Spacemacs has a clean design written in lisp. There are
     100s of packages ready to be installed by editing your spacemacs
     config and reloading that do everything from syntax checking,
-    automatic static analyzing, etc etc.
+    automatic static analyzing, etc.
 
 2.  Most of the good parts from vim and emacs. Emacs is really good at
     doing everything by being a fast editor. Vim is really good at
     making fast edits and moving around. Spacemacs is the best of both
-    worlds allowing vim keybindings with all the emacs goodness
+    worlds allowing vim keybindings to all the emacs goodness
     underneath.
 
 3.  Lots of preconfiguration done. As opposed with a fresh emacs
     install, a lot of the configurations with language and projects are
-    done for you like neotree, helm, various language layers. All they
+    done for you like neotree, helm, various language layers. All that
     you have to do is navigate neotree to the base of your project and
     emacs will turn into an IDE for that programming language.
 
@@ -423,7 +423,7 @@ gurus spend more time editing their editors and actually editing.
 Make your code modular using helper functions. If there is a repeated
 task (getting the pointers to contiguous blocks in the malloc MP, for
 example), make them helper functions. And make sure each function does
-one thing very well, so that you don’t have to debug twice. Let’s say
+one thing very well so that you don’t have to debug twice. Let’s say
 that we are doing selection sort by finding the minimum element each
 iteration like so,
 
@@ -463,25 +463,26 @@ in the long run to adopt some of these practices.
 
 Use assertions to make sure your code works up to a certain point – and
 importantly, to make sure you don’t break it later. For example, if your
-data structure is a doubly linked list, you can do something like
+data structure is a doubly-linked list, you can do something like
 `assert(node == node->next->prev)` to assert that the next node has a
 pointer to the current node. You can also check the pointer is pointing
-to an expected range of memory address, not null, -\>size is reasonable
+to an expected range of memory address, not null, -\>size is reasonable,
 etc. The `DEBUG` macro will disable all assertions, so don’t forget to
 set that once you finish debugging (“Assert,”
 <a href="#ref-cplusplus_assert">#ref-cplusplus_assert</a>).
 
-Here’s a quick example with assert. Let’s say that I’m writing code
-using memcpy. I’d want to put an assert before that checks whether or
-not my two memory regions overlap. If they do overlap, memcpy runs into
-undefined behavior, so we want to catch that problem than later.
+Here is a quick example with an assert. Let’s say that we are writing
+code using memcpy. We would want to put an assert before that checks
+whether or not my two memory regions overlap. If they do overlap, memcpy
+runs into undefined behavior, so we want to catch that problem than
+later.
 
 ``` c
 assert(!(src < dest+n && dest < src+n)); //Checks overlap
 memcpy(dest, src, n);
 ```
 
-This check can be turned off at compile time, but will save you **tons**
+This check can be turned off at compile-time, but will save you **tons**
 of trouble debugging\!
 
 ## Valgrind
@@ -500,9 +501,8 @@ valgrind --leak-check=full --show-leak-kinds=all myprogram arg1 arg2
 ```
 
 Arguments are optional and the default tool that will run is Memcheck.
-The output will be presented in form of number of allocations, number of
-freed allocations, and the number of errors. Suppose we have a simple
-program like this:
+The output will be presented in the form: the number of allocations,
+frees, and errors. Suppose we have a simple program like this:
 
 ``` c
 #include <stdlib.h>
@@ -518,7 +518,7 @@ int main(void) {
 }
 ```
 
-This program compiles and run with no errors. Let’s see what Valgrind
+This program compiles and runs with no errors. Let’s see what Valgrind
 will output.
 
 ``` c
@@ -553,7 +553,7 @@ will output.
 ```
 
 **Invalid write**: It detected our heap block overrun, writing outside
-of allocated block.
+of an allocated block.
 
 **Definitely lost**: Memory leak — you probably forgot to free a memory
 block.
@@ -561,9 +561,9 @@ block.
 Valgrind is a very effective tool to check for errors at runtime. C is
 very special when it comes to such behavior, so after compiling your
 program you can use Valgrind to fix errors that your compiler may not
-catch and that usually happen when your program is running.
+catch and that usually happens when your program is running.
 
-For more information, you can refer to the the manual (“4. Memcheck: A
+For more information, you can refer to the manual (“4. Memcheck: A
 Memory Error Detector,” <a href="#ref-valgrind">#ref-valgrind</a>)
 
 ### TSAN
@@ -595,8 +595,8 @@ int main() {
 ```
 
 We can see that there is a race condition on the variable `global`. Both
-the main thread and the thread created with will try to change the value
-at the same time. But, does ThreadSantizer catch it?
+the main thread and created thread will try to change the value at the
+same time. But, does ThreadSantizer catch it?
 
 ``` bash
 $ ./a.out
@@ -727,7 +727,7 @@ because we provided a malformed string without a null terminator.
 ### Involved gdb example
 
 Here is how one of your TAs would go through and debug a simple program
-that is going wrong. First the source code of the program. If you can
+that is going wrong. First, the source code of the program. If you can
 see the error immediately, please bear with us.
 
 ``` c
@@ -752,7 +752,7 @@ How can we use gdb to debug? First we ought to load GDB.
 
 ``` bash
 $ gdb --args ./main
-(gdb) layout src; #if you want an GUI type
+(gdb) layout src; # If you want a GUI type
 (gdb) run
 (gdb)
 ```
@@ -777,7 +777,7 @@ Want to take a look at the source?
 ```
 
 From running the code, the breakpoint didn’t even trigger, meaning the
-code never got to that point. That’s because of the comparison\! Okay
+code never got to that point. That’s because of the comparison\! Okay,
 flip the sign it should work now right?
 
 ``` bash
@@ -809,7 +809,7 @@ $4 = 3.1414999999999999
 ```
 
 That was only the bare minimum, though most of you will get by with
-that. There is a whole load more resources on the web, here are a few
+that. There are a whole load more resources on the web, here are a few
 specific ones that can help you get
     started.
 
@@ -826,7 +826,7 @@ programming language that is running inside your terminal. A terminal is
 merely a window to input commands. Now, on POSIX we usually have one
 shell called `sh` that is linked to a POSIX compliant shell called
 `dash`. Most of the time, you use a shell called `bash` that is not
-entirely POSIX compliant but has some nifty built in features. If you
+entirely POSIX compliant but has some nifty built-in features. If you
 want to be even more advanced, `zsh` has some more powerful features
 like tab complete on programs and fuzzy patterns, but that is neither
 here nor there.
@@ -851,9 +851,9 @@ optimization.
 
 ### Clang Static Build Tools
 
-Clang provides great drop in replacement tools for compiling programs.
+Clang provides a great drop-in replacement tools for compiling programs.
 If you want to see if there is an error that may cause a race condition,
-casting error, etc, all you need to do is type
+casting error, etc, all you need to do is the following.
 
 ``` bash
 $ scan-build make
@@ -893,12 +893,12 @@ int main() {
 ```
 
 ltrace output can clue you in to weird things your program is doing
-live. Unfortunately ltrace can’t be used to inject faults, meaning that
+live. Unfortunately, ltrace can’t be used to inject faults, meaning that
 ltrace can tell you what is happening, but it can’t tamper with what is
 already happening.
 
 strace on the other hand could modify your program. Debugging with
-strace is amazing. A basic usage is just run strace with a program, and
+strace is amazing. The basic usage is running strace with a program, and
 it’ll get you a complete list of system call parameters.
 
 ``` bash
@@ -936,7 +936,7 @@ Newer versions of strace can actually inject faults into your program.
 This is useful when you want to occasionally make reads and writes fail
 for example in a networking application, which your program should
 handle. The problem is as of early 2019, that version is not in any
-ubuntu apt repositories. Meaning that you’ll have to install it from
+ubuntu apt repositories. Meaning that you’ll have to install it from the
 source.
 
 ### printfs
@@ -1003,7 +1003,7 @@ And then use as appropriately.
 
 ## Extra: Compiling and Linking
 
-This is a high level overview from the time you compile your program to
+This is a high-level overview from the time you compile your program to
 the time you run your program. We often know that compiling your program
 is very easy. You run the program through an IDE or a terminal, and it
 just works.
@@ -1063,14 +1063,14 @@ portable, all the code is bundled with your executable meaning no
 additional installs.
 
 The other type is a dynamic library. Typically, dynamic libraries are
-install user or system wide and are accessible by most programs. Dynamic
-libraries’ functions are filled in right before they are run. There are
-a number of benefits to this.
+installed user-wide or system-wide and are accessible by most programs.
+Dynamic libraries’ functions are filled in right before they are run.
+There are a number of benefits to this.
 
   - Lower code footprint for common libraries like the C standard
     library
 
-  - Late binding means more generalized code and less reliance on the
+  - Late binding means more generalized code and less reliance on
     specific behavior.
 
   - Differentiation means that the shared library can be updated while
@@ -1087,7 +1087,7 @@ There are a number of drawbacks as well.
   - Standard Linux allows you to "replace" dynamic libraries, leading to
     possible social engineering attacks.
 
-  - This adds additional complexity to your application. Two identitical
+  - This adds additional complexity to your application. Two identical
     binaries with different shared libraries could lead to different
     results.
 
@@ -1182,7 +1182,7 @@ descriptors and writing to files
     ```
 
 3.  **Writing to files** Take your program from "Hello, World\!" modify
-    it write to a file called `hello_world.txt`. Make sure to to use
+    it write to a file called `hello_world.txt`. Make sure to use
     correct flags and a correct mode for `open()` (`man 2 open` is your
     friend).
 
@@ -1241,7 +1241,7 @@ incrementing pointers
 Program arguments, environment variables, and working with character
 arrays (strings)
 
-1.  What are two ways to find the length of `argv`?
+1.  What are at least two ways to find the length of `argv`?
 
 2.  What does `argv[0]` represent?
 
@@ -1311,7 +1311,7 @@ Heap and stack memory, and working with structs
 
 13. `destroy()` should free up not only the memory of the person struct,
     but also free all of its attributes that are stored on the heap.
-    Destroying one person should not destroy any others.
+    Destroying one person should not destroy any other.
 
 ### Chapter 5
 
@@ -1359,8 +1359,8 @@ git. Some web searches will be useful here
 
 ### Optional: Just for fun
 
-  - Convert your a song lyrics into System Programming and C code
-    covered in this wiki book and share on Piazza.
+  - Convert a song lyrics into System Programming and C code covered in
+    this wiki book and share on Piazza.
 
   - Find, in your opinion, the best and worst C code on the web and post
     the link to Piazza.
@@ -1370,7 +1370,7 @@ git. Some web searches will be useful here
 
   - Do you have any cool/disastrous system programming bugs you’ve heard
     about? Feel free to share with your peers and the course staff on
-    piazza.
+    Piazza.
 
 ## UIUC Specific Guidelines
 
@@ -1393,7 +1393,7 @@ managers? Ask yourself...
 5.  Have I watched all of the videos?
 
 6.  Did I Google the error message and a few permutations thereof if
-    necessary? How about stackoverflow.
+    necessary? How about StackOverflow.
 
 7.  Did I try commenting out, printing, and/or stepping through parts of
     the code bit by bit to find out precisely where the error occurs?
@@ -1420,7 +1420,7 @@ Sounds good and courteous, but course staff would much much prefer a
 post resembling the following
 
 > Hi, I recently failed test X, Y, Z which is about half the tests on
-> this current assignments. I noticed that they all have something to do
+> this current assignment. I noticed that they all have something to do
 > with networking and epoll, but couldn’t really figure out what was
 > linking them together, or I may be completely off track. So to test my
 > idea, I tried spawning 1000 clients with various get and put requests
@@ -1431,10 +1431,9 @@ post resembling the following
 > correct and what I could do to modify my tests to better reflect X, Y,
 > Z? netid: bvenkat2
 
-You don’t need to be as courteous, though we’d appreciate it, but this
-will get a faster response time hand over foot. If you were trying to
-answer this question, you’d have everything you need in the question
-body.
+You don’t need to be as courteous, though we’d appreciate it, this will
+get a faster response time hand over foot. If you were trying to answer
+this question, you’d have everything you need in the question body.
 
 <div id="refs" class="references">
 

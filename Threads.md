@@ -89,7 +89,7 @@ stack\! This is why returning from a function is very quick - it’s easy
 to ‘free’ the memory used by automatic variables - we just need to
 change the stack pointer.
 
-In a multi threaded program, there are multiple stack but only one
+In a multi-threaded program, there are multiple stacks but only one
 address space. The pthread library allocates some stack space and uses
 the `clone` function call to start the thread at that stack address.
 
@@ -104,9 +104,9 @@ so that the thread knows where to start.
 
 The threads you create all live inside the same virtual memory because
 they are part of the same process. Thus they can all see the heap, the
-global variables and the program code etc.
+global variables, and the program code.
 
-![Threads pointing to same place in
+![Threads pointing to the same place in the
 heap](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/threads/drawings/thread_stack_pointer.png)
 
 Thus you can have two (or more) CPUs working on your program at the same
@@ -122,7 +122,7 @@ game AI while another thread is computing the graphics output.
 To use pthreads you will need to include `pthread.h` and compile and
 link with `-pthread` or `-lpthread` compiler option. This option tells
 the compiler that your program requires threading support. To create a
-thread use the function `pthread_create`. This function takes four
+thread, use the function `pthread_create`. This function takes four
 arguments:
 
 ``` c
@@ -162,8 +162,8 @@ int main() {
 }
 ```
 
-In the above example, `result` will be `null` because the busy function
-returned `null`. We need to pass the address-of result because
+In the above example, the result will be `NULL` because the busy
+function returned `NULL`. We need to pass the address-of result because
 `pthread_join` will be writing into the contents of our pointer.
 
 In the man pages, it warns that programmers should use `pthread_t` as an
@@ -178,34 +178,34 @@ Here are some common pthread functions to help you get going.
     created gets a new stack. If you call `pthread_create` twice, Your
     process will contain three stacks - one for each thread. The first
     thread is created when the process starts, and you created two more.
-    Actually there can be more stacks than this, but let’s keep it
+    Actually, there can be more stacks than this, but let’s keep it
     simple. The important idea is that each thread requires a stack
     because the stack contains automatic variables and the old CPU PC
     register, so that it can go back to executing the calling function
     after the function is finished.
 
   - `pthread_cancel` stops a thread. Note the thread may not actually be
-    stopped immediately. For example it can be terminated when the
+    stopped immediately. For example, it can be terminated when the
     thread makes an operating system call (e.g. `write`). In practice,
-    `pthread_cancel` is rarely used because it does not give a thread an
-    opportunity to clean up after itself (for example, it may have
-    opened some files). An alternative implementation is to use a
-    boolean (int) variable whose value is used to inform other threads
-    that they should finish and clean up.
+    `pthread_cancel` is rarely used because it does not allows a thread
+    to clean up after itself (for example, it may have opened some
+    files). An alternative implementation is to use a boolean (int)
+    variable whose value is used to inform other threads that they
+    should finish and clean up.
 
   - `pthread_exit(void *)` stops the calling thread meaning the thread
     never returns after calling `pthread_exit`. The pthread library will
-    automatically finish the process if there are no other threads
-    running. `pthread_exit(...)` is equivalent to returning from the
-    thread’s function; both finish the thread and also set the return
-    value (void \*pointer) for the thread. Calling `pthread_exit` in the
-    `main` thread is a common way for simple programs to ensure that all
+    automatically finish the process if no other threads are running.
+    `pthread_exit(...)` is equivalent to returning from the thread’s
+    function; both finish the thread and also set the return value (void
+    \*pointer) for the thread. Calling `pthread_exit` in the `main`
+    thread is a common way for simple programs to ensure that all
     threads finish. For example, in the following program, the `myfunc`
     threads will probably not have time to get started. On the other
     hand `exit()` exits the entire process and sets the process’ exit
     value. This is equivalent to `return ();` in the main method. All
     threads inside the process are stopped. Note the `pthread_exit`
-    version creates thread zombies, however this is not a long-running
+    version creates thread zombies; however, this is not a long-running
     process, so we don’t care.
     
     ``` c
@@ -230,7 +230,7 @@ Here are some common pthread functions to help you get going.
     but is not an issue for simple, short-lived processes as all thread
     resources are automatically freed when the process exits. This is
     equivalent to turning your children into zombies, so keep this in
-    mind for long running processes. In the exit example, we could also
+    mind for long-running processes. In the exit example, we could also
     wait on all the threads.
     
     ``` c
@@ -248,7 +248,7 @@ There are many ways to exit threads. Here is a non-complete list.
 
   - Calling `pthread_exit`
 
-  - Cancelling the thread with `pthread_cancel`
+  - Canceling the thread with `pthread_cancel`
 
   - Terminating the process through a signal.
 
@@ -256,7 +256,7 @@ There are many ways to exit threads. Here is a non-complete list.
 
   - Returning from `main`
 
-  - `exec`’ing another program
+  - Executing another program
 
   - Unplugging your computer
 
@@ -320,12 +320,11 @@ You may also ask, well when I compile the code with `-O2` then I get
 
     shl dword ptr [rdi]   # Optimized way of doing the add
 
-Shouldn’t that fix it? It is a single assembly instructions so no
-interleaving? Well it doesn’t fix the problems that the *hardware
-itself* may experience a race condition because we as programmers didn’t
-tell the hardware to check for it. The easiest way is to add the *lock*
-prefix (Guide <a href="#ref-guide2011intel">#ref-guide2011intel</a>,
-1120).
+Shouldn’t that fix it? It is a single assembly instruction so no
+interleaving? It doesn’t fix the problems that the *hardware itself* may
+experience a race condition because we as programmers didn’t tell the
+hardware to check for it. The easiest way is to add the *lock* prefix
+(Guide <a href="#ref-guide2011intel">#ref-guide2011intel</a>, 1120).
 
 But we don’t want to be coding in assembly\! We need to come up with a
 software solution to this problem.
@@ -386,7 +385,7 @@ Race conditions aren’t just in our code. they can be in provided code
 Some functions like `asctime`, `getenv`, `strtok`, `strerror` not
 thread-safe. Let’s look at a simple function that is also not
 ‘thread-safe’. The result buffer could be stored in global memory.
-This is good in a single threaded program. We wouldn’t want to return a
+This is good in a single-threaded program. We wouldn’t want to return a
 pointer to an invalid address on the stack, but there’s only one result
 buffer in the entire memory. If two threads were to use it at the same
 time, one would corrupt the other.
@@ -421,8 +420,8 @@ int to_message_r(int num, char *buf, size_t nbytes) {
 
 Instead of making the function responsible for the memory, we made the
 caller responsible\! A lot of programs, and hopefully your programs,
-have minimal communication needed. Often a malloc call is much less work
-than locking a mutex or sending a message to another thread.
+have minimal communication needed. Often a malloc call is less work than
+locking a mutex or sending a message to another thread.
 
 ### Don’t Cross the Streams
 
@@ -475,7 +474,7 @@ int main() {
 
 In practice, creating threads before forking can lead to unexpected
 errors because (as demonstrated above) the other threads are immediately
-terminated when forking. Another thread might have just lock a mutex
+terminated when forking. Another thread might have just locked a mutex
 like by calling malloc and never unlock it again. Advanced users may
 find `pthread_atfork` useful however we suggest you usually try to avoid
 creating threads before forking unless you fully understand the
@@ -500,20 +499,20 @@ void merge_sort(int *arr, size_t len){
 
 With your new understanding of threads, all you need to do is create a
 thread for the left half, and one for the right half. Given that your
-CPU has multiple real cores, you will see a speedup in accordance with
+CPU has multiple real cores, you will see a speedup following
 <a href="https://en.wikipedia.org/wiki/Amdahl's_law">https://en.wikipedia.org/wiki/Amdahl's_law</a>.
 The time complexity analysis gets interesting here as well. The parallel
 algorithm runs in $$ O(\log^3(n)) $$ running time because we have the
 analysis assumes that we have a lot of cores.
 
 In practice though, we typically do two changes. One, once the array
-gets small enough, we ditch the parallel Merge Sort algorithm and do a
-quicksort or other algorithm that works fast on small arrays, usually
-cache coherency rules at this level. The other thing that we know is
-that CPUs don’t have infinite cores. To get around that, we typically
-keep a worker pool. You won’t see the speedup right away because of
-things like cache coherency and scheduling extra threads. Over the long
-term though, you will start to see speedups.
+gets small enough, we ditch the Parallel Merge Sort algorithm and do
+conventional sort that works fast on small arrays, usually cache
+coherency rules at this level. The other thing that we know is that CPUs
+don’t have infinite cores. To get around that, we typically keep a
+worker pool. You won’t see the speedup right away because of things like
+cache coherency and scheduling extra threads. Over the long term though,
+you will start to see speedups.
 
 Another embarrassingly parallel problem is parallel map. Say we want to
 apply a function to an entire array, one element at a time.
@@ -538,18 +537,18 @@ There are a few ways to split up the work. These are common to the
 OpenMP framework (Silberschatz, Galvin, and Gagne
 <a href="#ref-silberschatz2005operating">#ref-silberschatz2005operating</a>).
 
-  - `static scheduling` break up the problems into fixed size chunks
+  - `static scheduling` breaks up the problems into fixed-size chunks
     (predetermined) and have each thread work on each of the chunks.
-    This works well when each of the subproblems take roughly the same
+    This works well when each of the subproblems takes roughly the same
     time because there is no additional overhead. All you need to do is
     write a loop and give the map function to each sub-array.
 
-  - `dynamic scheduling` as a new problem becomes available have a
+  - `dynamic scheduling` as a new problem becomes available to have a
     thread serve it. This is useful when you don’t know how long the
     scheduling will take
 
   - `guided scheduling` This is a mix of the above with a mix of the
-    benefits and tradeoffs. You start with a static scheduling and move
+    benefits and tradeoffs. You start with static scheduling and move
     slowly to dynamic if needed
 
   - `runtime scheduling` You have absolutely no idea how long the
@@ -557,7 +556,7 @@ OpenMP framework (Silberschatz, Galvin, and Gagne
     program decide what to do\!
 
 No need to memorize any of the scheduling routines though. Openmp is a
-standard that is an alternative to pthreads. For example here is how to
+standard that is an alternative to pthreads. For example, here is how to
 parallelize a for loop
 
 ``` c
@@ -570,7 +569,7 @@ for (int i = 0; i < n; i++) {
 // #pragma omp parallel for scheduling(static)
 ```
 
-Static scheduling will divide the problem into fixed size chunks Dynamic
+Static scheduling will divide the problem into fixed-size chunks Dynamic
 scheduling will give a job once the loop is over Guided scheduling is
 Dynamic with chunks Runtime is a whole bag of worms.
 
@@ -581,7 +580,7 @@ From
 
   - Serving static files on a web server to multiple users at once.
 
-  - The Mandelbrot set, Perlin noise and similar images, where each
+  - The Mandelbrot set, Perlin noise, and similar images, where each
     point is calculated independently.
 
   - Rendering of computer graphics. In computer animation, each frame
@@ -597,8 +596,9 @@ From
 
   - Large scale facial recognition systems that compare thousands of
     arbitrary acquired faces (e.g., a security or surveillance video via
-    closed-circuit television) with similarly large number of previously
-    stored faces (e.g., a rogues gallery or similar watch list).
+    closed-circuit television) with a similarly large number of
+    previously stored faces (e.g., a rogues gallery or similar watch
+    list).
 
   - Computer simulations comparing many independent scenarios, such as
     climate models.
@@ -627,7 +627,7 @@ restricted functionality.
 
 You ask yourself, why would I use the restricted functionality? The key
 is in the name. Since this is the C standard library, it has to be
-implemented on all operating systems that are compliant which are pretty
+implemented in all operating systems that are compliant which are pretty
 much all of them. This means there is first-class portability when using
 threads.
 
@@ -640,7 +640,7 @@ a few reasons
     have been ironed out.
 
 2.  You lose expressivity. This is a concept that we’ll talk about in
-    layer chapters, but when you make something portable, you lose some
+    later chapters, but when you make something portable, you lose some
     expressivity with the host hardware. That means that the threads.h
     library is pretty bare bones. It is hard to set CPU affinities.
     Schedule threads together. Efficiently look at the internals for
@@ -652,9 +652,9 @@ a few reasons
 
 ### Extra: Lightweight Processes?
 
-Earlier in the beginning of the chapter we mentioned that threads are
-just processes. What do we mean by that? You can create a thread just
-like a process Take a look at the example code below
+In the beginning of the chapter, we mentioned that threads are just
+processes. What do we mean by that? You can create a thread just like a
+process Take a look at the example code below
 
 ``` c
 
@@ -693,22 +693,22 @@ int main() {
 }
 ```
 
-Seems pretty simple right? Well why don’t we have you do it this way
-every time? First there is a decent bit of boilerplate code. You have to
-create the stack every time and pass in the right flags, and wait like a
-process which requires a lot of finicky flags to be set from the man
+It seems pretty simple right? Why don’t we have you do it this way every
+time? First, there is a decent bit of boilerplate code. You have to
+create the stack every time and pass in the right flags and wait like a
+process that requires a lot of finicky flags to be set from the man
 pages. In addition, almost everyone uses pthreads by default. Pthreads
 let you set various attributes – some that resemble the option in clone
 – to customize your thread. But as we mentioned earlier, with each
 later of abstraction for portability reasons we lose some functionality.
-clone can do some neat things like keep different parts of your heap the
-same while creating copies of other pages. You have finer linux control
-of scheduling because it is a process, just with the same mappings.
+clone can do some neat things like keeping different parts of your heap
+the same while creating copies of other pages. You have finer control of
+scheduling because it is a process, just with the same mappings.
 
 At no time in this course should you be using clone. But in the future,
 know that it is a perfectly viable alternative to fork. You just have to
-be careful about what you are
-    doing.
+be careful and researh edge
+    cases.
 
 ### Further Reading
 
@@ -751,7 +751,7 @@ be careful about what you are
     not the last thread)? What other functions are called when you call
     pthread\_exit?
 
-  - Give me three conditions under which a multithreaded process will
+  - Give me three conditions under which a multi-threaded process will
     exit. Can you think of any more?
 
   - What is an embarrassingly parallel problem?

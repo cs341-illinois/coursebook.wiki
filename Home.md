@@ -5,7 +5,7 @@
     <img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/duck-alpha-cropped.png" width="50%" class="emoji"/>
 </p>
 
-This coursebook is being built by students and faculty from the University of Illinois. It is based on a crowd-source authoring wikibook experiment by Lawrence Angrave from CS @ Illinois, but is now its own .tex based project. It's source is located at [the github link](https://github.com/illinois-cs241/coursebook) which you can find a pdf version of the book as well.
+This coursebook is being built by students and faculty from the University of Illinois. It is based on a crowd-source authoring wikibook experiment by Lawrence Angrave from CS @ Illinois, but is now its own .tex based project. Its source code is located at [the Github link](https://github.com/illinois-cs241/coursebook) which you can find a pdf version of the book as well.
 
 This book is an introduction to programming in C, and system programming (processes, threads, synchronization, networking and more!). We assume you've already had some programming experience, in an earlier computer science course. If you have any typos to report or content to request, feel free to file an issue at the link above. Happy Reading!
 
@@ -48,7 +48,7 @@ This book is an introduction to programming in C, and system programming (proces
 2. [Processes](./Processes#processes)
 3. [Process Contents](./Processes#process-contents)
 4. [Intro to Fork](./Processes#intro-to-fork)
-5. [Waiting and Execing](./Processes#waiting-and-execing)
+5. [Waiting and Executing](./Processes#waiting-and-executing)
 6. [exec](./Processes#exec)
 7. [The fork-exec-wait Pattern](./Processes#the-fork-exec-wait-pattern)
 8. [Further Reading](./Processes#further-reading)
@@ -77,7 +77,7 @@ This book is an introduction to programming in C, and system programming (proces
 ## 7. [Synchronization](./Synchronization) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/synchronization.pdf) 
 1. [Mutex](./Synchronization#mutex)
 2. [Condition Variables](./Synchronization#condition-variables)
-3. [Thread Safe Data Structures](./Synchronization#thread-safe-data-structures)
+3. [Thread-Safe Data Structures](./Synchronization#thread-safe-data-structures)
 4. [Software Solutions to the Critical Section](./Synchronization#software-solutions-to-the-critical-section)
 5. [Working Solutions](./Synchronization#working-solutions)
 6. [Implementing Counting Semaphore](./Synchronization#implementing-counting-semaphore)

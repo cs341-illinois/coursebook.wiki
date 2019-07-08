@@ -20,7 +20,7 @@ complex concepts can be explained simply and fully, for anyone to
 understand. The goal of this book is to teach you the basics and give
 you some intuition into the complexities of systems programming.
 
-As any good book, it isn’t complete. We still have plenty of examples,
+Like any good book, it isn’t complete. We still have plenty of examples,
 ideas, typos, and chapters to work on. If you find any issues, please
 file an
 <a href="https://github.com/illinois-cs241/coursebook/issues">https://github.com/illinois-cs241/coursebook/issues</a>
@@ -29,7 +29,7 @@ or email a list of typos to
 and we’ll be happy to work on it. We are constantly trying to make the
 book better for students a year and ten years from now.
 
-This work is based off of the original coursebook located at
+This work is based on the original coursebook located at
 <a href="https://github.com/angrave/SystemProgramming/wiki">https://github.com/angrave/SystemProgramming/wiki</a>.
 All these peoples’ hard work is included in the section below.
 

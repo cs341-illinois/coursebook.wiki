@@ -61,6 +61,9 @@
 issues, and make PRs. Instead, teach them to yearn for the vast and
 endless C.** - **Antoine de Saint-Exupéry (With edits from Bhuvy)**
 
+Note: This chapter is long and goes into a lot of detail. Feel free to
+gloss over parts with which you have experience in.
+
 C is the de-facto programming language to do serious system serious
 programming. Why? Most kernels have their API accessible through C. The
 Linux kernel (Love <a href="#ref-Love">#ref-Love</a>) and the XNU kernel
@@ -79,9 +82,9 @@ C was developed by Dennis Ritchie and Ken Thompson at Bell Labs back in
 1973 (Ritchie
 <a href="#ref-Ritchie:1993:DCL:155360.155580">#ref-Ritchie:1993:DCL:155360.155580</a>).
 Back then, we had gems of programming languages like Fortran, ALGOL, and
-LISP. The goal of C was two fold. Firstly, it was made to target the
+LISP. The goal of C was two-fold. Firstly, it was made to target the
 most popular computers at the time, such as the PDP-7. Secondly, it
-tried to remove some of the lower level constructs (managing registers,
+tried to remove some of the lower-level constructs (managing registers,
 and programming assembly for jumps), and create a language that had the
 power to express programs procedurally (as opposed to mathematically
 like LISP) with readable code. All this while still having the ability
@@ -121,10 +124,10 @@ free to gloss over if you have already worked with a C based language.
     memory. However, this can bite you if you have memory errors.
 
   - Ubiquity. Through foreign function interfaces (FFI) and language
-    bindings of various types, most other languages can call C
-    functions, and vice versa. The standard library is also everywhere.
-    C has stood the test of time as a popular language, and it doesn’t
-    look like it is going anywhere.
+    bindings of various types, most other languages can call C functions
+    and vice versa. The standard library is also everywhere. C has stood
+    the test of time as a popular language, and it doesn’t look like it
+    is going anywhere.
 
 ## Crash course introduction to C
 
@@ -154,11 +157,11 @@ int main(void) {
     functions `(void)` that means that the compiler should produce an
     error if the function is called with a non-zero number of arguments.
     For regular functions having a declaration like `void func()` means
-    that you are allowed to call the function in a manner similar to
-    `func(1, 2, 3)`, because there is no delimiter. `main` is a special
-    function. There are many ways of declaring `main` but the ones that
-    you will likely be familiar with are `int main(void)`, `int main()`,
-    and `int main(int argc, char *argv[])`.
+    that you are allowed to call the function like `func(1, 2, 3)`,
+    because there is no delimiter. `main` is a special function. There
+    are many ways of declaring `main` but the ones that you will likely
+    be familiar with are `int main(void)`, `int main()`, and `int
+    main(int argc, char *argv[])`.
 
 3.  `printf("Hello World");` is what we call a function call. `printf`
     is defined as a part of `stdio.h`. The function has been compiled
@@ -172,7 +175,7 @@ int main(void) {
     `return 0` means success and anything else means failure. Here are
     some exit codes / statuses with special meaning:
     <a href="http://tldp.org/LDP/abs/html/exitcodes.html">http://tldp.org/LDP/abs/html/exitcodes.html</a>.
-    In general though, assume 0 means success.
+    In general, assume 0 means success.
 
 <!-- end list -->
 
@@ -256,7 +259,7 @@ int* dynamic_array = malloc(10); // ARRAY_LENGTH(dynamic_array) = 2 or 1 consist
 
 What is wrong with the macro? Well, it works if a static array is passed
 in because `sizeof` a static array returns the number of bytes that
-array takes up, and dividing it by the `sizeof(an_element)` would give
+array takes up and dividing it by the `sizeof(an_element)` would give
 you the number of entries. But if passed a pointer to a piece of memory,
 taking the sizeof the pointer and dividing it by the size of the first
 entry won’t always give us the size of the array.
@@ -637,7 +640,7 @@ should know briefly as of C99.
 
 12. `return` is a control flow operator that exits the current function.
     If the function is `void` then it simply exits the functions.
-    Otherwise another parameter follows as the return value.
+    Otherwise, another parameter follows as the return value.
     
     ``` c
     void process() {
@@ -663,7 +666,7 @@ should know briefly as of C99.
     }
     ```
 
-14. `sizeof` is an operator that is evaluated at compile time, which
+14. `sizeof` is an operator that is evaluated at compile-time, which
     evaluates to the number of bytes that the expression contains. When
     the compiler infers the type the following code changes as follows.
     
@@ -678,7 +681,7 @@ should know briefly as of C99.
     ```
     
     Which then the compiler is allowed to operate on further. The
-    compiler must have a complete definition of the type at compile time
+    compiler must have a complete definition of the type at compile-time
     - not link time - or else you may get an odd error. Consider the
     following
     
@@ -721,7 +724,7 @@ should know briefly as of C99.
     
     2.  When used with a function variable, that declares that the
         variable has static allocation – meaning that the variable is
-        allocated once at program start up not every time the program is
+        allocated once at program startup not every time the program is
         run, and its lifetime is extended to that of the program.
     
     <!-- end list -->
@@ -767,8 +770,8 @@ should know briefly as of C99.
     statements. Meaning that you take either a byte or an integer and
     the control flow of the program jumps to that location. Note that,
     the various cases of a switch statement fall through. It means that
-    if execution starts at one case, flow of control will continue to
-    all subsequent cases, until a break statement.  
+    if execution starts in one case, the flow of control will continue
+    to all subsequent cases, until a break statement.  
     
     ``` c
     switch(/* char or int */) {
@@ -814,9 +817,9 @@ should know briefly as of C99.
     ```
     
     This piece of code highlights that switch statements are just goto
-    statements, and you can put whatever other valid piece of code on
-    the other end of a switch case. Most of the time it doesn’t make
-    sense, some of the time it just makes too much sense.
+    statements, and you can put any code on the other end of a switch
+    case. Most of the time it doesn’t make sense, some of the time it
+    just makes too much sense.
 
 18. `typedef` declares an alias for a type. Often used with structs to
     reduce the visual clutter of having to write ‘struct’ as part of the
@@ -849,7 +852,7 @@ should know briefly as of C99.
     params and returns an integer.
 
 19. `union` is a new type specifier. A union is one piece of memory that
-    a many variables occupy. It is used to maintain consistency while
+    many variables occupy. It is used to maintain consistency while
     having the flexibility to switch between types without maintaining
     functions to keep track of the bits. Consider an example where we
     have different pixel values.
@@ -880,10 +883,11 @@ should know briefly as of C99.
     involves bit shifting, it isn’t essential to know the difference in
     behavior with regards to unsigned and signed arithmetic.
 
-21. `void` is a two folded keyword. When used in terms of function or
-    parameter definition, it means that the function explicitly returns
-    no value or accepts no parameter, respectively. The following
-    declares a function that accepts no parameters and returns nothing.
+21. `void` is a double meaning keyword. When used in terms of function
+    or parameter definition, it means that the function explicitly
+    returns no value or accepts no parameter, respectively. The
+    following declares a function that accepts no parameters and returns
+    nothing.
     
     ``` c
     void foo(void);
@@ -892,8 +896,8 @@ should know briefly as of C99.
     The other use of `void` is when you are defining an `lvalue`. A
     `void *` pointer is just a memory address. It is specified as an
     incomplete type meaning that you cannot dereference it but it can be
-    promoted to any time to any other type. Pointer arithmetic with
-    these pointer is undefined behavior.
+    promoted to any time to any other type. Pointer arithmetic with this
+    pointer is undefined behavior.
     
     ``` c
     int *array = void_ptr; // No cast needed
@@ -940,7 +944,7 @@ either integers or floating point numbers and other types are variations
 of these.
 
 1.  `char` Represents exactly one byte of data. The number of bits in a
-    byte might vary. `unsigned char` and `signed char` mean the exact
+    byte might vary. `unsigned char` and `signed char` means the exact
     same thing. This must be aligned on a boundary (meaning you cannot
     use bits in between two addresses). The rest of the types will
     assume 8 bits in a byte.
@@ -1003,9 +1007,8 @@ precedence.
     its address.
 
 7.  `++` is the increment operator. You can use it as a prefix or
-    postfix, meaning that the variable that is being incremented can
-    either be before or after the operator. `a = 0; ++a === 1` and `a
-    = 1; a++ === 0`.
+    postfix, meaning that the incremented variable can either be before
+    or after the operator. `a = 0; ++a === 1` and `a = 1; a++ === 0`.
 
 8.  `–` is the decrement operator. This has the same semantics as the
     increment operator except that it decreases the value of the
@@ -1077,10 +1080,10 @@ precedence.
     will always be zeros introduced on the right. If we are right
     shifting there are a few different cases \>\>\>\>\>\>\> master
     
-      - If the operand on the left is signed, then the integer is sign
-        extended. This means that if the number has the sign bit set,
-        then any shift right will introduce ones on the left. If the
-        number does not have the sign bit set, any shift right will
+      - If the operand on the left is signed, then the integer is
+        sign-extended. This means that if the number has the sign bit
+        set, then any shift right will introduce ones on the left. If
+        the number does not have the sign bit set, any shift right will
         introduce zeros on the left.
     
       - If the operand is unsigned, zeros will be introduced on the left
@@ -1141,12 +1144,12 @@ precedence.
 
 ## The C and Linux
 
-So up until this point we’ve covered C’s language fundamentals. We’ll
-now be focusing our attention to C and the POSIX variety of functions
+Up until this point, we’ve covered C’s language fundamentals. We’ll now
+be focusing our attention to C and the POSIX variety of functions
 available to us to interact with the operating systems. We will talk
 about portable functions, for example `fwrite` `printf`. We will be
 evaluating the internals and scrutinizing them under the POSIX models
-and more specifically GNU/Linux. There are a number of things to that
+and more specifically GNU/Linux. There are several things to that
 philosophy that makes the rest of this easier to know, so we’ll put
 those things here.
 
@@ -1168,7 +1171,7 @@ int kernel_fd = epoll_create1(...);
 And operations on those objects are done through system calls. One last
 thing to note before we move on is that the file descriptors are merely
 *pointers*. Imagine that each of the file descriptors in the example
-actually refer to an entry in a table of objects that the operating
+actually refers to an entry in a table of objects that the operating
 system picks and chooses from (that is, the file descriptor table).
 Objects can be allocated and deallocated, closed and opened, etc. The
 program interacts with these objects by using the API specified through
@@ -1182,7 +1185,7 @@ over this section.
 
 A system call is an operation that the kernel carries out. First, the
 operating system prepares a system call. Next, the kernel executes the
-system call to the best of its ability in kernel space, and is a
+system call to the best of its ability in kernel space and is a
 privileged operation. In the previous example, we got access to a file
 descriptor object. We can now also write some bytes to the file
 descriptor object that represents a file, and the operating system will
@@ -1193,8 +1196,8 @@ write(file_fd, "Hello!", 6);
 ```
 
 When we say the kernel tries its best, this includes the possibility
-that the operation could fail for a number of reasons. Some of them are:
-the file is no longer valid, the hard drive failed, the system was
+that the operation could fail for several reasons. Some of them are: the
+file is no longer valid, the hard drive failed, the system was
 interrupted etc. The way that a programmer communicates with the outside
 system is with system calls. An important thing to note is that system
 calls are expensive. Their cost in terms of time and CPU cycles has
@@ -1316,7 +1319,7 @@ printf("Debug: The string and int are stored at: %p and %p\n", name, &score );
 From the previous section, `printf` calls the system call `write`.
 `printf` is a C library function, while `write` is a system call system.
 
-The buffering semantics of printf are a little complicated. ISO defines
+The buffering semantics of printf is a little complicated. ISO defines
 three types of streams (“ISO C Standard”
 <a href="#ref-ISON1124">#ref-ISON1124</a> P. 278)
 
@@ -1332,8 +1335,8 @@ three types of streams (“ISO C Standard”
 Standard Error is defined as “not fully buffered” (“ISO C Standard”
 <a href="#ref-ISON1124">#ref-ISON1124</a> P. 279). Standard Output and
 Input are merely defined to be fully buffered if and only if the stream
-destination is an interactive device. Usually, standard error will be
-unbuffered, standard input and output will be line buffered if the
+destination is not an interactive device. Usually, standard error will
+be unbuffered, standard input and output will be line buffered if the
 output is a terminal otherwise fully buffered. This relates to printf
 because printf merely uses the abstraction provided by the FILE
 interface and uses the above semantics to determine when to write. One
@@ -1349,7 +1352,7 @@ putchar('1');
 
 #### Other streams
 
-To print to other file streams use
+To print to other file streams, use
 `fprintf( _file_ , "Hello %s, score: %d", name, score);` Where
 \_file\_ is either predefined (‘stdout’ or ‘stderr’) or a FILE pointer
 that was returned by `fopen` or `fdopen`. There is a printf equivalent
@@ -1804,7 +1807,7 @@ strings rather than
 for historical reasons. What that means for your average everyday
 programming is that you need to remember the NUL character\! A string in
 C is defined as a bunch of bytes until you reach ‘’ or the NUL Byte. ‘’
-is NULL casted to a character pointer.
+is NULL cast to a character pointer.
 
 ### Places for strings
 
@@ -1922,10 +1925,10 @@ the memory referred to by the pointer **can** be modified.
 
 ## Pointers
 
-Pointers are variables that hold addresses. These addresses have numeric
-value, but usually programmers are interested in the value of the
-contents at that memory address. In this section, we will try to take
-you through a very basic introduction to pointers.
+Pointers are variables that hold addresses. These addresses have a
+numeric value, but usually, programmers are interested in the value of
+the contents at that memory address. In this section, we will try to
+take you through a very basic introduction to pointers.
 
 ### Pointer Basics
 
@@ -2182,9 +2185,9 @@ user_t * user = (user_t *) malloc(sizeof(user_t));
 
 ### Buffer overflow/ underflow
 
-Famous example: Heart Bleed performed a memcpy into a buffer that was of
-insufficient size. Simple example: implement a strcpy and forget to add
-one to strlen, when determining the size of the memory required.
+A famous example: Heart Bleed performed a memcpy into a buffer that was
+of insufficient size. A simple example: implement a strcpy and forget to
+add one to strlen, when determining the size of the memory required.
 
 ``` c
 #define N (10)
@@ -2192,7 +2195,7 @@ int i = N, array[N];
 for( ; i >= 0; i--) array[i] = i;
 ```
 
-C does not check that pointers are valid. The above example writes into
+C does not check if pointers are valid. The above example writes into
 `array[10]` which is outside the array bounds. This can cause memory
 corruption because that memory location is probably being used for
 something else. In practice, this can be harder to spot because the
@@ -2228,9 +2231,9 @@ int myfunction() {
   ...
 ```
 
-Automatic variables hold garbage or bit pattern happened to be in memory
-or register. It is an error to assume that it will always be initialized
-to zero.
+Automatic variables hold garbage or bit pattern that happened to be in
+memory or register. It is an error to assume that it will always be
+initialized to zero.
 
 ### Assuming Uninitialized memory will be zeroed
 
@@ -2304,7 +2307,7 @@ function prototype by including `time.h`.
 
 More confusingly this could compile, work for decades and then crash.
 The reason for that is that time would be found at link time, not
-compile time in the C standard library which almost surely is already in
+compile-time in the C standard library which almost surely is already in
 memory. Since a parameter isn’t being passed, we are hoping the
 arguments on the stack (any garbage) is zeroed out because if it isn’t,
 time will try to write the result of the function to that garbage which
@@ -2327,7 +2330,7 @@ for(int i = 0; i < 5; i++){
 }
 ```
 
-It is OK to have this kind of code, because the C language uses
+It is OK to have this kind of code because the C language uses
 semicolons (;) to separate statements. If there is no statement in
 between semicolons, then there is nothing to do and the compiler moves
 on to the next statement To save a lot of confusion, **always use

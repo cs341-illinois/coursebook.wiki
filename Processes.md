@@ -11,7 +11,7 @@
           - [Signals](#signals)
           - [POSIX Fork Details](#posix-fork-details)
           - [Fork and FILEs](#fork-and-files)
-      - [Waiting and Execing](#waiting-and-execing)
+      - [Waiting and Executing](#waiting-and-executing)
           - [Exit statuses](#exit-statuses)
           - [Zombies and Orphans](#zombies-and-orphans)
           - [Extra: How can I asynchronously wait for my child using
@@ -39,33 +39,33 @@ interface between hardware and user software as well as providing a set
 of tools that the software can use. The operating system manages
 hardware and gives user programs a uniform way of interacting with
 hardware as long as the operating system can be installed on that
-hardware. Although this idea sounds like it is the end all, we know that
+hardware. Although this idea sounds like it is the end-all, we know that
 there are many different operating systems with their own quirks and
 standards. As a solution to that, there is another layer of abstraction:
 POSIX or portable operating systems interface. This is a standard (or
 many standards now) that an operating system must implement to be POSIX
-compatable – most systems that we’ll be studying are almost POSIX
-compatable due more to political reasons.
+compatible – most systems that we’ll be studying are almost POSIX
+compatible due more to political reasons.
 
 Before we talk about POSIX systems, we should understand what the idea
-of a kernel is generally. In an operating system there are two spaces,
-kernel space and user space. Kernel space is a power operating mode that
-allows the system to interact with the hardware and has the potential to
-destroy your machine. User space is where most applications run because
-they don’t need this level of power for every operation. When a user
-space program needs additional power, it interacts with the hardware
-through a system call that is conducted by the kernel. This adds a layer
-of security so that normal user programs can’t destroy your entire
-operating system. For the purposes of our class, we’ll talk about single
-machine multiple user operating systems. This is where there is a
-central clock in a standard laptop or desktop. There are other operating
-systems that relax the central clock requirement (distributed) or the
-“standardness” of the hardware (embedded systems). Other invariants
-make sure events happen at particular times too.
+of a kernel is generally. In an operating system (OS), there are two
+spaces: kernel space and user space. Kernel space is a power operating
+mode that allows the system to interact with the hardware and has the
+potential to destroy your machine. User space is where most applications
+run because they don’t need this level of power for every operation.
+When a user space program needs additional power, it interacts with the
+hardware through a system call that is conducted by the kernel. This
+adds a layer of security so that normal user programs can’t destroy your
+entire operating system. For the purposes of our class, we’ll talk about
+single machine multiple user operating systems. This is where there is a
+central clock on a standard laptop or desktop. Other OSes relax the
+central clock requirement (distributed) or the “standardness” of the
+hardware (embedded systems). Other invariants make sure events happen at
+particular times too.
 
 The operating system is made up of many different pieces. There may be a
 program running to handle incoming USB connections, another one to stay
-connected to the network etc. The most important one is the kernel –
+connected to the network, etc. The most important one is the kernel –
 although it might be a set of processes – which is the heart of the
 operating system. The kernel has many important tasks. The first of
 which is booting.
@@ -95,12 +95,12 @@ services to programs in User space.
 
   - Scheduling processes and threads
 
-  - Handling synchronization primitives (futexes, mutexes, semaphores
+  - Handling synchronization primitives (futexes, mutexes, semaphores,
     etc.)
 
   - Providing system calls such as `write` or `read`
 
-  - Managing virtual memory and low level binary devices such as `USB`
+  - Managing virtual memory and low-level binary devices such as `USB`
     drivers
 
   - Managing filesystems
@@ -111,11 +111,11 @@ services to programs in User space.
 
   - Dynamically linking libraries
 
-  - The list goes on and on...
+  - The list goes on and on.
 
 The kernel creates the first process `init.d` (an alternative is
 system.d). *init.d* boots up programs such as graphical user interfaces,
-terminals etc – by default, this is the only process explicitly created
+terminals, etc – by default, this is the only process explicitly created
 by the system. All other processes are instantiated by using the system
 calls `fork` and `exec` from that single process.
 
@@ -123,7 +123,7 @@ calls `fork` and `exec` from that single process.
 
 Although these were mentioned in the last chapter, we are going to give
 you a quick reminder about file descriptors. A zine from Julia Evans
-that gives some details (Evans
+gives some more details (Evans
 <a href="#ref-evans_2018">#ref-evans_2018</a>).
 
 The kernel keeps track of the file descriptors and what they point to.
@@ -144,8 +144,8 @@ of information, that are not seekable streams.
 
 A process is an instance of a computer program that may be running.
 Processes have many resources at their disposal. At the start of each
-program you get one process, but each program can make more processes. A
-program consists of the following:
+program, you get one process, but each program can make more processes.
+A program consists of the following:
 
   - A binary format: This tells the operating system about the various
     sections of bits in the binary – which parts are executable, which
@@ -212,7 +212,7 @@ the following.
     (“Overview of Malloc”
     <a href="#ref-mallocinternals">#ref-mallocinternals</a>). If you
     want to allocate an object whose memory you want to manually
-    control, or whose size cannot be determined at compile time, you
+    control, or whose size cannot be determined at compile-time, you
     would want to create a heap variable.
     
     The heap starts at the top of the text segment and grows upward,
@@ -237,9 +237,9 @@ the following.
         This section starts at the end of the text segment and starts at
         a constant size because the number of globals is known at
         compile time. The end of the data segment is called the `program
-        break`, and can be extended via the use of brk / sbrk.
+        break` and can be extended via the use of brk / sbrk.
         
-        This section is be writable (Van der Linden
+        This section is writable (Van der Linden
         <a href="#ref-van1994expert">#ref-van1994expert</a> P. 124).
         Most notably, this section contains variables that were
         initialized with a static initializer, as follows:
@@ -260,9 +260,9 @@ the following.
         int assumed_to_be_zero;
         ```
         
-        It is not an error to assume that this will be zero because
-        otherwise we would have a security risk involving isolation from
-        other processes.
+        It is not an error to assume that this will be zero; otherwise,
+        we would have a security risk involving isolation from other
+        processes.
         
         They just get put in a different section to speed up process
         start up time.
@@ -315,7 +315,7 @@ Every process has a parent, that parent could be `init.d`.
 Processes could also contain the following information:
 
   - Running State - Whether a process is getting ready, running,
-    stopped, terminated etc. (more on this is covered in the chapter on
+    stopped, terminated, etc. (more on this is covered in the chapter on
     Scheduling).
 
   - File Descriptors - A list of mappings from integers to real devices
@@ -337,7 +337,8 @@ Processes could also contain the following information:
 
   - Environment Variables - a list of key-value pair strings in the form
     `NAME=VALUE` that one can modify. These are often used to specify
-    paths to libraries and binaries, program configuration settings etc.
+    paths to libraries and binaries, program configuration settings,
+    etc.
 
 According to the POSIX specification, a process only needs a thread and
 address space, but most kernel developers and users know that only these
@@ -356,9 +357,9 @@ this limit is only for the user, which means if you fork bomb, then you
 won’t be able to kill all of the processes you just created since
 calling `killall` requires your shell to `fork()` … isn’t this ironic?
 One solution is to spawn another shell instance as another user (for
-example root) beforehand, and kill processes from there.
+example root) beforehand and kill processes from there.
 
-Another is to use the built in `exec` command to kill all the user
+Another is to use the built-in `exec` command to kill all the user
 processes (you only have one attempt at this).
 
 Finally, you could reboot the system, but you only have one shot at this
@@ -379,15 +380,15 @@ The `fork` system call clones the current process to create a new
 process, called a child process. This occurs by duplicating the state of
 the existing process with a few minor differences.
 
-  - The child process does not start from main. Instead it executes the
+  - The child process does not start from main. Instead, it executes the
     next line after the `fork()` just as the parent process does.
 
   - Just as a side remark, in older UNIX systems, the entire address
     space of the parent process was directly copied regardless of
-    whether the resource was modified or not. Current behavior is for
-    the kernel to perform a
+    whether the resource was modified or not. The current behavior is
+    for the kernel to perform a
     <a href="https://en.wikipedia.org/wiki/Copy-on-write">https://en.wikipedia.org/wiki/Copy-on-write</a>,
-    which saves a lot of resources, whilst being very time efficient
+    which saves a lot of resources, while being very time efficient
     (Bovet and Cesati
     <a href="#ref-Bovet:2005:ULK:1077084">#ref-Bovet:2005:ULK:1077084</a>
     Copy-on-write section).
@@ -397,7 +398,7 @@ Here is a very simple example:
 ``` C
 printf("I'm printed once!\n");
 fork();
-// Now there are two processes running if fork succeeded
+// Now two processes running if fork succeeded
 // and each process will print out the next line.
 printf("You see this line twice!\n");
 ```
@@ -418,7 +419,7 @@ int main() {
 ```
 
 The `printf` line *is* executed only once however notice that the
-printed contents is not flushed to standard out. There’s no newline
+printed contents are not flushed to standard out. There’s no newline
 printed, we didn’t call `fflush`, or change the buffering mode. The
 output text is therefore still in process memory waiting to be sent.
 When `fork()` is executed the entire process memory is duplicated
@@ -516,7 +517,7 @@ A ‘fork bomb’ is what we warned you about earlier. This occurs when
 there is an attempt to create an infinite number of processes. This will
 often bring a system to a near-standstill, as it attempts to allocate
 CPU time and memory to a very large number of processes that are ready
-to run. System administrators don’t like them, and may set upper limits
+to run. System administrators don’t like them and may set upper limits
 on the number of processes each user can have, or revoke login rights
 because they create disturbances in the Force for other users’ programs.
 You can limit the number of child processes created by using
@@ -575,18 +576,18 @@ is relevant to broach the subject now because various semantics related
 to fork and other function calls detail what a signal is.
 
 A signal can be thought of as a software interrupt. This means that a
-process that receives a signal stops execution of the current program
-and makes the program respond to the signal.
+process that receives a signal stops the execution of the current
+program and makes the program respond to the signal.
 
 There are various signals defined by the operating system, two of which
 you may already know: SIGSEGV and SIGINT. The first is caused by an
 illegal memory access, and the second is sent by a user wanting to
 terminate a program. In each case, the program jumps from the current
-line being executed, to the signal handler. If no signal handler is
+line being executed to the signal handler. If no signal handler is
 supplied by the program, a default handler is executed – such as
 terminating the program, or ignoring the signal.
 
-Here is an example of a simple user defined signal handler:
+Here is an example of a simple user-defined signal handler:
 
 ``` c
 void handler(int signum) {
@@ -602,22 +603,23 @@ int main() {
 }
 ```
 
-A signal has four states in its life cycle: generated, sent, pending,
+A signal has four stages in its life cycle: generated, pending, blocked,
 and received state. These refer to when a process generates a signal,
-the kernel sends a signal, the kernel is about to deliver a signal, and
-when the kernel delivers a signal, each of which take some time to do.
+the kernel is about to deliver a signal, the signal is blocked, and when
+the kernel delivers a signal, each of which requires some time to
+complete. Read more in the introduction to the Signals chapter.
 
 The terminology is important because fork and exec require different
 operations based on the state a signal is in.
 
 To note, it is generally poor programming practice to use signals in
-program logic, that is to send a signal to perform a certain operation.
+program logic, which is to send a signal to perform a certain operation.
 The reason: signals have no time frame of delivery and no assurance that
 they will be delivered. There are better ways to communicate between two
 processes.
 
 If you want to read more, feel free to skip ahead to the chapter on
-POSIX signals and read it over. It isn’t very long, and gives you the
+POSIX signals and read it over. It isn’t very long and gives you the
 long and short about how to deal with signals in processes.
 
 ### POSIX Fork Details
@@ -630,15 +632,17 @@ what is relevant:
 1.  Fork will return a non-negative integer on success.
 
 2.  A child will inherit any open file descriptors of the parent. That
-    means if a parent reads a half way of the file and forks, the child
-    will start at that offset. Any other flags are also carried over.
+    means if a parent half of the file and forks, the child will start
+    at that offset. A read on the child’s end will shift the parent’s
+    offset by the same amount. Any other flags are also carried over.
 
 3.  Pending signals are not inherited. This means that if a parent has a
     pending signal and creates a child, the child will not receive that
     signal unless another process signals the child.
 
 4.  The process will be created with one thread (more on that later. The
-    general consensus is to not fork and pthread at the same time).
+    general consensus is to not create processes and threads at the same
+    time).
 
 5.  Since we have copy on write (COW), read-only memory addresses are
     shared between processes.
@@ -672,7 +676,7 @@ Key differences between the parent and the child include:
 There are some tricky edge cases when it comes to using `FILE` and
 forking. First, we have to make a technical distinction. A **File
 Description** is the struct that a file descriptor points to. File
-descriptors can point to many different structs, but for our purposes
+descriptors can point to many different structs, but for our purposes,
 they’ll point to a struct that represents a file on a filesystem. This
 file description contains elements like paths, how far the descriptor
 has read into the file, etc. A file descriptor points to a file
@@ -689,9 +693,9 @@ snippet contains only one description.
   }
 ```
 
-Which means that one process will read one part of the file, the other
-process will read another part of the file. In the following example,
-there are two descriptions caused by two different file handles.
+One process will read one part of the file, the other process will read
+another part of the file. In the following example, there are two
+descriptions caused by two different file handles.
 
 ``` c
   if(!fork) {
@@ -749,14 +753,15 @@ using two file descriptors that refer to the same description across
 processes, we get undefined behavior. To be technical, the file
 descriptor must have a “position” meaning that it needs to have a
 beginning and an end like a file, not like an arbitrary stream of bytes.
-POSIX then goes on to introduce the idea of active handle or active file
-descriptor. File descriptors don’t have a flag called “active”. An
-active file descriptor is one that is currently being used for reading
-and writing and other operations (such as `exit`). The standard says
-that before a `fork` that the *application* or your code must execute a
-series of steps to prepare the state of the file. In simplified terms,
-the descriptor needs to be closed, flushed, or read to its entirety –
-the gory details are explained later.
+POSIX then goes on to introduce the idea of an active handle, where a
+handle may be a file descriptor or a `FILE*` pointer. File handles don’t
+have a flag called “active”. An active file descriptor is one that is
+currently being used for reading and writing and other operations (such
+as `exit`). The standard says that before a `fork` that the
+*application* or your code must execute a series of steps to prepare the
+state of the file. In simplified terms, the descriptor needs to be
+closed, flushed, or read to its entirety – the gory details are
+explained later.
 
 > For a handle to become the active handle, the application shall ensure
 > that the actions below are performed between the last use of the
@@ -768,7 +773,7 @@ the gory details are explained later.
 > function one that affects the file offset, the stream function shall
 > be considered to affect the file offset.)
 
-Which summarizes to if two file descriptors are actively being used, the
+Summarizing as if two file descriptors are actively being used, the
 behavior is undefined. The other note is that after a fork, the library
 code must prepare the file descriptor as if the other process were to
 make the file active at any time. The last bullet point concerns itself
@@ -799,7 +804,7 @@ The OS may look at modification times and conclude that the file hasn’t
 changed so no resets are needed or may conclude that exit denotes a
 change and needs to rewind the file back to the beginning.
 
-So what should you take away from this long winded example to avoid
+So what should you take away from this long-winded example to avoid
 undefined behavior?
 
 1.  You as the programmer need to make sure that all of your file
@@ -817,9 +822,8 @@ undefined behavior?
 5.  If the file descriptor is prepared, it must not be active in the
     parent process if the child process is using it or vice versa. A
     process is using it if it is read or written or if that process *for
-    whatever reason* calls `exit`. If the a process uses it when the
-    other process is as well, the whole application’s behavior is
-    undefined.
+    whatever reason* calls `exit`. If a process uses it when the other
+    process is as well, the whole application’s behavior is undefined.
 
 So how would we fix the code? We’d just have to flush the file before
 forking and refrain from using it until after the `wait` call – more on
@@ -842,10 +846,10 @@ while((nread = getline(&buffer, &buffer_cap, file) != -1) {
 ```
 
 What if the parent process and the child process need to perform
-asynchronously and need to keep the file handle open? Due to ordering of
-events, we need to make sure that parent process knows that the child is
-finished using `wait`. We’ll talk about Inter-Process communication in a
-later chapter, but for now we can use the double fork method.
+asynchronously and need to keep the file handle open? Due to event
+ordering, we need to make sure that parent process knows that the child
+is finished using `wait`. We’ll talk about Inter-Process communication
+in a later chapter, but now we can use the double fork method.
 
 ``` c
 //... 
@@ -864,7 +868,7 @@ if(child == 0) {
 waitpid(child, NULL, 0);
 ```
 
-## Waiting and Execing
+## Waiting and Executing
 
 If the parent process wants to wait for the child to finish, it must use
 `waitpid` (or `wait`), both of which wait for a child to change process
@@ -950,11 +954,11 @@ status won’t be defined if the process isn’t signaled. The macros will
 not do the checking for you, so it’s up to the programmer to make sure
 the logic is correct. As an example above, you should use the
 `WIFSTOPPED` to check if a process was stopped and then the `WSTOPSIG`
-to find the signal that stopped it. As such there is no need to memorize
-the following. This is just a high level overview of how information is
-stored inside the status variables. From the `sys/wait.h` of an old
-Berkeley Standard Distribution(BSD) kernel (“Source to Sys/Wait.h,”
-<a href="#ref-sys/wait.h">#ref-sys/wait.h</a>):
+to find the signal that stopped it. As such, there is no need to
+memorize the following. This is just a high-level overview of how
+information is stored inside the status variables. From the `sys/wait.h`
+of an old Berkeley Standard Distribution(BSD) kernel (“Source to
+Sys/Wait.h,” <a href="#ref-sys/wait.h">#ref-sys/wait.h</a>):
 
 ``` c
 /* If WIFEXITED(STATUS), the low-order 8 bits of the status. */
@@ -970,10 +974,10 @@ Berkeley Standard Distribution(BSD) kernel (“Source to Sys/Wait.h,”
 There is a convention about exit codes. If the process exited normally
 and everything was successful, then a zero should be returned. Beyond
 that, there aren’t too many conventions except the ones that you place
-on yourself. If you know how the program you spawn is going to interact,
-you may be able to make more sense of the 256 error codes. You could for
-example, write your program to return `1` if the program went to stage 1
-(like writing to a file) `2` if it did something else etc... Usually,
+on yourself. If a program specifies return codes to mean certain
+conditions, you may be able to make more sense of the 256 error codes.
+For example, a program could return `1` if the program went to stage 1
+(like writing to a file) `2` if it did something else, etc. Usually,
 UNIX programs are not designed to follow this policy, for the sake of
 simplicity.
 
@@ -985,8 +989,8 @@ created when a child terminates and then takes up a spot in the kernel
 process table for your process. The process table keeps track of the
 following information about a process: PID, status, and how it was
 killed. The only way to get rid of a zombie is to wait on your children.
-If you never wait on your children, and the program is long running, you
-may lose the ability to fork.
+If you never wait for your children, and the program is long-running,
+you may lose the ability to fork.
 
 Having said that, it is worth mentioning that you don’t always need to
 wait for your children\! Your parent process can continue to execute
@@ -1003,7 +1007,7 @@ from the system.
 
 Warning: This section uses signals which we have not yet fully
 introduced. The parent gets the signal SIGCHLD when a child completes,
-so the signal handler can wait on the process. A slightly simplified
+so the signal handler can wait for the process. A slightly simplified
 version is shown below.
 
 ``` c
@@ -1030,7 +1034,7 @@ int main() {
 }
 ```
 
-The above example however misses a couple of subtle points.
+However, the above example misses a couple of subtle points.
 
 1.  More than one child may have finished but the parent will only get
     one SIGCHLD signal (signals are not queued)
@@ -1059,7 +1063,7 @@ To make the child process execute another program, use one of the
 functions after forking. The `exec` set of functions replaces the
 process image with that of the specified program. This means that any
 lines of code after the `exec` call are replaced with those of the
-`exec`’d program. Any other work you want the child process to do should
+executed program. Any other work you want the child process to do should
 be done before the `exec` call. The naming schemes can be shortened
 mnemonically.
 
@@ -1160,9 +1164,9 @@ the following bullet points.
     descriptor has the Close-On-Exec flag set (O\_CLOEXEC) – we will go
     over setting flags later.
 
-2.  Various signal semantics. The exec’d processes preserve the signal
-    mask and the pending signal set, but does not preserve the signal
-    handlers because it is a different program.
+2.  Various signal semantics. The executed processes preserve the signal
+    mask and the pending signal set but does not preserve the signal
+    handlers since it is a different program.
 
 3.  Environment variables are preserved unless using an environ version
     of exec
@@ -1180,7 +1184,7 @@ the following bullet points.
 
 `system` pre-packs the above code (Jones
 <a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 371). The
-following is a snippet of how to use system..
+following is a snippet of how to use system.
 
 ``` c
 #include <unistd.h>
@@ -1196,7 +1200,7 @@ The `system` call will fork, execute the command passed by parameter and
 the original parent process will wait for this to finish. This also
 means that `system` is a blocking call. The parent process can’t
 continue until the process started by `system` exits. Also, `system`
-actually creates a shell which is then given the string, which is more
+actually creates a shell that is then given the string, which is more
 overhead than just using `exec` directly. The standard shell will use
 the `PATH` environment variable to search for a filename that matches
 the command. Using system will usually be sufficient for many simple
@@ -1222,9 +1226,9 @@ security risk called
 
 A common programming pattern is to call `fork` followed by `exec` and
 `wait`. The original process calls fork, which creates a child process.
-The child process then uses exec to start execution of a new program.
-Meanwhile the parent uses `wait` (or `waitpid`) to wait for the child
-process to finish.
+The child process then uses exec to start the execution of a new
+program. Meanwhile, the parent uses `wait` (or `waitpid`) to wait for
+the child process to finish.
 
 ![Fork, exec, wait
 diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/processes/drawings/fork_exec_wait.png)
@@ -1249,8 +1253,8 @@ int main() {
 
 You may ask why we didn’t just execute ls directly. The reason is that
 now we have a monitor program – our parent that can do other things. It
-can proceed afterwards and execute another function, or it can also
-modify the state of the system or read the output of the function call.
+can proceed and execute another function, or it can also modify the
+state of the system or read the output of the function call.
 
 ### Environment Variables
 
@@ -1348,7 +1352,7 @@ Read the man pages and the POSIX groups
   - Where is the heap, stack, data, and text segment? Which segments can
     you write to? What are invalid memory addresses?
 
-  - Code me up a fork bomb in C (please don’t run it).
+  - Code up a fork bomb in C (please don’t run it).
 
   - What is an orphan? How does it become a zombie? How do I be a good
     parent?

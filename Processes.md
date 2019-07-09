@@ -1287,8 +1287,36 @@ can be.
 
 ## Further Reading
 
-Read the man pages and the POSIX groups
-    above\!
+Read the man pages and the POSIX groups above\! Here are some guiding
+questions. Note that we aren’t expecting you to memorize the man page.
+
+  - What is one reason fork may fail?
+
+  - Does fork copy all pages to the child?
+
+  - Are file descriptors cloned between parent and child?
+
+  - Are file descript**ions** cloned between parent and child?
+
+  - What is the difference between exec calls ending in an `e`?
+
+  - What is the difference between l and v in an exec call? How about
+    `p`?
+
+  - When does exec error? What happens?
+
+  - Does wait only notify if a child has exited?
+
+  - Is it an error to pass a negative value into wait?
+
+  - How does one extract information out of the status?
+
+  - Why may wait fail?
+
+  - What happens when a parent doesn’t wait on their
+    children?
+
+<!-- end list -->
 
   - <a href="http://man7.org/linux/man-pages/man2/fork.2.html">http://man7.org/linux/man-pages/man2/fork.2.html</a>
 

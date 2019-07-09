@@ -758,8 +758,16 @@ Bytes.
 
 ## Further Reading
 
-There are many other allocation schemes. One of three allocators used
-internally by the Linux Kernel. See
+Guiding questions
+
+  - Is malloc’ed memory initialized? How about calloc’ed or realloc’ed
+    memory?
+
+  - Does realloc accept a number of elements or bytes?
+
+  - Why may the allocation functions error?
+
+See
 <a href="http://man7.org/linux/man-pages/man3/malloc.3.html">http://man7.org/linux/man-pages/man3/malloc.3.html</a>
 or the appendix of the book
     <a href="#man_malloc">#man_malloc</a>\!

@@ -823,12 +823,17 @@ imagine the comparisons though as the same as the previous section.
 
   - What is scheduling?
 
+  - What is queueing? What are some different queueing methods?
+
   - What is Turnaround Time? Response Time? Wait Time?
 
   - What is the convoy effect?
 
   - Which algorithms have the best turnaround/response/wait time on
-    average
+    average?
+
+  - Do preemptive algorithms do better on average response time compared
+    to non preemptive? How about turnaround/wait time?
 
 <div id="refs" class="references">
 

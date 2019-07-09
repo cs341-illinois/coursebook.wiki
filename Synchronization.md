@@ -2846,13 +2846,27 @@ well.
 
 ## External Resources
 
+Guiding questions for the man pages
+
+  - How is a recursive mutex different than a default mutex?
+
+  - How is mutex trylock different than mutex lock?
+
+  - Why would a mutex lock fail? What’s an example?
+
+  - What happens if you try to destroy a locked mutex?
+
+  - Can you copy the underlying bytes of a mutex instead of using a
+    pointer?
+
+  - What is the lifecycle of a
+    semaphore?
+
+<!-- end list -->
+
   - <a href="http://linux.die.net/man/3/pthread_mutex_lock">http://linux.die.net/man/3/pthread_mutex_lock</a>
 
-  - <a href="http://linux.die.net/man/3/pthread_mutex_unlock">http://linux.die.net/man/3/pthread_mutex_unlock</a>
-
   - <a href="http://linux.die.net/man/3/pthread_mutex_init">http://linux.die.net/man/3/pthread_mutex_init</a>
-
-  - <a href="http://linux.die.net/man/3/pthread_mutex_destroy">http://linux.die.net/man/3/pthread_mutex_destroy</a>
 
   - <a href="http://man7.org/linux/man-pages/man3/sem_init.3.html">http://man7.org/linux/man-pages/man3/sem_init.3.html</a>
 

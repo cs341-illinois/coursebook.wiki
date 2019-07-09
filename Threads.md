@@ -707,10 +707,32 @@ scheduling because it is a process, just with the same mappings.
 
 At no time in this course should you be using clone. But in the future,
 know that it is a perfectly viable alternative to fork. You just have to
-be careful and researh edge
-    cases.
+be careful and researh edge cases.
 
 ### Further Reading
+
+Guiding questions
+
+  - What is the first argument to pthread create?
+
+  - What is the start routing in pthread create? How about arg?
+
+  - Why might pthread create fail?
+
+  - What are a few things that threads share in a process? What are a
+    few things that threads have different?
+
+  - How can a thread uniquely identify itself?
+
+  - What are some examples of non thread safe library functions? Why
+    might they not be thread safe?
+
+  - How can you stop a thread?
+
+  - How can you get back a thread’s "return
+    value"?
+
+<!-- end list -->
 
   - <a href="http://man7.org/linux/man-pages/man3/pthread_create.3.html">http://man7.org/linux/man-pages/man3/pthread_create.3.html</a>
 

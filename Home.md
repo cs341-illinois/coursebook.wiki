@@ -138,8 +138,9 @@ This book is an introduction to programming in C, and system programming (proces
 5. [Memory Mapped IO](./Filesystems#memory-mapped-io)
 6. [Reliable Single Disk Filesystems](./Filesystems#reliable-single-disk-filesystems)
 7. [Simple Filesystem Model](./Filesystems#simple-filesystem-model)
-8. [Topics](./Filesystems#topics)
-9. [Questions](./Filesystems#questions)
+8. [Extra: Modern Filesystems](./Filesystems#extra:-modern-filesystems)
+9. [Topics](./Filesystems#topics)
+10. [Questions](./Filesystems#questions)
 
 ## 13. [Signals](./Signals) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="50px" style="width:10vh;height:10vh;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/signals.pdf) 
 1. [The Deep Dive of Signals](./Signals#the-deep-dive-of-signals)

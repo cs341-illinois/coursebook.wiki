@@ -20,11 +20,11 @@ Signal\!** - **George Costanza (Seinfeld)**
 
 Signals are a convenient way to deliver low-priority information and for
 users to interact with their programs when other ways don’t work (for
-example standard input being frozen). They allow a program to cleanup or
-perform an action in the case of an event. Sometimes, a program can
+example standard input being frozen). They allow a program to clean up
+or perform an action in the case of an event. Sometimes, a program can
 choose to ignore events which is supported. Crafting a program that uses
 signals well is tricky due to how signals are handled. As such, signals
-are usually for termination and cleanup. Rarely are they supposed to be
+are usually for termination and clean up. Rarely are they supposed to be
 used in programming logic.
 
 For those of you with an architecture background, the interrupts used
@@ -65,8 +65,7 @@ The actions are
 6.  Execute a custom function.
 
 A signal mask determines whether a particular signal is delivered or
-not. The overall process for how a kernel sends a signal as well as
-common use cases are below assuming signal handlers are installed.
+not. The overall process for how a kernel sends a signal are below.
 
 1.  If no signals have arrived, the process can install its own signal
     handlers. This tells the kernel that when the process gets signal X
@@ -78,8 +77,8 @@ common use cases are below assuming signal handlers are installed.
     the mask rules is called the pending state.
 
 4.  Then the kernel then checks the process’ signal mask. If the mask
-    says all the threads in a process is blocking the signal, then the
-    signal is currently blocked and nothing happens until the process
+    says all the threads in a process are blocking the signal, then the
+    signal is currently blocked and nothing happens until a thread
     unblocks it.
 
 5.  If a single thread can accept the signal, then the kernel executes
@@ -87,18 +86,20 @@ common use cases are below assuming signal handlers are installed.
     action, then no threads need to be paused.
 
 6.  Otherwise, the kernel delivers the signal by stopping *whatever* a
-    particular thread is doing at the current point, and jumping that
-    process to the signal handler. The signal is now in the delivered
-    phase. More signals can be generated now, but they can’t be
-    delivered until the signal handler is complete which is when the
-    delivered phase is over.
+    particular thread is doing currently, and jumps that thread to the
+    signal handler. The signal is now in the delivered phase. More
+    signals can be generated now, but they can’t be delivered until the
+    signal handler is complete which is when the delivered phase is
+    over.
 
 7.  Finally, we consider a signal caught if the process remains intact
     after the signal was delivered.
 
 Here are some common signals that you will see thrown around.
 
-<span>|l|l|l|</span> Name & Portable Number & Default Action & Usual
+  
+
+<span>|c|c|c|</span> Name & Portable Number & Default Action & Usual
 Use  
 SIGINT & 2 & Terminate (Can be caught) & Stop a process nicely  
 SIGQUIT & 3 & Terminate (Can be caught) & Stop a process harshly  
@@ -108,6 +109,7 @@ SIGCONT & N/A & Continues a process & Starts after a stop
 SIGKILL & 9 & Terminate Process (Cannot be caught) & You want the
 process gone
 
+  
 One of our favorite anecdotes is to never use `kill -9` for a host of
 reasons. The following is an excerpt from
 <a href="http://porkmail.org/era/unix/award.html">http://porkmail.org/era/unix/award.html</a>
@@ -138,7 +140,7 @@ needs to be gone.
 
 ## Sending Signals
 
-Signals can be generated multiple ways.
+Signals can be generated in multiple ways.
 
 1.  The user can send a signal. For example, you are at the terminal,
     and you press `CTRL-C`. One can also use the built-in `kill` to send
@@ -152,7 +154,7 @@ Signals can be generated multiple ways.
     process needs to be resumed.
 
 3.  Finally, another process can send a message. This could be used in
-    low-stakes communication of events between process. If you are
+    low-stakes communication of events between processes. If you are
     relying on signals to be the driver in your program, you should
     rethink your application design. There are many drawbacks to using
     POSIX/Real-Time signals for asynchronous communication. The best way
@@ -200,7 +202,7 @@ In C, a program can send a signal to the child using `kill` POSIX call,
 kill(child, SIGUSR1); // Send a user-defined signal
 kill(child, SIGSTOP); // Stop the child process (the child cannot prevent this)
 kill(child, SIGTERM); // Terminate the child process (the child can prevent this)
-kill(child, SIGINT); // Equivalent to CTRL-C (by default closes the process)
+kill(child, SIGINT); // The equivalent to CTRL-C (by default closes the process)
 ```
 
 As we saw above there is also a `kill` command available in the shell.
@@ -214,7 +216,7 @@ process.
 $ ps au | grep myprogram
 angrave  4409   0.0  0.0  2434892    512 s004  R+    2:42PM   0:00.00 myprogram 1 2 3
 
-#Send SIGINT signal to process 4409 (equivalent of `CTRL-C`)
+#Send SIGINT signal to process 4409 (The equivalent of `CTRL-C`)
 $ kill -SIGINT 4409
 
 # Send SIGKILL (terminate the process)
@@ -224,7 +226,7 @@ $ kill -9 4409
 $ killall -l firefox
 ```
 
-In order to send a signal to the current, use `raise` or `kill` with
+To send a signal to the running process, use `raise` or `kill` with
 `getpid()`.
 
 ``` c
@@ -279,10 +281,10 @@ to make sure that each function call is reentrant safe. Suppose your
 original program was interrupted while executing the library code of
 `malloc`. The memory structures used by malloc will not be in a
 consistent state. Calling `printf`, which uses `malloc` as part of the
-signal handler, is unsafe and will result in . A safe way to avoid this
-behavior is to set a variable and let the program resume operating. The
-design pattern also helps us in designing programs that can receive
-signals twice and operate correctly.
+signal handler, is unsafe and will result in **undefined behavior**. A
+safe way to avoid this behavior is to set a variable and let the program
+resume operating. The design pattern also helps us in designing programs
+that can receive signals twice and operate correctly.
 
 ``` c
 int pleaseStop ; // See notes on why "volatile sig_atomic_t" is better
@@ -297,15 +299,15 @@ int main() {
   while (!pleaseStop) {
     /* application logic here */
   }
-  /* cleanup code here */
+  /* clean up code here */
 }
 ```
 
 The above code might appear to be correct on paper. However, we need to
 provide a hint to the compiler and the CPU core that will execute the
-`main()` loop. We need to prevent a compiler optimization. The
-expression `pleaseStop` doesn’t get changed in the body of the loop, so
-some compilers will optimize it to `true` TODO: **citation needed**.
+`main()` loop. We need to prevent compiler optimization. The expression
+`pleaseStop` doesn’t get changed in the body of the loop, so some
+compilers will optimize it to `true` TODO: **citation needed**.
 Secondly, we need to ensure that the value of `pleaseStop` is not cached
 using a CPU register and instead always read from and written to main
 memory. The `sig_atomic_t` type implies that all the bits of the
@@ -518,8 +520,8 @@ calling thread’s mask. On initialization, the calling thread’s mask is
 the exact same as the processes mask. After a new thread is created
 though, the processes signal mask turns into a gray area. Instead, the
 kernel likes to treat the process as a collection of threads, each of
-which can institute a signal mask and receive signals. In order to start
-setting your mask you can use,
+which can institute a signal mask and receive signals. To start setting
+your mask, you can use,
 
 ``` c
 pthread_sigmask(...); // set my mask to block delivery of some signals
@@ -556,7 +558,7 @@ pthread_sigmask(SIG_BLOCK, &set, NULL) - add the signal set to the thread's mask
 pthread_sigmask(SIG_UNBLOCK, &set, NULL) - remove the signal set from the thread's mask
 ```
 
-A signal then can delivered to any signal thread that is not blocking
+A signal then can be delivered to any signal thread that is not blocking
 that signal. If the two or more threads can receive the signal then
 which thread will be interrupted is arbitrary\! A common practice is to
 have one thread that can receive all signals or if there is a certain
@@ -578,7 +580,7 @@ signal disposition is *per-proces*s not *per-thread*. This means
 `sigaction` can be called from any thread because you will be setting a
 signal handler for all threads in the process.
 
-The Linux man pages discusses signal system calls in section 2. There is
+The Linux man pages discuss signal system calls in section 2. There is
 also a longer article in section 7 (though not in OSX/BSD):
 
 ``` c

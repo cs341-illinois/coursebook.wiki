@@ -27,16 +27,17 @@ This chapter is meant to serve as a big "why are we learning all of
 this". In all of your previous classes, you were learning what to do.
 How to program a data structure, how to code a for loop, how to prove
 something. This is the first class that is largely focused on what *not*
-to do. As a result we draw experience from our past in very real ways.
-Sit back and scroll through this chapter as we tell you about problems
-of programmers past. Even if you are dealing in something much higher
-level like web-development, everything relates back to the system.
+to do. As a result, we draw experience from our past in very real ways.
+Sit back and scroll through this chapter as we tell you about the
+problems of past programmers. Even if you are dealing with something
+much higher level like web-development, everything relates back to the
+system.
 
 ## Shell Shock
 
 Required: Appendix/Shell
 
-This was a back door into most shells. The bug allowed an attacher to
+This was a back door into most shells. The bug allowed an attacker to
 exploit an environment variable to execute arbitrary code.
 
 ``` bash
@@ -47,7 +48,7 @@ vulnerable...
 This meant that in any system that uses environment variables and
 doesn’t sanitize their input (hint no one sanitized environment
 variable input because they saw it as safe) you can execute whatever
-code you want on others machines including setting up a web server.
+code you want on other’s machines including setting up a web server.
 
 Lessons Learned: On production machines make sure that there is a
 minimal operating system (something like BusyBox with DietLibc) so that
@@ -56,24 +57,23 @@ effectiveness. Put in multiple layers of abstraction and checks to make
 sure that data isn’t leaked. For example the above is a problem insofar
 as getting information back to the attackers if it is allowed to
 communicate with them. This means that you can harden your machine ports
-by disallowing connections on all but a few ports. In addition, you can
-harden your system to never perform exec calls to perform tasks (i.e.
-perform an exec call to update a value) and instead do it in C or your
-favorite programming language of choice. Although you don’t have
-flexibility, you have peace of mind what you allow users to do.
+by disallowing connections on all but a few ports. Also, you can harden
+your system to never perform exec calls to perform tasks (i.e. perform
+an exec call to update a value) and instead do it in C or your favorite
+programming language of choice. Although you don’t have flexibility, you
+have peace of mind what you allow users to do.
 
 ## Heartbleed
 
 Required: Intro to C
 
-To put it simply, there was no bounds on buffer checking. The SSL
+To put it simply, there were no bounds on buffer checking. The SSL
 Heartbeat is super simple. A server sends a string of a certain length,
 and the second server is supposed to send the string of the length back.
 The problem is someone can maliciously change the size of the request to
 larger than what they sent (i.e. send “cat” but request 500 bytes) and
-get crucial information like passwords, SSL keys etc from the server.
-There is a <a href="https://xkcd.com/1354/">https://xkcd.com/1354/</a>
-on it.
+get crucial information like passwords from the server. There is a
+<a href="https://xkcd.com/1354/">https://xkcd.com/1354/</a> on it.
 
 Lessons Learned: Check your buffers\! Know the difference between a
 buffer and a string.
@@ -87,12 +87,12 @@ Memory
 
 A process usually has access to a set of read-only mappings of memory
 that if they try to write to they get a segfault. Dirty COW is a
-vulnerability where a bunch of threads try to access the same piece of
-memory at the same time hoping that one of the threads flips the NX bit
-and the writable bit. After that, an attacker can modify the page. This
-can be done to the effective user id bit and the process can pretend it
-was running as root and spawn a root shell, allowing access to the
-system from a normal shell. Naturally this is undesirable.
+vulnerability where a bunch of threads attempts to access the same piece
+of memory at the same time hoping that one of the threads flips the NX
+bit and the writable bit. After that, an attacker can modify the page.
+This can be done to the effective user id bit and the process can
+pretend it was running as root and spawn a root shell, allowing access
+to the system from a normal shell.
 
 Lessons Learned: Spinlocks in the kernel are hard.
 
@@ -102,7 +102,7 @@ There is an example of this in the background section
 
 ## Spectre
 
-Same here
+Check in the security section.
 
 ## Mars Pathfinder
 
@@ -124,16 +124,15 @@ task is to be scheduled, the task that has the higher priority wins.
 
 The pattern that caused everything to start failing was the data
 collection thread starts writing to the bus, the information bus thread
-is waiting on the data and then out of nowhere the communication thread
-comes in. The communication thread would preempt the other lower
-priority thread **while the lower priority thread still held the
-mutex**. This means when the regular priority thread tried to lock the
-bus, you’d get deadlock. After some time the system would reset, but
-ideally this isn’t a good thing to leave to chance.
+is waiting on the data. Then out the communication thread comes in to
+preempt the other lower priority thread **while the lower priority
+thread still held the mutex**. This means when the regular priority
+thread tried to lock the bus, the rover would deadlock. After some time
+the system would reset but isn’t good to leave to chance.
 
 Moral of the lesson? Don’t have the applications themselves deal with
 the synchronization. Define a module that handles mutex locking and have
-module communicate through files, IPC, etc etc.
+the module communicate through files, IPC, etc.
 
 ## Mars Again
 
@@ -146,8 +145,8 @@ The short of it is that they ran out of memory. The long of it is that
 they ran out of memory, disk space, and swap space. The moral of the
 story? Make sure to write code that can handle file failures and can
 handle files when they close and go out of memory, so the operating
-system can hot swap file to free up memory. Also clean up files, assume
-that your tmp directory is roughly a hundredth or a thousandth of the
+system can hot swap files to free up memory. Also clean up files, assume
+that your temp directory is roughly a hundredth or a thousandth of the
 total size and use that.
 
 ## Year 2038
@@ -157,13 +156,13 @@ C
 
 <a href="https://en.wikipedia.org/wiki/Year_2038_problem">https://en.wikipedia.org/wiki/Year_2038_problem</a>
 
-This is problem that hasn’t happened yet. Unix timestamps are kept as
-the number of seconds from a particular day (Jan 1st 1970). This is
-stored as a 32 bit signed integer. In March of 2038, this number will
-overflow. This isn’t a problem for most modern operating system who
-store 64 bit signed integers which is enough to keep us going until the
-end of time, but it is a problem for embedded devices that we can’t
-change the internal hardware to. Stay tuned to see what happens.
+This is issue that hasn’t happened yet. Unix timestamps are kept as the
+number of seconds from a particular day (Jan 1st 1970). This is stored
+as a 32 bit signed integer. In March of 2038, this number will overflow.
+This isn’t a problem for most modern operating system who store 64 bit
+signed integers which is enough to keep us going until the end of time,
+but it is a problem for embedded devices that we can’t change the
+internal hardware to. Stay tuned to see what happens.
 
 Lessons learned: Plan like your application will be huge one day.
 
@@ -196,11 +195,11 @@ C
 Wonder why we teach string parsing? Because it is a hard thing to do
 even for professional software developers. This bug allowed a lot of
 undefined behavior when trying to parse a series of unicode characters.
-Apple probably knows why this happened, but my guess is that the parsing
-of the string happens somewhere inside the kernel and a segfault is
-reached. When you get a segfault in the kernel, your kernel panics, and
-the entire device reboots. Undefined behavior means anything though, and
-a lot of varied things did happen with this bug.
+Apple probably knows why this happened, but our guess is that the
+parsing of the string happens somewhere inside the kernel and a segfault
+is reached. When you get a segfault in the kernel, your kernel panics,
+and the entire device reboots. Undefined behavior means anything though,
+and a lot of varied things did happen with this bug.
 
 Lessons Learned: Fuzz your kernel
 
@@ -212,7 +211,7 @@ C
 <a href="https://en.wikipedia.org/wiki/Unreachable_code#Examples">https://en.wikipedia.org/wiki/Unreachable_code#Examples</a>
 
 Due to a stray goto in Apple’s code, a function always returned that an
-SSL certificate was valid. Naturally hackers were able to get away with
+SSL certificate was valid. Naturally, hackers were able to get away with
 some pretty crazy site names.
 
 Lessons Learned: Always bracket if statements, use gotos sparingly.
@@ -226,23 +225,22 @@ C/Processes
 
 <a href="https://en.wikipedia.org/wiki/Sony_BMG_copy_protection_rootkit_scandal">https://en.wikipedia.org/wiki/Sony_BMG_copy_protection_rootkit_scandal</a>
 
-Picture this. It’s 2005, limewire came a few years prior, the internet
+Picture this. It’s 2005, Limewire came a few years prior, the internet
 was a growing pool of illegal activities – not to say that is fixed now.
-In this day, Sony knew that it didn’t have the computing power to police
-all the interwebs or get around the various technologies people were
-using to get around copyright protections. So what did they do? With 22
-million Music CDs, they required users to install a rootkit on their
-operating system, so Sony can monitor the device for unethical
-activities.
+Sony knew that it didn’t have the computing power to police all the
+interwebs or get around the various technologies people were using to
+get around copyright protection. So what did they do? With 22 million
+Music CDs, they required users to install a rootkit on their operating
+system, so Sony can monitor the device for unethical activities.
 
 Privacy concerns aside, and believe me there are a lot of them, the big
 problem was that this rootkit is a backdoor for everyone’s systems if
 not programmed correctly. A rootkit is a piece of code usually installed
 kernel-side that keeps track of almost anything that a user does. What
-websites visited, what clicks or keys typed etc etc. If a hacker finds
-out about this and there is a way to access that API from the user space
-level, that means any program has the ability to find out important
-information about your device. Needless to say, people were not pleased.
+websites visited, what clicks or keys typed etc. If a hacker finds out
+about this and there is a way to access that API from the user space
+level, that means any program can find out important information about
+your device. Needless to say, people were not pleased.
 
 Lessons Learned: Get an antivirus and/or apparmor and make sure that an
 application is only requesting permissions that make sense. If you are
@@ -260,11 +258,11 @@ C
 This is probably well known to gamers why someone as (in real life)
 non-violent as Ghandi was very aggressive in the video game
 civilization. In the original, the game kept aggressiveness as an
-unsigned integer. During the course of the game the integer could be
-decremented and then the problem ensued because Ghandi was already at 0.
-This caused him to become the most aggressive character in the game.
+unsigned integer. During the game, the integer could be decremented and
+then the problem ensued because Ghandi was already at zero. This caused
+him to become the most aggressive character in the game.
 
-Lessons Learned: The take away from this is **Never** use unsigned
+Lessons Learned: The take away from this is **never** use unsigned
 numbers unless you have an express written reason for it (reasons
 include you need to know about the overflow behavior, you are bit
 shifting, you are bit masking). In every other case, cast it.
@@ -276,7 +274,7 @@ C/Appending
 
 <a href="https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html">https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html</a>
 
-There was a simple bug in steam that caused steam to remove all of your
+There was a simple bug in Steam that caused Steam to remove all of your
 files in the form of something like this
 
 ``` bash
@@ -284,8 +282,8 @@ $ ROOT=$(cd $0/; echo $PWD);
 $ rm -rf $ROOT
 ```
 
-Well what happens if $0 or the first parameter passed into a script
-doesn’t exist? You move to root, and you delete your entire computer.
+What happens if $0 or the first parameter passed into a script doesn’t
+exist? You move to root, and you delete your entire computer.
 
 Lessons Learned: Do parameter checks, always always always `set -e` on a
 script and if you expect a command to fail, explicitly list it. You can
@@ -301,7 +299,7 @@ C/Malloc
 It may not be as simple as it sounds. Appnexus uses an asynchronous
 garbage collector that reclaims different parts of the heap as it
 believes that objects are not being used anymore. The architecture is
-that an element is in the used list and then it is taken out to a
+that an element is in the unavailable list and then it is taken out to a
 to-be-freed list. After a certain time if that element was not used, it
 is freed and added to the free list. This is fine until two thread try
 to delete the same object at once, adding to the list twice. After less
@@ -321,13 +319,12 @@ C
 
 <a href="http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html">http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html</a>
 
-To be honest the explanation of the bug is really good at the link
-above, I recommend reading that. Basically it was a series of network
-delays that caused some switches (telephone) across the country to think
-that other switches were operable when they weren’t. When the switches
-came back online, they realized they had a huge backlog of calls to
-route and began doing so. Other routing failures and restarts only
-compounded the problem.
+The bug is explained very well at the link above. We recommend reading
+to learn more. Basically, a series of network delays that caused some
+telephone switches across the country to think that other switches were
+operable when they weren’t. When the switches came back online, they
+realized they had a huge backlog of calls to route and began doing so.
+Other routing failures and restarts only compounded the problem.
 
 Lessons Learned: Not using C would’ve actually helped here because of
 more rigorous fuzzing (though C++ in this day and age would be worse

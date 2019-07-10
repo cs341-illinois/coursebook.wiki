@@ -9,7 +9,8 @@
             Spectre](#out-of-order-instructions-spectre)
           - [Operating Systems Security](#operating-systems-security)
           - [Virtualization Security](#virtualization-security)
-          - [Security through scrubbing](#security-through-scrubbing)
+          - [Extra: Security through
+            scrubbing](#extra-security-through-scrubbing)
       - [Cyber Security](#cyber-security)
           - [Security at the TCP Level](#security-at-the-tcp-level)
           - [Security at the DNS Level](#security-at-the-dns-level)
@@ -45,7 +46,7 @@ has little to no experience in computer security up to speed
     the developer of the system didn’t intend. It could also mean
     accessing a system you shouldn’t have access to.
 
-2.  An **Defender** is typically the user who is preventing the attacker
+2.  A **Defender** is typically the user who is preventing the attacker
     from breaking into the system. This may or may not be the developer
     of the system.
 
@@ -54,8 +55,8 @@ has little to no experience in computer security up to speed
     commonly a form of pre-emptive testing – in case a not-so-friendly
     attack comes along. The **black hat** hackers are hackers who hack
     without permission and the intent to use the information obtained
-    for any purpose. Gray hat hacking differs because the intent of the
-    hacker is to inform the defender of the vulnerability – though this
+    for any purpose. Gray hat hacking differs because the hacker’s
+    intent is to inform the defender of the vulnerability – though this
     can be hard to judge at times.
 
 **Danger Will Robinson** Before we let you go much further, it is
@@ -81,7 +82,7 @@ Needed**. If not possible, try to go through the engineering steps
     can’t solve a problem that you don’t fully understand.
 
 2.  Determine whether or not you need to “hack” the system. A hack is
-    defined generally as trying to use a system unintendedly. First you
+    defined generally as trying to use a system unintendedly. First, you
     should determine if your use is intended or unintended or somewhere
     in the middle – get a decision for them. If you can’t get that, make
     a reasonable judgement as to what the intended use.
@@ -92,7 +93,7 @@ Needed**. If not possible, try to go through the engineering steps
     to get someone to sign off on the plan.
 
 4.  Execute the plan with caution. If at any point something seems
-    wrong, weigh the risks and execute.
+    wrong, weigh the risks and execute the plan.
 
 If there isn’t a certain ethical guideline for the current application,
 then create some. This is often called a `policy vacuum`. This may seem
@@ -125,7 +126,7 @@ is secure.
     Availability (CIA) triad, often authenticity is added as well.
 
 If any of these are broken, the security of a system (either a service
-or piece of information) has been compromised..
+or piece of information) has been compromised.
 
 ## Security in C Programs
 
@@ -155,26 +156,22 @@ unintended, usually via replacing the return address of the function
 with the address of malicious code. Most strings will just cause the
 program to exit with a segmentation fault
 
-``` 
-  $ ./a.out john
-  Hello, john!
-  $ ./a.out JohnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...
-  Program received signal SIGSEGV, Segmentation fault.
-  ...
-```
+    $ ./a.out john
+    Hello, john!
+    $ ./a.out JohnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA...
+    Program received signal SIGSEGV, Segmentation fault.
+    ...
 
 If we manipulate the bytes in certain ways and the program was compiled
 with the correct flags, we can actually get access to a shell\! Consider
-if that file is owned by root, and instead we put in some valid bytecode
-(x86 opcodes) as the string. What will happen is we’ll try to execute
+if that file is owned by root, we put in some valid bytecode (binary
+instructions) as the string. What will happen is we’ll try to execute
 `execve(’/bin/sh’, ’/bin/sh’, NULL , NULL)` that is compiled to the
 bytecode of the operating system and pass it as part of our string. With
-some luck we will get access to a root shell.
+some luck, we will get access to a root shell.
 
-``` 
-  $ ./a.out <payload>
-  root#
-```
+    $ ./a.out <payload>
+    root#
 
 The question arises, which parts of the triad does this break? Try to
 answer that question yourself. So how would we go about fixing this? We
@@ -211,10 +208,10 @@ mistakes. Here is a complete example
     aoo
     >
 
-What happens here should be clear if you have recall the c memory model.
-Out and in are both next to each other in memory. If you read in a
-string from standard input that overflows in, then you end up printing
-aoo. It gets a little more serious if the snippet starts out as
+What happens here should be clear if you recall the c memory model. Out
+and in are both next to each other in memory. If you read in a string
+from standard input that overflows in, then you end up printing aoo. It
+gets a little more serious if the snippet starts out as
 
 ``` c
 int main() {
@@ -234,8 +231,8 @@ needed**. Processors now instead of executing a sequence of instructions
 instructions before the current one is done (Guide
 <a href="#ref-guide2011intel">#ref-guide2011intel</a> P. 45). This is
 because modern processors spend a lot of time waiting for memory
-accesses and other I/O driven applications. This means that a processor
-while it is waiting for an operation to complete will execute the next
+accesses and other I/O driven applications. This means that a processor,
+while it is waiting for an operation to complete, will execute the next
 few operations. If any of the operations would possibly alter the final
 result, there is a barrier, or if the re-ordering violates the data
 dependencies of the instructions, the processor will not reorder the
@@ -243,7 +240,7 @@ instructions (Guide
 <a href="#ref-guide2011intel">#ref-guide2011intel</a> P. 296).
 
 Naturally, not only has this allowed CPUs to become more
-energy-efficient while executing more instructions in real time, it has
+energy-efficient while executing more instructions in real-time, it has
 also resulted in increased but naturally comes with security risks and
 more complex architectures. What system programmers are worried about is
 that operation with mutex locks among threads are out of order – meaning
@@ -252,11 +249,11 @@ copious memory barriers. Therefore, the programmer has to acknowledge
 that updates may not be seen among a series of threads, given that there
 is no barrier, on modern processors.
 
-One of the most prominent bugs with respect to this is Spectre (Kocher
-et al. <a href="#ref-kocher2018spectre">#ref-kocher2018spectre</a>).
-Spectre is a bug where instructions that otherwise wouldn’t be executed
-are speculatively executed due to out-of-order instruction execution.
-The following snippet is a high level proof of concept.
+One of the most prominent bugs concerning this is Spectre (Kocher et al.
+<a href="#ref-kocher2018spectre">#ref-kocher2018spectre</a>). Spectre is
+a bug where instructions that otherwise wouldn’t be executed are
+speculatively executed due to out-of-order instruction execution. The
+following snippet is a high-level proof of concept.
 
 ``` c
 char *a[10];
@@ -298,7 +295,7 @@ explanation, but essentially how it works. Since it is still in the
 cache, if you again trick the processor to read form the cache using
 `val` then you will read a memory value that you wouldn’t be able to
 read normally. This could include important information such as
-passwords, payment information etc.
+passwords, payment information, etc.
 
 ### Operating Systems Security
 
@@ -308,8 +305,8 @@ passwords, payment information etc.
     directory through the read-write-execute (RWX) bits. The user gets
     matched with either the owner, the group, or ‘everyone else’, and
     their access to the file is limited using these bits. Note that
-    permissions work slightly differently on directories, than they do
-    on files.
+    permissions work slightly differently on directories compared to
+    files.
 
 2.  Capabilities. In addition to permissions on files, each user has a
     certain set of permissions that they can do. For a full list, you
@@ -363,7 +360,7 @@ earlier. An exhaustive list of features is at
     system. Pledge is also useful in case one tries to perform an
     injection attack.
 
-2.  unveil. Unveil is a system call that restrict the access of a
+2.  unveil. Unveil is a system call that restricts the access of a
     current program to a few directories. Those permissions apply to all
     forked programs as well. This means if you have a suspicious
     executable that you want to run whose description is “creates a new
@@ -416,12 +413,12 @@ provided through virtualization
     believes that (/) is mounted on the system. For example with chroot,
     one can make a hello world program believe `/home/bhuvan/` is
     actually the root directory. This is useful because no other files
-    are exposed. This is contrived because linux still needs additional
+    are exposed. This is contrived because Linux still needs additional
     tools (think the c standard library) to come from different
     directories such as `/usr/lib` which means those could still be
     vulnerable.
 
-2.  namespaces are linux’s better way to create a virtualization
+2.  namespaces are Linux’s better way to create a virtualization
     environment. We won’t go into this too much, just know that they
     exist.
 
@@ -429,11 +426,11 @@ provided through virtualization
     increasingly aware that physical protections are needed when
     emulating instructions. As such, there can be switches enabled by
     the user that allows the operating system to flip into a
-    virtualization mode where instructions are run as normal, but are
+    virtualization mode where instructions are run as normal but are
     monitored for malicious activity. This helps the performance and
-    increases security of virtualized environments.
+    increases the security of virtualized environments.
 
-### Security through scrubbing
+### Extra: Security through scrubbing
 
 Security isn’t just about making sure that a program cannot be
 manipulated to a malicious user’s ends. Some times, security is making
@@ -441,26 +438,26 @@ sure that the program can’t be crashed or effectively timed with input.
 An example of the former is any attack where the attacker threatens to
 shut a system down due to a leak. This means that the system has a flaw
 where the user can input a value and cause the system to fail. One can
-imagine in mission critical systems – power grids, medical devices, etc
+imagine in mission-critical systems – power grids, medical devices, etc
 – this isn’t a lightly taken threat.
 
-In addition, a lot of novice programmers neglect trying the make a
-program look similar given all inputs. A common example of this is
-comparing two strings. Let’s say that you are guessing the Cross-Site
-Request Forgery (CSRF) token on a website. If the programmed server
-returns the request immediately after the token doesn’t match the
-server’s, that is a security bug. If the token matches none of the
-characters, an attacker now know that a quick response means that the
-first few characters were off. If the token matches some of the
-characters but not all, an attacker know that this request will take
-slightly longer. It is important to balance speed and security. If
-correct authentication parameters are supplied, the action should
-succeed immediately. However, if there is a mismatch, there should be no
-difference in time or content of the response for different reasons of
-failure, nor should information be given to the user about the source of
-error. This is often accomplished by using a standard delay for
-responses to unsuccessful authentication attempts. We want to use a fast
-`memcmp` but it may not be secure.
+Also, a lot of novice programmers neglect making a program look similar
+given all inputs. A common example of this is comparing two strings.
+Let’s say that you are guessing the Cross-Site Request Forgery (CSRF)
+token on a website. If the programmed server returns the request
+immediately after the token doesn’t match the server’s, that is a
+security bug. If the token matches none of the characters, an attacker
+now know that a quick response means that the first few characters were
+off. If the token matches some of the characters but not all, an
+attacker knows that this request will take slightly longer. It is
+important to balance speed and security. If correct authentication
+parameters are supplied, the action should succeed immediately. However,
+if there is a mismatch, there should be no difference in time or content
+of the response for different reasons of failure, nor should any
+information be given to the user about the source of error. This is
+often accomplished by using a standard delay for responses to
+unsuccessful authentication attempts. We want to use a fast `memcmp` but
+it may not be secure.
 
 ## Cyber Security
 
@@ -502,11 +499,11 @@ understand how we can protect against these attacks
     hapless server. The SYN flood is easily mitigated by using IPTABLES
     or another netfilter module to drop all incoming connections from an
     IP address after a certain volume of traffic is reached for a
-    certain period of time.
+    certain period.
 
-5.  Denial of Service, Distributed Denial of Service are the hardest
-    form of attacks to stop. Companies today are still trying to find
-    good ways to ease these attacks. This involves sending all sorts of
+5.  Denial of Service, Distributed Denial of Service is the hardest form
+    of attack to stop. Companies today are still trying to find good
+    ways to ease these attacks. This involves sending all sorts of
     network traffic forward to servers in the hopes that the traffic
     will clog them up and slow down the servers. In particularly big
     systems, this can lead to cascading failures. If a system is
@@ -548,11 +545,11 @@ bank.
 2.  What is a chmod statement to break only the confidentiality and
     availability of your data?
 
-3.  An attacked gains root access on a Linux system that you use to
+3.  An attacker gains root access on a Linux system that you use to
     store private information. Does this affect confidentiality,
     integrity, or availability of your information, or all three?
 
-4.  Hackers bruteforce your git username and password. Who is affected?
+4.  Hackers brute force your git username and password. Who is affected?
 
 5.  Why is privilege separation useful in RPC applications?
 

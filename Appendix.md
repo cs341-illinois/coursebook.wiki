@@ -1,8 +1,7 @@
   - [Appendix](#appendix)
       - [Shell](#shell)
           - [Shell tricks and tips](#shell-tricks-and-tips)
-          - [Alright then what’s a
-            terminal?](#alright-then-whats-a-terminal)
+          - [What’s a terminal?](#whats-a-terminal)
           - [Common Utilities](#common-utilities)
           - [Syntactic](#syntactic)
           - [What are environment
@@ -24,9 +23,9 @@
 ## Shell
 
 A shell is actually how you are going to be interacting with the system.
-Before user friendly operating systems, when a computer started up all
+Before user-friendly operating systems, when a computer started up all
 you had access to was a shell. This meant that all of your commands and
-editing had to be done this way. Nowadays, our computers start up in
+editing had to be done this way. Nowadays, our computers boot up in
 desktop mode, but one can still access a shell using a terminal.
 
 ``` bash
@@ -38,7 +37,7 @@ utilities like `ls`, `echo Hello` and the shell will execute them and
 give you the result. Some of these are what are known as
 `shell-builtins` meaning that the code is in the shell program itself.
 Some of these are compiled programs that you run. The shell only looks
-through a special variable called path which contains a list of `:`
+through a special variable called path which contains a list of colon
 separated paths to search for an executable with your name, here is an
 example path.
 
@@ -90,9 +89,9 @@ your shell executes `<current_dir>/exe` which is a valid command.
 
   - `popd` cds to the directory at the top of the stack
 
-### Alright then what’s a terminal?
+### What’s a terminal?
 
-A terminal is just an application that displays the output form the
+A terminal is just an application that displays the output from the
 shell. You can have your default terminal, a quake based terminal,
 terminator, the options are endless\!
 
@@ -108,7 +107,7 @@ terminator, the options are endless\!
     $ cat shakespeare.txt shakespeare.txt > two_shakes.txt
     ```
 
-2.  `diff` tells you the difference of the two files. If nothing is
+2.  `diff` tells you the difference between the two files. If nothing is
     printed, then zero is returned meaning the files are the same byte
     for byte. Otherwise, the longest common subsequence difference is
     printed
@@ -128,8 +127,8 @@ terminator, the options are endless\!
     > it's me
     ```
 
-3.  `grep` tells you which lines in a file or standard in match a POSIX
-    pattern.
+3.  `grep` tells you which lines in a file or standard input match a
+    POSIX pattern.
     
     ``` bash
     $ grep it adele.txt
@@ -149,18 +148,18 @@ terminator, the options are endless\!
     /usr/
     ```
 
-6.  `man` every system programmers favorite command, tells you more
-    about all your favorite functions\!
+6.  `man` every system programmers favorite command tells you more about
+    all your favorite functions\!
 
 7.  `make` executes programs according to a makefile.
 
 ### Syntactic
 
-Shells have many useful utilities like saving output to a file using
-redirection `>`. This overwrites the file from the beginning. If you
-only meant to append to the file, you can use `>>`. Unix also allows
+Shells have many useful utilities like saving some output to a file
+using redirection `>`. This overwrites the file from the beginning. If
+you only meant to append to the file, you can use `>>`. Unix also allows
 file descriptor swapping. This means that you can take the output going
-to one file descriptor and make it seem like its coming out of another.
+to one file descriptor and make it seem like it’s coming out of another.
 The most common one is `2>&1` which means take the stderr and make it
 seem like it is coming out of standard out. This is important because
 when you use `>` and `>>` they only write the standard output of the
@@ -178,7 +177,7 @@ writing small programs and chaining them together to do new and
 interesting things. Back in the early days, hard disk space was limited
 and write times were slow. Brian Kernighan wanted to maintain the
 philosophy while also not having to write a bunch of intermediate files
-that take up hard drive space. So, the UNIX pipe was born. A pipe take
+that take up hard drive space. So, the UNIX pipe was born. A pipe takes
 the `stdout` of the program on its left and feeds it to the `stdin` of
 the program on its write. Consider the command `tee`. It can be used as
 a replacement for the redirection operators because tee will both write
@@ -206,8 +205,8 @@ $ false || echo "Hello!"
 
 ### What are environment variables?
 
-Well each process gets its own dictionary of environment variables that
-are copied over to the child. Meaning, if the parent changes their
+Each process gets its own dictionary of environment variables that are
+copied over to the child. Meaning, if the parent changes their
 environment variables it won’t be transferred to the child and vice
 versa. This is important in the fork-exec-wait trilogy if you want to
 exec a program with different environment variables than your parent (or
@@ -223,13 +222,13 @@ programs so modifying them is important.
 Each thread uses a stack memory. The stack ‘grows downwards’ - if a
 function calls another function, then the stack is extended to smaller
 memory addresses. Stack memory includes non-static automatic (temporary)
-variables, parameter values and the return address. If a buffer is too
+variables, parameter values, and the return address. If a buffer is too
 small some data (e.g. input values from the user), then there is a real
 possibility that other stack variables and even the return address will
 be overwritten. The precise layout of the stack’s contents and order of
-the automatic variables is architecture and compiler dependent. However
-with a little investigative work we can learn how to deliberately smash
-the stack for a particular architecture.
+the automatic variables is architecture and compiler dependent. With a
+little investigative work, we can learn how to deliberately smash the
+stack for a particular architecture.
 
 The example below demonstrates how the return address is stored on the
 stack. For a particular 32 bit architecture
@@ -496,7 +495,7 @@ A system programmer is…
 Someone who knows `sleepsort` is a bad idea but still dreams of an
 excuse to use it.
 
-Someone who never lets their code deadlock… but when it does, causes
+Someone who never lets their code deadlock… but when it does, it causes
 more problems than everyone else combined.
 
 Someone who believes zombies are real.
@@ -513,5 +512,5 @@ A system program …
 Evolves until it can send email.
 
 Evolves until it has the potential to create, connect and kill other
-programs and consume all possible CPU,memory,network,… resources on all
-possible devices but chooses not to. Today.
+programs and consume all possible CPU, memory, network, … resources on
+all possible devices but chooses not to. Today.

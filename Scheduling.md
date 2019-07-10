@@ -49,7 +49,7 @@ or not it should take a particular process and pause its execution –
 along with any associated threads. The balance comes from stopping
 processes often enough where you have a responsive computer but
 infrequently enough where the programs themselves are not spending a lot
-of cycles context switching. It is a hard balance it get right.
+of cycles context switching. It is a hard balance to get right.
 
 The additional complexity of multi-threaded and multiple CPU cores are
 considered a distraction to this initial exposition so are ignored here.
@@ -63,12 +63,12 @@ deal with short term or CPU scheduling. That means we will assume that
 the processes are in memory and ready to go. The other types of
 scheduling are long and medium term. Long term schedulers act as
 gatekeepers to the processing world. When a process requests another
-process to be executed, it can either tell tell the process yes, no, or
-wait. The medium term scheduler deals with the caveats of moving a
-process from the paused state in memory to the paused state on disk when
-there are too many processes or some process are known not to be used
-for a significant amount of CPU cycles. Think about a process that only
-checks something once an hour.
+process to be executed, it can either tell the process yes, no, or wait.
+The medium term scheduler deals with the caveats of moving a process
+from the paused state in memory to the paused state on disk when there
+are too many processes or some process are known not to be used for a
+significant amount of CPU cycles. Think about a process that only checks
+something once an hour.
 
 ## High Level Scheduler Overview
 
@@ -78,9 +78,9 @@ can run them with SIGSTOP and SIGCONT. These are called user space
 schedulers. Hadoop and python’s celery may do some sort of user space
 scheduling or deal with the operating system.
 
-At the operating system you generally have this type of flowchart,
-described in words first below. Note, please don’t memorize all the
-states.
+At the operating system level, you generally have this type of
+flowchart, described in words first below. Note, please don’t memorize
+all the states.
 
 1.  New is the initial state. A process has just been requested to
     schedule. All process requests come from fork or clone. At this
@@ -94,8 +94,8 @@ states.
     meaning they are doing useful work. A process could either get
     preempted, blocked, or terminate. Preemption brings the process back
     to the ready state. If a process is blocked, that means it could be
-    waiting on a mutex lock, or it could’ve called sleep – either way it
-    willingly gave up control.
+    waiting on a mutex lock, or it could’ve called sleep – either way,
+    it willingly gave up control.
 
 4.  On the blocked state the operating system can either turn the
     process ready or it can go into a deeper state called blocked
@@ -106,25 +106,25 @@ states.
 
 The reason that we mention this even though you don’t need to memorize
 the transitions is it’s important to know that scheduling is much more
-about the measures below – in fact the content below is more related to
+about the measures below – in fact, the content below is more related to
 queueing theory than it is to scheduling as a whole. This means that we
 will try to pick a scheme that decides when a process should move to the
 running state, and when it should be moved back to the ready state. We
-won’t make much mention of how to factor in voluntary blocked states and
-when to switch to deep slumber states.
+won’t make much mention of how to factor in voluntarily blocked states
+and when to switch to deep slumber states.
 
 ## Measurements
 
-Scheduling effects the performance of the system, specifically the
+Scheduling affects the performance of the system, specifically the
 *latency* and *throughput* of the system. The throughput might be
-measured by a system value, for example the I/O throughput - the number
-of bits written per second, or number of small processes that can
+measured by a system value, for example, the I/O throughput - the number
+of bits written per second, or the number of small processes that can
 complete per unit time. The latency might be measured by the response
 time – elapse time before a process can start to send a response – or
 wait time or turnaround time –the elapsed time to complete a task.
 Different schedulers offer different optimization trade-offs that may or
-may not be appropriate to desired use. There is no optimal scheduler for
-all possible environments and goals. For example ‘shortest-job-first’
+may not be appropriate for desired use. There is no optimal scheduler
+for all possible environments and goals. For example, Shortest Job First
 will minimize total wait time across all jobs but in interactive (UI)
 environments it would be preferable to minimize response time at the
 expense of some throughput, while FCFS seems intuitively fair and easy
@@ -135,7 +135,7 @@ starting time of execution.
 
 ### What is preemption?
 
-Without preemption processes will run until they are unable to utilize
+Without preemption, processes will run until they are unable to utilize
 the CPU any further. For example the following conditions would remove a
 process from the CPU and the CPU would be available to be scheduled for
 other processes. The process terminates due to a signal, is blocked
@@ -144,14 +144,14 @@ process is scheduled it will continue even if another process with a
 high priority appears on the ready queue.
 
 With preemption, the existing processes may be removed immediately if a
-more preferable process is added to the ready queue. For example,
-suppose at t=0 with a Shortest Job First scheduler there are two
-processes (P1 P2) with 10 and 20 ms execution times. P1 is scheduled. P1
-immediately creates a new process P3, with execution time of 5 ms, which
-is added to the ready queue. Without preemption, P3 will run 10ms later
-(after P1 has completed). With preemption, P1 will be immediately
-evicted from the CPU and instead placed back in the ready queue, and P3
-will be executed instead by the CPU.
+more preferred process is added to the ready queue. For example, suppose
+at t=0 with a Shortest Job First scheduler there are two processes (P1
+P2) with 10 and 20 ms execution times. P1 is scheduled. P1 immediately
+creates a new process P3, with execution time of 5 ms, which is added to
+the ready queue. Without preemption, P3 will run 10ms later (after P1
+has completed). With preemption, P1 will be immediately evicted from the
+CPU and instead placed back in the ready queue, and P3 will be executed
+instead by the CPU.
 
 Any scheduler that doesn’t use some form of preemption can result in
 starvation because earlier processes may never be scheduled to run
@@ -162,8 +162,8 @@ It all depends on the
 
 ### Why might a process (or thread) be placed on the ready queue?
 
-A process is placed on the ready queue when it is able to use a CPU.
-Some examples include:
+A process is placed on the ready queue when it can use a CPU. Some
+examples include:
 
   - A process was blocked waiting for a `read` from storage or socket to
     complete and data is now available.
@@ -194,8 +194,8 @@ First some definitions
 
 Here are measures of efficiency and their mathematical equations
 
-1.  `Turnaround Time` is the total time from when you the process
-    arrives to when it ends. `end_time - arrival_time`
+1.  `Turnaround Time` is the total time from when the process arrives to
+    when it ends. `end_time - arrival_time`
 
 2.  `Response Time` is the total latency (time) that it takes from when
     the process arrives to when the CPU actually starts working on it.
@@ -214,7 +214,7 @@ Here are measures of efficiency and their mathematical equations
 ### Convoy Effect
 
 The convoy effect is when a process takes up a lot of the CPU time,
-leaving all other process with potentially smaller resource needs
+leaving all other processes with potentially smaller resource needs
 following like a Convoy Behind them.
 
 Suppose the CPU is currently assigned to a CPU intensive task and there
@@ -223,7 +223,7 @@ processes require just a tiny amount of CPU time but they are unable to
 proceed because they are waiting for the CPU-intensive task to be
 removed from the processor. These processes are starved until the CPU
 bound process releases the CPU. But, the CPU will rarely be released.
-For example in the case of a FCFS scheduler, we must wait until the
+For example, in the case of an FCFS scheduler, we must wait until the
 process is blocked due to an I/O request. The I/O intensive process can
 now finally satisfy their CPU needs, which they can do quickly because
 their CPU needs are small and the CPU is assigned back to the
@@ -231,8 +231,8 @@ CPU-intensive process again. Thus the I/O performance of the whole
 system suffers through an indirect effect of starvation of CPU needs of
 all processes.
 
-This effect is usually discussed in the context of FCFS scheduler,
-however a round robin scheduler can also exhibit the Convoy effect for
+This effect is usually discussed in the context of FCFS scheduler;
+however, a Round Robin scheduler can also exhibit the Convoy Effect for
 long time-quanta.
 
 ### Extra: Linux Scheduling
@@ -257,7 +257,7 @@ Here is how the CFS schedules
 
   - The kernel chooses the lowest one based on this metric and schedules
     that process to run next, taking it off the queue. Since the
-    red-black tree is self balancing this operation is guaranteed
+    red-black tree is self-balancing this operation is guaranteed
     $$ O(log(n)) $$ (selecting the min process is the same runtime)
 
 Although it is called the Fair Scheduler there are a fair bit of
@@ -265,7 +265,7 @@ problems.
 
   - Groups of processes that are scheduled may have imbalanced loads so
     the scheduler roughly distributes the load. When another CPU gets
-    free it can only look at the average load of a group schedule not
+    free it can only look at the average load of a group schedule, not
     the individual cores. So the free CPU may not take the work from a
     CPU that is burning so long as the average is fine.
 
@@ -318,12 +318,12 @@ scheduler needs to know how long this program will run over time before
 it ran the program.
 
 Technical Note: A realistic SJF implementation would not use the total
-execution time of the process but the burst time or the amount of CPU
+execution time of the process but the burst time or the number of CPU
 cycles needed to finish a program. The expected burst time can be
 estimated by using an exponentially decaying weighted rolling average
 based on the previous burst time (Silberschatz, Galvin, and Gagne
 <a href="#ref-silberschatz2005operating">#ref-silberschatz2005operating</a>
-Chapter 6). For this exposition we will simplify this discussion to use
+Chapter 6). For this exposition, we will simplify this discussion to use
 the total running time of the process as a proxy for the burst time.
 
 **Advantages**
@@ -365,10 +365,10 @@ Here’s what our algorithm does. It runs P2 because it is the only thing
 to run. Then P1 comes in at 1000ms, P2 runs for 2000ms, so our scheduler
 preemptively stops P2, and let’s P1 run all the way through. This is
 completely up to the algorithm because the times are equal. Then, P5
-Comes in – since there are no processes running, the scheduler will run
-process 5. P4 comes in, and since the runtimes are equal P5, the
-scheduler stops P5 and runs P4. Finally P3 comes in, preempts P4, and
-runs to completion. Then P4 runs, then P5 runs.
+Comes in – since no processes running, the scheduler will run process 5.
+P4 comes in, and since the runtimes are equal P5, the scheduler stops P5
+and runs P4. Finally, P3 comes in, preempts P4, and runs to completion.
+Then P4 runs, then P5 runs.
 
 **Advantages**
 
@@ -396,8 +396,8 @@ scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/s
   - P3 at 5000ms
 
 Processes are scheduled in the order of arrival. One advantage of FCFS
-is that scheduling algorithm is simple The ready queue is a just a FIFO
-(first in first out) queue. FCFS suffers from the Convoy effect. Here P2
+is that scheduling algorithm is simple The ready queue is a FIFO (first
+in first out) queue. FCFS suffers from the Convoy effect. Here P2
 Arrives, then P1 arrives, then P5, then P4, then P3. You can see the
 convoy effect for P5.
 
@@ -405,7 +405,7 @@ convoy effect for P5.
 
   - Simple algorithm and implementation
 
-  - Context switches infrequent when there are long running processes
+  - Context switches infrequent when there are long-running processes
 
   - No starvation if all processes are guaranteed to terminate
 
@@ -413,18 +413,18 @@ convoy effect for P5.
 
   - Simple algorithm and implementation
 
-  - Context switches infrequent when there are long running processes
+  - Context switches infrequent when there are long-running processes
 
 ### Round Robin (RR)
 
 Processes are scheduled in order of their arrival in the ready queue.
-However after a small time step, a running process will be forcibly
+After a small time step though, a running process will be forcibly
 removed from the running state and placed back on the ready queue. This
 ensures that a long-running process can not starve all other processes
 from running. The maximum amount of time that a process can execute
 before being returned to the ready queue is called the time quanta. As
-the time quanta goes to infinity, round robin will be equivalent to
-FCFS.
+the time quanta approaches to infinity, Round Robin will be equivalent
+to FCFS.
 
 ![Round Robin
 Scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/rr.png)
@@ -487,17 +487,17 @@ And here are the measures we are trying to optimize.
 | Turnaround time |        End time minus Arrival time         |
 |    Wait time    | End time minus Arrival time minus Run time |
 
-Other discussions about different use cases will be discussed after. To
-make any mathematical arguments either, let the maximum amount of time
-that a process run be equal to $$ S $$. We will also assume that there
-are a finite number of processes running at any given time $$ c $$.
+Different use cases will be discussed after. To make any mathematical
+arguments either, let the maximum amount of time that a process run be
+equal to $$ S $$. We will also assume that there are a finite number of
+processes running at any given time $$ c $$.
 
-We will also be include mathematical results in this section **These
-results are not essential to going through the course, but they will let
-you understand how we can compare different distributions**. Some more
-mathematically oriented students may like the reasoning behind our
-comparisons. Here are some concepts from queueing theory that you’ll
-need to know that will help simplify the theories.
+We will also include mathematical results in this section. **These
+results will not be tested, but they will let you understand how we can
+compare different distributions**. Some more mathematically oriented
+students may like the reasoning behind our comparisons. Here are some
+concepts from queueing theory that you’ll need to know that will help
+simplify the theories.
 
 1.  Queueing theory involves a random variable controlling the
     interarrival time – or the time between two different processes
@@ -512,7 +512,7 @@ need to know that will help simplify the theories.
     waiting time $$ W $$, and the response time $$ R $$; more
     specifically the expected values of all of those variables
     $$ E[S] $$ deriving turnaround time is simply $$ S + W $$. For
-    clarity we will introduce another variable $$ N $$ that is the
+    clarity, we will introduce another variable $$ N $$ that is the
     number of people currently in the queue. A famous result in queueing
     theory is Little’s Law which states $$ E[N] = λE[W] $$ meaning that
     the number of people waiting is the arrival rate times the expected
@@ -520,20 +520,20 @@ need to know that will help simplify the theories.
 
 3.  We won’t make many assumptions about how much time it takes to run
     each process except that it will take a finite amount of time –
-    otherwise this gets almost impossible to evaluate. We will however
-    denote two variables that $$ \frac{1}{μ} $$ is the mean of the
-    waiting time and that the coefficient of variation $$ C $$ is
-    defined as $$ C^2 = \frac{var(S)}{E[S]^2} $$ to help us control for
-    processes that take a while to finish. An important note is that
-    when $$ C > 1 $$ we say that the running times of the process are
+    otherwise this gets almost impossible to evaluate. We will denote
+    two variables that $$ \frac{1}{μ} $$ is the mean of the waiting time
+    and that the coefficient of variation $$ C $$ is defined as
+    $$ C^2 = \frac{var(S)}{E[S]^2} $$ to help us control for processes
+    that take a while to finish. An important note is that when
+    $$ C > 1 $$ we say that the running times of the process are
     variadic. We will note below that this rockets up the wait and
     response times for FCFS quadratically.
 
-4.  $$ ρ= \frac{λ}{μ} < 1 $$ Otherwise our queue would become infinitely
-    long
+4.  $$ ρ= \frac{λ}{μ} < 1 $$ Otherwise, our queue would become
+    infinitely long
 
-5.  We will assume that there is one processor. This is known as a M/G/1
-    queue in queueing theory.
+5.  We will assume that there is one processor. This is known as an
+    M/G/1 queue in queueing theory.
 
 6.  We’ll leave the service time as an expectation $$ S $$ otherwise we
     may run into over-simplifications with the algebra. Plus it is
@@ -543,22 +543,22 @@ need to know that will help simplify the theories.
 ### First Come First Served
 
 All results are from Jorma Virtamo’s lectures on the matter (Virtamo,
-<a href="#ref-virtamo">#ref-virtamo</a>)
+<a href="#ref-virtamo">#ref-virtamo</a>).
 
 1.  The first is expected waiting time.
     $$ E[W] = \frac{(1 + C^2)}{2}\frac{ρ}{(1 - ρ)} * E[S] $$
     
     What does this say? When given as $$ ρ→1 $$ or the mean job arrival
     rate equals the mean job processing rate, then the wait times get
-    really long. In addition, as the variance of the job increases, the
-    wait times go up.
+    really long. Also, as the variance of the job increases, the wait
+    times go up.
 
 2.  Next is the expected response time
     
     $$ E[R] = E[N] * E[S] = λ* E[W] * E[S] $$ The response time is
     simple to calculate, it is just the expected number of people ahead
     of the process in the queue times the expected time to service each
-    of those processes. From Little’s law above, we can substitute that
+    of those processes. From Little’s Law above, we can substitute that
     for this. Since we already know the value of the waiting time, we
     can reason about the response time as well.
 
@@ -572,7 +572,7 @@ All results are from Jorma Virtamo’s lectures on the matter (Virtamo,
 
 ### Round Robin or Processor Sharing
 
-It is really hard to analyze round robin from a probabilistic sense
+It is really hard to analyze Round Robin from a probabilistic sense
 because it is so state based. The next job that you work on requires you
 to remember the previous jobs. Queueing theory developers have made an
 assumption that the time quanta is roughly zero – ignoring context
@@ -586,53 +586,53 @@ proofs are intuitive for people who don’t have a background in queueing
 theory.
 
 1.  Before we jump to the answer let’s reason about this. With our
-    new-found abstraction, we essentially have a FCFS queue where we are
-    going to be working on each job a little slower than before. Since
-    we are never not working on a job
+    new-found abstraction, we essentially have an FCFS queue where we
+    are going to be working on each job a little slower than before.
+    Since we are always working on a job
     
     $$ E[W] = 0 $$
     
-    Under a non-strict analysis of processor sharing though, the amount
-    of time that you wait is best approximated by the amount of times
+    Under a non-strict analysis of processor sharing though, the number
+    of time that you wait is best approximated by the number of times
     you need to wait. You’ll need $$ \frac{E[S]}{Q} $$ service periods
     where $$ Q $$ is the quanta, and you’ll need about $$ E[N] * Q $$
     time in between those periods. Leading to an average time of
     $$ E[W] = E[S] * E[N] $$
     
-    The reason this proof is not rigorous and not accepted is because we
+    The reason this proof is not rigorous and not accepted is that we
     can’t assume that there will always be $$ E[N] * Q $$ time on
     average in between cycles because it depends on the state of the
     system. This means we need to factor in various variations in
-    processing delay. We also can’t use Little’s law in this case
-    because there is no real steady state of the system (otherwise we’d
-    be able to prove some weird things)
+    processing delay. We also can’t use Little’s Law in this case
+    because there is no real steady state of the system. Otherwise, we’d
+    be able to prove some weird things.
     
-    One thing that is interesting is that we don’t have to worry about
-    the convoy effect or any new processes coming in. The total wait
-    time remains bounded by the number of people in the queue. For those
-    of you familiar with tail inequalities since processes arrive
-    according to a Poisson distribution, the probability that we’ll get
-    many processes drops off exponentially due to Chernoff bounds (all
-    arrivals are independent of other arrivals). Meaning roughly we can
-    assume low variance on the number of processes. As long as the
-    service time is reasonable on average, the wait time will be too.
+    Interestingly, we don’t have to worry about the convoy effect or any
+    new processes coming in. The total wait time remains bounded by the
+    number of people in the queue. For those of you familiar with tail
+    inequalities since processes arrive according to a Poisson
+    distribution, the probability that we’ll get many processes drops
+    off exponentially due to Chernoff bounds (all arrivals are
+    independent of other arrivals). Meaning roughly we can assume low
+    variance on the number of processes. As long as the service time is
+    reasonable on average, the wait time will be too.
 
 2.  The expected response time is $$ E[R] = 0 $$
     
-    Under strict processor sharing it is 0 because all jobs are worked
-    on. In practice however, the response time is. $$ E[R] = E[N] * Q $$
+    Under strict processor sharing, it is 0 because all jobs are worked
+    on. In practice, the response time is. $$ E[R] = E[N] * Q $$
     
     Where $$ Q $$ is the quanta. Using Little’s Law again, we can find
     out that $$ E[R] = λE[W] * Q $$
 
-3.  One variable that is different is the amount of service time let the
-    service time for processor sharing be defined as $$ S_{PS} $$. The
-    slowdown is $$ E[S_{PS}] = \frac{E[S]}{1 - ρ} $$ Which means as the
-    mean arrival rate equals the mean processing time, then the jobs
-    will take asymptotically as long to finish. In the non-strict
-    analysis of processor sharing, we assume that
-    $$ E[S_{RR}] = E[S] + Q * ϵ, ϵ> 0 $$ $$ ϵ $$ is the amount of time a
-    context switch takes.
+3.  A different variable is the amount of service time let the service
+    time for processor sharing be defined as $$ S_{PS} $$. The slowdown
+    is $$ E[S_{PS}] = \frac{E[S]}{1 - ρ} $$ Which means as the mean
+    arrival rate equals the mean processing time, then the jobs will
+    take asymptotically as long to finish. In the non-strict analysis of
+    processor sharing, we assume that
+    $$ E[S_{RR}] = E[S] + Q * ϵ, ϵ> 0 $$ $$ ϵ $$ is the amount of time
+    a context switch takes.
 
 4.  That naturally leads to the comparison, what is better? The response
     time is roughly the same comparing the non-strict versions, the wait
@@ -691,7 +691,7 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
     
     Which simply says that you need to wait for all jobs with a higher
     priority and the same to go before you can go. Imagine a series of
-    FCFS queues which you need to wait your turn. Using Little’s Law for
+    FCFS queues that you need to wait your turn. Using Little’s Law for
     different colored jobs and the formula above we can simplify this
     
     $$ E[R_i] = \sum\limits_{j=0}^i λ_j E[W_j] * E[S_j] $$
@@ -712,12 +712,11 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
 
 3.  As for a comparison with FCFS in the average case, it usually does
     better assuming that we have a smooth probability distribution –
-    i.e. the probability of getting any particular priority is zero.
-    This is because in all of our formulas, we still have some
-    probability mass to put on lower priority processes, bringing the
-    expectation down. This statement doesn’t hold for all smooth
-    distributions but for most real-world smoothed distributions (which
-    tend to be smooth) they do.
+    i.e. the probability of getting any particular priority is zero. In
+    all of our formulas, we still have some probability mass to put on
+    lower priority processes, bringing the expectation down. This
+    statement doesn’t hold for all smooth distributions but for most
+    real-world smoothed distributions (which tend to be smooth) they do.
 
 4.  This isn’t even to mention the idea of utility. Utility means that
     if we gain an amount of happiness by having certain jobs finish,
@@ -726,10 +725,10 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
 
 ### Shortest Job First
 
-This is a wonderful reduction to the priority. Instead of having
-discrete priorities, we’ll introduce a process that takes $$ S_t $$ time
-to get serviced. $$ T $$ is the maximum amount of time a process can run
-for, our processes cannot run infinitely long. That means the following
+This is a wonderful reduction to priority. Instead of having discrete
+priorities, we’ll introduce a process that takes $$ S_t $$ time to get
+serviced. $$ T $$ is the maximum amount of time a process can run for,
+our processes cannot run infinitely long. That means the following
 definitions hold, overriding the previous definitions in priority
 
 1.  Let $$ ρ(x) = \int_0^x ρ_u du $$ Be the average load contribution up
@@ -744,11 +743,11 @@ definitions hold, overriding the previous definitions in priority
     denoted by service times subscript, all other analyses are the same.
 
 5.  This means if you want low wait times on average compared to FCFS,
-    your distribution needs to be right skewed.
+    your distribution needs to be right-skewed.
 
 ### Preemptive Priority
 
-We will describe priority and sjf’s preemptive version in the same
+We will describe priority and SJF’s preemptive version in the same
 section because it is essentially the same as we’ve shown above. We’ll
 use the same notation as before. We will also introduce an additional
 term $$ C_i $$ which denotes the variation among a particular class
@@ -768,17 +767,16 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     If lower priorities jobs come in at a higher service time variance,
     that means our average response times could go down, but not if they
     make up most of the jobs that come in. Think of the extreme cases.
-    If 99% of the jobs are high priority jobs and the rest make up the
-    other percent, then the other jobs will get frequently interrupted,
-    but high priority jobs will make up most of the jobs, so the
-    expectation is still low. The other extreme is if one percent of
-    jobs are high priority and they come in a very low variance. That
-    means the chances us of the system getting a really high priority
-    jobs that will take a long time is low, thus making our response
-    times lower on average. We only run into trouble if high priority
-    jobs make up a non-negligible amount, and they have a high variance
-    in service times. This brings down response times as well as wait
-    times.
+    If 99% of the jobs are high priority and the rest make up the other
+    percent, then the other jobs will get frequently interrupted, but
+    high priority jobs will make up most of the jobs, so the expectation
+    is still low. The other extreme is if one percent of jobs are high
+    priority and they come in a very low variance. That means the
+    chances the system getting a high priority jobs that will take a
+    long time is low, thus making our response times lower on average.
+    We only run into trouble if high priority jobs make up a
+    non-negligible amount, and they have a high variance in service
+    times. This brings down response times as well as wait times.
 
 2.  Waiting Time $$ E[W_i] = E[R_i] + \frac{E[S_i]}{1 - ρ(i)} $$
     
@@ -791,15 +789,15 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     
     $$ E[W] = E[R] + \sum\limits_{i=0}^k \frac{E[S_i]p_i}{(1 - ρ(i))} $$
     
-    Which means that we incur the same cost on response time and then we
-    have to suffer an additional cost based on what the probabilities
-    are of lower priority jobs coming in and taking this job out. That
-    is what we call the average interruption time. This follows the same
-    laws as before. Since we have a variadic, pyramid summation if we
-    have a lot of jobs with small service times then the wait time goes
-    down for both additive pieces. It can be analytically shown that
-    this is better given certain probability distributions. For example,
-    try with the uniform versus FCFS or the non preemptive version. What
+    We incur the same cost on response time and then we have to suffer
+    an additional cost based on what the probabilities are of lower
+    priority jobs coming in and taking this job out. That is what we
+    call the average interruption time. This follows the same laws as
+    before. Since we have a variadic, pyramid summation if we have a lot
+    of jobs with small service times then the wait time goes down for
+    both additive pieces. It can be analytically shown that this is
+    better given certain probability distributions. For example, try
+    with the uniform versus FCFS or the non preemptive version. What
     happens? As always the proof is left to the reader.
 
 3.  Turnaround Time is the same formula $$ E[T] = E[S] + E[W] $$. This
@@ -809,9 +807,9 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
 
 ### Preemptive Shortest Job First
 
-Unfortunately we can’t use the same trick as before because an
-infinitesimal point doesn’t have a well controlled variance. You can
-imagine the comparisons though as the same as the previous section.
+Unfortunately, we can’t use the same trick as before because an
+infinitesimal point doesn’t have a controlled variance. You can imagine
+the comparisons though as the same as the previous section.
 
 ## Topics
 

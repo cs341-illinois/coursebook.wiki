@@ -56,13 +56,13 @@ each connection to write highly performant programs.
 
 As an addendum that you’ll read more about in the next chapter, we will
 be very strict in our notation for sizes. That means that when we refer
-to the SI prefixes of Kilo- Mega- etc etc, then we are always referring
-to a power of 10. A kilobyte is one thousand bytes, a megabyte is a
+to the SI prefixes of Kilo-, Mega-, etc, then we are always referring to
+a power of 10. A kilobyte is one thousand bytes, a megabyte is a
 thousand kilobytes and so on. If we need to refer to `1024` bytes, we
 will use the more accurate term Kibibyte. Mibibyte and Gibibyte are the
-analogues of Megabyte and Gigabyte respectively. We make this
-distinction in order to make sure that we aren’t off by 24. The reasons
-for this misnomer will be explained in the filesystems chapter.
+analogs of Megabyte and Gigabyte respectively. We make this distinction
+to make sure that we aren’t off by 24. The reasons for this misnomer
+will be explained in the filesystems chapter.
 
 ## The OSI Model
 
@@ -71,37 +71,37 @@ of segments that define standards for both infrastructure and protocols
 for forms of radio communication, in our case the Internet. The 7 layer
 model is as follows
 
-1.  Layer 1: The physical layer. These are the actual waves that carry
+1.  Layer 1: The Physical Layer. These are the actual waves that carry
     the bauds across the wire. As an aside, bits don’t cross the wire
     because in most mediums you can alter two characteristics of a wave
     – the amplitude and the frequency – and get more bits per clock
     cycle.
 
-2.  Layer 2: The link layer. This is how each of the agents react to
+2.  Layer 2: The Link Layer. This is how each of the agents reacts to
     certain events (error detection, noisy channels, etc). This is where
     Ethernet and WiFi live.
 
-3.  Layer 3: The network layer. This is the heart of the Internet. The
+3.  Layer 3: The Network Layer. This is the heart of the Internet. The
     bottom two protocols deal with communication between two different
     computers that are directly connected. This layer deals with routing
     packets from one endpoint to another.
 
-4.  Layer 4: The transport layer. This layer specifies how the slices of
+4.  Layer 4: The Transport Layer. This layer specifies how the slices of
     data are received. The bottom three layers make no guarantee about
     the order that packets are received and what happens when a packet
     is dropped. Using different protocols, this layer can.
 
-5.  Layer 5: The session layer. This layer makes sure that if a
+5.  Layer 5: The Session Layer. This layer makes sure that if a
     connection in the previous layers is dropped, a new connection in
     the lower layers can be established, and it looks like nothing
-    happened to the end user.
+    happened to the end-user.
 
-6.  Layer 6: The presentation layer. This layer deals with encryption,
+6.  Layer 6: The Presentation Layer. This layer deals with encryption,
     compression, and data translation. For example, portability between
     different operating systems like translating newlines to windows
     newlines.
 
-7.  Layer 7: The application layer. HTTP and FTP are both defined at
+7.  Layer 7: The Application Layer. HTTP and FTP are both defined at
     this level. This is typically where we define protocols across the
     Internet. As programmers, we only go lower when we think we can
     create algorithms that are more suited to our needs than all of the
@@ -112,7 +112,7 @@ of layers 3, 4, and 7 because they are essential to know if you are
 going to be doing something with the Internet, which at some point in
 your career you will be. As for another definition, a protocol is a set
 of specifications put forward by the Internet Engineering Task Force
-that govern how implementers of protocol have their program or circuit
+that govern how implementers of a protocol have their program or circuit
 behave under specific circumstances.
 
 ## Layer 3: The Internet Protocol
@@ -129,8 +129,8 @@ supply 15% of their traffic through IPv6 (“State of Ipv6 Deployment
 significant limitation of IPv4 is that source and destination addresses
 are limited to 32 bits. IPv4 was designed at a time when the idea of 4
 billion devices connected to the same network was unthinkable or at
-least not worth making the packet size larger. IPv4 address are written
-typically in a sequence of four octets delimited by periods
+least not worth making the packet size larger. IPv4 addresses are
+written typically in a sequence of four octets delimited by periods
 "255.255.255.0" for example.
 
 Each IPv4 datagram includes a very small header - typically 20 octets,
@@ -140,9 +140,9 @@ upper bits and lower bits represent a particular host number on that
 network.
 
 A newer packet protocol IPv6 solves many of the limitations of IPv4 like
-making routing tables simpler and 128 bit addresses. However, very
-little web traffic is IPv6 based by comparison (“State of Ipv6
-Deployment 2018”
+making routing tables simpler and 128-bit addresses. However, very
+little web traffic is IPv6 based on comparison as of 2018 (“State of
+Ipv6 Deployment 2018”
 <a href="#ref-internet_society_2018">#ref-internet_society_2018</a>) We
 write IPv6 addresses in a sequence of eight, four hexadecimal delimiters
 like "1F45:0000:0000:0000:0000:0000:0000:0000". Since that can get
@@ -158,7 +158,7 @@ the terminology, just keep in mind that the actual number of IP
 addresses that a machine can have globally over the Internet is smaller
 than the number of “raw” addresses. For the purposes of the class, you
 need to know at this layer that IP deals with routing, fragmenting, and
-reassembling upper level protocols. A more in-depth aside follows.
+reassembling upper-level protocols. A more in-depth aside follows.
 
 ### Extra: In-depth IPv4 Specification
 
@@ -200,7 +200,7 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
     protocol efficiently. Take for example IP over IP (yes you can do
     that\!). Your ISP wraps IPv4 packets sent from your computer to the
     ISP in another IP layer and sends the packet off to be delivered to
-    the website. On the reverse trip the packet is "unwrapped" and the
+    the website. On the reverse trip, the packet is "unwrapped" and the
     original IP datagram is sent to your computer. This was done because
     we ran out of IP addresses, and this adds additional overhead but it
     is a necessary fix. Other common protocols are TCP, UDP, etc.
@@ -209,12 +209,12 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
     calculated to make sure that a wide variety of bit errors are
     detected.
 
-10. Source address is what people generally refer to as the IP address.
-    There is no verification of this, so one host can pretend to be any
-    IP address possible
+10. The source address is what people generally refer to as the IP
+    address. There is no verification of this, so one host can pretend
+    to be any IP address possible
 
-11. Destination address is where you want the packet to be sent to. This
-    is crucial in the routing process as you need that to route.
+11. The destination address is where you want the packet to be sent to.
+    Destinations are crucial to the routing process.
 
 12. Additional options: Hosts of additional options, this is variadic in
     size.
@@ -222,7 +222,7 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
 13. Footer: A bit of padding to make sure your data is a multiple of 4
     octets.
 
-14. After: Your data\! All data of higher order protocols are put
+14. After: Your data\! All data of higher-order protocols are put
     following the header.
 
 ### Extra: Routing
@@ -232,17 +232,17 @@ application. We can imagine the entire Internet as a set of graphs. Most
 peers are connected to what we call "peering points" these are the WiFi
 routers and Ethernet ports that one finds in their house, work, or
 public. These peering points are then connected to a wired network of
-routers, switches, and servers that all route themselves. At a top level
-there are two types of routing
+routers, switches, and servers that all route themselves. At a
+high-level there are two types of routing
 
-1.  Internal Routing Protocols. Internal protocols is routing designed
+1.  Internal Routing Protocols. Internal protocols are routing designed
     for within an ISP’s network. These protocols are meant to be fast
     and more trusting because all computers, switches, and routers are
     part of an ISP. communication between two routers.
 
 2.  External Routing Protocols. These typically happen to be ISP to ISP
     protocol. Certain routers are designated as border routers. These
-    routers talk to routers from ISPs have different policies from
+    routers talk to routers from ISPs who have different policies from
     accepting or receiving packets. If an evil ISP is trying to dump all
     network traffic onto your ISP, these routers would deal with that.
     These protocols also deal with gathering information about the
@@ -252,12 +252,12 @@ there are two types of routing
     "foreign" routers which is disseminated according to these
     protocols.
 
-These two protocols have to interplay with each other nicely in order to
-make sure that packets are mostly delivered. In addition, ISPs need to
-be nice to each other because theoretically an ISP can handle lower load
-by forwarding all packets to another ISP. If everyone does that then, no
-packets get delivered at all which won’t make customers happy at all. So
-these two protocols need to be fair so the end result works
+These two protocols have to interplay with each other nicely to make
+sure that packets are mostly delivered. Also, ISPs need to be nice to
+each other. Theoretically, an ISP can handle lower load by forwarding
+all packets to another ISP. If everyone does that then, no packets get
+delivered at all which won’t make customers happy at all. These two
+protocols need to be fair so the end result works
 
 If you want to read more about this, look at the Wikipedia page for
 routing here
@@ -310,27 +310,25 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
 
 One of the big features of IPv6 is the address space. The world ran out
 of IP addresses a while ago and has been using hacks to get around that.
-With IPv6 there are enough internal and external addresses, so that
-unless we discover alien civilizations, we probably won’t run out. The
-other benefit is that these addresses are leased not bought, meaning
-that if something drastic happens in let’s say the Internet of things
-and there needs to be a change in the block addressing scheme, it can be
-done.
+With IPv6 there are enough internal and external addresses so even if we
+discover alien civilizations, we probably won’t run out. The other
+benefit is that these addresses are leased not bought, meaning that if
+something drastic happens in let’s say the Internet of things and there
+needs to be a change in the block addressing scheme, it can be done.
 
 Another big feature is security through IPsec. IPv4 was designed with
 little to no security in mind. As such, now there is a key exchange
 similar to TLS in higher layers that allows you to encrypt
 communication.
 
-Another feature is simplified processing. In order to make the Internet
-fast, IPv4 and IPv6 headers verification are actually implemented in
-hardware. That means that all header options are processed in circuits
-as they come in. The problem is that as the IPv4 spec grew to include a
-copious amount of headers, the hardware had to become more and more
-advanced to support those headers. IPv6 reorders the headers so that
-packets can be dropped and routed with less hardware cycles. In the case
-of the Internet, every cycle matters when trying to route the world’s
-traffic.
+Another feature is simplified processing. To make the Internet fast,
+IPv4 and IPv6 headers are verified in hardware. That means that all
+header options are processed in circuits as they come in. The problem is
+that as the IPv4 spec grew to include a copious amount of headers, the
+hardware had to become more and more advanced to support those headers.
+IPv6 reorders the headers so that packets can be dropped and routed with
+fewer hardware cycles. In the case of the Internet, every cycle matters
+when trying to route the world’s traffic.
 
 ### What’s My Address?
 
@@ -403,9 +401,9 @@ struct addrinfo {
 ```
 
 For example, suppose you wanted to find out the numeric IPv4 address of
-a web server at `www.bbc.com`. We do this in two stages. First use
-getaddrinfo to build a linked-list of possible connections. Secondly use
-`getnameinfo` to convert the binary address of one of those into a
+a web server at `www.bbc.com`. We do this in two stages. First, use
+getaddrinfo to build a linked-list of possible connections. Secondly,
+use `getnameinfo` to convert the binary address of one of those into a
 readable form.
 
 ``` c
@@ -446,7 +444,7 @@ Possible output.
     212.58.244.70
     212.58.244.71
 
-In addition to specifying IPv4 or IPv6, one can specify either with
+Also to specifying IPv4 or IPv6, one can specify either with
 `AF_UNSPEC`. Just replace the ai\_family attribute in the above code
 with the following.
 
@@ -459,7 +457,7 @@ single website can have multiple IP addresses. This may be to be
 efficient with machines. If Google or Facebook has a single server
 routing *all* of their incoming requests to other computers, they’d have
 to spend massive amounts of money on that computer or data center.
-Instead they can give different regions different IP addresses and have
+Instead, they can give different regions different IP addresses and have
 a computer pick. It isn’t bad to access a website through the
 non-preferred IP address. You may just get slower loading times.
 
@@ -469,33 +467,33 @@ non-preferred IP address. You may just get slower loading times.
 Specification](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/networking/drawings/tcp_header.png)
 
 Most services on the Internet today use TCP because it efficiently hides
-the complexity of lower, packet-level nature of the Internet. TCP or
+the complexity of the lower, packet-level nature of the Internet. TCP or
 Transport Control Protocol is a connection-based protocol that is built
 on top of IPv4 and IPv6 and therefore can be described as “TCP/IP” or
 “TCP over IP”. TCP creates a *pipe* between two machines and abstracts
-away the low level packet-nature of the Internet. Thus, under most
+away the low-level packet-nature of the Internet. Thus, under most
 conditions, bytes sent over a TCP connection will not be lost or
 corrupted.
 
-TCP has a number of features that set it apart from the other transport
+TCP has many features that set it apart from the other transport
 protocol UDP.
 
 1.  Ports With IP, you are only allowed to send packets to a machine. If
     you want one machine to handle multiple flows of data, you have to
-    do it manually with IP. TCP abstracts that gives the programmer a
-    set of virtual sockets. Clients specify the socket that you want the
-    packet sent to and the TCP protocol makes sure that applications
-    that are waiting for packets on that port receive that. A process
-    can listen for incoming packets on a particular port. However, only
-    processes with super-user (root) access can listen on ports less
-    than 1024. Any process can listen on ports 1024 or higher. An often
-    used port is port 80: Port 80 is used for unencrypted HTTP requests
-    or web pages. For example, if a web browser connects to
-    `http://www.bbc.com/` then it will be connecting to port 80.
+    do it manually with IP. TCP gives the programmer a set of virtual
+    sockets. Clients specify the socket that you want the packet sent to
+    and the TCP protocol makes sure that applications that are waiting
+    for packets on that port receive that. A process can listen for
+    incoming packets on a particular port. However, only processes with
+    super-user (root) access can listen on ports less than 1024. Any
+    process can listen on ports 1024 or higher. A frequently used port
+    is number 80. It is used for unencrypted HTTP requests or web pages.
+    For example, if a web browser connects to `http://www.bbc.com/` then
+    it will be connecting to port 80.
 
 2.  Retransmission Packets can get dropped due to network errors or
-    congestion. As such, they need to be retransmitted but at the same
-    time the retransmission shouldn’t cause packets more packets to be
+    congestion. As such, they need to be retransmitted. At the same
+    time, the retransmission shouldn’t cause packets more packets to be
     dropped. This needs to balance the tradeoff between flooding the
     network and speed.
 
@@ -504,7 +502,7 @@ protocol UDP.
     packet, the protocol should detect and reorder them.
 
 4.  Duplicate packets. Packets can arrive twice. Packets can arrive
-    twice. As such, a protocol need to be able to differentiate between
+    twice. As such, a protocol needs to be able to differentiate between
     two packets given a sequence number subject to overflow.
 
 5.  Error correction. There is a TCP checksum that handles bit errors.
@@ -512,10 +510,10 @@ protocol UDP.
 
 6.  Flow Control. Flow control is performed on the receiver side. This
     may be done so that a slow receiver doesn’t get overwhelmed with
-    packets. Servers especially that may handle 10000 or 10 million
-    concurrent connections may need to tell receivers to slow down, but
-    not disconnect due to load. There are also other problem of making
-    sure the local network is not overwhelmed
+    packets. Servers that handle 10000 or 10 million concurrent
+    connections may need to tell receivers to slow down, but not
+    disconnect due to load. There are also other problem of making sure
+    the local network is not overwhelmed
 
 7.  Congestion control. Congestion control is performed on the sender
     side. Congestion control is to avoid a sender from flooding the
@@ -528,7 +526,7 @@ protocol UDP.
     limiting a computer to a single TCP connection will yield the same
     result.
 
-8.  Connection oriented/life cycle oriented. You can really imagine a
+8.  Connection-Oriented/life cycle oriented. You can really imagine a
     TCP connection as a series of bytes sent through a pipe. There is a
     “lifecycle” to a TCP connection though. What this means is that a
     TCP connection has a series of states and certain packets received
@@ -541,7 +539,7 @@ protocol UDP.
     open for both reading and writing on both ends TCP will send data
     and the receiver of the data will acknowledge that it received a
     packet. Then every so often if a packet is not sent, TCP will trade
-    zero length packets to make sure the connection is still alive. At
+    zero-length packets to make sure the connection is still alive. At
     any point, the client and server can send a FIN packet meaning that
     the server will not transmit. This packet can be altered with bits
     that only close the read or write end of a particular connection.
@@ -558,11 +556,11 @@ There are a list of things that TCP doesn’t provide though
     transport are in plain text meaning that important things like your
     passwords could easily be skimmed by servers and regularly are.
 
-3.  Session Reconnection. This is handled by a higher protocols, but if
-    a TCP connection dies then a whole new one must be created and the
+3.  Session Reconnection. This is handled by a higher protocol, but if a
+    TCP connection dies then a whole new one must be created and the
     transmission has to be started over again.
 
-4.  Delimiting Requests. TCP is naturally connection oriented.
+4.  Delimiting Requests. TCP is naturally connection-oriented.
     Applications that are communicating over TCP need to find a unique
     way of telling each other that this request or response is over.
     HTTP delimits the header through two carriage returns and uses
@@ -571,10 +569,10 @@ There are a list of things that TCP doesn’t provide though
 
 ### Note on network orders
 
-Integers can be represented in least significant byte first or
-most-significant byte first. Either approach is reasonable as long as
-the machine itself is internally consistent. For network communications,
-we need to standardize on agreed format.
+Integers can be represented in the least significant byte first or most
+significant byte first. Either approach is reasonable as long as the
+machine itself is internally consistent. For network communications, we
+need to standardize on the agreed format.
 
 `htons(xyz)` returns the 16-bit unsigned integer ‘short’ value xyz in
 network byte order. `htonl(xyz)` returns the 32-bit unsigned integer
@@ -587,17 +585,16 @@ ordering. So, is host-ordering little-endian or big-endian? The answer
 is - it depends on your machine\! It depends on the actual architecture
 of the host running the code. If the architecture happens to be the same
 as network ordering then the result of these functions is just the
-argument. For x86 machines, the host and network ordering is different.
+argument. For x86 machines, the host and network ordering are different.
 
-Unless agreed otherwise whenever you read or write the low level C
-network structures, for example port and address information, remember
-to use the above functions to ensure correct conversion to/from a
-machine format. Otherwise the displayed or specified value may be
-incorrect.
+Unless agreed otherwise, whenever you read or write the low level C
+network structures, i.e. port and address information, remember to use
+the above functions to ensure correct conversion to/from a machine
+format. Otherwise, the displayed or specified value may be incorrect.
 
 This doesn’t apply to protocols that negotiate the endianness
 before-hand. If two computers are CPU bound by converting the messages
-between network orders – this happens with RPCs in high performance
+between network orders – this happens with RPCs in high-performance
 systems – it may be worth it to negotiate if they are on similar endians
 to send in little endian order.
 
@@ -608,8 +605,8 @@ we’ll cite the famous article located that argued for a particular
 version (Cohen <a href="#ref-cohen_1980">#ref-cohen_1980</a>). The most
 important part is that it is standard. What happens when we don’t have
 one standard? We have 4 different USB plug types (Regular, Micro, Mini,
-and USB-C) that don’t interact well with each other. Obviously include
-relevant XKCD here.
+and USB-C) that don’t interact well with each other. Include relevant
+XKCD here <a href="https://xkcd.com/927/">https://xkcd.com/927/</a>.
 
 ### TCP Client
 
@@ -623,11 +620,11 @@ machine.
     `addrinfo` structs and sets the given pointer to point to the first
     one.
     
-    In addition, you can use the hints struct to only grab certain
-    entries like certain IP protocols etc. The addrinfo structure that
-    is passed into `getaddrinfo` to define the kind of connection you’d
-    like. For example, to specify stream-based protocols over IPv6, you
-    can use the following snippet.
+    Also, you can use the hints struct to only grab certain entries like
+    certain IP protocols etc. The addrinfo structure that is passed into
+    `getaddrinfo` to define the kind of connection you’d like. For
+    example, to specify stream-based protocols over IPv6, you can use
+    the following snippet.
     
     ``` c
     struct addrinfo hints;
@@ -658,13 +655,13 @@ machine.
 2.  `int socket(int domain, int socket_type, int protocol);`
     
     The socket call creates a network socket and returns a descriptor
-    that can be used with `read` and `write`. In this sense it is the
+    that can be used with `read` and `write`. In this sense, it is the
     network analog of `open` that opens a file stream – except that we
     haven’t connected the socket to anything yet\!
     
     Sockets are created with a domain `AF_INET` for `IPv4` or `AF_INET6`
-    for `IPv6`, `socket_type` is whether to use UDP or TCP or other
-    socket type, `protocol` is an optional choice of protocol
+    for `IPv6`, `socket_type` is whether to use UDP, TCP, or other some
+    other socket type, the `protocol` is an optional choice of protocol
     configuration for our examples this we can just leave this as 0 for
     default. This call creates a socket object in the kernel with which
     one can communicate with the outside world/network. You can use the
@@ -672,21 +669,21 @@ machine.
     provide them manually.
     
     The socket call returns an integer - a file descriptor - and, for
-    TCP clients, you can use it like a regular file descriptor. You can
+    TCP clients, you can use it as a regular file descriptor. You can
     use `read` and `write` to receive or send packets.
     
     TCP sockets are similar to `pipes` and are often used in situations
     that require IPC. We don’t mention it in the previous chapters
-    because it is overkill using a device suited for network to simply
+    because it is overkill using a device suited for networks to simply
     communicate between processes on a single thread.
 
 3.  `connect(int sockfd, const struct sockaddr *addr, socklen_t
     addrlen);`
     
-    Finally the connect call attempts the connection to the remote
+    Finally, the connect call attempts the connection to the remote
     machine. We pass the original socket descriptor and also the socket
     address information which is stored inside the addrinfo structure.
-    There are different kinds of socket address structures which can
+    There are different kinds of socket address structures that can
     require more memory. So in addition to passing the pointer, the size
     of the structure is also passed. To help identify errors and
     mistakes it is good practice to check the return value of all
@@ -706,28 +703,27 @@ be manually set using `htons` function. It’s much easier to write code
 to support IPv4 AND IPv6 using the newer `getaddrinfo`
 
 This is all that is needed to create a *simple* TCP client. However,
-network communications offers many different levels of abstraction and
-several attributes and options that can be set at each level of
-abstraction. For example, we haven’t talked about `setsockopt` which can
-manipulate options for the socket. You can also mess around with lower
-layer protocols as the kernel provides primitives that contribute to
-this. Note that you need to be root to create a raw socket. In addition,
-you need to have a lot of “set up” or starter code, be prepared to have
-your datagrams be dropped due to bad form as well. For more information
-see this
+network communications offer many different levels of abstraction and
+several attributes and options that can be set at each level. For
+example, we haven’t talked about `setsockopt` which can manipulate
+options for the socket. You can also mess around with lower protocols as
+the kernel provides primitives that contribute to this. Note that you
+need to be root to create a raw socket. Also, you need to have a lot of
+“set up” or starter code, be prepared to have your datagrams be
+dropped due to bad form as well. For more information see this
 <a href="http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html">http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html</a>.
 
 ### Sending some data
 
 Once we have a successful connection we can read or write like any old
 file descriptor. Keep in mind if you are connected to a website, you
-want to conform to the HTTP protocol specification in order to get any
-sort of meaningful results back. There are libraries to do this, usually
-you don’t connect at the socket level. The number of bytes read or
-written may be smaller than expected. Thus it is important to check the
-return value of read and write. A simple HTTP client that sends a
-request to compliant URL is below. First, we’ll start with the boring
-stuff and the parsing code.
+want to conform to the HTTP protocol specification to get any sort of
+meaningful results back. There are libraries to do this. Usually, you
+don’t connect at the socket level. The number of bytes read or written
+may be smaller than expected. Thus it is important to check the return
+value of read and write. A simple HTTP client that sends a request to a
+compliant URL is below. First, we’ll start with the boring stuff and the
+parsing code.
 
 ``` c
 typedef struct _host_info {
@@ -758,8 +754,7 @@ int main(int argc, char *argv[]) {
 ```
 
 The code that sends the request is below. The first thing that we have
-to do is connect to an address. We’ll write up a nice helper function,
-but no error checking
+to do is connect to an address.
 
 ``` c
 struct addrinfo current, *result;
@@ -790,8 +785,8 @@ header means.
 3.  "Accept: \*/\*" This means that the client is willing to accept
     anything.
 
-A more robust piece of code would also check if write fails or if the
-call was interrupted.
+A more robust piece of code would also check if the write fails or if
+the call was interrupted.
 
 ``` c
 char *buffer;
@@ -805,11 +800,11 @@ write(sock_fd, buffer, strlen(buffer));
 free(buffer);
 ```
 
-The last piece of code is driver code that sends the request. Feel free
-to use the following code if you want to open the file descriptor as a
-FILE object for convenience functions. Just be careful not to forget to
-set the buffering to zero otherwise you may double buffer the input,
-which would lead to performance needs.
+The last piece of code is the driver code that sends the request. Feel
+free to use the following code if you want to open the file descriptor
+as a FILE object for convenience functions. Just be careful not to
+forget to set the buffering to zero otherwise you may double buffer the
+input, which would lead to performance needs.
 
 ``` c
 void send_request(host_info *info) {
@@ -837,8 +832,8 @@ void send_request(host_info *info) {
 }
 ```
 
-The example above demonstrates a request to the server using Hypertext
-Transfer Protocol. In general, there are six parts
+The example above demonstrates a request to the server using The
+Hypertext Transfer Protocol. In general, there are six parts
 
 1.  The method. GET,POST,…
 
@@ -859,7 +854,7 @@ whether the request is successful using a 3 digit response code.
 
     HTTP/1.1 200 OK
 
-If the client had requested a non existing file, e.g. `GET
+If the client had requested a non existant path, e.g. `GET
 /nosuchfile.html HTTP/1.0` Then the first line includes the response
 code is the well-known `404` response code.
 
@@ -872,15 +867,15 @@ the most common HTTP method today (Fielding and Reschke
 ## Layer 4: TCP Server
 
 The four system calls required to create a minimal TCP server are
-`socket`, `bind` `listen` and `accept`. Each has a specific purpose and
-should be called in roughly the above order
+`socket`, `bind`, `listen`, and `accept`. Each has a specific purpose
+and should be called in roughly the above order
 
 1.  `int socket(int domain, int socket_type, int protocol)`
     
     To create an endpoint for networking communication. A new socket by
     itself is not particularly useful. Though we’ve specified either a
     packet or stream-based connections, it is not bound to a particular
-    network interface or port. Instead socket returns a network
+    network interface or port. Instead, socket returns a network
     descriptor that can be used with later calls to bind, listen and
     accept.
     
@@ -896,7 +891,7 @@ should be called in roughly the above order
     there can be one passive server socket but multiple active sockets.
     One for each currently open connection. The server’s operating
     system maintains a lookup table that associates a unique tuple with
-    active sockets, so that incoming packets can be correctly routed to
+    active sockets so that incoming packets can be correctly routed to
     the correct socket.
 
 2.  `int bind(int sockfd, const struct sockaddr *addr, socklen_t
@@ -908,10 +903,10 @@ should be called in roughly the above order
     IPv4-only C code examples do this), or be created using
     `getaddrinfo`.
     
-    By default a port is not immediately released when the server socket
-    is closed. Instead, the port enters a “TIMED-WAIT” state. This can
-    lead to significant confusion during development because the timeout
-    can make valid networking code appear to fail.
+    By default, a port is not immediately released when the server
+    socket is closed. Instead, the port enters a “TIMED-WAIT” state.
+    This can lead to significant confusion during development because
+    the timeout can make valid networking code appear to fail.
     
     To be able to immediately reuse a port, specify `SO_REUSEPORT`
     before binding to the port.
@@ -931,13 +926,13 @@ should be called in roughly the above order
     The `listen` call specifies the queue size for the number of
     incoming, unhandled connections. There are the connections that have
     not yet been assigned a network descriptor by `accept`. Typical
-    values for a high performance server are 128 or more.
+    values for a high-performance server are 128 or more.
 
 4.  `int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen);`
     
     Once the server socket has been initialized the server calls
     `accept` to wait for new connections. Unlike `socket` `bind` and
-    `listen`, this call will block, unless the non blocking option has
+    `listen`, this call will block, unless the nonblocking option has
     been set. If there are no new connections, this call will block and
     only return when a new client connects. The returned TCP socket is
     associated with a particular tuple `(client IP, client port, server
@@ -947,7 +942,7 @@ should be called in roughly the above order
     Note the `accept` call returns a new file descriptor. This file
     descriptor is specific to a particular client. It is a common
     programming mistake to use the original server socket descriptor for
-    server I/O and then wonder why networking code has failed.
+    the server I/O and then wonder why networking code has failed.
     
     The `accept` system call can optionally provide information about
     the remote client, by passing in a sockaddr struct. Different
@@ -970,11 +965,11 @@ should be called in roughly the above order
     addrinfo entries and each one of these can include socket
     configuration data. What if we wanted to turn socket data into IP
     and port addresses? Enter `getnameinfo` that can be used to convert
-    a local or remote socket information into a domain name or numeric
-    IP. Similarly, the port number can be represented as a service name.
-    For example, port 80 is commonly used as the incoming connection
-    port for incoming HTTP requests. In the example below, we request
-    numeric versions for the client IP address and client port number.
+    local or remote socket information into a domain name or numeric IP.
+    Similarly, the port number can be represented as a service name. For
+    example, port 80 is commonly used as the incoming connection port
+    for incoming HTTP requests. In the example below, we request numeric
+    versions for the client IP address and client port number.
     
     ``` c
      socklen_t clientaddrsize = sizeof(clientaddr);
@@ -997,20 +992,19 @@ should be called in roughly the above order
     Use the `shutdown` call when you no longer need to read any more
     data from the socket, write more data, or have finished doing both.
     When you shutdown a socket for further writing or reading, that
-    information is also sent to the other end of the connection. For
-    example if you shutdown the socket for further writing at the server
-    end, then a moment later, a blocked `read` call could return 0 to
-    indicate that no more bytes are expected. Similarly a write to a a
-    TCP connection that has been shutdown for reading will generate a
-    SIGPIPE
+    information is also sent to the other end of the connection. If you
+    shutdown the socket for further writing at the server end, then a
+    moment later, a blocked `read` call could return 0 to indicate that
+    no more bytes are expected. Similarly, a write to a TCP connection
+    that has been shutdown for reading will generate a SIGPIPE
     
     Use `close` when your process no longer needs the socket file
     descriptor.
     
     If you `fork`-ed after creating a socket file descriptor, all
     processes need to close the socket before the socket resources can
-    be reused. If you shutdown a socket for further read, all process
-    are be affected because you’ve changed the socket, not just the file
+    be reused. If you shutdown a socket for further read, all processes
+    are affected because you’ve changed the socket, not just the file
     descriptor. Well written code will `shutdown` a socket before
     calling `close` it.
 
@@ -1123,8 +1117,8 @@ while bytes_read isn't count {
 ```
 
 We can assure you that the following code *will not work*. Can you see
-why? At the surface level it does restart a call after a read or write.
-But what else happens when the error is EINTR? Is the contents of the
+why? On the surface, it does restart a call after a read or write. But
+what else happens when the error is EINTR? Are the contents of the
 buffer correct? What other problems can you spot?
 
 ## Layer 4: UDP
@@ -1146,8 +1140,8 @@ send picture updates using UDP
     guaranteed to reach their destination. The probability that the
     packet gets delivered goes down over time. This can especially be
     confusing because if you only test on your loop-back device – this
-    is localhost or 127.0.0.1 for most users – then there will almost
-    never be loss because no network packets are sent.
+    is localhost or 127.0.0.1 for most users – then there will seldom be
+    lost because no network packets are sent.
 
   - Simple The UDP protocol is supposed to have much less fluff than
     TCP. Meaning that for TCP there are a lot of configurable parameters
@@ -1155,14 +1149,14 @@ send picture updates using UDP
     forget.
 
   - Stateless/Transaction The UDP protocol does not keep a “state” of
-    the connection. This makes the protocol more simple and let’s the
+    the connection. This makes the protocol more simple and lets the
     protocol represent simple transactions like requesting or responding
     to queries. There is also less overhead to sending a UDP message
-    because there is no three way handshake.
+    because there is no three-way handshake.
 
   - Manual Flow/Congestion Control You have to manually manage the flow
-    and congestion control which is a double edged sword. On one hand
-    you have full control over everything, but on the other hand TCP has
+    and congestion control which is a double-edged sword. On one hand
+    you have full control over everything. On the other hand, TCP has
     *decades* of optimization, meaning your protocol for its use cases
     needs to be more efficient that to be more beneficial to use it.
 
@@ -1175,18 +1169,18 @@ Datagram Protocol” <a href="#ref-rfc768">#ref-rfc768</a>).
 
 While it may seem that you never want to use UDP for situations that you
 don’t want to lose data, a lot of protocols base their communication
-based on UDP that require no data loss. Take a look at the Trivial File
+based on UDP that require complete data. Take a look at the Trivial File
 Transfer Protocol that reliably transmits a file over the wire using UDP
-only. Of course there is more configuration involved, but choosing
+only. Of course, there is more configuration involved, but choosing
 between UDP over TCP isn’t just the above factors.
 
 ### UDP Client
 
 UDP Clients are pretty versatile below is a simple client that sends a
 packet to a server specified through the command line. Note that this
-client sends a packet and doesn’t wait for acknowledgement. It fires and
-forgets. The example below also uses `gethostbyname` because some legacy
-functionality still works pretty well for setting up a client.
+client sends a packet and doesn’t wait for an acknowledgement. It fires
+and forgets. The example below also uses `gethostbyname` because some
+legacy functionality still works pretty well for setting up a client.
 
 ``` c
 struct sockaddr_in addr;
@@ -1198,8 +1192,8 @@ struct hostent *serv = gethostbyname(hostname);
 
 The previous code grabs an entry `hostent` that matches by hostname.
 Even though this isn’t portable, it definitely gets the job done. First
-thing is to connect to it and make it reusable – the same as a TCP
-socket. Note that we pass `SOCK_DGRAM` instead of stream.
+is to connect to it and make it reusable – the same as a TCP socket.
+Note that we pass `SOCK_DGRAM` instead of stream.
 
 ``` c
 int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
@@ -1216,7 +1210,7 @@ memcpy(&addr.sin_addr.s_addr, serv->h_addr, serv->h_length);
 ```
 
 Then a final useful part of UDP is that we can time out receiving a
-packet as opposed to TCP because UDP isn’t connection oriented. The
+packet as opposed to TCP because UDP isn’t connection-oriented. The
 snippet to do that is below.
 
 ``` c
@@ -1229,7 +1223,7 @@ setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 Now, the socket is connected and ready to use. We can use `sendto` to
 send a packet. We should also check the return value. Note that we won’t
 get an error if the packet isn’t delivered because that is a part of the
-UDP protocol. We will however get error codes for invalid structs, bad
+UDP protocol. We will, however, get error codes for invalid structs, bad
 addresses, etc.
 
 ``` c
@@ -1263,8 +1257,8 @@ hints.ai_flags =  AI_PASSIVE;
 Next, use getaddrinfo to specify the port number. We don’t need to
 specify a host as we are creating a server socket, not sending a packet
 to a remote host. Be careful not to send “localhost” or any other
-synonym for the loop-back address because otherwise we may end up trying
-to passively listen to ourselves and get bind errors.
+synonym for the loop-back address. We may end up trying to passively
+listen to ourselves and resulting in bind errors.
 
 ``` c
 getaddrinfo(NULL, "300", &hints, &res);
@@ -1291,9 +1285,9 @@ byte_count = recvfrom(sockfd, buf, sizeof(buf), 0, &addr, &addrlen);
 ```
 
 The addr struct will hold the sender (source) information about the
-arriving packet. Note the `sockaddr_storage` type is a sufficiently
-large enough to hold all possible types of socket addresses – IPv4, IPv6
-or any other Internet Protocol. The full UDP server code is below.
+arriving packet. Note the `sockaddr_storage` type is sufficiently large
+enough to hold all possible types of socket addresses – IPv4, IPv6 or
+any other Internet Protocol. The full UDP server code is below.
 
 ``` c
 #include <string.h>
@@ -1343,7 +1337,7 @@ you have enough space, use 64 KiB as storage space.
 
 ## Layer 7: HTTP
 
-Layer 7 of the OSI layer deals with application level interfaces.
+Layer 7 of the OSI layer deals with application-level interfaces.
 Meaning that you can ignore everything below this layer and treat the
 Internet as a way of communicating with another computer than can be
 secure and the session may reconnect. Common layer 7 protocols are the
@@ -1379,8 +1373,7 @@ following
 Remember when we were talking before about converting a website to an IP
 address? A system called “DNS” (Domain Name Service) is used. If a
 machine does not hold the answer locally then it sends a UDP packet to a
-local DNS server. This server in turn may query other upstream DNS
-servers.
+local DNS server. This server may query other upstream DNS servers.
 
 DNS by itself is fast but not secure. DNS requests are not encrypted and
 susceptible to ‘man-in-the-middle’ attacks. For example, a coffee shop
@@ -1408,15 +1401,15 @@ Digression aside, DNS works like this in a nutshell
 4.  If either packet is not answered from within a guessed timeout,
     resend the request.
 
-If you want the full bits and pieces, feel free to look at the wikipedia
-page. In essence there is a hierarchy of DNS servers. First there is the
-dot hierarchy. This hierarchy first resolves top level domains `.edu`
-`.gov` etc. Then resolves the next level `illinois.edu`. Then the local
-resolvers can resolve any number of urls. For example, the Illinois DNS
-server handles both `cs.illinois.edu` and `cs241.cs.illinois.edu`. There
-is a limit on how many subdomains you can have, but this is often used
-to route requests to different servers to avoid having to buy many high
-performant servers to route requests.
+If you want the full bits and pieces, feel free to look at the Wikipedia
+page. In essence, there is a hierarchy of DNS servers. First there is
+the dot hierarchy. This hierarchy first resolves top level domains
+`.edu` `.gov` etc. Then resolves the next level i.e. `illinois.edu`.
+Then the local resolvers can resolve any number of urls. For example,
+the Illinois DNS server handles both `cs.illinois.edu` and
+`cs241.cs.illinois.edu`. There is a limit on how many subdomains you can
+have, but this is often used to route requests to different servers to
+avoid having to buy many high performant servers to route requests.
 
 ## Non Blocking IO
 
@@ -1424,13 +1417,13 @@ When you call `read()` if the data is not available yet it will wait
 until the data is ready before the function returns. When you’re reading
 data from a disk, that delay may not be long, but when you’re reading
 from a slow network connection, it may take a long time for that data to
-arrive. And the data may never arrive, leaving to an unexpected close.
+arrive. And the data may never arrive, leading to an unexpected close.
 
 POSIX lets you set a flag on a file descriptor such that any call to
 `read()` on that file descriptor will return immediately, whether it has
 finished or not. With your file descriptor in this mode, your call to
 `read()` will start the read operation, and while it’s working you can
-do other useful work. This is called “non-blocking” mode, since the call
+do other useful work. This is called “non-blocking” mode since the call
 to `read()` doesn’t block.
 
 To set a file descriptor to be non-blocking.
@@ -1463,7 +1456,7 @@ bytes to a remote server using a socket. The system can only send so
 many bytes at a time. In non-blocking mode, `write(fd, buf, 40000)`
 would return the number of bytes it was able to send immediately, or
 about 23,000. If you called `write()` right away again, it would return
--1 and set errno to `EAGAIN` or `EWOULDBLOCK`.. That’s the system’s way
+-1 and set errno to `EAGAIN` or `EWOULDBLOCK`. That’s the system’s way
 of telling you that it’s still busy sending the last chunk of data and
 isn’t ready to send more yet.
 
@@ -1492,16 +1485,16 @@ those file descriptors to become ‘ready’.
 3.  `exceptfds` - system-specific, not well-defined. Just pass NULL for
     this.
 
-`select()` returns the total number of file descriptors that are ready.
-If none of them become ready during the time defined by *timeout*, it
-will return 0. After `select()` returns, the caller will need to loop
-through the file descriptors in readfds and/or writefds to see which
-ones are ready. As readfds and writefds act as both input and output
-parameters, when `select()` indicates that there are file descriptors
-which are ready, it would have overwritten them to reflect only the file
-descriptors which are ready. Unless it is the caller’s intention to call
-`select()` only once, it would be a good idea to save a copy of readfds
-and writefds before calling it. Here is a comprehensive snippet.
+`select()` returns the total number of ready file descriptors. If none
+of them become ready during the time defined by *timeout*, it will
+return 0. After `select()` returns, the caller will need to loop through
+the file descriptors in readfds and/or writefds to see which ones are
+ready. As readfds and writefds act as both input and output parameters,
+when `select()` indicates that there are ready file descriptors, it
+would have overwritten them to reflect only the ready file descriptors.
+Unless the caller intends to call `select()` only once, it would be a
+good idea to save a copy of readfds and writefds before calling it. Here
+is a comprehensive snippet.
 
 ``` c
 fd_set readfds, writefds;
@@ -1535,7 +1528,7 @@ if (num_ready < 0) {
 <a href="http://pubs.opengroup.org/onlinepubs/9699919799/functions/select.html">http://pubs.opengroup.org/onlinepubs/9699919799/functions/select.html</a>
 The problem with select and why a lot of users don’t use this or poll is
 that select must linearly go through each of the objects. If at any
-point in going through the objects, the previous objects changes state,
+point in going through the objects, the previous objects change state,
 select must restart. This is highly inefficient if we have a large
 number of file descriptors in each of our sets. There is an alternative,
 that isn’t much better.
@@ -1549,7 +1542,7 @@ small amount of data with each descriptor, like an array index or a
 pointer, making it easier to access your data associated with that
 descriptor.
 
-To use epoll, first you must create a special file descriptor with
+First, you must create a special file descriptor with
 <a href="http://linux.die.net/man/2/epoll_create">http://linux.die.net/man/2/epoll_create</a>.
 You won’t read or write to this file descriptor. You’ll just pass it to
 the other epoll\_xxx functions and call close() on it at the end.
@@ -1558,8 +1551,8 @@ the other epoll\_xxx functions and call close() on it at the end.
 int epfd = epoll_create(1);
 ```
 
-For each file descriptor you want to monitor with epoll, you’ll need to
-add it to the epoll data structures using
+For each file descriptor that you want to monitor with epoll, you’ll
+need to add it to the epoll data structures using
 <a href="http://linux.die.net/man/2/epoll_ctl">http://linux.die.net/man/2/epoll_ctl</a>
 with the `EPOLL_CTL_ADD` option. You can add any number of file
 descriptors to it.
@@ -1610,11 +1603,11 @@ To shut down an epoll instance, close its file descriptor.
 close(epfd);
 ```
 
-In addition to non-blocking `read()` and `write()`, any calls to
-`connect()` on a non-blocking socket will also be non-blocking. To wait
-for the connection to complete, use `select()` or epoll to wait for the
-socket to be writable. There are definitely reasons to use epoll over
-select but due to interface, there are fundamental problems with doing
+Also to non-blocking `read()` and `write()`, any calls to `connect()` on
+a non-blocking socket will also be non-blocking. To wait for the
+connection to complete, use `select()` or epoll to wait for the socket
+to be writable. There are definitely reasons to use epoll over select
+but due to interface, there are fundamental problems with doing
 so.
 
 <a href="https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/">https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/</a>
@@ -1693,8 +1686,7 @@ detailed below.
 
 ### Assorted Epoll Gotchas
 
-There are a number of problems with using epoll. Here we will detail a
-few.
+There are several problems with using epoll. Here we will detail a few.
 
 1.  There are two modes. Level triggered and edge triggered. Level
     triggered means that while the file descriptor has events on it, it
@@ -1712,13 +1704,13 @@ few.
     triggered modes are the same because ctl will reset the state to
     zero events
 
-4.  This is a real doozy. Depending on the conditions, you may get a
-    file descriptor that was closed from Epoll. This isn’t actually a
-    bug. The reason that this happens is epoll works on the kernel
-    object level, not the file descriptor level. If the kernel object
-    lives longer and the right flags are set, a process could get a
-    closed file descriptor. This also means that if you close the file
-    descriptor, there is no way to remove the kernel object.
+4.  Depending on the conditions, you may get a file descriptor that was
+    closed from Epoll. This isn’t actually a bug. The reason that this
+    happens is epoll works on the kernel object level, not the file
+    descriptor level. If the kernel object lives longer and the right
+    flags are set, a process could get a closed file descriptor. This
+    also means that if you close the file descriptor, there is no way to
+    remove the kernel object.
 
 5.  Epoll has the `EPOLLONESHOT` flag which will remove a file
     descriptor after it has been returned in `epoll_wait`
@@ -1732,11 +1724,11 @@ Read more at `man 7 epoll`
 ### Extra: kqueue
 
 When it comes to Event Driven IO, the name of the game is to be fast.
-One extra system call too many is considered slow. OpenBSD and FreeBSD
-have an arguably better model of asynchronous IO from the kqueue model.
-Kqueue is a system call that is exclusive the BSDs and MacOs. It allows
-you to modify file descriptor events and read file descriptors all in a
-single call under a unified interface. So what are the benefits?
+One extra system call is considered slow. OpenBSD and FreeBSD have an
+arguably better model of asynchronous IO from the kqueue model. Kqueue
+is a system call that is exclusive the BSDs and MacOs. It allows you to
+modify file descriptor events and read file descriptors all in a single
+call under a unified interface. So what are the benefits?
 
 1.  No more differentiation between file descriptors and kernel objects.
     In the epoll section, we had to discuss this distinction otherwise
@@ -1744,10 +1736,10 @@ single call under a unified interface. So what are the benefits?
     epoll. No problem here.
 
 2.  How often do you call epoll to read file descriptors, get a server
-    socket, and need to add another file descriptor? In a high
-    performance server, this can easily happen 1000s of times a second.
-    As such, having one system call to register and grab events saves
-    the overhead of having a system call.
+    socket, and need to add another file descriptor? In a
+    high-performance server, this can easily happen 1000s of times a
+    second. As such, having one system call to register and grab events
+    saves the overhead of having a system call.
 
 3.  The unified system call for all types. kqueue is the truest sense of
     underlying descriptor agnostic. One can add files, sockets, pipes to
@@ -1775,7 +1767,7 @@ The remote code will execute under a different user and with different
 privileges from the caller. In practice, the remote call may execute
 with more or fewer privileges than the caller. This in principle can be
 used to improve the security of a system by ensuring components operate
-with least privilege. Unfortunately, security concerns need to be
+with the least privilege. Unfortunately, security concerns need to be
 carefully assessed to ensure that RPC mechanisms cannot be subverted to
 perform unwanted actions. For example, an RPC implementation may
 implicitly trust any connected client to perform any action, rather than
@@ -1829,7 +1821,7 @@ integer has several common choices.
 
 2.  ASCII, Unicode Text Format 8, some other encoding?
 
-3.  Fixed number of bytes or variable depending on magnitude
+3.  Fixed number of bytes or variable depending on the magnitude.
 
 4.  Little or Big endian binary format if using binary?
 
@@ -1838,9 +1830,9 @@ not be necessary to send all data items. For example, some items may be
 irrelevant to the specific RPC or can be re-computed by the server from
 the other data items present.
 
-For example to marshal a linked list, it is unnecessary to send the link
-pointers, just stream the values. As part of unmarshaling, the server
-can recreate a linked list structure from the byte sequence.
+To marshal a linked list, it is unnecessary to send the link pointers,
+just stream the values. As part of unmarshaling, the server can recreate
+a linked list structure from the byte sequence.
 
 By starting at the head node/vertex, a simple tree can be recursively
 visited to create a serialized version of the data. A cyclic graph will
@@ -1852,14 +1844,14 @@ processed exactly once.
 Writing stub code by hand is painful, tedious, error prone, difficult to
 maintain and difficult to reverse engineer the wire protocol from the
 implemented code. A better approach is to specify the data objects,
-messages and services and automatically generate the client and server
+messages, and services to automatically generate the client and server
 code. A modern example of an Interface Description Language is Google’s
 Protocol Buffer .proto files.
 
 Even then, Remote Procedure Calls are significantly slower (10x to 100x)
 and more complex than local calls. An RPC must marshal data into a
 wire-compatible format. This may require multiple passes through the
-data structure, temporary memory allocation and transformation of the
+data structure, temporary memory allocation, and transformation of the
 data representation.
 
 Robust RPC stub code must intelligently handle network failures and
@@ -1870,14 +1862,14 @@ A secure RPC will need to implement additional security checks including
 authentication and authorization, validate data and encrypt
 communication between the client and host. A lot of the time, the RPC
 system can do this efficiently for you. Consider if you have both an RPC
-client and server on the same machine. Starting up a thrift of grpc
-server could validate and route the request to a local socket which
+client and server on the same machine. Starting up a thrift or Google
+RPC server could validate and route the request to a local socket which
 wouldn’t be sent over the network.
 
 ### Transferring Structured Data
 
 Let’s examine three methods of transferring data using 3 different
-formats - JSON, XML and Google Protocol Buffers. JSON and XML are
+formats - JSON, XML, and Google Protocol Buffers. JSON and XML are
 text-based protocols. Examples of JSON and XML messages are
 below.
 
@@ -1931,8 +1923,8 @@ parsing XML, Json or YAML, switch to protocol buffers\!
 
   - What is IPv4? IPv6? What are the differences between them?
 
-  - What is TCP? UDP? Give me advantages and disadvantages of both of
-    them. When would I use one and not the other?
+  - What is TCP? UDP? Give me the advantages and disadvantages of both
+    of them. When would I use one and not the other?
 
   - Which protocol is connectionless and which one is connection based?
 

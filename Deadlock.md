@@ -1,8 +1,8 @@
   - [Deadlock](#deadlock)
       - [Resource Allocation Graphs](#resource-allocation-graphs)
       - [Coffman conditions](#coffman-conditions)
-      - [Approaches to solving
-        deadlock](#approaches-to-solving-deadlock)
+      - [Approaches to Solving Livelock and
+        Deadlock](#approaches-to-solving-livelock-and-deadlock)
           - [Extra: Banker’s Algorithm](#extra-bankers-algorithm)
       - [Dining Philosophers](#dining-philosophers)
           - [Failed Solutions](#failed-solutions)
@@ -13,8 +13,7 @@
             Solution)](#partial-ordering-dijkstras-solution)
           - [Extra: Clean/Dirty Forks (Chandy/Misra
             Solution)](#extra-cleandirty-forks-chandymisra-solution)
-          - [Advanced Solutions: Actor Model (other Message passing
-            models)](#advanced-solutions-actor-model-other-message-passing-models)
+          - [Extra: Actor Model](#extra-actor-model)
       - [Topics](#topics)
       - [Questions](#questions)
 
@@ -26,7 +25,7 @@
 **No, you can’t always get what you want  
 You can’t always get what you want  
 You can’t always get what you want  
-But if you try sometime you find  
+But if you try sometimes you find  
 You get what you need** - **The philosophers Jagger & Richards**
 
 Deadlock is defined as when a system cannot make and forward progress.
@@ -40,17 +39,16 @@ systems, Deadlock is just avoided by ignoring the entire concept
 <a href="#ref-silberschatz2006operating">#ref-silberschatz2006operating</a>,
 P.237). Have you heard about turn it on and off again? For products
 where the stakes are low (User Operating Systems, Phones), it may be
-more efficient not prevent deadlock. But in the cases where “failure is
-not an option” - Apollo 13, you need a system that tracks and breaks
-deadlock or better yet prevents it entirely. Apollo 13 may have not
-failed because of deadlock, but probably wouldn’t be good to restart the
-system on liftoff.
+more efficient to allow deadlock. But in the cases where “failure is not
+an option” - Apollo 13, you need a system that tracks, breaks, or
+prevents deadlocks. Apollo 13 may have not failed because of deadlock,
+but it wouldn’t be good to restart the system on liftoff.
 
-Mission critical operating systems need this guarantee formally because
+Mission-critical operating systems need this guarantee formally because
 playing the odds with people’s lives isn’t a good idea. Okay so how do
 we do this? We model the problem. Even though it is a common statistical
 phrase that all models are wrong, the more accurate the model is to the
-system the better chance that it’ll work better.
+system the higher the chance the method will work.
 
 ## Resource Allocation Graphs
 
@@ -60,7 +58,7 @@ graph<span label="ragfigure"></span>](https://raw.githubusercontent.com/illinois
 One such way is modeling the system with a resource allocation graph
 (RAG). A resource allocation graph tracks which resource is held by
 which process and which process is waiting for a resource of a
-particular type. It is very powerful and simple tool to illustrate how
+particular type. It is a simple yet powerful tool to illustrate how
 interacting processes can deadlock. If a process is *using* a resource,
 an arrow is drawn from the resource node to the process node. If a
 process is *requesting* a resource, an arrow is drawn from the process
@@ -68,9 +66,11 @@ node to the resource node. If there is a cycle in the Resource
 Allocation Graph and each resource in the cycle provides only one
 instance, then the processes will deadlock. For example, if process 1
 holds resource A, process 2 holds resource B and process 1 is waiting
-for B and process 2 is waiting for A, then process 1 and 2 process will
-be deadlocked <a href="#ragfigure">#ragfigure</a>. We can detect a
-deadlock by traversing the graph and searching for a cycle using graph
+for B and process 2 is waiting for A, then process 1 and 2 will be
+deadlocked <a href="#ragfigure">#ragfigure</a>. We’ll make the
+distinction that the system is deadlocked by definition if all workers
+cannot perform an operation other than waiting. We can detect a deadlock
+by traversing the graph and searching for a cycle using a graph
 traversal algorithm, such as the Depth First Search (DFS). This graph is
 considered as a directed graph and we can treat both the processes and
 resources as nodes.
@@ -106,13 +106,10 @@ Deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/dea
 
 ## Coffman conditions
 
-Assume that the processes ask for exclusive access to the file. If you
-have a bunch of processes running and they request resources and the
-operating system ends up in this state, you deadlock\! You may not see
-this because the operating system may **preempt** some processes
-breaking the cycle but there is still a change that your three lonely
-processes could deadlock. You can also make these kind of graphs with
-`make` and rule dependencies with our Parallel Make MP for example.
+Surely cycles in RAGs happen all the time in an OS, so why doesn’t it
+grind to a halt? You may not see this because the OS may **preempt**
+some processes breaking the cycle but there is still a chance that your
+three lonely processes could deadlock.
 
 There are four *necessary* and *sufficient* conditions for deadlock –
 meaning if these conditions hold then there is a non-zero probability
@@ -142,7 +139,7 @@ apparent.
 
   - For the purposes of contradiction, assume that there is no circular
     wait. If not then that means the resource allocation graph is
-    acyclic, meaning that there is at least one one process that is not
+    acyclic, meaning that there is at least one process that is not
     waiting on any resource to be freed. Since the system can move
     forward, the system is not deadlocked.
 
@@ -161,8 +158,8 @@ apparent.
   - For the purposes of contradiction, assume that we have preemption,
     but the system cannot be un-deadlocked. Have one process, or create
     one process, that recognizes the circular wait that must be apparent
-    from above and break on the of the links. By the first branch, we
-    must not have deadlock.
+    from above and break one the of the links. By the first branch, we
+    must not have deadlocked.
 
 $$ ← $$ If the four conditions are apparent, the system is deadlocked.
 We will prove that if the system is not deadlocked, the four conditions
@@ -171,16 +168,18 @@ with the three requirements not including circular wait. Let assume that
 there is a set of processes $$ P = \{p_1, p_2, ..., p_n\} $$ and there
 is a set of resources $$ R = \{r_1, r_2, ..., r_m\} $$. For simplicity,
 a process can only request one resource at a time but the proof can be
-generalized to multiple. Let assume that the system is at different
-states at different times $$ t $$. Let us assume that the state of the
-system is a tuple $$ (h_t, w_t) $$ where there are two function
+generalized to multiple. Let assume that the system is a state at time
+$$ t $$. Let us assume that the state of the system is a tuple
+$$ (h_t, w_t) $$ where there are two function
 $$ h_t: R →P ∪\{\text{unassigned}\} $$ that maps resources to the
 processes that own them (this is a function, meaning that we have mutual
 exclusion) and or unassigned and $$ w_t: P →R ∪\{\text{satisfied}\} $$
 that maps the requests that each process makes to a resource or if the
-process is satisfied. Let $$ L_t ⊆P ×R $$ be a set of list of requests
-that a process uses to release a resource at any given time. The
-evolution of the system is at each step at every time.
+process is satisfied. If the process is satisfied, we consider the work
+trivial and the process exits, releasing all resources – this can also
+be generalized. Let $$ L_t ⊆P ×R $$ be a set of list of requests that a
+process uses to release a resource at any given time. The evolution of
+the system is at each step at every time.
 
   - Release all resources in $$ L_t $$.
 
@@ -192,30 +191,20 @@ evolution of the system is at each step at every time.
   - Else find another process and try the same resource allocation
     procedure in the previous step.
 
-If all processes have been surveyed and none updates the system,
-consider it deadlocked. More formally, this system is deadlocked means
-if
+If all processes have been surveyed and if all are requesting a resource
+and none can be granted a resource, consider it deadlocked. More
+formally, this system is deadlocked means if
 $$ ∃t_0, ∀t ≥t_0, ∀p ∈P, w_t(p) ≠\text{satisfied} \text{ and } ∃q, q ≠p →h_t(w_t(p)) = q $$
 (which is what we need to prove).
 
-  
-**(Optional) Proof:**  
-These conditions imply deadlock. Deadlock for a system is defined as no
-work can be done now or later. Work can be done if a process is
-satisfied, or we can release a resource to a process. No process is
-satisfied by definition. Since the system can’t preempt and release
-resources (by no preemption), the processes have to do it themselves. If
-the processes has a resource, it will not let it go until after it is
-satisfied by hold and wait. All resources requested by the processes are
-owned by other processes meaning that no process will let any resource
-go. Since we have shown no processes will give up a resource and no
-process is satisfied, the system is in deadlock. TODO: **Formalize
-Subproof**  
-**(Optional) ■**  
-The last condition to address is circular wait. Circular wait means that
-there exists
-$$ ∀p ∈P, w_t(p) ≠\text{satisfied} \text{ and } ∃q, q ≠p →h_t(w_t(p)) = q $$.
-Which is what we needed to show.  
+Mutual exclusion and no pre-emption are encoded into the system.
+Circular wait implies the second condition, a resource is owned by
+another process which is owned by another process meaning at this state
+$$ ∀p ∈P, ∃q ≠p →h_t(w_t(p)) = q $$. Circular wait also implies that at
+this current state, no process is satisfied, meaning at this state
+$$ ∀p ∈P, w_t(p) ≠\text{satisfied} $$. Hold and wait simply proves the
+condition that from this point onward, the system will not change, which
+is all the conditions that we needed to show.  
 **(Optional) ■**  
 If you break any of them, you cannot have deadlock\! Consider the
 scenario where two students need to write both pen and paper and there
@@ -235,73 +224,95 @@ that if the two students are in deadlock the teacher can come in and
 break up the deadlock by giving one of the students a held item or tell
 both students to put the items down.
 
-livelock relates to deadlock but it is not exactly deadlock. Consider
-the breaking hold and wait solution as above. Though deadlock is
-avoided, if we pick up the same device (a pen or the paper) again and
-again in the exact same pattern, neither of us will get any writing
-done. More generally, livelock happens when the process looks like it is
-executing but no meaningful work is done. Livelock is generally harder
-to detect because the processes generally look like they are working to
-the outside operating system whereas in deadlock the operating system
-generally knows when two processes are waiting on a system wide
-resource. Another problem is that there are necessary conditions for
-livelock (i.e. deadlock does not occur) but not sufficient conditions –
-meaning there is no set of rules where livelock has to occur. You must
-formally prove in a system by what is known as an invariant. One has to
-enumerate each of the steps of a system and if each of the steps
-eventually – after some finite number of steps – leads to forward
-progress, the system is not livelocked. There are even better systems
-that prove bounded waits; a system can only be livelocked for at most
-$$ n $$ cycles which may be important for something like stock
-exchanges.
+livelock relates to deadlock. Consider the breaking hold and wait
+solution as above. Though deadlock is avoided, if the philosopher pick
+up the same device again and again in the exact same pattern, no work
+will be done. Livelock is generally harder to detect because the
+processes generally look like they are working to the outside operating
+system whereas in deadlock the operating system generally knows when two
+processes are waiting on a system wide resource. Another problem is that
+there are necessary conditions for livelock (i.e. deadlock does not
+occur) but not sufficient conditions – meaning there is no set of rules
+where livelock has to occur. You must formally prove in a system by what
+is known as an invariant. One has to enumerate each of the steps of a
+system and if each of the steps eventually – after some finite number of
+steps – leads to forward progress, the system is not livelocked. There
+are even better systems that prove bounded waits; a system can only be
+livelocked for at most $$ n $$ cycles which may be important for
+something like stock exchanges.
 
-## Approaches to solving deadlock
+## Approaches to Solving Livelock and Deadlock
 
 Ignoring deadlock is the most obvious approach that started the chapter
 out detailing. Quite humorously, the name for this approach is called
 the ostrich algorithm. Though there is no apparent source, the idea for
 the algorithm comes from the concept of an ostrich sticking its head in
 the sand. When the operating system detects deadlock, it does nothing
-out of the ordinary and hopes that the deadlock goes away. Now this is a
-slight misnomer because the operating system doesn’t do anything
+out of the ordinary and hopes that the deadlock goes away. Now, this is
+a slight misnomer because the operating system doesn’t do anything
 *abnormal* – it is not like an operating system deadlocks every few
 minutes because it runs  100 processes all requesting shared libraries.
 An operating system still preempts processes when stopping them for
-context switches. The operating system has the ability to interrupt any
-system call, potentially breaking a deadlock scenario. The OS also makes
-some files read-only thus making the resource shareable. What the
-algorithm refers to is that if there is an adversary that specifically
-crafts a program – or equivalently a user who poorly writes a program –
-that deadlock could not be caught by the operating system. For everyday
-life, this tends to be fine. When it is not we can turn to the following
-method.
+context switches. The operating system can interrupt any system call,
+potentially breaking a deadlock scenario. The OS also makes some files
+read-only thus making the resource shareable. What the algorithm refers
+to is that if there is an adversary that specifically crafts a program –
+or equivalently a user who poorly writes a program – that deadlock could
+not be caught by the operating system. For everyday life, this tends to
+be fine. When it is not we can turn to the following method.
 
 Deadlock detection allows the system to enter a deadlocked state. After
-entering, the system uses the information that it has to break deadlock.
-As an example, consider multiple processes accessing files. The
-operating system is able to keep track of all of the files/resources
-through file descriptors at some level either abstracted through an API
-or directly. If the operating system detects a directed cycle in the
-operating system file descriptor table it may break one process’ hold
-through scheduling for example and let the system proceed. Why this is a
-popular choice in this realm is that there is no way of knowing which
-resources a program will select without running the program. This is an
-extension of Rice’s theorem (Rice <a href="#ref-rice">#ref-rice</a>)
-that says that we cannot know any semantic feature without running the
-program (semantic meaning like what files it tries to open). So
-theoretically, it is sound. The problem then gets introduced that we
-could reach a livelock scenario if we preempt a set of resources again
-and again. The way around this is mostly probabilistic. The operating
-system chooses a random resource to break hold and wait. Now even though
-a user can craft a program where breaking hold and wait on each resource
-will result in a livelock, this doesn’t happen as often on machines that
-run programs in practice or the livelock that does happen happens for a
-couple of cycles. These kind of systems are good for products that need
-to maintain a non-deadlocked state but can tolerate a small chance of
-livelock for a short period of time. The following proof **is not
-required for our 241 related purposes but is included for
-concreteness**.
+entering, the system uses the information to break deadlock. As an
+example, consider multiple processes accessing files. The operating
+system can keep track of all of the files/resources through file
+descriptors at some level either abstracted through an API or directly.
+If the operating system detects a directed cycle in the operating system
+file descriptor table it may break one process’ hold through scheduling
+for example and let the system proceed. Why this is a popular choice in
+this realm is that there is no way of knowing which resources a program
+will select without running the program. This is an extension of Rice’s
+theorem (Rice <a href="#ref-rice">#ref-rice</a>) that says that we
+cannot know any semantic feature without running the program (semantic
+meaning like what files it tries to open). So theoretically, it is
+sound. The problem then gets introduced that we could reach a livelock
+scenario if we preempt a set of resources again and again. The way
+around this is mostly probabilistic. The operating system chooses a
+random resource to break hold and wait. Now even though a user can craft
+a program where breaking hold and wait on each resource will result in a
+livelock, this doesn’t happen as often on machines that run programs in
+practice or the livelock that does happen happens for a couple of
+cycles. These systems are good for products that need to maintain a
+non-deadlocked state but can tolerate a small chance of livelock for a
+short time. The following proof **is not required for our 241 related
+purposes but is included for concreteness**.
 
+  
+**(Optional) Proof:**  
+That livelock terminates eventually. This meaning that for any
+probability level $$ l $$ we can produce a number of iterations $$ n $$
+that the probability that the system is not livelocked after that state
+is at least $$ l $$.
+
+Let $$ L = \{p_1, p_2, p_3, ...\} $$ be an infinite set that has
+probabilities if we choose a resource that causes livelock in the
+$$ i $$th iteration of the livelocked by breaking a random resource.
+Also let the set have the property that $$ ∀i > 0, ∃j > i, p_j < 1 $$
+Meaning that for all elements after any given element that there is at
+least one element in the future that has a probability of breaking
+livelock. The probability that the system is not livelocked after
+$$ n $$ iterations is $$ P(n) = 1 - \prod\limits_{i = 1}^{n}p_i $$
+Consider the new set $$ E = \{s|s ∈L,s ≠1\} $$. The set must be
+infinite. It is easy to show that
+$$ \prod\limits_{i = 1}^{n}p_i = \prod\limits_{i = 1}^{n}s_i $$ And
+since $$ P(n) = 1 - \prod\limits_{i = 1}^{n}s_i $$
+
+Means $$ \lim\limits_{n →∞} P(n) = 0 $$
+
+The system will almost surely not be deadlocked after an arbitrary
+number of steps.
+
+  
+**(Optional) ■**  
 Deadlock prevention is making sure that deadlock cannot happen, meaning
 that you break a Coffman condition. This works the best inside a single
 program and the software engineer making the choice to break a certain
@@ -315,20 +326,20 @@ generalized algorithms for operating systems.
 
 ### Extra: Banker’s Algorithm
 
-The banker algorithm is actually not too complicated. We can start out
-with the single resource solution. Let’s say that I’m a banker. As a
-banker I have a finite amount of money. As having a finite amount of
+The banker algorithm is not too complicated to detail. We can start out
+with a single resource solution. Let’s say that I’m a banker. As a
+banker, I have a finite amount of money. As having a finite amount of
 money, I want to make loans and eventually get my money back. Let’s say
-that we have a set of $$ n $$ people where each of them have a set
-amount or a limit $$ a_i $$ ($$ i $$ being the $$ i $$th process) that
-they need to obtain before they can do any work. I keep track in my book
-how much I’ve given to each person $$ l_i $$, and I have some amount of
+that we have a set of $$ n $$ people where each of them has a set amount
+or a limit $$ a_i $$ ($$ i $$ being the $$ i $$th process) that they
+need to obtain before they can do any work. I keep track in my book how
+much I’ve given to each person $$ l_i $$, and I have some amount of
 principle $$ p $$ at any given time. For people to request money, they
 do the following. Consider the state of the system
-$$ (A=\{a_1, a_2, ...\}, L=\{l_1, l_2, ...\}, p) $$. An assumption of
-this system is that we have $$ p > infa_i $$, or we have enough money to
-satisfy one person. Also, each person will work for a finite period of
-time and give back our money.
+$$ (A=\{a_1, a_2, ...\}, L_t=\{l_{t,1}, l_{t,2}, ...\}, p) $$ at time
+$$ t $$. A precondition is that we have $$ p ≥min(A) $$, or we have
+enough money to suit at least one person.. Also, each person will work
+for a finite period and give back our money.
 
   - A person $$ j $$ requests $$ m $$ from me
     
@@ -337,27 +348,27 @@ time and give back our money.
       - if $$ m + l_j > a_i $$ they are denied
     
       - Pretend we are in a new state
-        $$ (A=\{..., a_j, ...\}, L=\{.., l_j + m, ...\}, p - m) $$ where
-        the process is granted the resource.
+        $$ (A, L_{t+1}=\{.., l_{t+1, j} = l_{t, j} + m, ...\}, p - m) $$
+        where the process is granted the resource.
 
-  - if now person $$ j $$ is either satisfied ($$ l_j == a_j $$) or
-    $$ ∃i, a_j - l_j < p $$. In other words we have enough money to
-    satisfy one other person. If either, consider the transaction safe
-    and give them the money.
+  - if now person $$ j $$ is either satisfied ($$ l_{t+1,j} == a_j $$)
+    or $$ min(a_i - l_{t+1, i}) ≤p $$. In other words, we have enough
+    money to suit one other person. If either, consider the transaction
+    safe and give them the money.
 
 Why does this work? Well at the start we are in a safe state – defined
-by we have enough money to satisfy at least one person. Each of these
+by we have enough money to suit at least one person. Each of these
 "loans" results in a safe state. If we have exhausted our reserve, one
 person is working and will give us money greater than or equal to our
-previous "loan", thus putting us in a safe state again. Since we always
-have the ability to make one additional move the system can never
-deadlock. Now, there is no guarantee that the system won’t livelock. If
-the process we hope to request something never does, no work will be
-done – but not due to deadlock. This analogy expands to higher orders of
-magnitude but requires that either a process can do its work entirely or
-there exists a process whose combination of resources can be satisfied,
-which makes the algorithm a little more tricky (an additional for loop)
-but nothing too bad. There are some notable downsides.
+previous "loan", thus putting us in a safe state again. Since we can
+always make one additional move, the system can never deadlock. Now,
+there is no guarantee that the system won’t livelock. If the process we
+hope to request something never does, no work will be done – but not due
+to deadlock. This analogy expands to higher orders of magnitude but
+requires that either a process can do its work entirely or there exists
+a process whose combination of resources can be satisfied, which makes
+the algorithm a little more tricky (an additional for loop) but nothing
+too bad. There are some notable downsides.
 
   - The program first needs to know how much of each resource a process
     needs. A lot of times that is impossible or the process requests the
@@ -367,14 +378,14 @@ but nothing too bad. There are some notable downsides.
 
   - We know in most systems that resources are generally not homogenous.
     Of course there are things like pipes and sockets but for the most
-    part there is only 1 of a particular file. This could mean that the
+    part, there is only 1 of a particular file. This could mean that the
     runtime of the algorithm could be slow for systems with millions of
     resources.
 
-  - Also, this can’t keep track of resources that come and go. A process
-    may delete a resource as a side effect or create a resource. The
-    algorithm assumes a static allocation and that each process performs
-    a non-destructive operation.
+  - Also, this can’t keep track of the resources that come and go. A
+    process may delete a resource as a side effect or create a resource.
+    The algorithm assumes a static allocation and that each process
+    performs a non-destructive operation.
 
 ## Dining Philosophers
 
@@ -384,7 +395,7 @@ sit them at a table with 6 chopsticks, one between each philosopher. A
 philosopher alternates between wanting to eat or think. To eat the
 philosopher must pick up the two chopsticks either side of their
 position. The original problem required each philosopher to have two
-forks, but one can eat with a single fork so we rule this out. However
+forks, but one can eat with a single fork so we rule this out. However,
 these chopsticks are shared with his neighbor.
 
 ![Dining
@@ -395,7 +406,7 @@ philosophers get to eat? Or, will some philosophers starve, never
 obtaining a second chopstick? Or will all of them deadlock? For example,
 imagine each guest picks up the chopstick on their left and then waits
 for the chopstick on their right to be free. Oops - our philosophers
-have deadlocked\! Each of the philosophers are essentially the same,
+have deadlocked\! Each of the philosophers is essentially the same,
 meaning that each philosopher has the same instruction set based on the
 other philosopher i.e. you can’t tell every even philosopher to do one
 thing and every odd philosopher to do another thing.
@@ -420,7 +431,7 @@ void* philosopher(void* forks){
 This looks good but. What if everyone picks up their left fork and is
 waiting on their right fork? We have deadlocked the program. It is
 important to note that deadlock doesn’t happen all the time and the
-probability that this solution deadlocks goes down as the number of
+probability that this solution deadlock goes down as the number of
 philosophers goes up. What is really important to note is that
 eventually that this solution will deadlock, letting threads starve
 which is bad. Here is a simple resource allocation graph that shows how
@@ -466,49 +477,46 @@ right…. Here is what a time evolution of the system would look like.
 ![Livelock
 Failure](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_livelock.png)
 
-We have now livelocked our solution\! Our poor philosopher are still
+We have now livelocked our solution\! Our poor philosophers are still
 starving, so let’s give them some proper solutions.
 
 ## Viable Solutions
 
-The naive arbitrator solution is have one arbitrator a mutex for
-example. Have each of the philosophers ask the arbitrator for permission
-to eat or trylock an arbitrator mutex. This solution allows one
-philosopher to eat at a time. When they are done, another philosopher
-can ask for permission to eat. This prevents deadlock because there is
-no circular wait\! No philosopher has to wait on any other philosopher.
-The advanced arbitrator solution is to implement a class that determines
-if the philosopher’s forks are in the arbitrator’s possession. If they
-are, they give them to the philosopher, let him eat, and take the forks
-back. This has the added bonus of being able to have multiple
-philosopher eat at the same time.
+The naive arbitrator solution has one arbitrator a mutex for example.
+Have each of the philosophers ask the arbitrator for permission to eat
+or trylock an arbitrator mutex. This solution allows one philosopher to
+eat at a time. When they are done, another philosopher can ask for
+permission to eat. This prevents deadlock because there is no circular
+wait\! No philosopher has to wait for any other philosopher. The
+advanced arbitrator solution is to implement a class that determines if
+the philosopher’s forks are in the arbitrator’s possession. If they are,
+they give them to the philosopher, let him eat, and take the forks back.
+This has the added bonus of being able to have multiple philosophers eat
+at the same time.
 
 There are a lot of problems with these solutions. One is that they are
-slow and have a single point of failure or the arbitrator. Assuming that
-all the philosophers are good-willed, the arbitrator needs to be fair
-and be able to determine if a transaction would cause deadlock in the
-multi-arbitrator case. Furthermore in practical systems, the arbitrator
-tends to give forks to the same processes because of scheduling or
-pseudo-randomness. Another important thing to note is that this prevents
-deadlock for the entire system. But in our model of dining philosophers,
-the philosopher has to release the lock themselves. Then you can
-consider the case of the malicious philosopher (let’s say Descartes
-because of his Evil Demons) could hold on to the arbitrator forever. He
-would make forward progress and the system would make forward progress
-but there is no way of ensuring that each process makes forward progress
-without assuming something about the processes or having true preemption
-– meaning that a higher authority (let’s say Steve Jobs) tells them to
-stop eating forcibly.
+slow and have a single point of failure. Assuming that all the
+philosophers are good-willed, the arbitrator needs to be fair. In
+practical systems, the arbitrator tends to give forks to the same
+processes because of scheduling or pseudo-randomness. Another important
+thing to note is that this prevents deadlock for the entire system. But
+in our model of dining philosophers, the philosopher has to release the
+lock themselves. Then you can consider the case of the malicious
+philosopher (let’s say Descartes because of his Evil Demons) could hold
+on to the arbitrator forever. He would make forward progress and the
+system would make forward progress but there is no way of ensuring that
+each process makes forward progress without assuming something about the
+processes or having true preemption – meaning that a higher authority
+(let’s say Steve Jobs) tells them to stop eating forcibly.
 
   
 **(Optional) Proof:**  
-Arbitrator doesn’t deadlock
+The arbitrator solution doesn’t deadlock
 
-The proof is about as simple as it gets. For number of philosophers
-$$ n >= 2 $$ only one philosopher can request resources at a time. There
-is no way to make a cycle in the resource allocation graph with only one
-philosopher acting in pickup the left then the right fork which is what
-we needed to show.
+The proof is about as simple as it gets. Only one philosopher can
+request resources at a time. There is no way to make a cycle in the
+resource allocation graph with only one philosopher acting in pickup the
+left then the right fork which is what we needed to show.
 
   
 **(Optional) ■**  
@@ -522,18 +530,18 @@ Why does the first solution deadlock? Well there are $$ n $$
 philosophers and $$ n $$ chopsticks. What if there is only 1 philosopher
 at the table? Can we deadlock? No. How about 2 philosophers? 3? … You
 can see where this is going. Stallings’ (Stallings
-<a href="#ref-stalling">#ref-stalling</a> P. 280) solutions says to
-remove philosophers from the table until deadlock is not possible –
-think about what the magic number of philosophers at the table. The way
-to do this in actual system is through semaphores and letting a certain
-number of philosopher through. This has the benefit that multiple
-philosophers can be eating.
+<a href="#ref-stalling">#ref-stalling</a> P. 280) solution removes
+philosophers from the table until deadlock is not possible – think about
+what the magic number of philosophers at the table. The way to do this
+in actual system is through semaphores and letting a certain number of
+philosophers through. This has the benefit that multiple philosophers
+can be eating.
 
 In the case that the philosophers aren’t evil, this solution requires a
 lot of time-consuming context switching. There is also no reliable way
-to know the number of resources before hand. In the dining philosophers
+to know the number of resources beforehand. In the dining philosophers
 case, this is solved because everything is known but trying to specify
-and operating system where you don’t know which file is going to get
+an operating system where you don’t know which file is going to get
 opened by what process leads you with a faulty solution. And again since
 semaphores are system constructs, they obey system timing clocks which
 means that the same processes tend to get added back into the queue
@@ -541,8 +549,7 @@ again. Now if a philosopher becomes evil, then the problem becomes that
 there is no preemption. A philosopher can eat for as long as they want
 and the system will continue to function but that means the fairness of
 this solution can be low in the worst case. This works best with
-timeouts or forced context switches in order to ensure bounded wait
-times.
+timeouts or forced context switches to ensure bounded wait times.
 
   
 **(Optional) Proof:**  
@@ -590,7 +597,7 @@ needs to be some entity, either the operating system or another process,
 deciding on the number and all of the philosophers need to agree on the
 number as new resources come in. As we have also seen with previous
 solutions, this relies on context switching. This prioritizes
-philosophers that have already eaten but can be made more fair by
+philosophers that have already eaten but can be made fairer by
 introducing random sleeps and waits.
 
   
@@ -607,13 +614,12 @@ preemption, and mutual exclusion or present. Since the last philosopher
 will grab $$ r_{n-1} $$ then $$ r_0 $$ there are two cases either the
 philosopher has the first lock or the philosopher doesn’t.
 
-If the last philosopher $$ p_{n-1} $$ holds the first lock that means
-that the previous philosopher $$ p_{n-2} $$ is waiting on $$ r_{n-1} $$
-meaning $$ r_{n-2} $$ is available. Since no other blockers, the
-philosopher previous $$ p_{n-3} $$ will grab her first lock. This is now
-a reduction to the previous proof of stalling because we now have
-$$ n $$ resources but only $$ n-1 $$ philosophers, meaning this cannot
-deadlock.
+If the last philosopher $$ p_{n-1} $$ holds the first lock meaning the
+previous philosopher $$ p_{n-2} $$ is waiting on $$ r_{n-1} $$ meaning
+$$ r_{n-2} $$ is available. Since no other blockers, the philosopher
+previous $$ p_{n-3} $$ will grab her first lock. This is now a reduction
+to the previous proof of stalling because we now have $$ n $$ resources
+but only $$ n-1 $$ philosophers, meaning this cannot deadlock.
 
 If the philosopher doesn’t obtain that first lock, then we have a
 reduction to Stalling’s proof above because now have $$ n-1 $$
@@ -633,22 +639,22 @@ There are many more advanced solutions. One such solution is by Chandy
 and Misra (Chandy and Misra
 <a href="#ref-Chandy:1984:DPP:1780.1804">#ref-Chandy:1984:DPP:1780.1804</a>).
 This is not a true solution to the dining philosophers problem because
-it has the requirement the philosophers can speak to each other.
-Basically though, it is a solution that ensures fairness. It in essence
-defines a series of rounds that a philosopher must eat in a given round
-before going to the next one.
+it has the requirement that philosophers can speak to each other. It is
+a solution that ensures fairness for some notion of fairness. In
+essence, it defines a series of rounds that a philosopher must eat in a
+given round before going to the next one.
 
 We won’t detail the proof here because it is a little more involved, but
-feel free to read at the citation.
+feel free to read more.
 
-### Advanced Solutions: Actor Model (other Message passing models)
+### Extra: Actor Model
 
 The actor model is another form of synchronization that doesn’t have to
 do anything with negotiating locks or waiting. The idea is very simple.
 Each actor can either perform work, create more actors, send messages,
 or respond to messages. Any time an actor needs something from another
 actor, it sends a message. Most importantly, an actor is only
-responsible for one thing. If we were implementing a real world
+responsible for one thing. If we were implementing a real-world
 application, we may have an actor that handles the database, one that
 handles the incoming connections, one that services the connections, etc
 etc. These actors would pass messages to each other like “there is a new
@@ -659,21 +665,20 @@ and a data response message comes back.
 While this seems like the perfect solution there are drawbacks. The
 first is the actual library of communication needs to be synchronized.
 If you don’t have a framework that does this already – like the Message
-Passing Interface or MPI for High Performance Computing – then the
+Passing Interface or MPI for High-Performance Computing – then the
 framework will have to be built and would most likely be as much work to
-build efficiently compared to direct synchronization. In addition the
-messages now encounter additional overhead for serializing and
-deserializing or at the very least ordering. And a final drawback is
-that an actor could take an arbitrary long time to respond to a message,
-spurring the need for shadow actors who service the same job.
+build efficiently compared to direct synchronization. Also, the messages
+now encounter additional overhead for serializing and deserializing or
+at the very least. And a final drawback is that an actor could take an
+arbitrarily long time to respond to a message, spurring the need for
+shadow actors who service the same job.
 
 As mentioned, there are frameworks like
 <a href="https://en.wikipedia.org/wiki/Message_Passing_Interface">https://en.wikipedia.org/wiki/Message_Passing_Interface</a>
 that is somewhat based on the actor model and allows distributed systems
 in high performance computing to work effectively, but your mileage may
-vary You don’t need to know *any* of the specifics of the model, just
-the high level description given above. If you want to read further on
-the model, feel free to glance over the wikipedia page listed below.
+vary If you want to read further on the model, feel free to glance over
+the wikipedia page listed below.
 <a href="https://en.wikipedia.org/wiki/Actor_model">https://en.wikipedia.org/wiki/Actor_model</a>
 
 ## Topics
@@ -700,7 +705,7 @@ the model, feel free to glance over the wikipedia page listed below.
   - What do each of the Coffman conditions mean? (e.g. can you provide a
     definition of each one)
 
-  - Give a real life example of breaking each Coffman condition in turn.
+  - Give a real-life example of breaking each Coffman condition in turn.
     A situation to consider: Painters, Paint, Paint Brushes etc. How
     would you assure that work would get done?
 
@@ -729,9 +734,8 @@ the model, feel free to glance over the wikipedia page listed below.
     What happens and why? What happens if a third thread calls
     `pthread_mutex_lock(m1)` ?
 
-  - How many processes are blocked? As usual assume that a process is
-    able to complete if it is able to acquire all of the resources
-    listed below.
+  - How many processes are blocked? As usual, assume that a process can
+    complete if it can acquire all of the resources listed below.
     
       - P1 acquires R1
     

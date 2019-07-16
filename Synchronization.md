@@ -2321,7 +2321,7 @@ respectively.
 
 ``` c
 void *buffer[16];
-int in = 0, out = 0;
+unsigned int in = 0, out = 0;
 
 void enqueue(void *value) { /* Add one item to the front of the queue*/
   buffer[in] = value;
@@ -2350,9 +2350,9 @@ b[ (in++) % N ] = value;
 ```
 
 This method would appear to work but contains a subtle bug. With more
-than two billion enqueue operations, the int value of `in` will overflow
-and become negative\! The modulo (or ‘remainder’) operator `%` preserves
-the sign. Thus, you might end up writing into `b[-14]` for example\!
+than four billion enqueue operations, the int value of `in` will
+overflow and wrap around to 0\! Thus, you might end up writing into
+`b[0]` for example\!
 
 A compact form is correct uses bit masking provided N is a power of two.
 (16,32,64,…)

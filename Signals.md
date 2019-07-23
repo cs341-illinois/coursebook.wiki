@@ -95,6 +95,11 @@ not. The overall process for how a kernel sends a signal are below.
 7.  Finally, we consider a signal caught if the process remains intact
     after the signal was delivered.
 
+As a flowchart
+
+![Signal lifecycle
+diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/signals/drawings/signal_lifecycle.png)
+
 Here are some common signals that you will see thrown around.
 
   

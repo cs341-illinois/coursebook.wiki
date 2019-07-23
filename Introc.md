@@ -566,9 +566,9 @@ should know briefly as of C99.
     else-if (4) an if with an else if and else. Note that an else is
     matched with the most recent if. A subtle bug related to a
     mismatched if and else statement, is the
-    <a href="dangling else problem">dangling else problem</a>. The
-    statements are always executed from the if to the else. If any of
-    the intermediate conditions are true, the if block performs that
+    <a href="https://en.wikipedia.org/wiki/Dangling_else">https://en.wikipedia.org/wiki/Dangling_else</a>.
+    The statements are always executed from the if to the else. If any
+    of the intermediate conditions are true, the if block performs that
     action and goes to the end of that block.
     
     ``` c

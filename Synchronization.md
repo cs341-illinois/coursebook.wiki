@@ -1463,7 +1463,7 @@ Yes With a bit of searching, it is possible to find it in production for
 specific simple mobile processors today. Peterson’s algorithm is used to
 implement low-level Linux Kernel locks for the Tegra mobile processor (a
 system-on-chip ARM process and GPU core by Nvidia)
-<a href="Link to Lock Source">Link to Lock Source</a>
+<a href="https://android.googlesource.com/kernel/tegra.git/+/android-tegra-3.10/arch/arm/mach-tegra/sleep.S#58">https://android.googlesource.com/kernel/tegra.git/+/android-tegra-3.10/arch/arm/mach-tegra/sleep.S#58</a>
 
 In general now, CPUs and C compilers can re-order CPU instructions or
 use CPU-core-specific local cache values that are stale if another core
@@ -1504,11 +1504,12 @@ calls is sufficient to ignore these lower-level problems.
 
 For further reading, we suggest the following web post that discusses
 implementing Peterson’s algorithm on an x86 process and the Linux
-documentation on memory barriers.
+documentation on memory
+    barriers.
 
-1.  <a href="Memory Fences">Memory Fences</a>
+1.  <a href="http://bartoszmilewski.com/2008/11/05/who-ordered-memory-fences-on-an-x86/">http://bartoszmilewski.com/2008/11/05/who-ordered-memory-fences-on-an-x86/</a>
 
-2.  <a href="Memory Barriers">Memory Barriers</a>
+2.  <a href="http://lxr.free-electrons.com/source/Documentation/memory-barriers.txt">http://lxr.free-electrons.com/source/Documentation/memory-barriers.txt</a>
 
 ## Implementing Counting Semaphore
 

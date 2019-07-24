@@ -983,97 +983,97 @@ Operators are language constructs in C that are defined as part of the
 grammar of the language. These operators are listed in order of
 precedence.
 
-1.  `[]` is the subscript operator. `a[n] == (a + n)*` where `n` is a
+  - `[]` is the subscript operator. `a[n] == (a + n)*` where `n` is a
     number type and `a` is a pointer type.
 
-2.  `->` is the structure dereference (or arrow) operator. If you have a
+  - `->` is the structure dereference (or arrow) operator. If you have a
     pointer to a struct `*p`, you can use this to access one of its
     elements. `p->element`.
 
-3.  `.` is the structure reference operator. If you have an object `a`
+  - `.` is the structure reference operator. If you have an object `a`
     then you can access an element `a.element`.
 
-4.  `+/-a` is the unary plus and minus operator. They either keep or
+  - `+/-a` is the unary plus and minus operator. They either keep or
     negate the sign, respectively, of the integer or float type
     underneath.
 
-5.  `*a` is the dereference operator. If you have a pointer `*p`, you
+  - `*a` is the dereference operator. If you have a pointer `*p`, you
     can use this to access the element located at this memory address.
     If you are reading, the return value will be the size of the
     underlying type. If you are writing, the value will be written with
     an offset.
 
-6.  `&a` is the address-of operator. This takes an element and returns
+  - `&a` is the address-of operator. This takes an element and returns
     its address.
 
-7.  `++` is the increment operator. You can use it as a prefix or
+  - `++` is the increment operator. You can use it as a prefix or
     postfix, meaning that the incremented variable can either be before
     or after the operator. `a = 0; ++a === 1` and `a = 1; a++ === 0`.
 
-8.  `–` is the decrement operator. This has the same semantics as the
+  - `–` is the decrement operator. This has the same semantics as the
     increment operator except that it decreases the value of the
     variable by one.
 
-9.  `sizeof` is the sizeof operator, that is evaluated at the time of
+  - `sizeof` is the sizeof operator, that is evaluated at the time of
     compilation. This is also mentioned in the keywords section.
 
-10. `a <mop> b` where `<mop>=+, -, *, %, /` are the arithmetic binary
+  - `a <mop> b` where `<mop>=+, -, *, %, /` are the arithmetic binary
     operators. If the operands are both number types, then the
     operations are plus, minus, times, modulo, and division
     respectively. If the left operand is a pointer and the right operand
     is an integer type, then only plus or minus may be used and the
     rules for pointer arithmetic are invoked.
 
-11. `>>/<<` are the bit shift operators. The operand on the right has to
+  - `>>/<<` are the bit shift operators. The operand on the right has to
     be an integer type whose signedness is ignored unless it is signed
     negative in which case the behavior is undefined. The operator on
     the left decides a lot of semantics. If we are left shifting, there
     will always be zeros introduced on the right. If we are right
     shifting there are a few different cases =======
 
-12. `[]` is the subscript operator. `a[n] == (a + n)*` where `n` is a
+  - `[]` is the subscript operator. `a[n] == (a + n)*` where `n` is a
     number type and `a` is a pointer type.
 
-13. `->` is the structure dereference (or arrow) operator. If you have a
+  - `->` is the structure dereference (or arrow) operator. If you have a
     pointer to a struct `*p`, you can use this to access one of its
     elements. `p->element`.
 
-14. `.` is the structure reference operator. If you have an object `a`
+  - `.` is the structure reference operator. If you have an object `a`
     then you can access an element `a.element`.
 
-15. `+/-a` is the unary plus and minus operator. They either keep or
+  - `+/-a` is the unary plus and minus operator. They either keep or
     negate the sign, respectively, of the integer or float type
     underneath.
 
-16. `*a` is the dereference operator. If you have a pointer `*p`, you
+  - `*a` is the dereference operator. If you have a pointer `*p`, you
     can use this to access the element located at this memory address.
     If you are reading, the return value will be the size of the
     underlying type. If you are writing, the value will be written with
     an offset.
 
-17. `&a` is the address-of operator. This takes an element and returns
+  - `&a` is the address-of operator. This takes an element and returns
     its address.
 
-18. `++` is the increment operator. You can use it as a prefix or
+  - `++` is the increment operator. You can use it as a prefix or
     postfix, meaning that the variable that is being incremented can
     either be before or after the operator. `a = 0; ++a === 1` and `a
     = 1; a++ === 0`.
 
-19. `–` is the decrement operator. This has the same semantics as the
+  - `–` is the decrement operator. This has the same semantics as the
     increment operator except that it decreases the value of the
     variable by one.
 
-20. `sizeof` is the sizeof operator, that is evaluated at the time of
+  - `sizeof` is the sizeof operator, that is evaluated at the time of
     compilation. This is also mentioned in the keywords section.
 
-21. `a <mop> b` where `<mop>=+, -, *, %, /` are the arithmetic binary
+  - `a <mop> b` where `<mop>=+, -, *, %, /` are the arithmetic binary
     operators. If the operands are both number types, then the
     operations are plus, minus, times, modulo, and division
     respectively. If the left operand is a pointer and the right operand
     is an integer type, then only plus or minus may be used and the
     rules for pointer arithmetic are invoked.
 
-22. `>>/<<` are the bit shift operators. The operand on the right has to
+  - `>>/<<` are the bit shift operators. The operand on the right has to
     be an integer type whose signedness is ignored unless it is signed
     negative in which case the behavior is undefined. The operator on
     the left decides a lot of semantics. If we are left shifting, there
@@ -1103,41 +1103,41 @@ precedence.
     Note that shifting by the word size (e.g. by 64 in a 64-bit
     architecture) results in undefined behavior.
 
-23. `<=/>=` are the greater than equal to/less than equal to, relational
+  - `<=/>=` are the greater than equal to/less than equal to, relational
     operators. They work as their name implies.
 
-24. `</>` are the greater than/less than relational operators. They
+  - `</>` are the greater than/less than relational operators. They
     again do as the name implies.
 
-25. `==/=` are the equal/not equal to relational operators. They once
+  - `==/=` are the equal/not equal to relational operators. They once
     again do as the name implies.
 
-26. `&&` is the logical AND operator. If the first operand is zero, the
+  - `&&` is the logical AND operator. If the first operand is zero, the
     second won’t be evaluated and the expression will evaluate to 0.
     Otherwise, it yields a 1-0 value of the second operand.
 
-27. `||` is the logical OR operator. If the first operand is not zero,
+  - `||` is the logical OR operator. If the first operand is not zero,
     then second won’t be evaluated and the expression will evaluate to
     1. Otherwise, it yields a 1-0 value of the second operand.
 
-28. `!` is the logical NOT operator. If the operand is zero, then this
+  - `!` is the logical NOT operator. If the operand is zero, then this
     will return 1. Otherwise, it will return 0.
 
-29. `&` is the bitwise AND operator. If a bit is set in both operands,
+  - `&` is the bitwise AND operator. If a bit is set in both operands,
     it is set in the output. Otherwise, it is not.
 
-30. `|` is the bitwise OR operator. If a bit is set in either operand,
+  - `|` is the bitwise OR operator. If a bit is set in either operand,
     it is set in the output. Otherwise, it is not.
 
-31. `  ` is the bitwise NOT operator. If a bit is set in the input, it
+  - `  ` is the bitwise NOT operator. If a bit is set in the input, it
     will not be set in the output and vice versa.
 
-32. `?:` is the ternary / conditional operator. You put a boolean
+  - `?:` is the ternary / conditional operator. You put a boolean
     condition before the and if it evaluates to non-zero the element
     before the colon is returned otherwise the element after is. `1 ? a
     : b === a` and `0 ? a : b === b`.
 
-33. `a, b` is the comma operator. `a` is evaluated and then `b` is
+  - `a, b` is the comma operator. `a` is evaluated and then `b` is
     evaluated and `b` is returned. In a sequence of multiple statements
     delimited by commas, all statements are evaluated from left to
     right, and the right-most expression is returned.

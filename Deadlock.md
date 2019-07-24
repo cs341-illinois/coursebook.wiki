@@ -1,8 +1,10 @@
   - [Deadlock](#deadlock)
       - [Resource Allocation Graphs](#resource-allocation-graphs)
-      - [Coffman conditions](#coffman-conditions)
+      - [Coffman Conditions](#coffman-conditions)
       - [Approaches to Solving Livelock and
         Deadlock](#approaches-to-solving-livelock-and-deadlock)
+          - [Extra: Livelock Eventual
+            Termination](#extra-livelock-eventual-termination)
           - [Extra: Banker’s Algorithm](#extra-bankers-algorithm)
       - [Dining Philosophers](#dining-philosophers)
           - [Failed Solutions](#failed-solutions)
@@ -104,10 +106,10 @@ int isCyclic(Graph *G, int* is_visited) {
 ![Graph based
 Deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/deadlock.png)
 
-## Coffman conditions
+## Coffman Conditions
 
 Surely cycles in RAGs happen all the time in an OS, so why doesn’t it
-grind to a halt? You may not see this because the OS may **preempt**
+grind to a halt? You may not see deadlock because the OS may **preempt**
 some processes breaking the cycle but there is still a chance that your
 three lonely processes could deadlock.
 
@@ -206,7 +208,7 @@ $$ ∀p ∈P, w_t(p) ≠\text{satisfied} $$. Hold and wait simply proves the
 condition that from this point onward, the system will not change, which
 is all the conditions that we needed to show.  
 **(Optional) ■**  
-If you break any of them, you cannot have deadlock\! Consider the
+If a system breaks any of them, it cannot have deadlock\! Consider the
 scenario where two students need to write both pen and paper and there
 is only one of each. Breaking mutual exclusion means that the students
 share the pen and paper. Breaking circular wait could be that the
@@ -283,8 +285,9 @@ livelock, this doesn’t happen as often on machines that run programs in
 practice or the livelock that does happen happens for a couple of
 cycles. These systems are good for products that need to maintain a
 non-deadlocked state but can tolerate a small chance of livelock for a
-short time. The following proof **is not required for our 241 related
-purposes but is included for concreteness**.
+short time.
+
+### Extra: Livelock Eventual Termination
 
   
 **(Optional) Proof:**  
@@ -314,9 +317,9 @@ number of steps.
   
 **(Optional) ■**  
 Deadlock prevention is making sure that deadlock cannot happen, meaning
-that you break a Coffman condition. This works the best inside a single
-program and the software engineer making the choice to break a certain
-Coffman condition. Consider the
+that a system break a Coffman Condition. This works the best inside a
+single program and the software engineer making the choice to break a
+certain Coffman condition. Consider the
 <a href="https://en.wikipedia.org/wiki/Banker's_algorithm">https://en.wikipedia.org/wiki/Banker's_algorithm</a>
 (Dijkstra
 <a href="#ref-Dijkstra:1965:CSP:1102034">#ref-Dijkstra:1965:CSP:1102034</a>).
@@ -326,16 +329,15 @@ generalized algorithms for operating systems.
 
 ### Extra: Banker’s Algorithm
 
-The banker algorithm is not too complicated to detail. We can start out
-with a single resource solution. Let’s say that I’m a banker. As a
-banker, I have a finite amount of money. As having a finite amount of
-money, I want to make loans and eventually get my money back. Let’s say
-that we have a set of $$ n $$ people where each of them has a set amount
-or a limit $$ a_i $$ ($$ i $$ being the $$ i $$th process) that they
-need to obtain before they can do any work. I keep track in my book how
-much I’ve given to each person $$ l_i $$, and I have some amount of
-principle $$ p $$ at any given time. For people to request money, they
-do the following. Consider the state of the system
+We can start out with a single resource Banker’s Algorithm. Consider a
+banker. The banker has a finite amount of money. With a finite amount of
+money, she want to make loans and eventually get my money back. Let’s
+say that we have a set of $$ n $$ people where each of them has a set
+amount or a limit $$ a_i $$ ($$ i $$ being the $$ i $$th process) that
+they need to obtain before they can do any work. The banker keep track
+in my book how much she has given to each person $$ l_i $$, and she has
+some amount of moeny $$ p $$ at any given time. For people to request
+money, they do the following. Consider the state of the system
 $$ (A=\{a_1, a_2, ...\}, L_t=\{l_{t,1}, l_{t,2}, ...\}, p) $$ at time
 $$ t $$. A precondition is that we have $$ p ≥min(A) $$, or we have
 enough money to suit at least one person.. Also, each person will work
@@ -390,7 +392,7 @@ too bad. There are some notable downsides.
 ## Dining Philosophers
 
 The Dining Philosophers problem is a classic synchronization problem.
-Imagine I invite $$ n $$ (let’s say 6) philosophers to a meal. We will
+Imagine we invite $$ n $$ (let’s say 6) philosophers to a meal. We will
 sit them at a table with 6 chopsticks, one between each philosopher. A
 philosopher alternates between wanting to eat or think. To eat the
 philosopher must pick up the two chopsticks either side of their
@@ -440,7 +442,7 @@ the system could be deadlocked
 ![Left right dining philosopher
 cycle](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_naive.png)
 
-So now you are thinking about breaking one of the Coffman conditions.
+So now you are thinking about breaking one of the Coffman Conditions.
 Let’s break Hold and Wait\!
 
 ``` c
@@ -501,7 +503,7 @@ practical systems, the arbitrator tends to give forks to the same
 processes because of scheduling or pseudo-randomness. Another important
 thing to note is that this prevents deadlock for the entire system. But
 in our model of dining philosophers, the philosopher has to release the
-lock themselves. Then you can consider the case of the malicious
+lock themselves. Then, you can consider the case of the malicious
 philosopher (let’s say Descartes because of his Evil Demons) could hold
 on to the arbitrator forever. He would make forward progress and the
 system would make forward progress but there is no way of ensuring that
@@ -528,8 +530,8 @@ Diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/dead
 
 Why does the first solution deadlock? Well there are $$ n $$
 philosophers and $$ n $$ chopsticks. What if there is only 1 philosopher
-at the table? Can we deadlock? No. How about 2 philosophers? 3? … You
-can see where this is going. Stallings’ (Stallings
+at the table? Can we deadlock? No. How about 2 philosophers? 3? You can
+see where this is going. Stallings’ (Stallings
 <a href="#ref-stalling">#ref-stalling</a> P. 280) solution removes
 philosophers from the table until deadlock is not possible – think about
 what the magic number of philosophers at the table. The way to do this
@@ -541,15 +543,15 @@ In the case that the philosophers aren’t evil, this solution requires a
 lot of time-consuming context switching. There is also no reliable way
 to know the number of resources beforehand. In the dining philosophers
 case, this is solved because everything is known but trying to specify
-an operating system where you don’t know which file is going to get
-opened by what process leads you with a faulty solution. And again since
-semaphores are system constructs, they obey system timing clocks which
-means that the same processes tend to get added back into the queue
-again. Now if a philosopher becomes evil, then the problem becomes that
-there is no preemption. A philosopher can eat for as long as they want
-and the system will continue to function but that means the fairness of
-this solution can be low in the worst case. This works best with
-timeouts or forced context switches to ensure bounded wait times.
+an operating system where a system doesn’t know which file is going to
+get opened by what process can lead to a faulty solution. And again
+since semaphores are system constructs, they obey system timing clocks
+which means that the same processes tend to get added back into the
+queue again. Now if a philosopher becomes evil, then the problem becomes
+that there is no preemption. A philosopher can eat for as long as they
+want and the system will continue to function but that means the
+fairness of this solution can be low in the worst case. This works best
+with timeouts or forced context switches to ensure bounded wait times.
 
   
 **(Optional) Proof:**  
@@ -702,16 +704,14 @@ the wikipedia page listed below.
 
   - What are the Coffman Conditions?
 
-  - What do each of the Coffman conditions mean? (e.g. can you provide a
-    definition of each one)
+  - What do each of the Coffman conditions mean? Provide a definition of
+    each one.
 
   - Give a real-life example of breaking each Coffman condition in turn.
     A situation to consider: Painters, Paint, Paint Brushes etc. How
     would you assure that work would get done?
 
-  - Be able to identify when Dining Philosophers code causes a deadlock
-    (or not). For example, if you saw the following code snippet which
-    Coffman condition is not satisfied?
+  - Which Coffman condition is not satisfied in the following snippet?
     
     ``` c
     // Get both locks or none

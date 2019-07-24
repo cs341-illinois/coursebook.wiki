@@ -37,8 +37,8 @@ examples pertain to the Linux kernel unless otherwise specified.
 
 As it stands, most of you are probably familiar with the Linux kernel,
 at least in terms of interacting with it via system calls. Some of you
-may also have explored the windows kernel (which we won’t talk about too
-much in this chapter) or `Darwin`, the UNIX-like kernel for macOS (a
+may also have explored the Windows kernel, which we won’t talk about too
+much in this chapter. or `Darwin`, the UNIX-like kernel for macOS (a
 derivative of BSD). Those of you who might have done a bit more digging
 might have also encountered projects such a `GNU HURD` or `zircon`.
 
@@ -62,10 +62,9 @@ Linux kernel.
 
 ### System Calls Demystified
 
-By now, you probably know that system calls are an instruction that can
-be run by a program operating in userspace that *traps* to the kernel
-(by use of a signal) to perform behavior that the user is not allowed to
-do directly. This includes actions such as writing data to disk,
+System Calls use an instruction that can be run by a program operating
+in userspace that *traps* to the kernel (by use of a signal) to complete
+the call. This includes actions such as writing data to disk,
 interacting directly with hardware in general or operations related to
 gaining or relinquishing privileges (e.g. becoming the root user and
 gaining all capabilities).
@@ -73,7 +72,7 @@ gaining all capabilities).
 In order to fulfill a user’s request, the kernel will rely on `kernel
 calls`. Kernel calls are essentially the "public" functions of the
 kernel - functions implemented by other developers for use in other
-parts of the kernel. Here is a snippet for a kernel call’s man page:
+parts of the kernel. Here is a snippet for a kernel call man page:
 
     Name
     
@@ -126,13 +125,13 @@ throwing `containerization` at the problem.
 
 ### What is a container?
 
-You can think of a container as something that is almost like a virtual
-machine. In some senses, containers are to virtual machines as threads
-are to processes. A container is a lightweight environment that shares
-resources and a kernel with a host machine, while isolating itself from
-other containers or processes on the host. You may have encountered
-containers while working with technologies such as `Docker`, perhaps the
-most well-known implementation of containers out there.
+A container is almost like a virtual machine. In some senses, containers
+are to virtual machines as threads are to processes. A container is a
+lightweight environment that shares resources and a kernel with a host
+machine, while isolating itself from other containers or processes on
+the host. You may have encountered containers while working with
+technologies such as `Docker`, perhaps the most well-known
+implementation of containers out there.
 
 ### Linux Namespaces
 

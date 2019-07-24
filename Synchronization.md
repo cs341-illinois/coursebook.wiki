@@ -19,8 +19,8 @@
           - [Turn and Flag solutions](#turn-and-flag-solutions)
       - [Working Solutions](#working-solutions)
           - [Peterson’s Solution](#petersons-solution)
-          - [Extra: Can I just implement Software Exclusion in
-            C?](#extra-can-i-just-implement-software-exclusion-in-c)
+          - [Extra: Implementing Software
+            Mutex](#extra-implementing-software-mutex)
       - [Implementing Counting
         Semaphore](#implementing-counting-semaphore)
           - [Other semaphore
@@ -173,15 +173,15 @@ pthread_mutex_unlock(&m); //end of Critical Section
 
 ### Mutex Lifetime
 
-There are a few ways of initializing a mutex. You can use the macro
-`PTHREAD_MUTEX_INITIALIZER` only for global (‘static’) variables. `m =
-PTHREAD_MUTEX_INITIALIZER` is functionally equivalent to the more
+There are a few ways of initializing a mutex. A program can use the
+macro `PTHREAD_MUTEX_INITIALIZER` only for global (‘static’) variables.
+`m = PTHREAD_MUTEX_INITIALIZER` is functionally equivalent to the more
 general purpose `pthread_mutex_init(&m,NULL)`. The init version includes
 options to trade performance for additional error-checking and advanced
 sharing options. The init version also makes sure that the mutex is
 correctly initialized after the call, global mutexes are initialized on
-the first lock. You can also call the init function inside of a program
-for a mutex located on the heap.
+the first lock. A program can also call the init function inside of a
+program for a mutex located on the heap.
 
 ``` c
 pthread_mutex_t *lock = malloc(sizeof(pthread_mutex_t));
@@ -192,10 +192,10 @@ free(lock);
 ```
 
 Once we are finished with the mutex we should also call
-`pthread_mutex_destroy(&m)` too. Note, you can only destroy an unlocked
-mutex, destroy on a locked mutex is undefined behavior. Things to keep
-in mind about `init` and `destroy` You don’t need to destroy a mutex
-created with the global initializer.
+`pthread_mutex_destroy(&m)` too. Note, a program can only destroy an
+unlocked mutex, destroy on a locked mutex is undefined behavior. Things
+to keep in mind about `init` and `destroy` A program doesn’t need to
+destroy a mutex created with the global initializer.
 
 1.  Multiple threads init/destroy has undefined behavior
 
@@ -204,13 +204,13 @@ created with the global initializer.
 3.  Keep to the pattern of one and only one thread initializing a mutex.
 
 4.  Copying the bytes of the mutex to a new memory location and then
-    using the copy is *not* supported. To reference a mutex, you have to
-    have a pointer to that memory address.
+    using the copy is *not* supported. To reference a mutex, a program
+    *must* to have a pointer to that memory address.
 
 ### Mutex Usages
 
-How would I use a mutex? Here is a complete example in the spirit of the
-earlier piece.
+How does one use a mutex? Here is a complete example in the spirit of
+the earlier piece of code.
 
 ``` c
 #include <stdio.h>
@@ -292,12 +292,12 @@ If you know the Gaussian sum, you can avoid race conditions altogether,
 but this is just for illustration.
 
 Starting with the gotchas. Firstly, C Mutexes do not lock variables. A
-mutex is not that smart. It works with code, not data. If I lock a
-mutex, the other threads will continue. It’s only when a thread attempts
-to lock a mutex that is already locked, will the thread have to wait. As
-soon as the original thread unlocks the mutex, the second (waiting)
-thread will acquire the lock and be able to continue. The following code
-creates a mutex that does effectively nothing.
+mutex is not that smart. It works with code, not data. If a mutex is
+locked, the other threads will continue. It’s only when a thread
+attempts to lock a mutex that is already locked, will the thread have to
+wait. As soon as the original thread unlocks the mutex, the second
+(waiting) thread will acquire the lock and be able to continue. The
+following code creates a mutex that does effectively nothing.
 
 ``` c
 int a;
@@ -317,24 +317,24 @@ pthread_mutex_unlock(&m2);
 
 Here are some other gotchas in no particular order
 
-1.  Don’t cross the streams\! If you are using threads, don’t fork in
-    the middle of your program. This means any time after your mutexes
-    have been initialized.
+1.  Don’t cross the streams\! If using threads, don’t fork in the middle
+    of your program. This means any time after your mutexes have been
+    initialized.
 
 2.  The thread that locks a mutex is the only thread that can unlock it.
 
-3.  Each program can have multiple mutex locks. You can design your
-    program to have one lock per data structure, one lock per heap, or
-    one lock per set of data structures If you only have one lock, then
-    there may be significant contention for the lock. If two threads
-    were updating two different counters, it isn’t necessary to use the
-    same lock.
+3.  Each program can have multiple mutex locks. A thread safe design
+    might include a lock with each data structure, one lock per heap, or
+    one lock per set of data structures If a program has only one lock,
+    then there may be significant contention for the lock. If two
+    threads were updating two different counters, it isn’t necessary to
+    use the same lock.
 
-4.  Locks are only tools. They don’t spot critical sections for you\!
+4.  Locks are only tools. They don’t spot critical sections\!
 
 5.  There will always be a small amount of overhead of calling
     `pthread_mutex_lock` and `pthread_mutex_unlock`. However, this is
-    the price you pay for correctly functioning programs\!
+    the price to pay for correctly functioning programs\!
 
 6.  Not unlocking a mutex due to an early return during an error
     condition
@@ -484,7 +484,7 @@ unlock?
 ``` c
 int mutex_unlock(mutex* mtx){
   if(unlikely(pthread_self() != mtx->owner)){
-    return 0; //You can't unlock a mutex if you aren't the owner
+    return 0; // Can't unlock a mutex if the thread isn't the owner
   }
   int_least8_t one = 1;
   //Critical section ends after this atomic
@@ -502,8 +502,8 @@ int mutex_unlock(mutex* mtx){
 }
 ```
 
-To satisfy the API, a thread can’t unlock the mutex unless you are the
-one who owns it. Then we unassign the mutex owner, because critical
+To satisfy the API, a thread can’t unlock the mutex unless the thread is
+the one who owns it. Then we unassign the mutex owner, because critical
 section is over after the atomic. We want a strong exchange because we
 don’t want to block. We expect the mutex to be locked, and we swap it to
 unlock. If the swap was successful, we unlocked the mutex. If the swap
@@ -515,8 +515,8 @@ earlier, here it is\! We won’t go into detail because it is outside the
 scope of this course but not the scope of
 <a href="https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync">https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync</a>.
 Basically, we need consistency to make sure no loads or stores are
-ordered before or after. You need to create dependency chains for more
-efficient ordering.
+ordered before or after. A program need to create dependency chains for
+more efficient ordering.
 
 ### Semaphore
 
@@ -634,7 +634,7 @@ void handler(int signal) {
 
 void *singsong(void *param) {
   sem_wait(&s);
-  printf("I had to wait until your signal released me!\n");
+  printf("Waiting until a signal releases...\n");
 }
 
 int main() {
@@ -657,25 +657,24 @@ We will discuss these in the thread-safe data structures section.
 ## Condition Variables
 
 Condition variables allow a set of threads to sleep until woken up. The
-API allows either one or all threads to be woken up. If you only wake
-one thread, the operating system will decide which thread to wake up.
-Threads don’t wake threads other directly like by id. Instead, a thread
-‘signal’s the condition variable, which then will wake up one (or all)
-threads that are sleeping inside the condition variable.
+API allows either one or all threads to be woken up. If a program only
+wakes one thread, the operating system will decide which thread to wake
+up. Threads don’t wake threads other directly like by id. Instead, a
+thread ‘signal’s the condition variable, which then will wake up one (or
+all) threads that are sleeping inside the condition variable.
 
 Condition variables are also used with a mutex and with a loop, so when
-woken up they have to check a condition in a critical section. If you
-just need to be woken up not in a critical section, there are other ways
-to do this in POSIX. Threads sleeping inside a condition variable are
-woken up by calling `pthread_cond_broadcast` (wake up all) or
+woken up they have to check a condition in a critical section. If a
+thread needs to be woken up not in a critical section, there are other
+ways to do this in POSIX. Threads sleeping inside a condition variable
+are woken up by calling `pthread_cond_broadcast` (wake up all) or
 `pthread_cond_signal` (wake up one). Note despite the function name,
 this has nothing to do with POSIX `signal`s\!
 
 Occasionally, a waiting thread may appear to wake up for no reason. This
 is called a *spurious wakeup*. If you read the hardware implementation
 of a mutex section, this is similar to the atomic failure of the same
-name. This is not an issue because you always use `wait` inside a loop
-that tests a condition that must be true to continue.
+name.
 
 Why do spurious wakeups happen? For performance. On multi-CPU systems,
 it is possible that a race condition could cause a wake-up (signal)
@@ -885,7 +884,7 @@ The code has a second error. `is_empty` returns after the comparison and
 will not unlock the mutex. However, the error would not be spotted
 immediately. For example, suppose one thread calls `is_empty` and a
 second thread later calls `push`. This thread would mysteriously stop.
-Using debugger you can discover that the thread is stuck at the lock()
+Using debugger, you can discover that the thread is stuck at the lock()
 method inside the `push` method because the lock was never unlocked by
 the earlier `is_empty` call. Thus an oversight in one thread led to
 problems much later in time in an arbitrary other thread. Let’s try to
@@ -1439,8 +1438,8 @@ thread \#2 has set turn to 2 and is currently inside the critical
 section. Thread \#1 arrives, *sets the turn back to 1* and now waits
 until thread 2 lowers the flag.
 
-1.  Mutual Exclusion. Let’s try to sketch a simple proof again. You
-    don’t get into the critical section until the turn variable is
+1.  Mutual Exclusion. Let’s try to sketch a simple proof again. A thread
+    doesn’t get into the critical section until the turn variable is
     yours or the other thread’s flag isn’t up. If the other thread’s
     flag isn’t up, it isn’t trying to enter the critical section. That
     is the first action the thread does and the last action the thread
@@ -1457,7 +1456,7 @@ until thread 2 lowers the flag.
     not up. That means that a thread can go past the while loop and do
     critical section items.
 
-### Extra: Can I just implement Software Exclusion in C?
+### Extra: Implementing Software Mutex
 
 Yes With a bit of searching, it is possible to find it in production for
 specific simple mobile processors today. Peterson’s algorithm is used to
@@ -1883,7 +1882,7 @@ The thread function has four main parts-
 
 void *calc(void *arg) {
   /* Do my part of the first calculation */
-  /* Am I the last thread to finish? If so wake up all the other threads! */
+  /* Is this the last thread to finish? If so wake up all the other threads! */
   /* Otherwise wait until the other threads have finished part one */
   /* Do my part of the second calculation */
 }
@@ -1947,7 +1946,7 @@ better\! Let’s use a condition variable and then we will use a
 broadcast/signal functions to wake up the sleeping threads.
 
 A reminder, a condition variable is similar to a house\! Threads go
-there to sleep (`pthread_cond_wait`). You can choose to wake up one
+there to sleep (`pthread_cond_wait`). A threa can choose to wake up one
 thread (`pthread_cond_signal`) or all of them
 (`pthread_cond_broadcast`). If there are no threads currently waiting
 then these two calls have no effect.
@@ -1995,12 +1994,12 @@ check the while loop condition and re-enter wait if necessary.
 **The above barrier is not reusable**. Meaning that if we stick it into
 any old calculation loop there is a good chance that the code will
 encounter a condition where the barrier either deadlocks or thread races
-ahead one iteration faster. Why is that? We are glad you asked.
+ahead one iteration faster. Why is that? Because of the ambitious
+thread.
 
-The concept here is what we call the ambitious thread. We will assume
-that one thread is much faster than all the other threads. With the
-barrier API, this thread should be waiting, but it may not be. To make
-it concrete, let’s look at this code
+We will assume that one thread is much faster than all the other
+threads. With the barrier API, this thread should be waiting, but it may
+not be. To make it concrete, let’s look at this code
 
 ``` c
 void barrier_wait(barrier *b) {
@@ -2026,7 +2025,7 @@ for (/* ... */) {
 }
 ```
 
-What happens if you have what we call **The ambitious thread?**. Well
+What happens if a thread becomes ambitious. Well
 
 1.  Many other threads wait on the condition variable
 
@@ -2039,10 +2038,10 @@ What happens if you have what we call **The ambitious thread?**. Well
 
 5.  Reset the number of remaining threads and goes back to sleep.
 
-Now the problem becomes all the other threads who should’ve woken up
-never do and our implementation deadlocks. How would you go about
-solving this? Hint: If multiple threads call `barrier_wait` in a loop
-then one can guarantee that they are on the same iteration.
+All the other threads who should’ve woken up never do and our
+implementation deadlocks. How would you go about solving this? Hint: If
+multiple threads call `barrier_wait` in a loop then one can guarantee
+that they are on the same iteration.
 
 ### Reader Writer Problem
 
@@ -2608,11 +2607,11 @@ madness. For example,
 
 ### Solution
 
-You can create a mutex before fork-ing - however the child and parent
-process will not share virtual memory and each one will have a mutex
-independent of the other. Advanced note: There are advanced options
-using shared memory that allow a child and parent to share a mutex if
-it’s created with the correct options and uses a shared memory
+A program can create a mutex before fork-ing - however the child and
+parent process will not share virtual memory and each one will have a
+mutex independent of the other. Advanced note: There are advanced
+options using shared memory that allow a child and parent to share a
+mutex if it’s created with the correct options and uses a shared memory
 segment. See
 <a href="http://stackoverflow.com/questions/19172541/procs-fork-and-mutexes">http://stackoverflow.com/questions/19172541/procs-fork-and-mutexes</a>
 
@@ -2664,20 +2663,17 @@ system calls function, there should be more race conditions.
 
 Most programs try to avoid this problem entirely by writing to separate
 files, but it is good to know that there are mutexes across processes,
-and they are useful. You can use all of the primitives that you were
-taught previously\! Barriers, semaphores, and condition variables can
-all be initialized on a shared piece of memory and used in similar ways
-to their multithreading counterparts. You don’t need to know the
-implementation, just need to know that mutexes and other synchronization
-primitives can be shared across processes and some of the benefits.
+and they are useful. A program can use all of the primitives that were
+mentioned previouslty\! Barriers, semaphores, and condition variables
+can all be initialized on a shared piece of memory and used in similar
+ways to their multithreading counterparts.
 
   - You don’t have to worry about arbitrary memory addresses becoming
-    race condition candidates. This means that only areas that you
-    specifically `mmap` or outside system resources like files are ever
+    race condition candidates. Only areas that specifically mapped are
     in danger.
 
   - You get the nice isolation of processes so if one process fails the
-    system can maintain intact
+    system can maintain intact.
 
   - When you have a lot of threads, creating a process might ease the
     system load
@@ -2726,11 +2722,10 @@ threads. In the previous example, the code can now fail.
 
 ### Acquire/Release
 
-The simplest way I can explain it is the order of atomic variables don’t
-need to be consistent – meaning if I assign atomic var y to be 10 then
-atomic var x to be 0 those don’t need to propagate and you could get
-stale reads. Non-atomic variables have to get updated in all threads
-though.
+The order of atomic variables don’t need to be consistent – meaning if
+atomic var y is assigned to 10 then atomic var x to be 0 those don’t
+need to propagate, and a threa could get stale reads. Non-atomic
+variables have to get updated in all threads though.
 
 ### Consume
 
@@ -2855,9 +2850,9 @@ Guiding questions for the man pages
 
   - Why would a mutex lock fail? What’s an example?
 
-  - What happens if you try to destroy a locked mutex?
+  - What happens if a thread tries to destroy a locked mutex?
 
-  - Can you copy the underlying bytes of a mutex instead of using a
+  - Can a thread copy the underlying bytes of a mutex instead of using a
     pointer?
 
   - What is the lifecycle of a
@@ -2943,7 +2938,6 @@ Guiding questions for the man pages
         ll->head = packaged;
         ll->size++;
       }
-    
     }
     
     void* pop_elem(linked_list *ll, size_t index){

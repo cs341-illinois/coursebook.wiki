@@ -622,14 +622,15 @@ man -s7 signal
   - What is a process signal disposition? How does it differ from a
     mask?
 
-  - How do I change the signal disposition in a single threaded program?
-    How about a multithreaded program?
+  - What function changes the signal disposition in a single threaded
+    program? How about a multithreaded program?
 
   - What are some drawbacks to using signals?
 
-  - How do I asynchronously and synchronously catch a signal?
+  - What are the ways of asynchronously and synchronously catching a
+    signal?
 
-  - What happens to pending signals after I fork? exec? How about my
+  - What happens to pending signals after a fork? exec? How about my
     signal mask? How about signal disposition?
 
   - What is the process the kernel goes through from creation to

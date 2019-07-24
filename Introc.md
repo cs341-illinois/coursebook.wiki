@@ -115,13 +115,14 @@ free to gloss over if you have already worked with a C based language.
 
 ### Features
 
-  - Speed. There is very little separating you and the system.
+  - Speed. There is very little separating a program and the system.
 
   - Simplicity. C and its standard library comprise a simple set of
     portable functions.
 
-  - Manual Memory Management. C gives you the ability you manage your
-    memory. However, this can bite you if you have memory errors.
+  - Manual Memory Management. C gives a program the ability to manage
+    its memory. However, this can be a downside if a program has memory
+    errors.
 
   - Ubiquity. Through foreign function interfaces (FFI) and language
     bindings of various types, most other languages can call C functions
@@ -157,19 +158,18 @@ int main(void) {
     functions `(void)` that means that the compiler should produce an
     error if the function is called with a non-zero number of arguments.
     For regular functions having a declaration like `void func()` means
-    that you are allowed to call the function like `func(1, 2, 3)`,
-    because there is no delimiter. `main` is a special function. There
-    are many ways of declaring `main` but the ones that you will likely
-    be familiar with are `int main(void)`, `int main()`, and `int
-    main(int argc, char *argv[])`.
+    that the function can be called like `func(1, 2, 3)`, because there
+    is no delimiter. `main` is a special function. There are many ways
+    of declaring `main` but the standard ones are `int main(void)`, `int
+    main()`, and `int main(int argc, char *argv[])`.
 
-3.  `printf("Hello World");` is what we call a function call. `printf`
-    is defined as a part of `stdio.h`. The function has been compiled
-    and lives somewhere else on our machine - the location of the C
-    standard library. Just remember to include the header and call the
-    function with the appropriate parameters (a string literal `"Hello
-    World"`). If the newline isn’t included, the buffer will not be
-    flushed (i.e. the write will not complete immediately).
+3.  `printf("Hello World");` is what a function call. `printf` is
+    defined as a part of `stdio.h`. The function has been compiled and
+    lives somewhere else on our machine - the location of the C standard
+    library. Just remember to include the header and call the function
+    with the appropriate parameters (a string literal `"Hello World"`).
+    If the newline isn’t included, the buffer will not be flushed (i.e.
+    the write will not complete immediately).
 
 4.  `return 0`. `main` has to return an integer. By convention,
     `return 0` means success and anything else means failure. Here are
@@ -231,7 +231,7 @@ int main() {
 Macros are simple text substitution so the above example expands to
 
 ``` c
-  x++ < 100 ? x++ : 100
+x++ < 100 ? x++ : 100
 ```
 
 In this case, it is opaque what gets printed out, but it will be 6. Can
@@ -247,7 +247,7 @@ int r = 10 + 99 < 100 ? 99 : 100
 int r = (10 + 99) < 100 ? 99 : 100
 ```
 
-You can also have logical problems with the flexibility of certain
+There are also logical problems with the flexibility of certain
 parameters. One common source of confusion is with static arrays and the
 `sizeof` operator.
 
@@ -260,7 +260,7 @@ int* dynamic_array = malloc(10); // ARRAY_LENGTH(dynamic_array) = 2 or 1 consist
 What is wrong with the macro? Well, it works if a static array is passed
 in because `sizeof` a static array returns the number of bytes that
 array takes up and dividing it by the `sizeof(an_element)` would give
-you the number of entries. But if passed a pointer to a piece of memory,
+the number of entries. But if passed a pointer to a piece of memory,
 taking the sizeof the pointer and dividing it by the size of the first
 entry won’t always give us the size of the array.
 
@@ -1270,8 +1270,7 @@ if (0 != s) {
 }
 ```
 
-Be sure to check the man page for which type of function you are dealing
-with\!
+Be sure to check the man page for return code characteristics.
 
 ### Input / Output
 
@@ -1431,10 +1430,9 @@ free(buffer);
 ```
 
 In addition to those functions, we have `perror` that has a two-fold
-meaning. Let’s say that you have a function call that just failed
-because you checked the man page, and it is a failing return code.
-`perror(const char* message)` will print the English version of the
-error to stderr.
+meaning. Let’s say that a function call just failed using the errno
+convention. `perror(const char* message)` will print the English version
+of the error to stderr.
 
 ``` c
 int main(){
@@ -1552,7 +1550,8 @@ Any behavior not in the documentation, such as the result of
         tricky
         !!
     
-    Why is it tricky? Well what happens when I change `upped` like this?
+    Why is it tricky? Well what happens when upped is changed to the
+    following?
     
     ``` c
             char* upped = strdup("strtok,is,tricky,,,!!");
@@ -1653,12 +1652,12 @@ can expect the addresses of each of the variables to look like this.
 &bhuvan.phone     // 0x128 = 0x100+0x28
 ```
 
-All your compiler does is say "reserve this much space, and I will
-calculate the offsets of whatever variables you want to write to’. The
-offsets are where the variable starts at. The phone variables starts at
-the `0x128`th bytes and continues for sizeof(int) bytes, but not always.
-**Offsets don’t determine where the variable ends though**. Consider the
-following hack that you see in a lot of kernel code.
+All your compiler does is say "reserve this much space". Whenever a read
+or write occurs in the code, the compiler will calculate the offsets of
+the variable. The offsets are where the variable starts at. The phone
+variables starts at the `0x128`th bytes and continues for sizeof(int)
+bytes, but not always. **Offsets don’t determine where the variable ends
+though**. Consider the following hack seen in a lot of kernel code.
 
 ``` c
 
@@ -1726,10 +1725,9 @@ manipulation.
 Structs may require something called
 <a href="http://www.catb.org/esr/structure-packing/">http://www.catb.org/esr/structure-packing/</a>
 (tutorial). **We do not expect you to pack structs in this course, just
-know that it is there** This is because in the early days (and even now)
-when you have to load an address from memory you have to do it in 32-bit
-or 64-bit blocks. This also meant that you could only request addresses
-that were multiples of block sizes. Meaning that
+know that it is there**. This is because in the early days (and even
+now) loading an address in memory happens in 32-bit or 64-bit blocks.
+This also meant requested addresses had to be multiples of block sizes.
 
 ``` c
 struct picture{
@@ -1784,8 +1782,8 @@ struct __attribute__((packed, aligned(4))) picture{
 Now our figure will look like the clean struct as in figure
 <a href="#fig:clean_struct">#fig:clean_struct</a> But now, every time
 the processor needs to access `data` or `encoding`, two memory accesses
-are required. The other thing you can do is reorder the struct, although
-this is not always possible
+are required. An alternative is to reorder the struct, although this is
+not always possible
 
 ``` c
 struct picture{
@@ -1796,18 +1794,15 @@ struct picture{
 }
 ```
 
-Which will get you the same output.
-
 ### Strings in C
 
 In C, we have
 <a href="https://en.wikipedia.org/wiki/Null-terminated_string">https://en.wikipedia.org/wiki/Null-terminated_string</a>
 strings rather than
 <a href="https://en.wikipedia.org/wiki/String_(computer_science)#Length-prefixed">https://en.wikipedia.org/wiki/String_(computer_science)#Length-prefixed</a>
-for historical reasons. What that means for your average everyday
-programming is that you need to remember the NUL character\! A string in
-C is defined as a bunch of bytes until you reach ‘’ or the NUL Byte. ‘’
-is NULL cast to a character pointer.
+for historical reasons. For everyday programmers, remember to NUL
+terminate your string\! A string in C is defined as a bunch of bytes
+ended by ‘’ or the NUL Byte.
 
 ### Places for strings
 
@@ -2122,8 +2117,8 @@ while( (*dest++ = *src++ )) {};
 
 ### Double Frees
 
-A double free error is when you accidentally attempt to free the same
-allocation twice.
+A double free error is when a program accidentally attempt to free the
+same allocation twice.
 
 ``` c
 int *p = malloc(sizeof(int));
@@ -2140,7 +2135,7 @@ ensures that the pointer cannot be used incorrectly without the program
 crashing.
 
 ``` c
-p = NULL; // Now you can't use this pointer by mistake
+p = NULL; // No dangling pointers
 ```
 
 ### Returning pointers to automatic variables
@@ -2269,16 +2264,16 @@ we want to do.
 
 ``` c
 int answer = 3; // Will print out the answer.
-if (answer = 42) { printf("I've solved the answer! It's %d", answer);}
+if (answer = 42) { printf("The answer is %d", answer);}
 ```
 
 The quick way to fix that is to get in the habit of putting constants
-first. This mistake is common enough in while loop conditions, that most
-modern programming languages do not let you assign in a while loop
-without some kind of warning, and some do not allow it at all.
+first. This mistake is common enough in while loop conditions. Most
+modern compilers disallows assigning variables a condition without
+parenthesis.
 
 ``` c
-if (42 = answer) { printf("I've solved the answer! It's %d", answer);}
+  if (42 = answer) { printf("The answer is %d", answer);}
 ```
 
 There are cases where we want to do it. A common example is getline.
@@ -2294,7 +2289,7 @@ put parentheses around any assignment condition.
 
 ### Undeclared or incorrectly prototyped functions
 
-You may see code do something like this.
+Some snippets of code may do the following.
 
 ``` c
 time_t start = time();
@@ -2318,7 +2313,7 @@ will cause the program to SEGFAULT.
 This is a pretty simple one, don’t put semicolons when not needed.
 
 ``` c
-for(int i = 0; i < 5; i++) ; printf("I'm printed once");
+for(int i = 0; i < 5; i++) ; printf("Printed once");
 while(x < 10); x++ ; // X is never incremented
 ```
 
@@ -2420,7 +2415,7 @@ productivity metric.
     ```
 
   - What is `malloc`? How is it different from `calloc`. Once memory is
-    allocated how can I use `realloc`?
+    allocated how can we use `realloc`?
 
   - What is the `&` operator? How about `*`?
 
@@ -2467,9 +2462,9 @@ productivity metric.
 
 ## Rapid Fire: Pointer Arithmetic
 
-Pointer arithmetic is really important\! You need to know how many bytes
-each pointer is moved by with each addition. The following is a rapid
-fire section. We’ll use the following definitions:
+Pointer arithmetic is really important\! Take a deep breath and figure
+out how many bytes each operation moves a pointer. The following is a
+rapid fire section. We’ll use the following definitions:
 
 ``` c
 int *int_; // sizeof(int) == 4;

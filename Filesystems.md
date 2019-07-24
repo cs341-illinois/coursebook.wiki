@@ -196,7 +196,7 @@ Some of them are listed below:
 Not every filesystem supports all the possible callback functions. For
 example, many filesystems do not implement `ioctl` or `link`. Many
 filesystems aren’t `seekable` meaning that they do not provide random
-access. You cannot move to an arbitrary point in the file. This is
+access. A program cannot move to an arbitrary point in the file. This is
 analogous to `seekable stream`s. In this chapter, we will not be
 examining each filesystem callback. If you would like to learn more
 about this interface, try looking at the documentation for Filesystems
@@ -297,13 +297,13 @@ directories (see below).
 
 For example, to read the first few bytes of the file, follow the first
 direct block pointer to the first direct block and read the first few
-bytes. Writing follows the same process. If you want to read the entire
-file, keep reading direct blocks until you’ve read several bytes equal
-to the size of the file. If the total size of the file is less than that
-of the number of direct blocks multiplied by the size of a block, then
-unused block pointers will be undefined. Similarly, if the size of a
-file is not a multiple of the size of a block, data past the end of the
-last byte in the last block will be garbage.
+bytes. Writing follows the same process. If a program wants to read the
+entire file, keep reading direct blocks until you’ve read several bytes
+equal to the size of the file. If the total size of the file is less
+than that of the number of direct blocks multiplied by the size of a
+block, then unused block pointers will be undefined. Similarly, if the
+size of a file is not a multiple of the size of a block, data past the
+end of the last byte in the last block will be garbage.
 
 What if a file is bigger than the maximum space addressable by its
 direct blocks? To that, we present a motto programmers take too
@@ -410,8 +410,8 @@ While interacting with a file in C is typically done by using `open` to
 open the file and then `read` or `write` to interact with the file
 before calling `close` to release resources, directories have special
 calls such as, `opendir`, `closedir` and `readdir`. There is no function
-`writedir` since typically that implies creating a file or link (for
-that you would just use something like `open` or `mkdir`).
+`writedir` since typically that implies creating a file or link. The
+program would just use something like `open` or `mkdir`.
 
 To explore these functions, let’s write a program to search the contents
 of a directory for a particular file. The code below has a bug, try to
@@ -451,9 +451,9 @@ If both the parent and the child use the above, the behavior is
 undefined.
 
 There are two main gotchas and one consideration. The `readdir` function
-returns “.” (current directory) and “..” (parent directory). If you are
-looking for subdirectories, you need to explicitly exclude these
-directories.
+returns “.” (current directory) and “..” (parent directory). The other
+is programs need to explicity exclude subdirectories from a search,
+otherwise the search may take a very long time.
 
 For many applications, it’s reasonable to check the current directory
 first before recursively searching sub-directories. This can be achieved
@@ -530,7 +530,7 @@ links:
     $ ln file1.txt blip.txt
     ```
     
-    However, blip.txt *is* the same file. If I edit blip, I’m editing
+    However, blip.txt *is* the same file. If we edit blip, I’m editing
     the same file as ‘file1.txt\!’. We can prove this by showing that
     both file names refer to the same inode.
     
@@ -695,8 +695,8 @@ int fstat(int fd, struct stat *buf);
 int lstat(const char *path, struct stat *buf);
 ```
 
-For example, you can use `fstat` to learn about file metadata if you
-already have a file descriptor associated with that file.
+For example, a program can use `fstat` to learn about file metadata if
+it already has a file descriptor associated with that file.
 
 ``` c
 FILE *file = fopen("notes.txt", "r");
@@ -734,8 +734,8 @@ struct stat {
 ```
 
 The `st_mode` field can be used to distinguish between regular files and
-directories. To accomplish this, you will also need the macros,
-`S_ISDIR` and `S_ISREG`.
+directories. To accomplish this, use the macros, `S_ISDIR` and
+`S_ISREG`.
 
 ``` c
 struct stat s;
@@ -744,7 +744,7 @@ if (0 == stat(name, &s)) {
   if (S_ISDIR( s.st_mode)) puts("is a directory");
   if (S_ISREG( s.st_mode)) puts("is a regular file");
 } else {
-  perror("stat failed - are you sure I can read this file's metadata?");
+  perror("stat failed - are you sure we can read this file's metadata?");
 }
 ```
 
@@ -778,13 +778,13 @@ conventions:
 |    644     | `rw-` | `r–`  |  `r–`  |
 
 It is worth noting that the `rwx` bits have a slightly different meaning
-for directories. Write access to a directory that will allow you to
-create or delete new files or directories inside. You can think about
+for directories. Write access to a directory that will allow a program
+to create or delete new files or directories inside. You can think about
 this as just having write access to the directory entry (dirent)
-mappings. Read-access to a directory will allow you to list a
+mappings. Read-access to a directory will allow a program to list a
 directory’s contents. This is just read access to the directory entry
-(dirent) mapping. Execute will allow you to enter the directory and
-access it. Without the execute bit, it is not possible to create or
+(dirent) mapping. Execute will allow a program to enter the directory
+using cd. Without the execute bit, it is not possible to create or
 remove files or directories since you cannot access them. You can,
 however, list the contents of the directory.
 
@@ -1567,9 +1567,9 @@ integer 5, meaning that our data continues on the 5th data block from
 the beginning. We do the same for data block \#4 and we stop after
 because we exceed the size of the inode
 
-Now, let’s think about the edge cases. How would you start the read
-starting at an arbitrary offset of $$ n $$ bytes given that block sizes
-are $$ 4 KiBs $$. How many indirect blocks should there be if the
+Now, let’s think about the edge cases. How would a program start the
+read starting at an arbitrary offset of $$ n $$ bytes given that block
+sizes are $$ 4 KiBs $$. How many indirect blocks should there be if the
 filesystem is correct? (Hint: *think about using the size of the inode*)
 
 ### Performing Writes
@@ -1579,25 +1579,24 @@ filesystem is correct? (Hint: *think about using the size of the inode*)
 Performing writes fall into two categories, writes to files and writes
 to directories. First we’ll focus on files and assume that we are
 writing a byte to the $$ 6 $$th KiB of our file. To perform a write on a
-file at a particular offset, first you must go to the data block would
-start at that offset. For this particular example we would have to go to
-the 2nd or indexed number 1 inode to perform our write. We would once
-again fetch this number from the inode, go to the root of the data
-blocks, go to the $$ 5 $$th data block and perform our write at the
+file at a particular offset, first the filesystem must go to the data
+block would start at that offset. For this particular example we would
+have to go to the 2nd or indexed number 1 inode to perform our write. We
+would once again fetch this number from the inode, go to the root of the
+data blocks, go to the $$ 5 $$th data block and perform our write at the
 $$ 2 $$KiB offset from this block because we skipped the first four
 kibibytes of the file in block 7. We perform our write and go on our
 merry way.
 
-Some questions for you:
+Some questions to consider.
 
-  - How would you consider performing a write that would go across data
-    block boundaries?
+  - How would a program perform a write go across data block boundaries?
 
-  - How would you consider performing a write whose write after adding
-    the offset would extend the length of the file?
+  - How would a program perform a write after adding the offset would
+    extend the length of the file?
 
-  - How would you consider performing a write where the offset is
-    greater than the length of the original file?
+  - How would a program perform a write where the offset is greater than
+    the length of the original file?
 
 #### Writing to directories
 
@@ -1613,7 +1612,7 @@ that the next creation doesn’t overwrite your file\!
 
 Some more questions:
 
-  - How would you consider performing a write when the last data block
+  - How would would a program perform a write when the last data block
     is already full?
 
   - How about when all the direct blocks have just been filled up and
@@ -1623,20 +1622,16 @@ Some more questions:
 
 ### Adding Deletes
 
-If you were to ask what happens when a file gets deleted, it is actually
-quite simple. If the inode is a file, then remove the directory entry in
-the parent directory by marking it as invalid (maybe making it point to
-inode -1) and skip it in your reads. You need to make sure to decrease
-the hard link count of the inode and if the count reaches zero, free the
-inode in the inode map and free all associated data blocks so they are
-reclaimed by the filesystem. In many operating systems, several fields
-in the inode get overwritten.
+If the inode is a file, then remove the directory entry in the parent
+directory by marking it as invalid (maybe making it point to inode -1)
+and skip it in your reads. A filesystem decreases the hard link count of
+the inode and if the count reaches zero, free the inode in the inode map
+and free all associated data blocks so they are reclaimed by the
+filesystem. In many operating systems, several fields in the inode get
+overwritten.
 
-If the inode is a directory, first you have to recursively remove every
-directory entry inside After, you have to mark the directory’s inode as
-free and set the associated data blocks to free as well. Why don’t we
-have to check hard link counts for directories? You can’t hard link
-directories\! Meaning, we can just easily delete it.
+If the inode is a directory, the filesystem checks if it is empty. If
+not, then the kernel will most likely just mark an error.
 
 ## Extra: Modern Filesystems
 
@@ -1652,7 +1647,7 @@ aspects.
 
   - Caching. Linux does a very good job of caching file system
     operations like finding inodes. This makes disk operations seem
-    nearly instant. If you want to see a slow system, look at windows
+    nearly instant. If you want to see a slow system, look at Windows
     with FAT/NTFS. Disk operations need to be cached by the application,
     or it will burn through the CPU.
 
@@ -1694,23 +1689,23 @@ aspects.
     located next to each other. File systems need to perform well under
     low, high, and possible fragmentation usage.
 
-  - Distributed. Sometimes, you want your filesystem to run on a fault
-    tolerant scale across multiple computers. Hadoop and other
-    distributed file system allow you to do just that.
+  - Distributed. Sometimes, the filesystem should be single machine
+    fault tolerant. Hadoop and other distributed file system allow you
+    to do just that.
 
 ### Extra: Cutting Edge File systems
 
 There are a few filesystem hardware nowadays that are truly cutting
 edge. The one we’d briefly like to touch on is AMD’s StoreMI. We aren’t
-trying to sell you AMD chipsets, but the featureset of StoreMI warrants
-a mention.
+trying to sell AMD chipsets, but the featureset of StoreMI warrants a
+mention.
 
 StoreMI is a hardware microcontroller that analyzes how the operating
 system accesses files and moves files/blocks around to speed up the load
 time. A common usage can be imagined as having a fast, but small
 capacity SSD and a slower, large capcity HDD. To make it seem like all
 the files are on an SSD, the StoreMI matches the pattern of file access.
-If you are starting up Windows, windows will often access many files in
+If you are starting up Windows, Windows will often access many files in
 the same order. StoreMI takes note of that and when the microcontroller
 notices it is starting the boot, it will move files from the HDD drive
 to the SSD before they are requested by the operating system. By the
@@ -1753,7 +1748,7 @@ of data and pattern matching with filesystems.
 
   - What is a superblock? Inode? Data block?
 
-  - How do I simplify `/./proc/../dev/./random`/
+  - How do we simplify `/./proc/../dev/./random`/
 
   - In ext2, what is stored in an inode, and what is stored in a
     directory entry?
@@ -1762,7 +1757,7 @@ of data and pattern matching with filesystems.
 
   - What are the permission bits?
 
-  - How do you use chmod to set user/group/owner read/write/execute
+  - How does one use chmod to set user/group/owner read/write/execute
     permissions?
 
   - What does the “dd” command do?

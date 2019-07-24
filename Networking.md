@@ -1924,7 +1924,7 @@ parsing XML, Json or YAML, switch to protocol buffers\!
   - What is IPv4? IPv6? What are the differences between them?
 
   - What is TCP? UDP? Give me the advantages and disadvantages of both
-    of them. When would I use one and not the other?
+    of them. What is a scenario of using one over the other?
 
   - Which protocol is connectionless and which one is connection based?
 
@@ -1944,7 +1944,8 @@ parsing XML, Json or YAML, switch to protocol buffers\!
   - What are some advantages to `epoll` over `select`? How about
     `select` over `epoll`?
 
-  - What is a remote procedure call? When should I use it?
+  - What is a remote procedure call? When should one use it versus HTTP
+    or running code locally?
 
   - What is marshaling/unmarshaling? Why is HTTP *not* an RPC?
 

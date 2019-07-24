@@ -73,10 +73,10 @@ something once an hour.
 ## High Level Scheduler Overview
 
 Schedulers are pieces of software programs. In fact, you can implement
-schedulers yourself\! If you are given a list of commands to exec, you
-can run them with SIGSTOP and SIGCONT. These are called user space
-schedulers. Hadoop and python’s celery may do some sort of user space
-scheduling or deal with the operating system.
+schedulers yourself\! If you are given a list of commands to exec, a
+program can schedule them them with SIGSTOP and SIGCONT. These are
+called user space schedulers. Hadoop and python’s celery may do some
+sort of user space scheduling or deal with the operating system.
 
 At the operating system level, you generally have this type of
 flowchart, described in words first below. Note, please don’t memorize
@@ -104,14 +104,10 @@ all the states.
 5.  There are so-called deep slumber states called blocked suspended and
     blocked ready. You don’t need to worry about these.
 
-The reason that we mention this even though you don’t need to memorize
-the transitions is it’s important to know that scheduling is much more
-about the measures below – in fact, the content below is more related to
-queueing theory than it is to scheduling as a whole. This means that we
-will try to pick a scheme that decides when a process should move to the
-running state, and when it should be moved back to the ready state. We
-won’t make much mention of how to factor in voluntarily blocked states
-and when to switch to deep slumber states.
+We will try to pick a scheme that decides when a process should move to
+the running state, and when it should be moved back to the ready state.
+We won’t make much mention of how to factor in voluntarily blocked
+states and when to switch to deep slumber states.
 
 ## Measurements
 
@@ -345,8 +341,9 @@ Preemptive shortest job first is like shortest job first but if a new
 job comes in with a shorter runtime than the total runtime of the
 current job, it is run instead. If it is equal like our example our
 algorithm can choose. The scheduler uses the *total* runtime of the
-process. If you want the shortest *remaining* time left, that is a
-variant of PSJF called Shortest Remaining Time First (SRTF).
+process. If the scheduler wants to compare the shortest *remaining* time
+left, that is a variant of PSJF called Shortest Remaining Time First
+(SRTF).
 
 ![Preemptive Shortest Job First
 scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/images/psjf.png)
@@ -573,15 +570,15 @@ All results are from Jorma Virtamo’s lectures on the matter (Virtamo,
 ### Round Robin or Processor Sharing
 
 It is really hard to analyze Round Robin from a probabilistic sense
-because it is so state based. The next job that you work on requires you
-to remember the previous jobs. Queueing theory developers have made an
-assumption that the time quanta is roughly zero – ignoring context
-switching and the like. This leads way into processor sharing. Many
-different tasks can get worked on at the same time but experience a
+because it is so state based. The next job that the scheduler schedules
+requires it to remember the previous jobs. Queueing theory developers
+have made an assumption that the time quanta is roughly zero – ignoring
+context switching and the like. This leads way into processor sharing.
+Many different tasks can get worked on at the same time but experience a
 slowdown. All of these proofs will be adapted from Harchol-Balter’s book
 (Harchol-Balter
 <a href="#ref-harchol2013performance">#ref-harchol2013performance</a>).
-I highly recommend checking out the books if you are interested. The
+We highly recommend checking out the books if you are interested. The
 proofs are intuitive for people who don’t have a background in queueing
 theory.
 
@@ -593,11 +590,11 @@ theory.
     $$ E[W] = 0 $$
     
     Under a non-strict analysis of processor sharing though, the number
-    of time that you wait is best approximated by the number of times
-    you need to wait. You’ll need $$ \frac{E[S]}{Q} $$ service periods
-    where $$ Q $$ is the quanta, and you’ll need about $$ E[N] * Q $$
-    time in between those periods. Leading to an average time of
-    $$ E[W] = E[S] * E[N] $$
+    of time that the scheduler waits is best approximated by the number
+    of times the scheduler need to wait. You’ll need
+    $$ \frac{E[S]}{Q} $$ service periods where $$ Q $$ is the quanta,
+    and you’ll need about $$ E[N] * Q $$ time in between those periods.
+    Leading to an average time of $$ E[W] = E[S] * E[N] $$
     
     The reason this proof is not rigorous and not accepted is that we
     can’t assume that there will always be $$ E[N] * Q $$ time on
@@ -682,17 +679,19 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
     $$ \frac{1}{1-ρ} $$
     
     In words – you can work this out with experimenting distributions –
-    if you have a lot of low priority processes who don’t contribute a
-    lot to the average load, your average wait time becomes much lower.
+    if the system has a lot of low priority processes who don’t
+    contribute a lot to the average load, your average wait time becomes
+    much lower.
 
 2.  The average per process response time is
     
     $$ E[R_i] = \sum\limits_{j = 0}^i E[N_j] * E[S_j] $$
     
-    Which simply says that you need to wait for all jobs with a higher
-    priority and the same to go before you can go. Imagine a series of
-    FCFS queues that you need to wait your turn. Using Little’s Law for
-    different colored jobs and the formula above we can simplify this
+    Which says that the scheduler needs to wait for all jobs with a
+    higher priority and the same to go before a process can go. Imagine
+    a series of FCFS queues that a process needs to wait your turn.
+    Using Little’s Law for different colored jobs and the formula above
+    we can simplify this
     
     $$ E[R_i] = \sum\limits_{j=0}^i λ_j E[W_j] * E[S_j] $$
     
@@ -808,8 +807,8 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
 ### Preemptive Shortest Job First
 
 Unfortunately, we can’t use the same trick as before because an
-infinitesimal point doesn’t have a controlled variance. You can imagine
-the comparisons though as the same as the previous section.
+infinitesimal point doesn’t have a controlled variance. Imagine the
+comparisons though as the same as the previous section.
 
 ## Topics
 

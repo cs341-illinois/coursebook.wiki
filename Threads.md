@@ -34,7 +34,7 @@ except there is **no copying** meaning no copy on write. What this
 allows is for a process to share the same address space, variables,
 heap, file descriptors and etc. The actual system call to create a
 thread is similar to `fork`. It’s `clone`. We won’t go into the
-specifics but you can read the
+specifics, but you can read the
 <a href="http://man7.org/linux/man-pages/man2/clone.2.html">http://man7.org/linux/man-pages/man2/clone.2.html</a>
 keeping in mind that it is outside the direct scope of this course. LWP
 or Lightweight Processes or threads are preferred to forking for a lot
@@ -78,16 +78,16 @@ On the other hand, creating threads is more useful when
 
 ## Thread Internals
 
-Your main function and other functions you might call has automatic
-variables. We will store them in memory using a stack and keep track of
-how large the stack is by using a simple pointer (the “stack pointer”).
-If the thread calls another function, we move our stack pointer down, so
-that we have more space for parameters and automatic variables. Once it
-returns from a function, we can move the stack pointer back up to its
-previous value. We keep a copy of the old stack pointer value - on the
-stack\! This is why returning from a function is very quick - it’s easy
-to ‘free’ the memory used by automatic variables - we just need to
-change the stack pointer.
+Your main function and other functions has automatic variables. We will
+store them in memory using a stack and keep track of how large the stack
+is by using a simple pointer (the “stack pointer”). If the thread calls
+another function, we move our stack pointer down, so that we have more
+space for parameters and automatic variables. Once it returns from a
+function, we can move the stack pointer back up to its previous value.
+We keep a copy of the old stack pointer value - on the stack\! This is
+why returning from a function is very quick - it’s easy to ‘free’ the
+memory used by automatic variables - we just need to change the stack
+pointer.
 
 In a multi-threaded program, there are multiple stacks but only one
 address space. The pthread library allocates some stack space and uses
@@ -96,32 +96,33 @@ the `clone` function call to start the thread at that stack address.
 ![Thread stack
 visualization](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/threads/drawings/thread_stack.png)
 
-You can have more than one thread running inside a process. You get the
-first thread for free\! It runs the code you write inside ‘main’. If you
-need more threads you can call `pthread_create` to create a new thread
-using the pthread library. You’ll need to pass a pointer to a function
-so that the thread knows where to start.
+A program can have more than one thread running inside a process. The
+programget the first thread for free\! It runs the code you write inside
+‘main’. If a program need more threads, it can call `pthread_create` to
+create a new thread using the pthread library. You’ll need to pass a
+pointer to a function so that the thread knows where to start.
 
-The threads you create all live inside the same virtual memory because
-they are part of the same process. Thus they can all see the heap, the
-global variables, and the program code.
+The threads all live inside the same virtual memory because they are
+part of the same process. Thus they can all see the heap, the global
+variables, and the program code.
 
 ![Threads pointing to the same place in the
 heap](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/threads/drawings/thread_stack_pointer.png)
 
-Thus you can have two (or more) CPUs working on your program at the same
-time and inside the same process. It’s up to the operating system to
-assign the threads to CPUs. If you have more active threads than CPUs,
-the kernel will assign the thread to a CPU for a short duration or until
-it runs out of things to do and then will automatically switch the CPU
-to work on another thread. For example, one CPU might be processing the
-game AI while another thread is computing the graphics output.
+Thus, a program can have two (or more) CPUs working on your program at
+the same time and inside the same process. It’s up to the operating
+system to assign the threads to CPUs. If a program has more active
+threads than CPUs, the kernel will assign the thread to a CPU for a
+short duration or until it runs out of things to do and then will
+automatically switch the CPU to work on another thread. For example, one
+CPU might be processing the game AI while another thread is computing
+the graphics output.
 
 ## Simple Usage
 
-To use pthreads you will need to include `pthread.h` and compile and
-link with `-pthread` or `-lpthread` compiler option. This option tells
-the compiler that your program requires threading support. To create a
+To use pthreads, include `pthread.h` and compile and link with
+`-pthread` or `-lpthread` compiler option. This option tells the
+compiler that your program requires threading support. To create a
 thread, use the function `pthread_create`. This function takes four
 arguments:
 
@@ -172,17 +173,17 @@ though.
 
 ## Pthread Functions
 
-Here are some common pthread functions to help you get going.
+Here are some common pthread functions.
 
   - `pthread_create`. Creates a new thread. Every thread that gets
-    created gets a new stack. If you call `pthread_create` twice, Your
-    process will contain three stacks - one for each thread. The first
-    thread is created when the process starts, and you created two more.
-    Actually, there can be more stacks than this, but let’s keep it
-    simple. The important idea is that each thread requires a stack
-    because the stack contains automatic variables and the old CPU PC
-    register, so that it can go back to executing the calling function
-    after the function is finished.
+    created gets a new stack. If a program calls `pthread_create` twice,
+    Your process will contain three stacks - one for each thread. The
+    first thread is created when the process start, the other two after
+    the create. Actually, there can be more stacks than this, but let’s
+    keep it simple. The important idea is that each thread requires a
+    stack because the stack contains automatic variables and the old CPU
+    PC register, so that it can go back to executing the calling
+    function after the function is finished.
 
   - `pthread_cancel` stops a thread. Note the thread may not actually be
     stopped immediately. For example, it can be terminated when the
@@ -316,7 +317,7 @@ This access pattern will cause the variable `data` to be 2. This is
 undefined behavior and a race condition. What we want is one thread to
 access the part of the code at a time.
 
-You may also ask, well when I compile the code with `-O2` then I get
+But when compiled with `-O2`, assembly output is a single instruction.
 
     shl dword ptr [rdi]   # Optimized way of doing the add
 
@@ -425,11 +426,11 @@ locking a mutex or sending a message to another thread.
 
 ### Don’t Cross the Streams
 
-In case you were wondering, you can fork inside a process with multiple
-threads\! However, the child process only has a single thread, which is
-a clone of the thread that called `fork`. We can see this as a simple
-example, where the background threads never print out a second message
-in the child process.
+A program can fork inside a process with multiple threads\! However, the
+child process only has a single thread, which is a clone of the thread
+that called `fork`. We can see this as a simple example, where the
+background threads never print out a second message in the child
+process.
 
 ``` c
 #include <pthread.h>
@@ -476,9 +477,9 @@ In practice, creating threads before forking can lead to unexpected
 errors because (as demonstrated above) the other threads are immediately
 terminated when forking. Another thread might have just locked a mutex
 like by calling malloc and never unlock it again. Advanced users may
-find `pthread_atfork` useful however we suggest you usually try to avoid
-creating threads before forking unless you fully understand the
-limitations and difficulties of this approach.
+find `pthread_atfork` useful however we suggest a program avoid creating
+threads before forking unless you fully understand the limitations and
+difficulties of this approach.
 
 ### Embarrassingly Parallel Problems
 
@@ -511,8 +512,8 @@ conventional sort that works fast on small arrays, usually cache
 coherency rules at this level. The other thing that we know is that CPUs
 don’t have infinite cores. To get around that, we typically keep a
 worker pool. You won’t see the speedup right away because of things like
-cache coherency and scheduling extra threads. Over the long term though,
-you will start to see speedups.
+cache coherency and scheduling extra threads. Over the bigger pieces of
+code though, you will start to see speedups.
 
 Another embarrassingly parallel problem is parallel map. Say we want to
 apply a function to an entire array, one element at a time.
@@ -625,11 +626,10 @@ have the standard POSIX threads, OpenMP threads, we also have a new C11
 threading library that is built into the standard. This library provides
 restricted functionality.
 
-You ask yourself, why would I use the restricted functionality? The key
-is in the name. Since this is the C standard library, it has to be
-implemented in all operating systems that are compliant which are pretty
-much all of them. This means there is first-class portability when using
-threads.
+Why use restricted functionality? The key is in the name. Since this is
+the C standard library, it has to be implemented in all operating
+systems that are compliant which are pretty much all of them. This means
+there is first-class portability when using threads.
 
 We won’t drone on about the functions. Most of them are just renaming of
 pthread functions anyway. If you ask why we don’t teach these, there are
@@ -664,7 +664,7 @@ process Take a look at the example code below
 int thread_start(void *arg) {
   // Just like the pthread function
   puts("Hello Clone!")
-  // I share the same heap and address space!
+  // This share the same heap and address space!
   return 0;
 }
 
@@ -693,17 +693,16 @@ int main() {
 }
 ```
 
-It seems pretty simple right? Why don’t we have you do it this way every
-time? First, there is a decent bit of boilerplate code. You have to
-create the stack every time and pass in the right flags and wait like a
-process that requires a lot of finicky flags to be set from the man
-pages. In addition, almost everyone uses pthreads by default. Pthreads
-let you set various attributes – some that resemble the option in clone
-– to customize your thread. But as we mentioned earlier, with each
+It seems pretty simple right? Why not use this functionality? First,
+there is a decent bit of boilerplate code. In addition, pthreads are
+part of the POSIX standard and have defined functionality. Pthreads let
+a program set various attributes – some that resemble the option in
+clone – to customize your thread. But as we mentioned earlier, with each
 later of abstraction for portability reasons we lose some functionality.
 clone can do some neat things like keeping different parts of your heap
-the same while creating copies of other pages. You have finer control of
-scheduling because it is a process, just with the same mappings.
+the same while creating copies of other pages. A program has finer
+control of scheduling because it is a process, just with the same
+mappings.
 
 At no time in this course should you be using clone. But in the future,
 know that it is a perfectly viable alternative to fork. You just have to
@@ -727,9 +726,9 @@ Guiding questions
   - What are some examples of non thread safe library functions? Why
     might they not be thread safe?
 
-  - How can you stop a thread?
+  - How can a program stop a thread?
 
-  - How can you get back a thread’s "return
+  - How can a program get back a thread’s "return
     value"?
 
 <!-- end list -->
@@ -762,19 +761,18 @@ Guiding questions
 
   - Where is each thread’s stack?
 
-  - How do you get a return value given a `pthread_t`? What are the ways
-    a thread can set that return value? What happens if you discard the
-    return value?
+  - How does a program get a return value given a `pthread_t`? What are
+    the ways a thread can set that return value? What happens if a
+    program discards the return value?
 
   - Why is `pthread_join` important (think stack space, registers,
     return values)?
 
-  - What does `pthread_exit` do under normal circumstances (i.e. you are
-    not the last thread)? What other functions are called when you call
-    pthread\_exit?
+  - What does `pthread_exit` do if it is not the last thread? What other
+    functions are called when after calling pthread\_exit?
 
   - Give me three conditions under which a multi-threaded process will
-    exit. Can you think of any more?
+    exit. Are there any more?
 
   - What is an embarrassingly parallel problem?
 

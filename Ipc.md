@@ -7,8 +7,7 @@
           - [MMU Algorithm](#mmu-algorithm)
           - [Frames and Page Protections](#frames-and-page-protections)
           - [Page Faults](#page-faults)
-          - [What does this have to do with
-            IPC?](#what-does-this-have-to-do-with-ipc)
+          - [Link Back to IPC](#link-back-to-ipc)
       - [mmap](#mmap)
           - [mmap Definitions](#mmap-definitions)
           - [Annotated mmap Walkthrough](#annotated-mmap-walkthrough)
@@ -24,11 +23,10 @@
           - [Race condition with named
             pipes](#race-condition-with-named-pipes)
       - [Files](#files)
-          - [How do I tell how large a file
-            is?](#how-do-i-tell-how-large-a-file-is)
+          - [Determining File Length](#determining-file-length)
           - [But don’t do this](#but-dont-do-this)
           - [Gotchas with files](#gotchas-with-files)
-      - [So Many IPC Options](#so-many-ipc-options)
+      - [IPC Alternativs](#ipc-alternativs)
       - [Topics](#topics)
       - [Questions](#questions)
 
@@ -87,24 +85,23 @@ The Memory Management Unit is part of the CPU, and it converts a virtual
 memory address into a physical address. First, we’ll talk about what the
 virtual memory abstraction is and how to translate addresses
 
-To illustrate, imagine you had a 32-bit machine, meaning pointers are
-32-bits. They can address $$ 2^{32} $$ different locations or 4GB of
-memory where one address is one byte. Imagine we had a large table for
-every possible address where we will store the ‘real’ i.e.  physical
-address. Each physical address will need 4 bytes – to hold the 32-bits.
-Naturally, This scheme would require 16 billion bytes to store all of
-the entries. It should be painfully obvious that our lookup scheme would
-consume all of the memory that we could possibly buy for our 4GB
-machine. Our lookup table should be smaller than the memory we have
-otherwise we will have no space left for our actual programs and
-operating system data. The solution is to chunk memory into small
-regions called ‘pages’ and ‘frames’ and use a lookup table for each
-page.
+To illustrate, consider a 32-bit machine, meaning pointers are 32-bits.
+They can address $$ 2^{32} $$ different locations or 4GB of memory where
+one address is one byte. Imagine we had a large table for every possible
+address where we will store the ‘real’ i.e.  physical address. Each
+physical address will need 4 bytes – to hold the 32-bits. Naturally,
+This scheme would require 16 billion bytes to store all of the entries.
+It should be painfully obvious that our lookup scheme would consume all
+of the memory that we could possibly buy for our 4GB machine. Our lookup
+table should be smaller than the memory we have otherwise we will have
+no space left for our actual programs and operating system data. The
+solution is to chunk memory into small regions called ‘pages’ and
+‘frames’ and use a lookup table for each page.
 
 ### Terminology
 
 A **page** is a block of virtual memory. A typical block size on Linux
-is 4KiB or $$ 2^{12} $$ addresses, though you can find examples of
+is 4KiB or $$ 2^{12} $$ addresses, though one can find examples of
 larger blocks. So rather than talking about individual bytes, we can
 talk about blocks of 4KiBs, each block is called a page. We can also
 number our pages (“Page 0” “Page 1” etc). Let’s do a sample calculation
@@ -123,8 +120,8 @@ $$ 2^{64} \text{address} / 2^{12} \text{(address/page)} = 2^{52} \text{pages} �
 We also call this a **frame** or sometimes called a ‘page frame’ is a
 block of *physical memory* or RAM – Random Access Memory. A frame is the
 same number of bytes as a virtual page or 4KiB on our machine. It stores
-the bytes of interest. To access a particular byte in a frame, you go
-from the start of the frame and add the offset – discussed later.
+the bytes of interest. To access a particular byte in a frame, an MMU
+goes from the start of the frame and adds the offset – discussed later.
 
 A **page table** is a map from a number to a particular frame. For
 example Page 1 might be mapped to frame 45, page 2 mapped to frame 30.
@@ -204,12 +201,13 @@ two-level page table for a 32-bit architecture is shown below.
 ![Three Way Address
 Split](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/three_address_split.png)
 
-So what is the intuition for dereferencing an address? First, you take
-the top-level page table and find the `Index1`’th entry. That will
-contain a number that will lead you to the appropriate sub-table Then go
-to the `Index2`’th entry of that table. That will contain a frame
-number. This is the good old fashioned 4KiB RAM that we were talking
-about earlier. Then you add the offset and do the read or write.
+So what is the intuition for dereferencing an address? First, the MMU
+takes the top-level page table and find the `Index1`’th entry. That will
+contain a number that will lead the MMU to the appropriate sub-table
+Then go to the `Index2`’th entry of that table. That will contain a
+frame number. This is the good old fashioned 4KiB RAM that we were
+talking about earlier. Then, the MMU adds the offset and do the read or
+write.
 
 #### Visualizing The Dereference
 
@@ -315,10 +313,10 @@ be used to store whether a process can write or only read a particular
 frame. Read-only frames can then be safely shared between multiple
 processes. For example, the C-library instruction code can be shared
 between all processes that dynamically load the code into the process
-memory. Each process can only read that memory. Meaning that if you try
-to write to a read-only page in memory you will get a `SEGFAULT`. That
-is why sometimes memory accesses SEGFAULT and sometimes they don’t, it
-all depends on if your hardware says that you can access.
+memory. Each process can only read that memory. Meaning that if a
+program try to write to a read-only page in memory, it will `SEGFAULT`.
+That is why sometimes memory accesses SEGFAULT and sometimes they don’t,
+it all depends on if your hardware says that a program can access.
 
 Also, processes can share a page with a child process using the `mmap`
 system call. `mmap` is an interesting call because instead of tying each
@@ -383,22 +381,21 @@ Page Faults
     out. If this happens frequently enough, your program is said to
     *thrash* the MMU.
 
-3.  **Invalid** When you try to write to a non-writable memory address
-    or read to a non-readable memory address. The MMU generates an
-    invalid fault and the OS will usually generate a `SIGSEGV` meaning
-    segmentation violation meaning that you wrote outside the segment
-    that you could write to.
+3.  **Invalid** When a program tries to write to a non-writable memory
+    address or read to a non-readable memory address. The MMU generates
+    an invalid fault and the OS will usually generate a `SIGSEGV`
+    meaning segmentation violation meaning that the program wrote
+    outside the segment that it could write to.
 
-### What does this have to do with IPC?
+### Link Back to IPC
 
-What does this have to do with IPC? Well internally before this point in
-your programming career you knew that processes had isolation. But, you
-one didn’t really know how that isolation mapped. Two, you may not know
-how you can break this isolation. To break any memory level isolation
-you have two avenues. One is to ask the kernel to provide some kind of
-interface. The other is to ask the kernel to map two pages of memory to
-the same virtual memory area and handle all the synchronization
-yourself.
+What does this have to do with IPC? Before, you knew that processes had
+isolation. One, you one didn’t really know how that isolation mapped.
+Two, you may not know how you can break this isolation. To break any
+memory level isolation you have two avenues. One is to ask the kernel to
+provide some kind of interface. The other is to ask the kernel to map
+two pages of memory to the same virtual memory area and handle all the
+synchronization yourself.
 
 ## mmap
 
@@ -415,15 +412,15 @@ char* addr = mmap(..fd..);
 addr[0] = 'l';
 ```
 
-The kernel may say, see that you want to mmap the file into memory, so
+The kernel sees that the program wants to mmap the file into memory, so
 it will reserve some space in your address space that is the length of
-the file. That means when you write to `addr[0]` that you are actually
-writing to the first byte of the file. The kernel can actually do some
+the file. That means when the program writes to `addr[0]` that it writes
+to the first byte of the file. The kernel can actually do some
 optimizations too. Instead of loading the file into memory, it may only
-load pages at a time because if the file is 1024 pages. You may only
-access 3 or 4 pages making loading the entire file a waste of time. That
-is why page faults are so powerful. They let the operating system take
-control of how much you use your files.
+load pages at a time because if the file is 1024 pages. A program may
+only access 3 or 4 pages making loading the entire file a waste of time.
+That is why page faults are so powerful. They let the operating system
+take control of when a file is used.
 
 ### mmap Definitions
 
@@ -431,9 +428,9 @@ control of how much you use your files.
 general interface for creating shared memory among processes. Currently
 it only supports regular files and POSIX `shmem` (“Mmap”
 <a href="#ref-mmap_2018">#ref-mmap_2018</a>). Naturally, you can read
-all about it in the citation above, which references the current working
-group POSIX standard. Some other options to note in the page will
-follow.
+all about it in the reference above, which references the current
+working group POSIX standard. Some other options to note in the page
+will follow.
 
 The first option is that the `flags` argument of mmap can take many
 options.
@@ -467,18 +464,13 @@ options.
 6.  `MAP_PRIVATE` This mapping will only be visible to the process
     itself. Useful to not thrash the operating system.
 
-Remember that once you are done `mmap`ping that you `munmap` to tell the
-operating system that you are no longer using the pages allocated, so
-the OS can write it back to disk and give you the addresses back in case
-another mmap needs to occur. There are accompanying calls `msync` that
-take a piece of mmap’ed memory and sync the changes back to the
-filesystem though we won’t cover that in-depth. It is important because
-if you believe your operating system may crash or hang with the next few
-operations, you should create a hard backup of all the operations that
-have been executed.
-
-The other parameters to mmap are described in the annotated walkthrough
-below.
+Remember that once a program is done `mmap`ping that the program must
+`munmap` to tell the operating system that it is no longer using the
+pages allocated, so the OS can write it back to disk and give back the
+addresses in case another mmap needs to occur. There are accompanying
+calls `msync` that take a piece of mmap’ed memory and sync the changes
+back to the filesystem though we won’t cover that in-depth. The other
+parameters to mmap are described in the annotated walkthrough below.
 
 ### Annotated mmap Walkthrough
 
@@ -502,7 +494,7 @@ fstat(fd, &sb);
 ```
 
 Then, we need to introduce another variable known as `page_offset`. mmap
-doesn’t let you pass in any value as an offset, it needs to be a
+doesn’t let the program pass in any value as an offset, it needs to be a
 multiple of the page size. In our case, we will round down.
 
 ``` c
@@ -659,9 +651,9 @@ redirection](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/
 
 The numbers in the pipes are the file descriptors for each process and
 the arrow represents the redirect or where the output of the pipe is
-going. A POSIX pipe is almost like its real counterpart - you can stuff
-bytes down one end and they will appear at the other end in the same
-order. Unlike real pipes, however, the flow is always in the same
+going. A POSIX pipe is almost like its real counterpart - a program can
+stuff bytes down one end and they will appear at the other end in the
+same order. Unlike real pipes, however, the flow is always in the same
 direction, one file descriptor is used for reading and the other for
 writing. The `pipe` system call is used to create a pipe. These file
 descriptors can be used with `read` and `write`. A common method of
@@ -797,8 +789,9 @@ happens when a process tries to write when there are no readers
     then a write(2) will cause a SIGPIPE signal to be generated for the calling process.
 
 Tip: Notice only the writer (not a reader) can use this signal. To
-inform the reader that a writer is closing their end of the pipe, you
-could write your own special byte (e.g. 0xff) or a message ( `"Bye!"`)
+inform the reader that a writer is closing their end of the pipe, a
+program could write your own special byte (e.g. 0xff) or a message
+(`"Bye!"`)
 
 Here’s an example of catching this signal that does not work\! Can you
 see why?
@@ -820,8 +813,7 @@ int main() {
   pipe(filedes);
   pid_t child = fork();
   if (child > 0) {
-    /* I must be the parent. Close the listening end of the pipe */
-    /* I'm not listening anymore!*/
+    /* This process is the parent. Close the listening end of the pipe */
     close(filedes[0]);
   } else {
     /* Child writes messages to the pipe */
@@ -842,9 +834,9 @@ remember the specification? All readers must be closed
 When forking, *It is common practice* to close the unnecessary (unused)
 end of each pipe in the child and parent process. For example, the
 parent might close the reading end and the child might close the writing
-end and vice versa if you have two pipes.
+end.
 
-The last addendum is that you can actually set the file descriptor to
+The last addendum is that a program can set the file descriptor to
 return when there is no one listening instead of SIGPIPE because by
 default SIGPIPE terminates your program. The reason that this is default
 behavior is it makes the pipe example above work. Consider this useless
@@ -917,10 +909,10 @@ int main() {
   // Call with the O_CLOEXEC flag to prevent any commands from blocking
   pipe2(pipe_fds, O_CLOEXEC);
 
-  // Remember for pipe_fds, you read then write (reading is 0 and writing is 1)
+  // Remember for pipe_fds, the program read then write (reading is 0 and writing is 1)
 
   if(!fork()) {
-    // I am the child
+    // Child
 
     // Make the stdout of the process, the write end
     dup2(pipe_fds[1], 1);
@@ -942,14 +934,14 @@ int main() {
 ```
 
 The results of the two programs should be the same. Remember as you
-encounter more complicated examples of piping processes up, you need to
-close all unused ends of pipes otherwise you will deadlock waiting for
-your processes to finish.
+encounter more complicated examples of piping processes up, a program
+needs to close all unused ends of pipes otherwise the program will
+deadlock waiting for your processes to finish.
 
 ### Pipe Conveniences
 
-If you already have a file descriptor, you can ‘wrap’ it yourself into a
-FILE pointer using `fdopen`.
+If the program already have a file descriptor, it can ‘wrap’ it yourself
+into a FILE pointer using `fdopen`.
 
 ``` c
 #include <sys/types.h>
@@ -1017,10 +1009,10 @@ difference between terminal vs non-terminal outputs of stdout.
 fdopen() anything that doesn’t point to an underlying file
 descriptors**. The reason being is that while we get conveniences we
 also get annoyances like the buffering example we mentioned, caching,
-etc. The basic C library motto is that anything that you can `fseek` or
-move to an arbitrary position, you should be able to `fdopen`. Files
-satisfy this behavior, shared memory also, terminals, etc. When it comes
-to pipes, sockets, epoll objects, etc, don’t do it.
+etc. The basic C library motto is that any device a program can properly
+`fseek` or move to an arbitrary position, it should be able to `fdopen`.
+Files satisfy this behavior, shared memory also, terminals, etc. When it
+comes to pipes, sockets, epoll objects, etc, don’t do it.
 
 ## Named Pipes
 
@@ -1031,16 +1023,16 @@ An alternative to *unnamed* pipes is *named* pipes created using
 You give it the pathname and the operation mode, it will be ready to
 go\! Named pipes take up virtually no space on disk. This means the
 actual contents of the pipe aren’t printed to the file and read from
-that same file. What the operating system is essentially telling you
-when you have a named pipe is that it will create an unnamed pipe that
-refers to the named pipe, and that’s it\! There is no additional magic.
-This is just for programming convenience if processes are started
-without forking meaning that there would be no way to get the file
-descriptor to the child process for an unnamed pipe.
+that same file. What the operating system tells you when you have a
+named pipe is that it will create an unnamed pipe that refers to the
+named pipe, and that’s it\! There is no additional magic. This is just
+for programming convenience if processes are started without forking
+meaning that there would be no way to get the file descriptor to the
+child process for an unnamed pipe.
 
 ### Why is my named pipe hanging?
 
-A named pipe `mkfifo` is simply a pipe that you call `open(2)` on with
+A named pipe `mkfifo` is a pipe that a program calls `open(2)` on with
 read and/or write permissions. This is useful if you want to have a pipe
 between two processes without one processing having to fork the other
 process. There are some gotchas with named pipes. There is more down
@@ -1051,7 +1043,7 @@ writer, take this.
 ``` bash
 1$ mkfifo fifo
 1$ echo Hello > fifo
-# This will hang until I do this on another terminal or another process
+# This will hang until the following command is run on another terminal or another process
 2$ cat fifo
 Hello
 ```
@@ -1086,11 +1078,11 @@ int main() {
 }
 ```
 
-This may never print hello because of a race condition. Since you opened
-the pipe in the first process under both permissions, open won’t wait
-for a reader because you told the operating system that you are a
-reader\! Sometimes it looks like it works because the execution of the
-code looks something like this.
+This may never print hello because of a race condition. Since a program
+opened the pipe in the first process under both permissions, open won’t
+wait for a reader because the program told the operating system that it
+is a reader\! Sometimes it looks like it works because the execution of
+the code looks something like this.
 
 |        |        Process 1        |        Process 2         |
 | :----: | :---------------------: | :----------------------: |
@@ -1114,8 +1106,7 @@ On Linux, there are two abstractions with files. The first is the Linux
 `fd` level abstraction.
 
   - `open` takes a path to a file and creates a file descriptor entry in
-    the process table. If the file is not available to you, it errors
-    out.
+    the process table. If the file is not available, it errors out.
 
   - `read` takes a number of bytes that the kernel has received and
     reads them into a user space buffer. If the file is not open in read
@@ -1131,24 +1122,23 @@ On Linux, there are two abstractions with files. The first is the Linux
   - `lseek` takes a file descriptor and moves it to a certain position.
     Can fail if the seek is out of bounds.
 
-  - `fcntl` is the catch-all function for file descriptors. You can do
-    everything with this function. Set file locks, read, write, edit
-    permissions, etc …
+  - `fcntl` is the catch-all function for file descriptors. Set file
+    locks, read, write, edit permissions, etc …
 
 The Linux interface is very powerful and expressive, but sometimes we
 need portability for example if we are writing for a Macintosh or
 windows. This is where C’s abstraction comes into play. On different
 operating systems, C uses the low-level functions to create a wrapper
-around files you can use everywhere, meaning that C on Linux uses the
-above calls.
+around files used everywhere, meaning that C on Linux uses the above
+calls.
 
   - `fopen` opens a file and returns an object. `null` is returned if
-    you don’t have permission for the file.
+    the program doesn’t have permission for the file.
 
   - `fread` reads a certain number of bytes from a file. An error is
-    returned if already at the end of the file when which you must call
-    `feof()` to check if the program attempted to read *past* the end of
-    the file.
+    returned if already at the end of the file when which the program
+    must call `feof()` to check if the program attempted to read *past*
+    the end of the file.
 
   - `fgetc/fgets` Get a char or a string from a file
 
@@ -1162,26 +1152,24 @@ above calls.
 
   - `fflush` Take any buffered changes and flush them to a file
 
-But you don’t get the expressiveness that Linux gives you with system
-calls you can convert back and forth between them with
-`int fileno(FILE* stream)` and `FILE* fdopen(int fd...)` Another
-important aspect to note is the C files are **buffered** meaning that
-their contents may not be written right away by default. You can change
-that with C options.
+But programs don’t get the expressiveness that Linux gives with system
+calls. A program can convert back and forth between them with
+`int fileno(FILE* stream)` and `FILE* fdopen(int fd...)`. Also, C files
+are **buffered** meaning that their contents may not be written right
+away by default. You can change that with C options.
 
 **Danger** With portability you lose something important, the ability to
-tell an error. Take the advice that we gave you above. You can `fopen` a
-file descriptor and get a `FILE*` object but **it won’t be the same as a
-file** meaning that certain calls will fail or act weirdly. The C API
-reduces this weirdness, but for example you cannot `fseek` to a part of
-the file, or perform any operations with its buffering. The problem is
-the API won’t give a lot of warning because C needs to maintain
-compatibility with other operating systems. To keep things simple for
-you, use the C API of files when you are dealing with a file on disk,
-which will work fine. Otherwise, be in for a rough ride for portability
-sake.
+tell an error. A program can `fopen` a file descriptor and get a `FILE*`
+object but **it won’t be the same as a file** meaning that certain calls
+will fail or act weirdly. The C API reduces this weirdness, but for
+example a program cannot `fseek` to a part of the file, or perform any
+operations with its buffering. The problem is the API won’t give a lot
+of warning because C needs to maintain compatibility with other
+operating systems. To keep things simple, use the C API of files when
+dealing with a file on disk, which will work fine. Otherwise, be in for
+a rough ride for portability sake.
 
-### How do I tell how large a file is?
+### Determining File Length
 
 For files less than the size of a long, using fseek and ftell is a
 simple way to accomplish this. Move to the end of the file and find out
@@ -1215,7 +1203,7 @@ Bytes big** meaning that the maximum size that `ftell` can return is a
 little under 2 Gibibytes which we know nowadays our files could be
 hundreds of gibibytes or even terabytes on a distributed file system.
 What should we do instead? Use `stat`\! We will cover stat in a later
-part but here is some code that will tell you the size of the file
+part but here is some code that will tell a program the size of the file
 
 ``` c
 struct stat buf;
@@ -1239,7 +1227,7 @@ file descriptor once a file has been closed. As such, make sure to close
 before forking or at least don’t trigger a cache inconsistency which is
 much harder.
 
-## So Many IPC Options
+## IPC Alternativs
 
 Okay so now you have a list of tools in your toolbox to tackle
 communicating between processes, so what should you use?
@@ -1261,13 +1249,13 @@ generally pretty cheap, so most programmers use it as larger
 intermediate storage.
 
 mmap is used for two scenarios. One is a `linear` or `near-linear` read
-through of the file. Meaning, you read the file front to back or back to
-front. The key is that you don’t jump around too much. Jumping around
-too much causes thrashing and loses all the benefits of using mmap. The
-other case of mmap is a direct memory inter-process communication. This
-means that you can store structures in a piece of mmap’ed memory and
-share them between two processes. Python and Ruby use this mapping all
-the time to utilize copy on write semantics.
+through of the file. Meaning, a program reads the file front to back or
+back to front. The key is that the program don’t jump around too much.
+Jumping around too much causes thrashing and loses all the benefits of
+using mmap. The other case of mmap is a direct memory inter-process
+communication. This means that a program can store structures in a piece
+of mmap’ed memory and share them between two processes. Python and Ruby
+use this mapping all the time to utilize copy on write semantics.
 
 ## Topics
 
@@ -1337,7 +1325,7 @@ the time to utilize copy on write semantics.
     page table, how many bits is the Virtual page number 1, VPN2, VPN3
     and the offset?
 
-9.  What is a pipe? How do I create a pipe?
+9.  What is a pipe? How do we create pipes?
 
 10. When is SIGPIPE delivered to a process?
 

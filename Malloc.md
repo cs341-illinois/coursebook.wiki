@@ -59,9 +59,9 @@ allocation schemes and methods like `jemalloc`.
     succeeds, and it does not, then your program will likely crash
     (segfault) when it tries to write to address 0. Also, malloc may not
     zero out memory because of performance – check your code to make
-    sure that you are not using uninitialized values.
+    sure that a program is not using uninitialized values.
 
-  - `realloc(void *space, size_t bytes)` allows you to resize an
+  - `realloc(void *space, size_t bytes)` allows a program to resize an
     existing memory allocation that was previously allocated on the heap
     (via malloc, calloc, or realloc) (Jones
     <a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 349). The
@@ -103,7 +103,7 @@ allocation schemes and methods like `jemalloc`.
       array[0] = 10; array[1] = 20;
       void *tmp = realloc(array, 3 * sizeof(int));
       if (tmp == NULL) {
-        // Nothing I can do here
+        // Nothing to do here.
       } else if (tmp == array) {
         // realloc returned same space
         array[2] = 30;
@@ -156,19 +156,19 @@ allocation schemes and methods like `jemalloc`.
     free(ptr);
     ```
     
-    If you use a piece of memory after it is freed - that is undefined
-    behavior.
+    If a program uses a piece of memory after it is freed - that is
+    undefined behavior.
 
 ### Heaps and sbrk
 
 The heap is part of the process memory, and it does not have a fixed
-size. Heap memory allocation is performed by the C library when you call
-`malloc` (`calloc`, `realloc`) and `free`. By calling `sbrk` the C
-library can increase the size of the heap as your program demands more
-heap memory. As the heap and stack need to grow, we put them at opposite
-ends of the address space. Stacks don’t grow like a heap, new parts of
-the stack are allocated for new threads. For typical architectures, the
-heap will grow upwards and the stack grows downwards.
+size. Heap memory allocation is performed by the C library when a
+program calls `malloc` (`calloc`, `realloc`) and `free`. By calling
+`sbrk` the C library can increase the size of the heap as your program
+demands more heap memory. As the heap and stack need to grow, we put
+them at opposite ends of the address space. Stacks don’t grow like a
+heap, new parts of the stack are allocated for new threads. For typical
+architectures, the heap will grow upwards and the stack grows downwards.
 
 Nowadays, Modern operating system memory allocators no longer need
 `sbrk`. Instead, they can request independent regions of virtual memory
@@ -177,7 +177,7 @@ be placed in a different memory region than small allocation requests.
 However, this detail is an unwanted complexity.
 
 Programs don’t need to call `brk` or `sbrk` typically, though calling
-`sbrk(0)` can be interesting because it tells you where your heap
+`sbrk(0)` can be interesting because it tells a program where your heap
 currently ends. Instead programs use `malloc`, `calloc`, `realloc` and
 `free` which are part of the C library. The internal implementation of
 these functions may call `sbrk` when additional heap memory is required.
@@ -457,8 +457,8 @@ block’s size.
 p + sizeof(metadata) + p->block_size + sizeof(BTag)
 ```
 
-Make sure to get your casting right\! Otherwise, you will move an
-extreme amount of bytes over.
+Make sure to get your casting right\! Otherwise, the program will move
+an extreme amount of bytes over.
 
 The calling program never sees these values. They are internal to the
 implementation of the memory allocator. As an example, suppose your
@@ -489,8 +489,8 @@ more heap memory soon.
 When a free block is found, it may be larger than the space we need. If
 so, we will create two entries in our implicit list. The first entry is
 the allocated block, the second entry is the remaining space. There are
-ways to do this if you want to keep the overhead small. We recommend
-first for going with readability.
+ways to do this if the program wants to keep the overhead small. We
+recommend first for going with readability.
 
 ``` c
 typedef struct {
@@ -503,8 +503,8 @@ p->size = 100 - sizeof(*p) - sizeof(boundary_tag);
 // Other block allocations
 ```
 
-If you want certain bits to hold different pieces of information, use
-bit fields\!
+If the program wants certain bits to hold different pieces of
+information, use bit fields\!
 
 ``` c
 typedef struct {
@@ -518,7 +518,7 @@ typedef struct {
 } block;
 ```
 
-The compiler will handle it for you. After setting up your fields then
+The compiler will handle the shifting. After setting up your fields then
 it becomes simply looping through each of the blocks and checking the
 appropriate fields
 
@@ -570,12 +570,12 @@ real code is more likely to symbol sizes e.g. `sizeof(x) - 1`, rather
 than coding numerical constant 15.
 <a href="http://www.ibm.com/developerworks/library/pa-dalign/">http://www.ibm.com/developerworks/library/pa-dalign/</a>
 
-Another added effect is could be internal fragmentation happens when the
-block you give them is larger than their allocation size. Let’s say that
-we have a free block of size 16B (not including metadata). If they
-allocate 7 bytes, you may want to round up to 16B and just return the
-entire block. This gets very sinister when you implementing coalescing
-and splitting. If you don’t implement either, then you may end up
+Another added effect could be internal fragmentation happens when the
+given block is larger than their allocation size. Let’s say that we have
+a free block of size 16B (not including metadata). If they allocate 7
+bytes, the allocator may want to round up to 16B and just return the
+entire block. This gets very sinister when implementing coalescing and
+splitting. If the allocator doesn’t implement either, it may end up
 returning a block of size 64B for a 7B allocation\! There is a *lot* of
 overhead for that allocation which is what we are trying to avoid.
 
@@ -605,7 +605,7 @@ solution to the coalescing problem both ways. As the blocks are
 contiguous, the end of one block sits right next to the start of the
 next block. So the current block (apart from the first one) can look a
 few bytes further back to look up the size of the previous block. With
-this information, you can now jump backward\!
+this information, the allocator can now jump backward\!
 
 Take for example a double coalesce. If we wanted to free the middle
 block we need to turn the surrounding blocks into one big blocks
@@ -624,11 +624,10 @@ single block, and using a most recently used block scheme only one
 linked list entry.
 
 Using this allocator it is possible to experiment with different
-placement strategies. For example, you could start searching from where
-you last deallocated a block, or where you last allocated from. If you
-do store pointers to blocks, you need to be very careful that they
-always remain valid Particularly when you malloc, free, calloc, realloc,
-coalesce, split, etc.
+placement strategies. For example, the allocator could start searching
+from the last deallocated a block. If the allocator stores pointers to
+blocks, it needs to update the pointers so that they always remain
+valid.
 
 ### Explicit Free Lists Allocators
 
@@ -657,20 +656,19 @@ list](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/
 
 Where do we store the pointers of our linked list? A simple trick is to
 realize that the block itself is not being used and store the next and
-previous pointers as part of the block, though now you have to ensure
-that the free blocks are always sufficiently large to hold two pointers.
-We still need to implement Boundary Tags, so we can correctly free
-blocks and coalesce them with their two neighbors. Consequently,
-explicit free lists require more code and complexity. With explicitly
-linked lists a fast and simple ‘Find-First’ algorithm is used to find
-the first sufficiently large link. However, since the link order can be
-modified, this corresponds to different placement strategies. If the
-links are maintained from largest to smallest, then this produces a
-‘Worst-Fit’ placement strategy.
+previous pointers as part of the block, though you have to ensure that
+the free blocks are always sufficiently large to hold two pointers. We
+still need to implement Boundary Tags, so we can correctly free blocks
+and coalesce them with their two neighbors. Consequently, explicit free
+lists require more code and complexity. With explicitly linked lists a
+fast and simple ‘Find-First’ algorithm is used to find the first
+sufficiently large link. However, since the link order can be modified,
+this corresponds to different placement strategies. If the links are
+maintained from largest to smallest, then this produces a ‘Worst-Fit’
+placement strategy.
 
-There are edge cases though, consider how you would maintain your free
-list if you also have to perform a double coalesce. We’ve included a
-figure with a common mistake.
+There are edge cases though, consider how to maintain your free list if
+also double coalescing. We’ve included a figure with a common mistake.
 
 ![Free list good and bad
 coalesce](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/free_list_ptrs.png)

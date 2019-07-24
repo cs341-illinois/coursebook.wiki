@@ -92,7 +92,7 @@ This book is an introduction to programming in C, and system programming (proces
 
 ## 8. [Deadlock](./Deadlock) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" style="width:auto;max-height:50px;" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/deadlock.pdf) 
 1. [Resource Allocation Graphs](./Deadlock#resource-allocation-graphs)
-2. [Coffman conditions](./Deadlock#coffman-conditions)
+2. [Coffman Conditions](./Deadlock#coffman-conditions)
 3. [Approaches to Solving Livelock and Deadlock](./Deadlock#approaches-to-solving-livelock-and-deadlock)
 4. [Dining Philosophers](./Deadlock#dining-philosophers)
 5. [Viable Solutions](./Deadlock#viable-solutions)
@@ -105,7 +105,7 @@ This book is an introduction to programming in C, and system programming (proces
 3. [Pipes](./Ipc#pipes)
 4. [Named Pipes](./Ipc#named-pipes)
 5. [Files](./Ipc#files)
-6. [So Many IPC Options](./Ipc#so-many-ipc-options)
+6. [IPC Alternativs](./Ipc#ipc-alternativs)
 7. [Topics](./Ipc#topics)
 8. [Questions](./Ipc#questions)
 

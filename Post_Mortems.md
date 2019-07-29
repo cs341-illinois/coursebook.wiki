@@ -244,8 +244,8 @@ your device. Needless to say, people were not pleased.
 
 Lessons Learned: Get an antivirus and/or apparmor and make sure that an
 application is only requesting permissions that make sense. If you are
-really torn, try something like Windows sandbox or keep a Sacrificial VM
-around to see if installing it makes your computer horrible. Don’t trust
+torn, try something like Windows sandbox or keep a Sacrificial VM around
+to see if installing it makes your computer horrible. Don’t trust
 certificates trust code.
 
 ## Civilization and Ghandi

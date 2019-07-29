@@ -236,9 +236,9 @@ long time-quanta.
 As of February 2016, Linux by default uses the *Completely Fair
 Scheduler* for CPU scheduling and the Budget Fair Scheduling “BFQ” for
 I/O scheduling. Appropriate scheduling can have a significant impact on
-throughput and latency. Latency is particularly important for
-interactive and soft-real time applications such as audio and video
-streaming. See the discussion and comparative benchmarks
+throughput and latency. Latency is important for interactive and
+soft-real time applications such as audio and video streaming. See the
+discussion and comparative benchmarks
 <a href="https://lkml.org/lkml/2014/5/27/314">https://lkml.org/lkml/2014/5/27/314</a>
 for more information.
 
@@ -547,8 +547,8 @@ All results are from Jorma Virtamo’s lectures on the matter (Virtamo,
     
     What does this say? When given as $$ ρ→1 $$ or the mean job arrival
     rate equals the mean job processing rate, then the wait times get
-    really long. Also, as the variance of the job increases, the wait
-    times go up.
+    long. Also, as the variance of the job increases, the wait times go
+    up.
 
 2.  Next is the expected response time
     
@@ -569,12 +569,12 @@ All results are from Jorma Virtamo’s lectures on the matter (Virtamo,
 
 ### Round Robin or Processor Sharing
 
-It is really hard to analyze Round Robin from a probabilistic sense
-because it is so state based. The next job that the scheduler schedules
-requires it to remember the previous jobs. Queueing theory developers
-have made an assumption that the time quanta is roughly zero – ignoring
-context switching and the like. This leads way into processor sharing.
-Many different tasks can get worked on at the same time but experience a
+It is hard to analyze Round Robin from a probabilistic sense because it
+is so state based. The next job that the scheduler schedules requires it
+to remember the previous jobs. Queueing theory developers have made an
+assumption that the time quanta is roughly zero – ignoring context
+switching and the like. This leads way into processor sharing. Many
+different tasks can get worked on at the same time but experience a
 slowdown. All of these proofs will be adapted from Harchol-Balter’s book
 (Harchol-Balter
 <a href="#ref-harchol2013performance">#ref-harchol2013performance</a>).
@@ -802,7 +802,7 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
 3.  Turnaround Time is the same formula $$ E[T] = E[S] + E[W] $$. This
     means that given a distribution of jobs that has either low waiting
     time as described above, we will get low turnaround time – we can’t
-    really control the distribution of service times.
+    control the distribution of service times.
 
 ### Preemptive Shortest Job First
 

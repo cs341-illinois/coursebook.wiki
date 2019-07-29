@@ -100,7 +100,7 @@ K\&R book is known as the de-facto standard for learning C. There were
 different standards of C from ANSI to ISO, though ISO largely won out as
 a language specification. We will be mainly focusing on is the POSIX C
 library which extends ISO. Now to get the elephant out of the room, the
-Linux kernel is not entirely POSIX compliant. Mostly, this is so because
+Linux kernel is fails to be POSIX compliant. Mostly, this is so because
 the Linux developers didn’t want to pay the fee for compliance. It is
 also because they did not want to be fully compliant with a multitude of
 different standards because that meant increased development costs to
@@ -294,7 +294,7 @@ int bar() {
 ```
 
 The other tool is preprocessor conditionals. If a macro is defined or
-equal to zeros, that branch is not taken.
+truthy, that branch is taken.
 
 ``` c
 int main() {
@@ -359,8 +359,8 @@ should know briefly as of C99.
     ```
 
 2.  `const` is a language level construct that tells the compiler that
-    this data should not be modified. If one tries to change a const
-    variable, the program will not even compile. `const` works a little
+    this data should remain constant. If one tries to change a const
+    variable, the program will fail to compile. `const` works a little
     differently when put before the type, the compiler re-orders the
     first type and const. Then the compiler uses a
     <a href="https://en.wikipedia.org/wiki/Operator_associativity">https://en.wikipedia.org/wiki/Operator_associativity</a>.
@@ -403,9 +403,9 @@ should know briefly as of C99.
 
 4.  `do {} while();` is another loop construct. These loops execute the
     body and then check the condition at the bottom of the loop. If the
-    condition is zero, the loop body is not executed and the rest of the
-    program is executed - the program counter is set to the first
-    instruction after the loop. Otherwise, the loop body is executed.
+    condition is zero, the next statement is executed – the program
+    counter is set to the first instruction after the loop. Otherwise,
+    the loop body is executed.
     
     ``` c
     int i = 1;
@@ -438,7 +438,7 @@ should know briefly as of C99.
     
     It is completely possible to assign enum values to either be
     different or the same. It is not advisable to rely on the compiler
-    for consistent numbering, if you do the above. If you are going to
+    for consistent numbering, if you assign numbers. If you are going to
     use this abstraction, try not to break it.
     
     ``` c
@@ -462,9 +462,8 @@ should know briefly as of C99.
 
 6.  `extern` is a special keyword that tells the compiler that the
     variable may be defined in another object file or a library, so the
-    compiler doesn’t throw an error when either the variable is not
-    defined or if the variable is defined twice because the first file
-    will really be referencing the variable in the other file.
+    program compiles on missing variable because the program will
+    reference a variable in the system or another file.
     
     ``` c
     // file1.c
@@ -601,11 +600,12 @@ should know briefly as of C99.
     }
     ```
 
-10. `inline` is a compiler keyword that tells the compiler it’s okay not
-    to create a new function in the assembly. Instead, the compiler is
-    hinted at substituting the function body directly into the calling
-    function. This is not always recommended explicitly as the compiler
-    is usually smart enough to know when to `inline` a function for you.
+10. `inline` is a compiler keyword that tells the compiler it’s okay to
+    moit the C function call procedure and "paste" the code in the
+    callee. Instead, the compiler is hinted at substituting the function
+    body directly into the calling function. This is not always
+    recommended explicitly as the compiler is usually smart enough to
+    know when to `inline` a function for you.
     
     ``` c
     inline int max(int a, int b) {
@@ -927,10 +927,9 @@ should know briefly as of C99.
     ```
     
     If you use the volatile keyword, the compiler is forced to keep the
-    variable in and perform that check. This is particularly useful for
-    cases where you are doing multi-process or multi-threaded programs
-    so that we can affect the running of one sequence of execution with
-    another.
+    variable in and perform that check. This is useful for cases where
+    you are doing multi-process or multi-threaded programs so that we
+    can affect the running of one sequence of execution with another.
 
 23. ` while  ` represents the traditional `while` loop. There is a
     condition at the top of the loop, which is checked before every
@@ -1255,9 +1254,8 @@ format specifiers are the following
 
 3.  `%p` print the argument as a memory address.
 
-By default, for performance, `printf` does not actually write anything
-out until its buffer is full or a newline is printed. Here is an example
-of printing things out.
+For performance, `printf` buffers data until its cache is full or a
+newline is printed. Here is an example of printing things out.
 
 ``` c
 char *name = ... ; int score = ...;
@@ -1312,12 +1310,11 @@ that works with file descriptors, called dprintf. Just use
 
 To print data into a C string, use `sprintf` or better `snprintf`.
 `snprintf` returns the number of characters written excluding the
-terminating byte. We would use `sprintf` in cases where we know that the
-size of the string will not be anything more than a certain fixed amount
-– think about printing an integer, it will never be more than 11
-characters with the null byte. If printf is dealing with variadic input,
-it is safer to use the former function as shown in the following
-snippet.
+terminating byte. We would use `sprintf` the size of the printed string
+is less than the provided buffer – think about printing an integer, it
+will never be more than 11 characters with the null byte. If printf is
+dealing with variadic input, it is safer to use the former function as
+shown in the following snippet.
 
 ``` c
 // Fixed
@@ -1444,11 +1441,10 @@ manipulate and check pieces of memory. Most of them deal with C-strings.
 A C-string is a series of bytes delimited by a NUL character which is
 equal to the byte 0x00.
 <a href="https://linux.die.net/man/3/string">https://linux.die.net/man/3/string</a>.
-Any behavior not in the documentation, such as the result of
+Any behavior missing from the documentation, such as the result of
 `strlen(NULL)` is considered undefined behavior.
 
-  - `int strlen(const char *s)` returns the length of the string not
-    including the null byte
+  - `int strlen(const char *s)` returns the length of the string.
 
   - `int strcmp(const char *s1, const char *s2)` returns an integer
     determining the lexicographic order of the strings. If s1 where to
@@ -1527,8 +1523,8 @@ Any behavior not in the documentation, such as the result of
     ```
     
     Be careful though\! Error handling is tricky because the function
-    won’t return an error code. If passed a string that is not a number
-    it will return 0. The caller has to be careful from a valid 0 and an
+    won’t return an error code. If passed an invalid number string, it
+    will return 0. The caller has to be careful from a valid 0 and an
     error. This often involves an errno trampoline as shown below.
     
     ``` c
@@ -1608,8 +1604,8 @@ All your compiler does is say "reserve this much space". Whenever a read
 or write occurs in the code, the compiler will calculate the offsets of
 the variable. The offsets are where the variable starts at. The phone
 variables starts at the `0x128`th bytes and continues for sizeof(int)
-bytes, but not always. **Offsets don’t determine where the variable ends
-though**. Consider the following hack seen in a lot of kernel code.
+bytes with this compiler. **Offsets don’t determine where the variable
+ends though**. Consider the following hack seen in a lot of kernel code.
 
 ``` c
 
@@ -1717,10 +1713,11 @@ slop](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/introc/
 
 <span id="fig:sloppy_struct" label="fig:sloppy_struct">\[fig:sloppy\_struct\]</span>
 
-This padding is common on a 64-bit system. This is not always the case
-because sometimes your processor supports unaligned access. What does
-this mean? We can have a variable start at a non-64-bit boundary. The
-processor will figure out the rest. To enable this, set an attribute.
+This padding is common on a 64-bit system. Other time, a processor
+supports unaligned access, leaving the compiler able to pack structs.
+What does this mean? We can have a variable start at a non-64-bit
+boundary. The processor will figure out the rest. To enable this, set an
+attribute.
 
 ``` c
 struct __attribute__((packed, aligned(4))) picture{
@@ -1734,8 +1731,7 @@ struct __attribute__((packed, aligned(4))) picture{
 Now our figure will look like the clean struct as in figure
 <a href="#fig:clean_struct">#fig:clean_struct</a> But now, every time
 the processor needs to access `data` or `encoding`, two memory accesses
-are required. An alternative is to reorder the struct, although this is
-not always possible
+are required. A possible alternative is to reorder the struct.
 
 ``` c
 struct picture{
@@ -1805,7 +1801,7 @@ same location in memory.
 
 Char arrays, however, contain the literal value which has been copied
 from the code segment into either the stack or static memory. These
-following char arrays do not reside in the same place in memory.
+following char arrays reside in different memory locations.
 
 ``` c
 char arr1[] = "Bhuvy also likes to write";
@@ -1838,11 +1834,9 @@ printf("%p : %s\n", ptr, ptr);
 ```
 
 As mentioned before, the char array is mutable, so we can change its
-contents. Be careful not to write bytes beyond the end of the array. C
-does *not* do bounds checking at compile-time, but invalid reads/writes
-can get your program to crash.
-
-Once again, be careful not to get the two mixed up\!
+contents. Be careful to write within the bounds of the array. C does
+*not* do bounds checking at compile-time, but invalid reads/writes can
+get your program to crash.
 
 ``` c
 strcpy(ary, "World"); // OK
@@ -1907,8 +1901,8 @@ the pointer.
 int *ptr3, *ptr4;
 ```
 
-Keep this in mind for structs as well. If one does not typedef them,
-then the pointer goes after the type.
+Keep this in mind for structs as well. If one declares without a
+typedef, then the pointer goes after the type.
 
 ``` c
 struct person *ptr3;
@@ -1964,10 +1958,10 @@ int main() {
 }
 ```
 
-As for reading structure pointers, it is not advised to do it directly.
-Instead, programmers create abstractions for creating, copying, and
-destroying structs. If this sounds familiar, it is what C++ originally
-intended to do before the standards committee went off the deep end.
+As for reading structure pointers, don’t do it directly. Instead,
+programmers create abstractions for creating, copying, and destroying
+structs. If this sounds familiar, it is what C++ originally intended to
+do before the standards committee went off the deep end.
 
 ### Pointer Arithmetic
 
@@ -2031,11 +2025,11 @@ void *give_me_space = malloc(10);
 char *string = give_me_space;
 ```
 
-This does not require a cast because C automatically promotes `void*` to
-its appropriate type. `gcc` and `clang` are not totally ISO C compliant,
-meaning that they will permit arithmetic on a void pointer. They will
-treat it as a `char` pointer. Do not do this because it is not portable
-- it is not guaranteed to work with all compilers\!
+C automatically promotes `void*` to its appropriate type. `gcc` and
+`clang` are not totally ISO C compliant, meaning that they will permit
+arithmetic on a void pointer. They will treat it as a `char` pointer. Do
+not do this because it is not portable - it is not guaranteed to work
+with all compilers\!
 
 ## Common Bugs
 
@@ -2060,7 +2054,7 @@ while( *src ) { *dest = *src; src ++; dest++; }
 
 Note that it is also common to see the following kind of implementation,
 which does everything inside the expression test, including copying the
-NUL byte. However, this is not good style, as a result of doing multiple
+NUL byte. However, this is bad style, as a result of doing multiple
 operations in the same line.
 
 ``` c
@@ -2142,7 +2136,7 @@ int i = N, array[N];
 for( ; i >= 0; i--) array[i] = i;
 ```
 
-C does not check if pointers are valid. The above example writes into
+C fails to check if pointers are valid. The above example writes into
 `array[10]` which is outside the array bounds. This can cause memory
 corruption because that memory location is probably being used for
 something else. In practice, this can be harder to spot because the
@@ -2190,14 +2184,13 @@ void myfunct() {
   char *p = malloc(10);
 ```
 
-Automatic (temporary variables) are not automatically initialized to
-zero. Heap allocations using malloc are not automatically initialized to
-zero.
+Automatic (temporary variables) and heap allocations may contain random
+bytes or garbage.
 
 ## Logic and Program flow mistakes
 
-These are a set of mistakes that may or may not make sense within the
-context of the program.
+These are a set of mistakes that may let the program compile but perform
+unintended functionality.
 
 ### Equal vs. Equality
 
@@ -2248,8 +2241,8 @@ time_t start = time();
 ```
 
 The system function ‘time’ actually takes a parameter a pointer to some
-memory that can receive the time\_t structure or NULL. The compiler did
-not catch this error because the programmer did not provide a valid
+memory that can receive the time\_t structure or NULL. The compiler
+fails to catch this error because the programmer omitted the valid
 function prototype by including `time.h`.
 
 More confusingly this could compile, work for decades and then crash.
@@ -2262,7 +2255,7 @@ will cause the program to SEGFAULT.
 
 ### Extra Semicolons
 
-This is a pretty simple one, don’t put semicolons when not needed.
+This is a pretty simple one, don’t put semicolons when unneeded.
 
 ``` c
 for(int i = 0; i < 5; i++) ; printf("Printed once");
@@ -2414,9 +2407,9 @@ productivity metric.
 
 ## Rapid Fire: Pointer Arithmetic
 
-Pointer arithmetic is really important\! Take a deep breath and figure
-out how many bytes each operation moves a pointer. The following is a
-rapid fire section. We’ll use the following definitions:
+Pointer arithmetic is important\! Take a deep breath and figure out how
+many bytes each operation moves a pointer. The following is a rapid fire
+section. We’ll use the following definitions:
 
 ``` c
 int *int_; // sizeof(int) == 4;

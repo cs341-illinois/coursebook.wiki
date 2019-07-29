@@ -390,11 +390,11 @@ Page Faults
 ### Link Back to IPC
 
 What does this have to do with IPC? Before, you knew that processes had
-isolation. One, you one didn’t really know how that isolation mapped.
-Two, you may not know how you can break this isolation. To break any
-memory level isolation you have two avenues. One is to ask the kernel to
-provide some kind of interface. The other is to ask the kernel to map
-two pages of memory to the same virtual memory area and handle all the
+isolation. One, you one didn’t know how that isolation mapped. Two, you
+may not know how you can break this isolation. To break any memory level
+isolation you have two avenues. One is to ask the kernel to provide some
+kind of interface. The other is to ask the kernel to map two pages of
+memory to the same virtual memory area and handle all the
 synchronization yourself.
 
 ## mmap
@@ -1232,12 +1232,12 @@ much harder.
 Okay so now you have a list of tools in your toolbox to tackle
 communicating between processes, so what should you use?
 
-There really is no hard answer, though this is the most interesting
-question. Generally, we have retained pipes for legacy reasons. This
-means that we only really use them to redirect stdin, stdout, and stderr
-for the collection of logs and similar programs. You may find processes
-trying to communicate with unnamed or named pipes as well. Most of the
-time you won’t be dealing with this interaction directly though.
+There is no hard answer, though this is the most interesting question.
+Generally, we have retained pipes for legacy reasons. This means that we
+only use them to redirect stdin, stdout, and stderr for the collection
+of logs and similar programs. You may find processes trying to
+communicate with unnamed or named pipes as well. Most of the time you
+won’t be dealing with this interaction directly though.
 
 Files are used almost all the time as a form of IPC. Hadoop is a great
 example where processes will write to append-only tables and then other

@@ -1296,12 +1296,12 @@ allow CPU execution of instructions in memory.
 ## Reliable Single Disk Filesystems
 
 Most filesystems cache significant amounts of disk data in physical
-memory. Linux, in this respect, is particularly extreme. All unused
-memory is used as a giant disk cache. The disk cache can have a
-significant impact on overall system performance because disk I/O is
-slow. This is especially true for random access requests on spinning
-disks where the disk read-write latency is dominated by the seek time
-required to move the read-write disk head to the correct position.
+memory. Linux, in this respect, is extreme. All unused memory is used as
+a giant disk cache. The disk cache can have a significant impact on
+overall system performance because disk I/O is slow. This is especially
+true for random access requests on spinning disks where the disk
+read-write latency is dominated by the seek time required to move the
+read-write disk head to the correct position.
 
 For efficiency, the kernel caches recently used disk blocks. For
 writing, we have to choose a trade-off between performance and

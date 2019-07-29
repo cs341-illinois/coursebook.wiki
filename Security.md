@@ -505,11 +505,11 @@ understand how we can protect against these attacks
     of attack to stop. Companies today are still trying to find good
     ways to ease these attacks. This involves sending all sorts of
     network traffic forward to servers in the hopes that the traffic
-    will clog them up and slow down the servers. In particularly big
-    systems, this can lead to cascading failures. If a system is
-    engineered poorly, one server’s failure causes all the other servers
-    to pick up more work which increases the probability that they will
-    fail and so on and so forth.
+    will clog them up and slow down the servers. In big systems, this
+    can lead to cascading failures. If a system is engineered poorly,
+    one server’s failure causes all the other servers to pick up more
+    work which increases the probability that they will fail and so on
+    and so forth.
 
 ### Security at the DNS Level
 

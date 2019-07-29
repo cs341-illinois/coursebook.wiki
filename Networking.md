@@ -517,17 +517,16 @@ protocol UDP.
 
 7.  Congestion control. Congestion control is performed on the sender
     side. Congestion control is to avoid a sender from flooding the
-    network with too many packets. This is really important to make sure
-    that each TCP connection is treated fairly. Meaning that two
-    connections leaving a computer to google and youtube receive the
-    same bandwidth and ping as each other. One can easily define a
-    protocol that takes all the bandwidth and leaves other protocols in
-    the dust, but this tends to be malicious because more often than not
-    limiting a computer to a single TCP connection will yield the same
-    result.
+    network with too many packets. This is important to make sure that
+    each TCP connection is treated fairly. Meaning that two connections
+    leaving a computer to google and youtube receive the same bandwidth
+    and ping as each other. One can easily define a protocol that takes
+    all the bandwidth and leaves other protocols in the dust, but this
+    tends to be malicious because more often than not limiting a
+    computer to a single TCP connection will yield the same result.
 
-8.  Connection-Oriented/life cycle oriented. You can really imagine a
-    TCP connection as a series of bytes sent through a pipe. There is a
+8.  Connection-Oriented/life cycle oriented. You can imagine a TCP
+    connection as a series of bytes sent through a pipe. There is a
     “lifecycle” to a TCP connection though. What this means is that a
     TCP connection has a series of states and certain packets received
     can or not received can move it to another state. TCP handles
@@ -873,11 +872,10 @@ and should be called in roughly the above order
 1.  `int socket(int domain, int socket_type, int protocol)`
     
     To create an endpoint for networking communication. A new socket by
-    itself is not particularly useful. Though we’ve specified either a
-    packet or stream-based connections, it is not bound to a particular
-    network interface or port. Instead, socket returns a network
-    descriptor that can be used with later calls to bind, listen and
-    accept.
+    itself is not useful. Though we’ve specified either a packet or
+    stream-based connections, it is not bound to a particular network
+    interface or port. Instead, socket returns a network descriptor that
+    can be used with later calls to bind, listen and accept.
     
     As one gotcha, these sockets must be declared passive. Passive
     server sockets do not actively try to connect to another host.
@@ -1462,7 +1460,7 @@ isn’t ready to send more yet.
 
 There are a few ways to check that your IO has arrived. Let’s see how to
 do it using *select* and *epoll*. The first interface we have is select.
-It really isn’t preferred by many in the POSIX community if they have an
+It isn’t preferred by many in the POSIX community if they have an
 alternative to it, and in most cases there is an alternative to it.
 
 ``` c

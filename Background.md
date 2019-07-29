@@ -391,23 +391,22 @@ different machines.
 At that point, the files on your VM are synced with the files on your
 machine and edits can be made and will be synced.
 
-At the time of writing, Bhuvy (That’s me\!) really likes to use
-spacemacs <a href="http://spacemacs.org/">http://spacemacs.org/</a>
-which marries both vim and emacs and both of their difficulties. I’ll
-give my soapbox for why I like it, but be warned that if you are
-starting from absolutely no vim or emacs experience the learning curve
-along with this course may be too much.
+At the time of writing, Bhuvy (That’s me\!) likes to use spacemacs
+<a href="http://spacemacs.org/">http://spacemacs.org/</a> which marries
+both vim and emacs and both of their difficulties. I’ll give my soapbox
+for why I like it, but be warned that if you are starting from
+absolutely no vim or emacs experience the learning curve along with this
+course may be too much.
 
 1.  Extensible. Spacemacs has a clean design written in lisp. There are
     100s of packages ready to be installed by editing your spacemacs
     config and reloading that do everything from syntax checking,
     automatic static analyzing, etc.
 
-2.  Most of the good parts from vim and emacs. Emacs is really good at
-    doing everything by being a fast editor. Vim is really good at
-    making fast edits and moving around. Spacemacs is the best of both
-    worlds allowing vim keybindings to all the emacs goodness
-    underneath.
+2.  Most of the good parts from vim and emacs. Emacs is good at doing
+    everything by being a fast editor. Vim is good at making fast edits
+    and moving around. Spacemacs is the best of both worlds allowing vim
+    keybindings to all the emacs goodness underneath.
 
 3.  Lots of preconfiguration done. As opposed with a fresh emacs
     install, a lot of the configurations with language and projects are
@@ -1421,15 +1420,15 @@ post resembling the following
 
 > Hi, I recently failed test X, Y, Z which is about half the tests on
 > this current assignment. I noticed that they all have something to do
-> with networking and epoll, but couldn’t really figure out what was
-> linking them together, or I may be completely off track. So to test my
-> idea, I tried spawning 1000 clients with various get and put requests
-> and verifying the files matched their originals. I couldn’t really get
-> it to fail while running normally, the debug build, or valgrind or
-> tsan. I have no warnings and none of the pre-syntax checks showed me
-> anything. Could you tell me if my understanding of the failure is
-> correct and what I could do to modify my tests to better reflect X, Y,
-> Z? netid: bvenkat2
+> with networking and epoll, but couldn’t figure out what was linking
+> them together, or I may be completely off track. So to test my idea, I
+> tried spawning 1000 clients with various get and put requests and
+> verifying the files matched their originals. I couldn’t get it to fail
+> while running normally, the debug build, or valgrind or tsan. I have
+> no warnings and none of the pre-syntax checks showed me anything.
+> Could you tell me if my understanding of the failure is correct and
+> what I could do to modify my tests to better reflect X, Y, Z? netid:
+> bvenkat2
 
 You don’t need to be as courteous, though we’d appreciate it, this will
 get a faster response time hand over foot. If you were trying to answer

@@ -159,10 +159,10 @@ use a mutex – short for Mutual Exclusion. If one thread is currently
 inside a critical section we would like another thread to wait until the
 first thread is complete. A mutex isn’t a primitive in the truest sense,
 though it is one of the smallest that has useful threading API. A mutex
-also isn’t really a data structure. It is an abstract data type. There
-are many ways to implement a mutex, and we’ll give a few in this
-chapter. For right now let’s use the black box that the pthread library
-gives us. Here is how we declare a mutex.
+also isn’t a data structure. It is an abstract data type. There are many
+ways to implement a mutex, and we’ll give a few in this chapter. For
+right now let’s use the black box that the pthread library gives us.
+Here is how we declare a mutex.
 
 ``` c
 pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER; // global variable
@@ -269,10 +269,10 @@ return NULL;
 
 This process runs slower because we lock and unlock the mutex a million
 times, which is expensive - at least compared with incrementing a
-variable. In this simple example, we didn’t really need threads - we
-could have added up twice\! A faster multi-thread example would be to
-add one million using an automatic (local) variable and only then adding
-it to a shared total after the calculation loop has finished:
+variable. In this simple example, we didn’t need threads - we could have
+added up twice\! A faster multi-thread example would be to add one
+million using an automatic (local) variable and only then adding it to a
+shared total after the calculation loop has finished:
 
 ``` c
 int local = 0;

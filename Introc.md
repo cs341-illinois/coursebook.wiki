@@ -1007,54 +1007,6 @@ precedence.
     its address.
 
   - `++` is the increment operator. You can use it as a prefix or
-    postfix, meaning that the incremented variable can either be before
-    or after the operator. `a = 0; ++a === 1` and `a = 1; a++ === 0`.
-
-  - `–` is the decrement operator. This has the same semantics as the
-    increment operator except that it decreases the value of the
-    variable by one.
-
-  - `sizeof` is the sizeof operator, that is evaluated at the time of
-    compilation. This is also mentioned in the keywords section.
-
-  - `a <mop> b` where `<mop>=+, -, *, %, /` are the arithmetic binary
-    operators. If the operands are both number types, then the
-    operations are plus, minus, times, modulo, and division
-    respectively. If the left operand is a pointer and the right operand
-    is an integer type, then only plus or minus may be used and the
-    rules for pointer arithmetic are invoked.
-
-  - `>>/<<` are the bit shift operators. The operand on the right has to
-    be an integer type whose signedness is ignored unless it is signed
-    negative in which case the behavior is undefined. The operator on
-    the left decides a lot of semantics. If we are left shifting, there
-    will always be zeros introduced on the right. If we are right
-    shifting there are a few different cases =======
-
-  - `[]` is the subscript operator. `a[n] == (a + n)*` where `n` is a
-    number type and `a` is a pointer type.
-
-  - `->` is the structure dereference (or arrow) operator. If you have a
-    pointer to a struct `*p`, you can use this to access one of its
-    elements. `p->element`.
-
-  - `.` is the structure reference operator. If you have an object `a`
-    then you can access an element `a.element`.
-
-  - `+/-a` is the unary plus and minus operator. They either keep or
-    negate the sign, respectively, of the integer or float type
-    underneath.
-
-  - `*a` is the dereference operator. If you have a pointer `*p`, you
-    can use this to access the element located at this memory address.
-    If you are reading, the return value will be the size of the
-    underlying type. If you are writing, the value will be written with
-    an offset.
-
-  - `&a` is the address-of operator. This takes an element and returns
-    its address.
-
-  - `++` is the increment operator. You can use it as a prefix or
     postfix, meaning that the variable that is being incremented can
     either be before or after the operator. `a = 0; ++a === 1` and `a
     = 1; a++ === 0`.
@@ -1066,8 +1018,8 @@ precedence.
   - `sizeof` is the sizeof operator, that is evaluated at the time of
     compilation. This is also mentioned in the keywords section.
 
-  - `a <mop> b` where `<mop>=+, -, *, %, /` are the arithmetic binary
-    operators. If the operands are both number types, then the
+  - `a <mop> b` where `<mop> in {+, -, *, %, /}` are the arithmetic
+    binary operators. If the operands are both number types, then the
     operations are plus, minus, times, modulo, and division
     respectively. If the left operand is a pointer and the right operand
     is an integer type, then only plus or minus may be used and the
@@ -1078,7 +1030,7 @@ precedence.
     negative in which case the behavior is undefined. The operator on
     the left decides a lot of semantics. If we are left shifting, there
     will always be zeros introduced on the right. If we are right
-    shifting there are a few different cases \>\>\>\>\>\>\> master
+    shifting there are a few different cases
     
       - If the operand on the left is signed, then the integer is
         sign-extended. This means that if the number has the sign bit

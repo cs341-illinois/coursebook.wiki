@@ -28,7 +28,7 @@
           - [Pointer Arithmetic](#pointer-arithmetic)
           - [So what is a void pointer?](#so-what-is-a-void-pointer)
       - [Common Bugs](#common-bugs)
-          - [Null Bytes](#null-bytes)
+          - [Nul Bytes](#nul-bytes)
           - [Double Frees](#double-frees)
           - [Returning pointers to automatic
             variables](#returning-pointers-to-automatic-variables)
@@ -1312,7 +1312,7 @@ To print data into a C string, use `sprintf` or better `snprintf`.
 `snprintf` returns the number of characters written excluding the
 terminating byte. We would use `sprintf` the size of the printed string
 is less than the provided buffer – think about printing an integer, it
-will never be more than 11 characters with the null byte. If printf is
+will never be more than 11 characters with the NUL byte. If printf is
 dealing with variadic input, it is safer to use the former function as
 shown in the following snippet.
 
@@ -1458,7 +1458,7 @@ Any behavior missing from the documentation, such as the result of
   - `char *strcat(char *dest, const char *src)` Concatenates the string
     at `src` to the end of destination. **This function assumes that
     there is enough space for `src` at the end of destination including
-    the NULL byte**
+    the NUL byte**
 
   - `char *strdup(const char *dest)` Returns a `malloc`’d copy of the
     string.
@@ -1771,7 +1771,7 @@ this.
 Strings in C are represented as characters in memory. The end of the
 string includes a NUL (0) byte. So "ABC" requires four(4) bytes. The
 only way to find out the length of a C string is to keep reading memory
-until you find the NULL byte. C characters are always exactly one byte
+until you find the NUL byte. C characters are always exactly one byte
 each.
 
 #### String literals are constant
@@ -2033,7 +2033,7 @@ with all compilers\!
 
 ## Common Bugs
 
-### Null Bytes
+### Nul Bytes
 
 What’s wrong with this code?
 
@@ -2149,7 +2149,7 @@ gets(array); // Let's hope the input is shorter than my array!
 
 ### Strings require strlen(s)+1 bytes
 
-Every string must have a null byte after the last characters. To store
+Every string must have a NUL byte after the last characters. To store
 the string “Hi” it takes 3 bytes: \[H\] \[i\] \[\\0\].
 
 ``` c

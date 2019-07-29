@@ -393,7 +393,7 @@ Additional facts about name-related conventions:
     without additional flags (`-a`). This is not a feature of the
     filesystem, and programs may choose to ignore this.
 
-2.  Some files may also start with a null byte. These are usually
+2.  Some files may also start with a NUL byte. These are usually
     *abstract UNIX sockets* and are used to prevent cluttering up the
     filesystem since they will be effectively hidden by any program not
     expecting them. They will, however, be listed by tools that detail

@@ -126,8 +126,8 @@ a quick reminder about file descriptors. A zine from Julia Evans gives
 some more details (Evans <a href="#ref-evans_2018">#ref-evans_2018</a>).
 
 The kernel keeps track of the file descriptors and what they point to.
-Later we will learn two things: that file descriptors need not point to
-actual files and that the operating system keeps track of them.
+Later we will learn two things: that file descriptors point to more than
+files and that the operating system keeps track of them.
 
 Notice that file descriptors may be reused between processes, but inside
 of a process, they are unique. File descriptors may have a notion of
@@ -136,7 +136,7 @@ on disk completely because the OS keeps track of the position in the
 file, an attribute that belongs to your process as well.
 
 Other file descriptors point to network sockets and various other pieces
-of information, that are not seekable streams.
+of information, that are unseekable streams.
 
 ## Processes
 
@@ -158,19 +158,19 @@ processes. A program consists of the following:
   - Libraries to link and where to fill in the address of those
     libraries
 
-Processes are very powerful, but they are isolated\!
+Processes are powerful, but they are isolated\!
 
 That means that by default, no process can communicate with another
 process.
 
-This is very important because in complex systems (like the University
-of Illinois Engineering Workstations), it is likely that different
+This is important because in complex systems (like the University of
+Illinois Engineering Workstations), it is likely that different
 processes will have different privileges. One certainly doesn’t want the
 average user to be able to bring down the entire system, by either
 purposely or accidentally modifying a process. As most of you have
 realized by now, if you stuck the following code snippet into a program,
-the variables would not be shared between two parallel invocations of
-the program.
+the variables are unshared between two parallel invocations of the
+program.
 
 ``` c
 int secrets;
@@ -258,12 +258,11 @@ the following.
         int assumed_to_be_zero;
         ```
         
-        It is not an error to assume that this will be zero; otherwise,
-        we would have a security risk involving isolation from other
-        processes.
+        This variable will be zeroed; otherwise, we would have a
+        security risk involving isolation from other processes.
         
-        They just get put in a different section to speed up process
-        start up time.
+        They get put in a different section to speed up process start up
+        time.
         
         This section starts at the end of the data segment and is also
         static in size because the amount of globals is known at compile
@@ -322,13 +321,13 @@ Processes could also contain the following information:
   - Permissions - What `user` the file is running on and what `group`
     the process belongs to. The process can then only perform operations
     based on the permissions given to the `user` or `group`, such as
-    accessing files. There are tricks to make a program not be the user
-    who started the program i.e. `sudo` takes a program that a `user`
-    starts and executes it as `root`. More specifically, a process has a
-    real user ID (identifies the owner of the process), an effective
-    user ID (used for non-privileged users trying to access files only
-    accessible by superusers), and a saved user ID (used when privileged
-    users perform non-privileged actions).
+    accessing files. There are tricks to make a program take a different
+    user than who started the program i.e. `sudo` takes a program that a
+    `user` starts and executes it as `root`. More specifically, a
+    process has a real user ID (identifies the owner of the process), an
+    effective user ID (used for non-privileged users trying to access
+    files only accessible by superusers), and a saved user ID (used when
+    privileged users perform non-privileged actions).
 
   - Arguments - a list of strings that tell your program what parameters
     to run under.
@@ -352,10 +351,10 @@ resulting in a fork bomb, **you can bring down an entire system**. To
 reduce the chances of this, limit your maximum number of processes to a
 small number e.g. 40 by typing `ulimit -u 40` into a command line. Note,
 this limit is only for the user, which means if you fork bomb, then you
-won’t be able to kill all of the processes you just created since
-calling `killall` requires your shell to `fork()` … isn’t this ironic?
-One solution is to spawn another shell instance as another user (for
-example root) beforehand and kill processes from there.
+won’t be able to kill all created process since calling `killall`
+requires your shell to `fork()` … Quite unfortunate. One solution is to
+spawn another shell instance as another user (for example root)
+beforehand and kill processes from there.
 
 Another is to use the built-in `exec` command to kill all the user
 processes (you only have one attempt at this).
@@ -375,20 +374,20 @@ The `fork` system call clones the current process to create a new
 process, called a child process. This occurs by duplicating the state of
 the existing process with a few minor differences.
 
-  - The child process does not start from main. Instead, it executes the
-    next line after the `fork()` just as the parent process does.
+  - The child process executes the next line after the `fork()` as the
+    parent process does.
 
   - Just as a side remark, in older UNIX systems, the entire address
     space of the parent process was directly copied regardless of
     whether the resource was modified or not. The current behavior is
     for the kernel to perform a
     <a href="https://en.wikipedia.org/wiki/Copy-on-write">https://en.wikipedia.org/wiki/Copy-on-write</a>,
-    which saves a lot of resources, while being very time efficient
-    (Bovet and Cesati
+    which saves a lot of resources, while being time efficient (Bovet
+    and Cesati
     <a href="#ref-Bovet:2005:ULK:1077084">#ref-Bovet:2005:ULK:1077084</a>
     Copy-on-write section).
 
-Here is a very simple example:
+Here is a simple example:
 
 ``` C
 printf("I'm printed once!\n");
@@ -483,7 +482,7 @@ Another example is below. This is the amazing parallel apparent-O(N)
 *sleepsort* is today’s silly winner. First published on
 <a href="https://dis.4chan.org/read/prog/1295544154">https://dis.4chan.org/read/prog/1295544154</a>.
 A version of this awful but amusing sorting algorithm is shown below.
-This sorting algorithm is not guaranteed to produce the correct output.
+This sorting algorithm may fail to produce the correct output.
 
 ``` c
 int main(int c, char **v) {
@@ -511,9 +510,9 @@ operating system.
 A ‘fork bomb’ is what we warned you about earlier. This occurs when
 there is an attempt to create an infinite number of processes. This will
 often bring a system to a near-standstill, as it attempts to allocate
-CPU time and memory to a very large number of processes that are ready
-to run. System administrators don’t like them and may set upper limits
-on the number of processes each user can have, or revoke login rights
+CPU time and memory to a large number of processes that are ready to
+run. System administrators don’t like them and may set upper limits on
+the number of processes each user can have, or revoke login rights
 because they create disturbances in the Force for other users’ programs.
 A program can limit the number of child processes created by using
 `setrlimit()`.
@@ -559,7 +558,7 @@ int main(){
 ```
 
 We misspelled `ehco`, so the `exec` call fails. What does this mean?
-Instead of creating 10 processes, we just created *1024 processes, fork
+Instead of creating 10 processes, we created *1024 processes, fork
 bombing our machine*. **How could we prevent this? Add an exit right
 after exec, so that if exec fails, we won’t end up calling fork an
 unbounded number of times.** There are various other ways. What if we
@@ -568,9 +567,9 @@ bomb?
 
 ### Signals
 
-We won’t fully explore signals until the very end of the course, but it
-is relevant to broach the subject now because various semantics related
-to fork and other function calls detail what a signal is.
+We won’t fully explore signals until the end of the course, but it is
+relevant to broach the subject now because various semantics related to
+fork and other function calls detail what a signal is.
 
 A signal can be thought of as a software interrupt. This means that a
 process that receives a signal stops the execution of the current
@@ -616,8 +615,8 @@ they will be delivered. There are better ways to communicate between two
 processes.
 
 If you want to read more, feel free to skip ahead to the chapter on
-POSIX signals and read it over. It isn’t very long and gives you the
-long and short about how to deal with signals in processes.
+POSIX signals and read it over. It isn’t long and gives you the long and
+short about how to deal with signals in processes.
 
 ### POSIX Fork Details
 
@@ -732,7 +731,71 @@ while((nread = getline(&buffer, &buffer_cap, file) != -1) {
 
 The initial thought may be that it prints the file line by line with
 some extra forking. It is actually undefined behavior because we didn’t
-prepare the file descriptors.
+prepare the file descriptors. To make a long story short, here is what
+to do to avoid the example.
+
+1.  You as the programmer need to make sure that all of your file
+    descriptors are prepared before forking.
+
+2.  If it is a file descriptor or an unbuffered `FILE*`, it is already
+    prepared.
+
+3.  If the `FILE*` is open for reading and has been read fully, it is
+    already prepared.
+
+4.  Otherwise, the `FILE*` **must** be `fflush`’ed or closed to be
+    prepared.
+
+5.  If the file descriptor is prepared, it must not be active in the
+    parent process if the child process is using it or vice versa. A
+    process is using it if it is read or written or if that process *for
+    whatever reason* calls `exit`. If a process uses it when the other
+    process is as well, the whole application’s behavior is undefined.
+
+So how would we fix the code? We would have to flush the file before
+forking and refrain from using it until after the `wait` call – more on
+the specifics of this next section.
+
+``` c
+size_t buffer_cap = 0;
+char * buffer = NULL;
+ssize_t nread;
+FILE * file = fopen("test.txt", "r");
+int count = 0;
+while((nread = getline(&buffer, &buffer_cap, file) != -1) {
+  printf("%s", buffer);
+  fflush(file);
+  if(fork() == 0) { 
+    exit(0);
+  }
+  wait(NULL);
+}
+```
+
+What if the parent process and the child process need to perform
+asynchronously and need to keep the file handle open? Due to event
+ordering, we need to make sure that parent process knows that the child
+is finished using `wait`. We’ll talk about Inter-Process communication
+in a later chapter, but now we can use the double fork method.
+
+``` c
+//... 
+fflush(file);
+pid_t child = fork();
+if(child == 0) { 
+  fclose(file);
+  if (fork() == 0) {
+    // Do asynchronous work
+    // Safe exit, this child doesn't know about
+    // the file descriptor
+    exit(0);
+  }
+  exit(0);
+}
+waitpid(child, NULL, 0);
+```
+
+#### Extra: Explanation of the Fork-FILE Problem
 
 To parse the
 <a href="http://pubs.opengroup.org/onlinepubs/9699919799.2008edition/functions/V2_chap02.html">http://pubs.opengroup.org/onlinepubs/9699919799.2008edition/functions/V2_chap02.html</a>,
@@ -801,70 +864,6 @@ The OS may look at modification times and conclude that the file hasn’t
 changed so no resets are needed or may conclude that exit denotes a
 change and needs to rewind the file back to the beginning.
 
-What should you take away from this long-winded example to avoid
-undefined behavior?
-
-1.  You as the programmer need to make sure that all of your file
-    descriptors are prepared before forking.
-
-2.  If it is a file descriptor or an unbuffered `FILE*`, it is already
-    prepared.
-
-3.  If the `FILE*` is open for reading and has been read fully, it is
-    already prepared.
-
-4.  Otherwise, the `FILE*` **must** be `fflush`’ed or closed to be
-    prepared.
-
-5.  If the file descriptor is prepared, it must not be active in the
-    parent process if the child process is using it or vice versa. A
-    process is using it if it is read or written or if that process *for
-    whatever reason* calls `exit`. If a process uses it when the other
-    process is as well, the whole application’s behavior is undefined.
-
-So how would we fix the code? We’d just have to flush the file before
-forking and refrain from using it until after the `wait` call – more on
-the specifics of this next section.
-
-``` c
-size_t buffer_cap = 0;
-char * buffer = NULL;
-ssize_t nread;
-FILE * file = fopen("test.txt", "r");
-int count = 0;
-while((nread = getline(&buffer, &buffer_cap, file) != -1) {
-  printf("%s", buffer);
-  fflush(file);
-  if(fork() == 0) { 
-    exit(0);
-  }
-  wait(NULL);
-}
-```
-
-What if the parent process and the child process need to perform
-asynchronously and need to keep the file handle open? Due to event
-ordering, we need to make sure that parent process knows that the child
-is finished using `wait`. We’ll talk about Inter-Process communication
-in a later chapter, but now we can use the double fork method.
-
-``` c
-//... 
-fflush(file);
-pid_t child = fork();
-if(child == 0) { 
-  fclose(file);
-  if (fork() == 0) {
-    // Do asynchronous work
-    // Safe exit, this child doesn't know about
-    // the file descriptor
-    exit(0);
-  }
-  exit(0);
-}
-waitpid(child, NULL, 0);
-```
-
 ## Waiting and Executing
 
 If the parent process wants to wait for the child to finish, it must use
@@ -904,7 +903,7 @@ values for the `pid` to do different things (check the man pages).
 The last parameter to waitpid is an option parameter. The options are
 listed below:
 
-WNOHANG - Return whether or not the searched process has exited
+WNOHANG - Return whetherthe searched process has exited
 
 WNOWAIT - Wait, but leave the child wait-able by another wait call
 
@@ -953,7 +952,7 @@ not do the checking for the program, so it’s up to the programmer to
 make sure the logic is correct. As an example above, the program should
 use the `WIFSTOPPED` to check if a process was stopped and then the
 `WSTOPSIG` to find the signal that stopped it. As such, there is no need
-to memorize the following. This is just a high-level overview of how
+to memorize the following. This is a high-level overview of how
 information is stored inside the status variables. From the `sys/wait.h`
 of an old Berkeley Standard Distribution(BSD) kernel (“Source to
 Sys/Wait.h,” <a href="#ref-sys/wait.h">#ref-sys/wait.h</a>):
@@ -1002,10 +1001,10 @@ system.
 
 ### Extra: Asynchronously Waiting
 
-Warning: This section uses signals which we have not yet fully
-introduced. The parent gets the signal SIGCHLD when a child completes,
-so the signal handler can wait for the process. A slightly simplified
-version is shown below.
+Warning: This section uses signals which are partially introduced. The
+parent gets the signal SIGCHLD when a child completes, so the signal
+handler can wait for the process. A slightly simplified version is shown
+below.
 
 ``` c
 pid_t child;
@@ -1197,9 +1196,9 @@ the original parent process will wait for this to finish. This also
 means that `system` is a blocking call. The parent process can’t
 continue until the process started by `system` exits. Also, `system`
 actually creates a shell that is then given the string, which is more
-overhead than just using `exec` directly. The standard shell will use
-the `PATH` environment variable to search for a filename that matches
-the command. Using system will usually be sufficient for many simple
+overhead than using `exec` directly. The standard shell will use the
+`PATH` environment variable to search for a filename that matches the
+command. Using system will usually be sufficient for many simple
 run-this-command problems but can quickly become limiting for more
 complex or subtle problems, and it hides the mechanics of the
 fork-exec-wait pattern, so we encourage you to learn and use `fork`
@@ -1366,9 +1365,9 @@ questions. Note that we aren’t expecting you to memorize the man page.
 
   - What signal is sent when you press `CTRL-C`?
 
-  - My terminal is anchored to PID = 1337 and has just become
-    unresponsive. Write me the terminal command and the C code to send
-    `SIGQUIT` to it.
+  - My terminal is anchored to PID = 1337 and has become unresponsive.
+    Write me the terminal command and the C code to send `SIGQUIT` to
+    it.
 
   - Can one process alter another processes memory through normal means?
     Why?

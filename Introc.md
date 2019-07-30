@@ -115,7 +115,7 @@ free to gloss over if you have already worked with a C based language.
 
 ### Features
 
-  - Speed. There is very little separating a program and the system.
+  - Speed. There is little separating a program and the system.
 
   - Simplicity. C and its standard library comprise a simple set of
     portable functions.
@@ -215,9 +215,9 @@ There are side effects to the preprocessor though. One problem is that
 the preprocessor needs to be able to tokenize properly, meaning trying
 to redefine the internals of the C language with a preprocessor may be
 impossible. Another problem is that they can’t be nested infinitely -
-there is a bounded depth where they need to stop. Macros are also just
-simple text substitutions, without semantics. For example, look at what
-can happen if a macro tries to perform an inline modification.
+there is a bounded depth where they need to stop. Macros are also simple
+text substitutions, without semantics. For example, look at what can
+happen if a macro tries to perform an inline modification.
 
 ``` c
 #define min(a,b) a < b ? a : b
@@ -816,7 +816,7 @@ should know briefly as of C99.
     }
     ```
     
-    This piece of code highlights that switch statements are just goto
+    This piece of code highlights that switch statements are goto
     statements, and you can put any code on the other end of a switch
     case. Most of the time it doesn’t make sense, some of the time it
     just makes too much sense.
@@ -1335,8 +1335,8 @@ bytes. One of the most notorious offenders is `gets`. `gets` is
 deprecated in C99 standard and has been removed from the latest C
 standard (C11). The reason that it was deprecated was that there is no
 way to control the length being read, therefore buffers could get
-overrun very easily. When this is done maliciously to hijack program
-control flow, this is known as a buffer overflow.
+overrun easily. When this is done maliciously to hijack program control
+flow, this is known as a buffer overflow.
 
 Programs should use `fgets` or `getline` instead. Here is a quick
 example of reading at most 10 characters from standard input.
@@ -1379,7 +1379,7 @@ free(buffer);
 ```
 
 In addition to those functions, we have `perror` that has a two-fold
-meaning. Let’s say that a function call just failed using the errno
+meaning. Let’s say that a function call failed using the errno
 convention. `perror(const char* message)` will print the English version
 of the error to stderr.
 
@@ -1400,8 +1400,8 @@ stream, an arbitrary file stream or a C string, respectively. All of
 those functions will return how many items were parsed. It is a good
 idea to check if the number is equal to the amount expected. Also
 naturally like `printf`, `scanf` functions require valid pointers.
-Instead of just pointing to valid memory, they need to also be writable.
-It’s a common source of error to pass in an incorrect pointer value. For
+Instead of pointing to valid memory, they need to also be writable. It’s
+a common source of error to pass in an incorrect pointer value. For
 example,
 
 ``` c
@@ -1418,9 +1418,9 @@ not what the pointer is pointing to\! So `sscanf` will change the
 pointer itself. The pointer will now point to address 10 so this code
 will later fail when free(data) is called.
 
-Now, scanf will just keep reading characters until the string ends. To
-stop scanf from causing a buffer overflow, use a format specifier. Make
-sure to pass one less than the size of the buffer.
+Now, scanf will keep reading characters until the string ends. To stop
+scanf from causing a buffer overflow, use a format specifier. Make sure
+to pass one less than the size of the buffer.
 
 ``` c
 char buffer[10];
@@ -1430,9 +1430,9 @@ scanf("%9s", buffer); // reads up to 9 characters from input (leave room for the
 One last thing to note is if system calls are expensive, the `scanf`
 family is much more expensive due to compatibility reasons. Since it
 needs to be able to process all of the printf specifiers correctly, the
-code isn’t very efficient TODO: **citation needed**. For highly
-performant programs, one should write the parsing themselves. If it is a
-one-off program or script, feel free to use scanf.
+code isn’t efficient TODO: **citation needed**. For highly performant
+programs, one should write the parsing themselves. If it is a one-off
+program or script, feel free to use scanf.
 
 ### string.h
 
@@ -1563,10 +1563,10 @@ another family member and later we `free` it.
 
 ### Structs
 
-In low-level terms, a struct is just a piece of contiguous memory,
-nothing more. Just like an array, a struct has enough space to keep all
-of its members. But unlike an array, it can store different types.
-Consider the contact struct declared above.
+In low-level terms, a struct is a piece of contiguous memory, nothing
+more. Just like an array, a struct has enough space to keep all of its
+members. But unlike an array, it can store different types. Consider the
+contact struct declared above.
 
 ``` c
 struct contact {
@@ -1578,8 +1578,8 @@ struct contact {
 struct contact bhuvan;
 ```
 
-We will often use the following typedef so we can just write contact
-contact1. One can also declare it in a single statement.
+We will often use the following typedef, so we can write use the struct
+name as the full type.
 
 ``` c
 typedef struct contact contact;
@@ -1660,11 +1660,11 @@ What that zero length array does is point to the **end of the struct**
 this means that the compiler will leave room for all of the elements
 calculated with respect to their size on the operating system (ints,
 chars, etc). The zero length array will take up no bytes of space. Since
-structs are just continuous pieces of memory, we can allocate **more**
-space than required and use the extra space as a place to store extra
-bytes. Although this seems like a parlor trick, it is an important
-optimization because to have a variable length string any other way, one
-would need to have two different memory allocation calls. This is highly
+structs are continuous pieces of memory, we can allocate **more** space
+than required and use the extra space as a place to store extra bytes.
+Although this seems like a parlor trick, it is an important optimization
+because to have a variable length string any other way, one would need
+to have two different memory allocation calls. This is highly
 inefficient for doing something as common in programming as is string
 manipulation.
 
@@ -1672,8 +1672,8 @@ manipulation.
 
 Structs may require something called
 <a href="http://www.catb.org/esr/structure-packing/">http://www.catb.org/esr/structure-packing/</a>
-(tutorial). **We do not expect you to pack structs in this course, just
-know that it is there**. This is because in the early days (and even
+(tutorial). **We do not expect you to pack structs in this course, know
+that compilers perform it**. This is because in the early days (and even
 now) loading an address in memory happens in 32-bit or 64-bit blocks.
 This also meant requested addresses had to be multiples of block sizes.
 
@@ -1759,14 +1759,13 @@ Whenever you define a string literal - one in the form
 section. Depending on your architecture, it is **read-only**, meaning
 that any attempt to modify the string will cause a SEGFAULT. One can
 also declare strings to be either in the writable data segment or the
-stack. To do so, just specify a length for the string or put brackets
-instead of a pointer `char str[] = "mutable"` and put in the global
-scope or the function scope for the data segment or the stack
-respectively. If one, however, `malloc`’s space, one can change that
-string to be whatever they want. Forgetting to NUL terminate a string
-has a big effect on the strings\! Bounds checking is important. The
-heartbleed bug mentioned earlier in the book is partially because of
-this.
+stack. To do so, specify a length for the string or put brackets instead
+of a pointer `char str[] = "mutable"` and put in the global scope or the
+function scope for the data segment or the stack respectively. If one,
+however, `malloc`’s space, one can change that string to be whatever
+they want. Forgetting to NUL terminate a string has a big effect on the
+strings\! Bounds checking is important. The heartbleed bug mentioned
+earlier in the book is partially because of this.
 
 Strings in C are represented as characters in memory. The end of the
 string includes a NUL (0) byte. So "ABC" requires four(4) bytes. The
@@ -1822,8 +1821,8 @@ char ary[] = "Hello";
 char *ptr = "Hello";
 ```
 
-We can also print out the pointer and the contents of a C-string very
-easily. Here is some boilerplate code to illustrate this.
+We can also print out the pointer and the contents of a C-string easily.
+Here is some boilerplate code to illustrate this.
 
 ``` c
 char ary[] = "Hello";
@@ -1869,7 +1868,7 @@ the memory referred to by the pointer **can** be modified.
 Pointers are variables that hold addresses. These addresses have a
 numeric value, but usually, programmers are interested in the value of
 the contents at that memory address. In this section, we will try to
-take you through a very basic introduction to pointers.
+take you through a basic introduction to pointers.
 
 ### Pointer Basics
 
@@ -2017,8 +2016,8 @@ shifting over.**
 A void pointer is a pointer without a type. Void pointers are used when
 either the datatype is unknown or when interfacing C code with other
 programming languages without APIs. You can think of this as a raw
-pointer, or just a memory address. `malloc` by default returns a void
-pointer that can be safely promoted to any other type.
+pointer, or a memory address. `malloc` by default returns a void pointer
+that can be safely promoted to any other type.
 
 ``` c
 void *give_me_space = malloc(10);

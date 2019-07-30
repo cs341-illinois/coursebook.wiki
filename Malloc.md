@@ -7,7 +7,8 @@
           - [Placement Strategy Pros and
             Cons](#placement-strategy-pros-and-cons)
       - [Memory Allocator Tutorial](#memory-allocator-tutorial)
-          - [Implementing malloc](#implementing-malloc)
+          - [Implementing a Memory
+            Allocator](#implementing-a-memory-allocator)
           - [Alignment and rounding up
             considerations](#alignment-and-rounding-up-considerations)
           - [Implementing free](#implementing-free)
@@ -32,10 +33,10 @@ fragmented heap**
 
 ## Introduction
 
-Memory allocation is very important\! Allocating and deallocating heap
-memory is one of the most common operations in any application. The heap
-at the system level is contiguous series of addresses that the program
-can expand or contract and use as its own accord (“Overview of Malloc”
+Memory allocation is important\! Allocating and deallocating heap memory
+is one of the most common operations in any application. The heap at the
+system level is contiguous series of addresses that the program can
+expand or contract and use as its own accord (“Overview of Malloc”
 <a href="#ref-mallocinternals">#ref-mallocinternals</a>). In POSIX, this
 is called the system break. We use `sbrk` to move the system break. Most
 programs don’t interact directly with this call, they use a memory
@@ -57,9 +58,9 @@ allocation schemes and methods like `jemalloc`.
     malloc can return NULL even if there is some spaces. Robust programs
     should check the return value. If your code assumes `malloc`
     succeeds, and it does not, then your program will likely crash
-    (segfault) when it tries to write to address 0. Also, malloc may not
-    zero out memory because of performance – check your code to make
-    sure that a program is not using uninitialized values.
+    (segfault) when it tries to write to address 0. Also, malloc leave
+    garbage in memory because of performance – check your code to make
+    sure that a program all program values are initialized.
 
   - `realloc(void *space, size_t bytes)` allows a program to resize an
     existing memory allocation that was previously allocated on the heap
@@ -92,9 +93,9 @@ allocation schemes and methods like `jemalloc`.
     }
     ```
     
-    The above code is not robust. If `realloc` fails then the array is a
-    memory leak. Robust code checks for the return value and only
-    reassigns the original pointer if not null.
+    The above code is fragile. If `realloc` fails then the program leaks
+    memory. Robust code checks for the return value and only reassigns
+    the original pointer if not NULL.
     
     ``` c
     int main() {
@@ -136,7 +137,7 @@ allocation schemes and methods like `jemalloc`.
       if (!result) return NULL;
     
       // If we're using new memory pages
-      // just allocated from the system by calling sbrk
+      // allocated from the system by calling sbrk
       // then they will be zero so zero-ing out is unnecessary,
       // We will be non-robust and memset either way.
       return memset(result, 0, total);
@@ -161,14 +162,14 @@ allocation schemes and methods like `jemalloc`.
 
 ### Heaps and sbrk
 
-The heap is part of the process memory, and it does not have a fixed
-size. Heap memory allocation is performed by the C library when a
-program calls `malloc` (`calloc`, `realloc`) and `free`. By calling
-`sbrk` the C library can increase the size of the heap as your program
-demands more heap memory. As the heap and stack need to grow, we put
-them at opposite ends of the address space. Stacks don’t grow like a
-heap, new parts of the stack are allocated for new threads. For typical
-architectures, the heap will grow upwards and the stack grows downwards.
+The heap is part of the process memory and varies in size. Heap memory
+allocation is performed by the C library when a program calls `malloc`
+(`calloc`, `realloc`) and `free`. By calling `sbrk` the C library can
+increase the size of the heap as your program demands more heap memory.
+As the heap and stack need to grow, we put them at opposite ends of the
+address space. Stacks don’t grow like a heap, new parts of the stack are
+allocated for new threads. For typical architectures, the heap will grow
+upwards and the stack grows downwards.
 
 Nowadays, Modern operating system memory allocators no longer need
 `sbrk`. Instead, they can request independent regions of virtual memory
@@ -190,15 +191,14 @@ printf("The top of heap went from %p to %p \n", top_of_heap, top_of_heap2);
 // Example output: The top of heap went from 0x4000 to 0xa000
 ```
 
-An important fact we just glossed over earlier is the memory that was
-newly obtained by the operating system must be zeroed out. If the
-operating system did not zero out the contents of physical RAM, it might
-be possible for one process to learn about the memory of another process
-that had previously used the memory. This would be a security leak.
-Unfortunately, this means that for `malloc` requests before any memory
-has been freed is *often* zero. This is unfortunate because many
-programmers mistakenly write C programs that assume allocated memory
-will *always* be zero.
+Note that the memory that was newly obtained by the operating system
+must be zeroed out. If the operating system left the contents of
+physical RAM as-is, it might be possible for one process to learn about
+the memory of another process that had previously used the memory. This
+would be a security leak. Unfortunately, this means that for `malloc`
+requests before any memory has been freed is *often* zero. This is
+unfortunate because many programmers mistakenly write C programs that
+assume allocated memory will *always* be zero.
 
 ``` c
 char* ptr = malloc(300);
@@ -235,15 +235,15 @@ drawbacks though.
     system.
 
   - No reuse of freed memory. Our program never re-uses heap memory - it
-    just keeps asking for a bigger heap.
+    keeps asking for a bigger heap.
 
 If this allocator was used in a typical program, the process would
 quickly exhaust all available memory. Instead, we need an allocator that
 can efficiently use heap space and only ask for more memory when
 necessary. Some programs use this type of allocator. Consider a video
 game allocating objects to load the next scene. It is considerably
-faster to do the above and just throw the entire block of memory away
-than it is to do the following placement strategies.
+faster to do the above and throw the entire block of memory away than it
+is to do the following placement strategies.
 
 ### Placement Strategies
 
@@ -251,9 +251,8 @@ During program execution, memory is allocated and deallocated, so there
 will be a gap in the heap memory that can be re-used for future memory
 requests. The memory allocator needs to keep track of which parts of the
 heap are currently allocated and which are parts are available. Suppose
-our current heap size is 64K, though not all of it is in use because
-some earlier allocated memory has already been freed by the program.
-Let’s say that our heap looks like the following table.
+our current heap size is 64K. Let’s say that our heap looks like the
+following table.
 
 ![Empty heap
 blocks](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_empty.png)
@@ -285,17 +284,17 @@ look through the entire heap\!
 match](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_first_fit.png)
 
 One thing to keep in mind is those placement strategies don’t need to
-replace the block. For example, our first fit allocator could’ve just
+replace the block. For example, our first fit allocator could’ve
 returned the original block unbroken. Notice that this would lead to
 about 14KiB of space to be unused by the user and the allocator. We call
 this internal fragmentation.
 
-To introduce another concept, external fragmentation is that even though
-we have enough memory in the heap, it may be divided up in a way that we
-are not able to give the full amount. In our previous example, of the
-64KiB of heap memory, 17KiB is allocated, and 47KiB is free. However,
-the largest available block is only 30KiB because our available
-unallocated heap memory is fragmented into smaller pieces.
+In contrast, external fragmentation is that even though we have enough
+memory in the heap, it may be divided up in a way so a continuous block
+of that size is unavailable. In our previous example, of the 64KiB of
+heap memory, 17KiB is allocated, and 47KiB is free. However, the largest
+available block is only 30KiB because our available unallocated heap
+memory is fragmented into smaller pieces.
 
 ### Placement Strategy Pros and Cons
 
@@ -335,7 +334,7 @@ the actual memory usage. For those who are interested, the paper
 concludes that actual memory usage over ideal memory usage as the number
 of bins increases – the bins can have any distribution – is about 1.7
 for first fit and lower bounded by 1.7 for best fit. The problem with
-this analysis is that very few real-world applications need this type of
+this analysis is that few real-world applications need this type of
 one-shot allocation. Video game object allocations will typically
 designate a different subheap for each level and fill up that subheap if
 they need a quick memory allocation scheme that they can throw away.
@@ -346,9 +345,9 @@ conducted in 2005 (Wilson et al.
 The survey makes sure to note that memory allocation is a moving target.
 A good allocation scheme to one program may not be a good allocation
 scheme for another program. Programs don’t uniformly follow the
-distribution of allocations, so very. The survey talks about all the
-allocation schemes that we have introduced as well as a few extra ones.
-Here are some summarized takeaways
+distribution of allocations. The survey talks about all the allocation
+schemes that we have introduced as well as a few extra ones. Here are
+some summarized takeaways
 
 1.  Best fit may have problems when a block is chosen that is almost the
     right size, and the remaining space is split so small that a program
@@ -374,15 +373,15 @@ Here are some summarized takeaways
 
 Some additional notes we make
 
-1.  Best fit may not require a full scan of the heap. When a block of
+1.  Best fit may take less time than a full heap scan. When a block of
     perfect size or of perfect size within a threshold is found, that
     can be returned, depending on what edge-case policy you have.
 
-2.  Worst fit may not need to scan the entire heap as well. Your heap
-    could be represented with the max-heap data structure and each
-    allocation call could simply pop the top off, reheapify, and
-    possibly insert a split memory block. Using Fibonacci heaps,
-    however, could be extremely inefficient.
+2.  Worst fit follows this as well. Your heap could be represented with
+    the max-heap data structure and each allocation call could simply
+    pop the top off, reheapify, and possibly insert a split memory
+    block. Using Fibonacci heaps, however, could be extremely
+    inefficient.
 
 3.  First fit needs to have a block ordering. Most of the time
     programmers will default to linked lists which is a fine choice.
@@ -390,14 +389,14 @@ Some additional notes we make
     recently used and most recently used linked list policy, but with
     address ordered linked lists you can speed up insertion from O(n) to
     O(log(n)) by using a randomized skip-list in conjunction with your
-    singly-linked list. Basically, an insert would use the skip list as
-    shortcuts to find the right place to insert the block and removal
-    would go through the list as normal.
+    singly-linked list. An insert would use the skip list as shortcuts
+    to find the right place to insert the block and removal would go
+    through the list as normal.
 
 4.  There are many placement strategies that we haven’t talked about,
     one is next-fit which is first fit on the next fit block. This adds
     a deterministic randomness – pardon the oxymoron. You won’t be
-    expected to know this algorithm, just know as you are implementing a
+    expected to know this algorithm, know as you are implementing a
     memory allocator as part of a machine problem, there are more than
     these.
 
@@ -432,8 +431,8 @@ the block.
 Since we write integers and pointers into memory that we already
 control, we can later consistently hop from one address to the next.
 This internal information represents some overhead. Meaning even if we
-had requested 1024 KiB of contiguous memory from the system, we will not
-be able to provide all of it to the running program.
+had requested 1024 KiB of contiguous memory from the system, we an
+allocation of that size will fail.
 
 Our heap memory is a list of blocks where each block is either allocated
 or unallocated. Thus there is conceptually a list of free blocks, but it
@@ -450,8 +449,8 @@ p->size = 100 - sizeof(*p) - sizeof(BTag);
 // Other block allocations
 ```
 
-We could navigate from one block to the next block just by adding the
-block’s size.
+We could navigate from one block to the next block by adding the block’s
+size.
 
 ``` c
 p + sizeof(metadata) + p->block_size + sizeof(BTag)
@@ -465,14 +464,13 @@ implementation of the memory allocator. As an example, suppose your
 allocator is asked to reserve 80 bytes (`malloc(80)`) and requires 8
 bytes of internal header data. The allocator would need to find an
 unallocated space of at least 88 bytes. After updating the heap data it
-would return a pointer to the block. However, the returned pointer does
-not point to the start of the block because that’s where the internal
-size data is stored\! Instead, we would return the start of the block +
-8 bytes. In the implementation, remember that pointer arithmetic depends
-on type. For example, `p += 8` adds `8  sizeof(p)`, not necessarily 8
-bytes\!
+would return a pointer to the block. However, the returned pointer
+points to the usable space, not the internal data\! Instead, we would
+return the start of the block + 8 bytes. In the implementation, remember
+that pointer arithmetic depends on type. For example, `p += 8` adds
+`8  sizeof(p)`, not necessarily 8 bytes\!
 
-### Implementing malloc
+### Implementing a Memory Allocator
 
 The simplest implementation uses first fit. Start at the first block,
 assuming it exists, and iterate until a block that represents
@@ -536,11 +534,10 @@ This is before alignment concerns as well.
 Many architectures expect multibyte primitives to be aligned to some
 multiple of 2 (4, 16, etc). For example, it’s common to require 4-byte
 types to be aligned to 4-byte boundaries and 8-byte types on 8-byte
-boundaries. If multi-byte primitives are not stored on a reasonable
-boundary then the performance can be significantly impacted because it
-may require two memory read requests instead of one. On some
-architectures the penalty is even greater - the program will crash with
-a
+boundaries. If multi-byte primitives are stored on an unreasonable
+boundary, the performance can be significantly impacted because it may
+require an additional memory read. On some architectures the penalty is
+even greater - the program will crash with a
 <a href="http://en.wikipedia.org/wiki/Bus_error#Unaligned_access">http://en.wikipedia.org/wiki/Bus_error#Unaligned_access</a>.
 Most of you have experienced this in your architecture classes if there
 was no memory protection.
@@ -573,19 +570,19 @@ than coding numerical constant 15.
 Another added effect could be internal fragmentation happens when the
 given block is larger than their allocation size. Let’s say that we have
 a free block of size 16B (not including metadata). If they allocate 7
-bytes, the allocator may want to round up to 16B and just return the
-entire block. This gets very sinister when implementing coalescing and
-splitting. If the allocator doesn’t implement either, it may end up
-returning a block of size 64B for a 7B allocation\! There is a *lot* of
-overhead for that allocation which is what we are trying to avoid.
+bytes, the allocator may want to round up to 16B and return the entire
+block. This gets sinister when implementing coalescing and splitting. If
+the allocator doesn’t implement either, it may end up returning a block
+of size 64B for a 7B allocation\! There is a *lot* of overhead for that
+allocation which is what we are trying to avoid.
 
 ### Implementing free
 
 When `free` is called we need to re-apply the offset to get back to the
 ‘real’ start of the block – to where we stored the size information. A
 naive implementation would simply mark the block as unused. If we are
-storing the block allocation status in a bitfield, then we just need to
-clear the bit:
+storing the block allocation status in a bitfield, then we need to clear
+the bit:
 
 ``` c
 p->info.is_free = 0;

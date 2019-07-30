@@ -3,8 +3,6 @@
       - [Coffman Conditions](#coffman-conditions)
       - [Approaches to Solving Livelock and
         Deadlock](#approaches-to-solving-livelock-and-deadlock)
-          - [Extra: Livelock Eventual
-            Termination](#extra-livelock-eventual-termination)
           - [Extra: Banker’s Algorithm](#extra-bankers-algorithm)
       - [Dining Philosophers](#dining-philosophers)
           - [Failed Solutions](#failed-solutions)
@@ -36,15 +34,15 @@ which a set of processes can move from one state to another, where a
 state is either working or waiting for a particular resource. Forward
 progress is defined as if there is at least one process working or we
 can award a process waiting for a resource that resource. In a lot of
-systems, Deadlock is just avoided by ignoring the entire concept
+systems, Deadlock is avoided by ignoring the entire concept
 (Silberschatz, Galvin, and Gagne
 <a href="#ref-silberschatz2006operating">#ref-silberschatz2006operating</a>,
 P.237). Have you heard about turn it on and off again? For products
 where the stakes are low (User Operating Systems, Phones), it may be
 more efficient to allow deadlock. But in the cases where “failure is not
 an option” - Apollo 13, you need a system that tracks, breaks, or
-prevents deadlocks. Apollo 13 may have not failed because of deadlock,
-but it wouldn’t be good to restart the system on liftoff.
+prevents deadlocks. Apollo 13 didn’t failed because of deadlock, but it
+wouldn’t be good to restart the system on liftoff.
 
 Mission-critical operating systems need this guarantee formally because
 playing the odds with people’s lives isn’t a good idea. Okay so how do
@@ -98,7 +96,7 @@ int isCyclic(Graph *G, int* is_visited) {
         3. Call isCyclic() for each node
         4. Evaluate the return value of isCyclic()
     }
-    // Nope, this graph does not have any cycle
+    // Nope, this graph is acyclic
     return false;
 }
 ```
@@ -119,17 +117,18 @@ that the system will deadlock at any given iteration. These are known as
 the Coffman Conditions (Coffman, Elphick, and Shoshani
 <a href="#ref-coffman1971system">#ref-coffman1971system</a>).
 
-  - Mutual Exclusion: no two processes can obtain a resource at the same
+  - Mutual Exclusion: No two processes can obtain a resource at the same
     time.
 
-  - Circular Wait: there exists a cycle in the Resource Allocation
+  - Circular Wait: There exists a cycle in the Resource Allocation
     Graph, or there exists a set of processes {P1,P2,…} such that P1 is
     waiting for resources held by P2, which is waiting for P3,…, which
     is waiting for P1.
 
-  - Hold and Wait: a process once obtaining a resource does not let go.
+  - Hold and Wait: Once a resource is obtained, a process keeps the
+    resource locked.
 
-  - No pre-emption: nothing can force the process to give up a resource.
+  - No pre-emption: Nothing can force the process to give up a resource.
 
   
 **(Optional) Proof:**  
@@ -217,14 +216,14 @@ contradiction, say that deadlock occurs under the rule and the
 conditions. Without loss of generality, that means a student would have
 to be waiting on a pen while holding the paper and the other waiting on
 a pen and holding the paper. We have contradicted ourselves because one
-student grabbed the paper without grabbing the pen, so deadlock must not
-be able to occur. Breaking hold and wait could be that the students try
-to get the pen and then the paper and if a student fails to grab the
-paper then they release the pen. This introduces a new problem called
-*livelock* which will be discussed latter. Breaking preemption means
-that if the two students are in deadlock the teacher can come in and
-break up the deadlock by giving one of the students a held item or tell
-both students to put the items down.
+student grabbed the paper without grabbing the pen, so deadlock fails to
+occur. Breaking hold and wait could be that the students try to get the
+pen and then the paper and if a student fails to grab the paper then
+they release the pen. This introduces a new problem called *livelock*
+which will be discussed latter. Breaking preemption means that if the
+two students are in deadlock the teacher can come in and break up the
+deadlock by giving one of the students a held item or tell both students
+to put the items down.
 
 livelock relates to deadlock. Consider the breaking hold and wait
 solution as above. Though deadlock is avoided, if the philosopher pick
@@ -233,35 +232,31 @@ will be done. Livelock is generally harder to detect because the
 processes generally look like they are working to the outside operating
 system whereas in deadlock the operating system generally knows when two
 processes are waiting on a system wide resource. Another problem is that
-there are necessary conditions for livelock (i.e. deadlock does not
+there are necessary conditions for livelock (i.e. deadlock fails to
 occur) but not sufficient conditions – meaning there is no set of rules
 where livelock has to occur. You must formally prove in a system by what
 is known as an invariant. One has to enumerate each of the steps of a
 system and if each of the steps eventually – after some finite number of
-steps – leads to forward progress, the system is not livelocked. There
+steps – leads to forward progress, the system fails to livelock. There
 are even better systems that prove bounded waits; a system can only be
 livelocked for at most $$ n $$ cycles which may be important for
 something like stock exchanges.
 
 ## Approaches to Solving Livelock and Deadlock
 
-Ignoring deadlock is the most obvious approach that started the chapter
-out detailing. Quite humorously, the name for this approach is called
-the ostrich algorithm. Though there is no apparent source, the idea for
-the algorithm comes from the concept of an ostrich sticking its head in
-the sand. When the operating system detects deadlock, it does nothing
-out of the ordinary and hopes that the deadlock goes away. Now, this is
-a slight misnomer because the operating system doesn’t do anything
-*abnormal* – it is not like an operating system deadlocks every few
-minutes because it runs  100 processes all requesting shared libraries.
-An operating system still preempts processes when stopping them for
-context switches. The operating system can interrupt any system call,
-potentially breaking a deadlock scenario. The OS also makes some files
-read-only thus making the resource shareable. What the algorithm refers
-to is that if there is an adversary that specifically crafts a program –
-or equivalently a user who poorly writes a program – that deadlock could
-not be caught by the operating system. For everyday life, this tends to
-be fine. When it is not we can turn to the following method.
+Ignoring deadlock is the most obvious approach. Quite humorously, the
+name for this approach is called the ostrich algorithm. Though there is
+no apparent source, the idea for the algorithm comes from the concept of
+an ostrich sticking its head in the sand. When the operating system
+detects deadlock, it does nothing out of the ordinary, and any deadlock
+usually goes away. An operating system preempts processes when stopping
+them for context switches. The operating system can interrupt any system
+call, potentially breaking a deadlock scenario. The OS also makes some
+files read-only thus making the resource shareable. What the algorithm
+refers to is that if there is an adversary that specifically crafts a
+program – or equivalently a user who poorly writes a program – that the
+OS deadlocks. For everyday life, this tends to be fine. When it is not
+we can turn to the following method.
 
 Deadlock detection allows the system to enter a deadlocked state. After
 entering, the system uses the information to break deadlock. As an
@@ -286,46 +281,6 @@ practice or the livelock that does happen happens for a couple of
 cycles. These systems are good for products that need to maintain a
 non-deadlocked state but can tolerate a small chance of livelock for a
 short time.
-
-### Extra: Livelock Eventual Termination
-
-  
-**(Optional) Proof:**  
-That livelock terminates eventually. This meaning that for any
-probability level $$ l $$ we can produce a number of iterations $$ n $$
-that the probability that the system is not livelocked after that state
-is at least $$ l $$.
-
-Let $$ L = \{p_1, p_2, p_3, ...\} $$ be an infinite set that has
-probabilities if we choose a resource that causes livelock in the
-$$ i $$th iteration of the livelocked by breaking a random resource.
-Also let the set have the property that $$ ∀i > 0, ∃j > i, p_j < 1 $$
-Meaning that for all elements after any given element that there is at
-least one element in the future that has a probability of breaking
-livelock. The probability that the system is not livelocked after
-$$ n $$ iterations is $$ P(n) = 1 - \prod\limits_{i = 1}^{n}p_i $$
-Consider the new set $$ E = \{s|s ∈L,s ≠1\} $$. The set must be
-infinite. It is easy to show that
-$$ \prod\limits_{i = 1}^{n}p_i = \prod\limits_{i = 1}^{n}s_i $$ And
-since $$ P(n) = 1 - \prod\limits_{i = 1}^{n}s_i $$
-
-Means $$ \lim\limits_{n →∞} P(n) = 0 $$
-
-The system will almost surely not be deadlocked after an arbitrary
-number of steps.
-
-  
-**(Optional) ■**  
-Deadlock prevention is making sure that deadlock cannot happen, meaning
-that a system break a Coffman Condition. This works the best inside a
-single program and the software engineer making the choice to break a
-certain Coffman condition. Consider the
-<a href="https://en.wikipedia.org/wiki/Banker's_algorithm">https://en.wikipedia.org/wiki/Banker's_algorithm</a>
-(Dijkstra
-<a href="#ref-Dijkstra:1965:CSP:1102034">#ref-Dijkstra:1965:CSP:1102034</a>).
-It is another algorithm for deadlock avoidance. The whole implementation
-is outside the scope of this class, just know that there are more
-generalized algorithms for operating systems.
 
 ### Extra: Banker’s Algorithm
 
@@ -378,11 +333,9 @@ too bad. There are some notable downsides.
 
   - The system could livelock.
 
-  - We know in most systems that resources are generally not homogenous.
-    Of course there are things like pipes and sockets but for the most
-    part, there is only 1 of a particular file. This could mean that the
-    runtime of the algorithm could be slow for systems with millions of
-    resources.
+  - We know in most systems that resources vary, pipes and sockets for
+    example. This could mean that the runtime of the algorithm could be
+    slow for systems with millions of resources.
 
   - Also, this can’t keep track of the resources that come and go. A
     process may delete a resource as a side effect or create a resource.
@@ -606,7 +559,7 @@ introducing random sleeps and waits.
 **(Optional) Proof:**  
 Dijkstra’s Solution Doesn’t Deadlock
 
-The proof is very similar to the previous proof. Let’s number the
+The proof is similar to the previous proof. Let’s number the
 philosophers $$ \{p_0, p_1, .., p_{n-1}\} $$ and the resources
 $$ \{r_0, r_1, .., r_{n-1}\} $$. A philosopher $$ p_i $$ needs resource
 $$ r_{i-1 \mod n} $$ and $$ r_{i + 1 \mod n} $$. Each philosopher will
@@ -652,9 +605,9 @@ feel free to read more.
 ### Extra: Actor Model
 
 The actor model is another form of synchronization that doesn’t have to
-do anything with negotiating locks or waiting. The idea is very simple.
-Each actor can either perform work, create more actors, send messages,
-or respond to messages. Any time an actor needs something from another
+do anything with negotiating locks or waiting. The idea is simple. Each
+actor can either perform work, create more actors, send messages, or
+respond to messages. Any time an actor needs something from another
 actor, it sends a message. Most importantly, an actor is only
 responsible for one thing. If we were implementing a real-world
 application, we may have an actor that handles the database, one that
@@ -671,7 +624,7 @@ Passing Interface or MPI for High-Performance Computing – then the
 framework will have to be built and would most likely be as much work to
 build efficiently compared to direct synchronization. Also, the messages
 now encounter additional overhead for serializing and deserializing or
-at the very least. And a final drawback is that an actor could take an
+at the least. And a final drawback is that an actor could take an
 arbitrarily long time to respond to a message, spurring the need for
 shadow actors who service the same job.
 
@@ -711,7 +664,7 @@ the wikipedia page listed below.
     A situation to consider: Painters, Paint, Paint Brushes etc. How
     would you assure that work would get done?
 
-  - Which Coffman condition is not satisfied in the following snippet?
+  - Which Coffman condition is unsatisfied in the following snippet?
     
     ``` c
     // Get both locks or none
@@ -779,13 +732,6 @@ Deadlocks.” *ACM Computing Surveys (CSUR)* 3 (2): 67–78.
 Dijkstra, Edsger W. n.d. “Hierarchical Ordering of Sequential
 Processes.”
 <a href="http://www.cs.utexas.edu/users/EWD/ewd03xx/EWD310.PDF">http://www.cs.utexas.edu/users/EWD/ewd03xx/EWD310.PDF</a>.
-
-</div>
-
-<div id="ref-Dijkstra:1965:CSP:1102034">
-
-Dijkstra, Edsger Wybe. 1965. “Cooperating Sequential Processes,
-Technical Report Ewd-123.”
 
 </div>
 

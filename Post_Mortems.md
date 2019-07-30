@@ -27,11 +27,10 @@ This chapter is meant to serve as a big "why are we learning all of
 this". In all of your previous classes, you were learning what to do.
 How to program a data structure, how to code a for loop, how to prove
 something. This is the first class that is largely focused on what *not*
-to do. As a result, we draw experience from our past in very real ways.
-Sit back and scroll through this chapter as we tell you about the
-problems of past programmers. Even if you are dealing with something
-much higher level like web-development, everything relates back to the
-system.
+to do. As a result, we draw experience from our past in real ways. Sit
+back and scroll through this chapter as we tell you about the problems
+of past programmers. Even if you are dealing with something much higher
+level like web-development, everything relates back to the system.
 
 ## Shell Shock
 
@@ -173,12 +172,12 @@ Synchronization
 
 <a href="https://en.wikipedia.org/wiki/Northeast_blackout_of_2003">https://en.wikipedia.org/wiki/Northeast_blackout_of_2003</a>
 
-Very simply put a race condition triggered a series of undefined events
-in a system that caused the blackout of most of the northeastern part of
-North America for quite some time. This bug also turned off or caused
-the backup system and logging systems to fail so people didn’t even know
-of the bug for an hour. The exact bits that were flipped are not known,
-but patches have been put into place.
+A race condition triggered a series of undefined events in a system that
+caused the blackout of most of the northeastern part of North America
+for quite some time. This bug also turned off or caused the backup
+system and logging systems to fail so people didn’t even know of the bug
+for an hour. The exact bits that were flipped are unknown, but patches
+have been put into place.
 
 Lessons Learned: Modularize your code to localize failures (i.e. keeping
 race conditions different between processes). If you need to synchronize
@@ -235,12 +234,12 @@ system, so Sony can monitor the device for unethical activities.
 
 Privacy concerns aside, and believe me there are a lot of them, the big
 problem was that this rootkit is a backdoor for everyone’s systems if
-not programmed correctly. A rootkit is a piece of code usually installed
+programmed incorrectly. A rootkit is a piece of code usually installed
 kernel-side that keeps track of almost anything that a user does. What
 websites visited, what clicks or keys typed etc. If a hacker finds out
 about this and there is a way to access that API from the user space
 level, that means any program can find out important information about
-your device. Needless to say, people were not pleased.
+your device. Needless to say, people were angry.
 
 Lessons Learned: Get an antivirus and/or apparmor and make sure that an
 application is only requesting permissions that make sense. If you are
@@ -256,11 +255,11 @@ C
 <a href="https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/">https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/</a>
 
 This is probably well known to gamers why someone as (in real life)
-non-violent as Ghandi was very aggressive in the video game
-civilization. In the original, the game kept aggressiveness as an
-unsigned integer. During the game, the integer could be decremented and
-then the problem ensued because Ghandi was already at zero. This caused
-him to become the most aggressive character in the game.
+non-violent as Ghandi was aggressive in the video game civilization. In
+the original, the game kept aggressiveness as an unsigned integer.
+During the game, the integer could be decremented and then the problem
+ensued because Ghandi was already at zero. This caused him to become the
+most aggressive character in the game.
 
 Lessons Learned: The take away from this is **never** use unsigned
 numbers unless you have an express written reason for it (reasons
@@ -296,21 +295,20 @@ C/Malloc
 
 <a href="https://techblog.appnexus.com/2013-09-17-outage-postmortem-586b19ae4307">https://techblog.appnexus.com/2013-09-17-outage-postmortem-586b19ae4307</a>
 
-It may not be as simple as it sounds. Appnexus uses an asynchronous
-garbage collector that reclaims different parts of the heap as it
-believes that objects are not being used anymore. The architecture is
-that an element is in the unavailable list and then it is taken out to a
-to-be-freed list. After a certain time if that element was not used, it
-is freed and added to the free list. This is fine until two thread try
-to delete the same object at once, adding to the list twice. After less
-time, one of the objects was deleted, the delete was announced to other
-computers.
+Appnexus uses an asynchronous garbage collector that reclaims different
+parts of the heap when it believes that objects are unused. The
+architecture is that an element is in the unavailable list and then it
+is taken out to a to-be-freed list. After a certain time if that element
+was unused, it is freed and added to the free list. This is fine until
+two thread try to delete the same object at once, adding to the list
+twice. After less time, one of the objects was deleted, the delete was
+announced to other computers.
 
-Lessons Learned: Try not to make hacky software if you need to.
-Modularize, and set memory limits, and monitor different parts of your
-code and optimize by hand. There is no general catch-all garbage
-collector that fits everyone. Even highly tested ones like the JVM need
-some nudges if you want to get performance out of them.
+Lessons Learned: Avoid making hacky software if you need to. Modularize,
+and set memory limits, and monitor different parts of your code and
+optimize by hand. There is no general catch-all garbage collector that
+fits everyone. Even highly tested ones like the JVM need some nudges if
+you want to get performance out of them.
 
 ## ATT Cascading Failures - 1990
 
@@ -319,12 +317,12 @@ C
 
 <a href="http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html">http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html</a>
 
-The bug is explained very well at the link above. We recommend reading
-to learn more. Basically, a series of network delays that caused some
-telephone switches across the country to think that other switches were
-operable when they weren’t. When the switches came back online, they
-realized they had a huge backlog of calls to route and began doing so.
-Other routing failures and restarts only compounded the problem.
+The bug is explained well at the link above. We recommend reading to
+learn more. A series of network delays that caused some telephone
+switches across the country to think that other switches were operable
+when they weren’t. When the switches came back online, they realized
+they had a huge backlog of calls to route and began doing so. Other
+routing failures and restarts only compounded the problem.
 
 Lessons Learned: Not using C would’ve actually helped here because of
 more rigorous fuzzing (though C++ in this day and age would be worse

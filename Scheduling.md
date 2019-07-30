@@ -44,8 +44,8 @@ CPU Scheduling is the problem of efficiently selecting which process to
 run on a system’s CPU cores. In a busy system, there will be more
 ready-to-run processes than there are CPU cores, so the system kernel
 must evaluate which processes should be scheduled to run and which
-processes should be executed later. The system must also decide whether
-or not it should take a particular process and pause its execution –
+processes should be executed later. The system must also decide
+whetherit should take a particular process and pause its execution –
 along with any associated threads. The balance comes from stopping
 processes often enough where you have a responsive computer but
 infrequently enough where the programs themselves are not spending a lot
@@ -82,9 +82,9 @@ At the operating system level, you generally have this type of
 flowchart, described in words first below. Note, please don’t memorize
 all the states.
 
-1.  New is the initial state. A process has just been requested to
-    schedule. All process requests come from fork or clone. At this
-    point the operating system knows it needs to create a new process.
+1.  New is the initial state. A process has been requested to schedule.
+    All process requests come from fork or clone. At this point the
+    operating system knows it needs to create a new process.
 
 2.  A process moves from the new state to the ready. This means any
     structs in the kernel are allocated. From there, it can go into
@@ -215,7 +215,7 @@ following like a Convoy Behind them.
 
 Suppose the CPU is currently assigned to a CPU intensive task and there
 is a set of I/O intensive processes that are in the ready queue. These
-processes require just a tiny amount of CPU time but they are unable to
+processes require a tiny amount of CPU time but they are unable to
 proceed because they are waiting for the CPU-intensive task to be
 removed from the processor. These processes are starved until the CPU
 bound process releases the CPU. But, the CPU will rarely be released.
@@ -553,14 +553,14 @@ All results are from Jorma Virtamo’s lectures on the matter (Virtamo,
 2.  Next is the expected response time
     
     $$ E[R] = E[N] * E[S] = λ* E[W] * E[S] $$ The response time is
-    simple to calculate, it is just the expected number of people ahead
-    of the process in the queue times the expected time to service each
-    of those processes. From Little’s Law above, we can substitute that
-    for this. Since we already know the value of the waiting time, we
-    can reason about the response time as well.
+    simple to calculate, it is the expected number of people ahead of
+    the process in the queue times the expected time to service each of
+    those processes. From Little’s Law above, we can substitute that for
+    this. Since we already know the value of the waiting time, we can
+    reason about the response time as well.
 
-3.  A discussion of the results is shows something very cool discovered
-    by Conway and Al (Conway, Maxwell, and Miller
+3.  A discussion of the results is shows something cool discovered by
+    Conway and Al (Conway, Maxwell, and Miller
     <a href="#ref-conway1967theory">#ref-conway1967theory</a>). Any
     scheduling discipline that isn’t preemptive and doesn’t take into
     account the run time of the process or a priority will have the same
@@ -770,12 +770,12 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     percent, then the other jobs will get frequently interrupted, but
     high priority jobs will make up most of the jobs, so the expectation
     is still low. The other extreme is if one percent of jobs are high
-    priority and they come in a very low variance. That means the
-    chances the system getting a high priority jobs that will take a
-    long time is low, thus making our response times lower on average.
-    We only run into trouble if high priority jobs make up a
-    non-negligible amount, and they have a high variance in service
-    times. This brings down response times as well as wait times.
+    priority and they come in a low variance. That means the chances the
+    system getting a high priority jobs that will take a long time is
+    low, thus making our response times lower on average. We only run
+    into trouble if high priority jobs make up a non-negligible amount,
+    and they have a high variance in service times. This brings down
+    response times as well as wait times.
 
 2.  Waiting Time $$ E[W_i] = E[R_i] + \frac{E[S_i]}{1 - ρ(i)} $$
     

@@ -225,7 +225,7 @@ void *countgold(void *param) {
   int i;
 
   //Same thread that locks the mutex must unlock it
-  //Critical section is just 'sum += 1'
+  //Critical section is 'sum += 1'
   //However locking and unlocking a million times
   //has significant overhead
 
@@ -289,7 +289,7 @@ return NULL;
 ```
 
 If you know the Gaussian sum, you can avoid race conditions altogether,
-but this is just for illustration.
+but this is for illustration.
 
 Starting with the gotchas. Firstly, C Mutexes do not lock variables. A
 mutex is not that smart. It works with code, not data. If a mutex is
@@ -362,7 +362,7 @@ lock they don’t own and focus on the mutual exclusion aspect.
 // Version 1 (Incorrect!)
 
 void lock(mutex_t *m) {
-  while(m->locked) { /*Locked? Never-mind - just loop and check again!*/ }
+  while(m->locked) { /*Locked? Never-mind - loop and check again!*/ }
 
   m->locked = 1;
 }
@@ -467,7 +467,7 @@ success or failure while weak may fail even when the operation succeeds.
 These are the same spurious failures that you’ll see in condition
 variables below. We are using weak because weak is faster, and we are in
 a loop\! That means we are okay if it fails a little bit more often
-because we will just keep spinning around anyway.
+because we will keep spinning around anyway.
 
 Inside the while loop, we have failed to grab the lock\! We reset zero
 to unlocked and sleep for a little while. When we wake up we try to grab
@@ -514,9 +514,9 @@ What is this memory order business? We were talking about memory fences
 earlier, here it is\! We won’t go into detail because it is outside the
 scope of this course but not the scope of
 <a href="https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync">https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync</a>.
-Basically, we need consistency to make sure no loads or stores are
-ordered before or after. A program need to create dependency chains for
-more efficient ordering.
+We need consistency to make sure no loads or stores are ordered before
+or after. A program need to create dependency chains for more efficient
+ordering.
 
 ### Semaphore
 
@@ -581,7 +581,7 @@ sem_wait(&s);
 sem_post(&s);
 
 // Thread 2
-// Some threads just want to see the world burn
+// Some threads want to see the world burn
 sem_post(&s);
 
 // Thread 3
@@ -799,7 +799,7 @@ or not at all.
 As such, we can use synchronization primitives to make our data
 structures thread-safe. For the most part, we will be using mutexes
 because they carry more semantic meaning than a binary semaphore. Note,
-this is just an introduction. Writing high-performance thread-safe data
+this is an introduction. Writing high-performance thread-safe data
 structures requires its own book\! Take for example the following
 thread-unsafe stack.
 
@@ -986,8 +986,8 @@ int main() {
 
 Before we fix the problems with semaphores. How would we fix the
 problems with condition variables? Try it out before you look at the
-code in the previous section. Basically, we need to wait in push and pop
-if our stack is full or empty respectively. Attempted solution:
+code in the previous section. We need to wait in push and pop if our
+stack is full or empty respectively. Attempted solution:
 
 ``` c
 // Assume cv is a condition variable
@@ -1194,8 +1194,8 @@ void push(double v) {
 }
 ```
 
-Rather than just giving you the answer, we’ll let you think about this.
-Is this a permissible way to lock and unlock? Is there a series of
+Rather than giving you the answer, we’ll let you think about this. Is
+this a permissible way to lock and unlock? Is there a series of
 operations that could cause a race condition? How about deadlock? If
 there is, provide it. If there isn’t, provide a short justification
 proof of why that won’t happen.
@@ -1909,7 +1909,7 @@ int main() {
 Note, we will never dereference this pointer value as an actual memory
 location.
 
-We will just cast it straight back to an integer.
+We will cast it straight back to an integer.
 
 ``` c
 void *calc(void *ptr) {
@@ -1951,10 +1951,9 @@ thread (`pthread_cond_signal`) or all of them
 (`pthread_cond_broadcast`). If there are no threads currently waiting
 then these two calls have no effect.
 
-A condition variable version is usually very similar to a busy loop
-incorrect solution - as we will show next. First, let’s add a mutex and
-condition global variables and don’t forget to initialize them in
-`main`.
+A condition variable version is usually similar to a busy loop incorrect
+solution - as we will show next. First, let’s add a mutex and condition
+global variables and don’t forget to initialize them in `main`.
 
 ``` c
 //global variables
@@ -2339,8 +2338,8 @@ void *dequeue() { /* Remove one item to the end of the queue.*/
 
 ### Ring Buffer Gotchas
 
-It’s very tempting to write the enqueue or dequeue method in the
-following compact form.
+It’s tempting to write the enqueue or dequeue method in the following
+compact form.
 
 ``` c
 // N is the capacity of the buffer
@@ -2654,9 +2653,9 @@ int main() {
 
 What the code does in main is initialize a process shared mutex using a
 piece of `shared` memory. You will find out what this call to `mmap`
-does later – just assume for the time being that it creates memory that
-is shared between processes. We can initialize a `pthread_mutex_t` in
-that special piece of memory and use it as normal. To counter `write`
+does later – assume for the time being that it creates memory that is
+shared between processes. We can initialize a `pthread_mutex_t` in that
+special piece of memory and use it as normal. To counter `write`
 failing, we have put the `write` call inside a while loop that keeps
 writing so long as there are bytes left to write. Now if all the other
 system calls function, there should be more race conditions.
@@ -2739,8 +2738,8 @@ Consume is similar to relax.
 There are a *lot* of other methods of concurrency than described in this
 book. Posix threads are the finest grained thread construct, allowing
 for tight control of the threads and the CPU. Other languages have their
-abstractions. We’ll talk about a language go that is very similar to C
-in terms of simplicity and design, go or golang To get the 5 minute
+abstractions. We’ll talk about a language go that is similar to C in
+terms of simplicity and design, go or golang To get the 5 minute
 introduction, feel free to read
 <a href="https://learnxinyminutes.com/docs/go/">https://learnxinyminutes.com/docs/go/</a>
 for go. Here is how we create a "thread" in go.
@@ -2834,11 +2833,10 @@ and see the value.
 
 Although there is a bit more boilerplate code, we don’t have mutexes
 anymore\! If we wanted to scale this operation and do other things like
-increment by a number, or write to a file, we can just have that
-particular actor take care of it. This differentiation of
-responsibilities is important to make sure your design scales well.
-There are even libraries that handle all of the boilerplate code as
-well.
+increment by a number, or write to a file, we can have that particular
+actor take care of it. This differentiation of responsibilities is
+important to make sure your design scales well. There are even libraries
+that handle all of the boilerplate code as well.
 
 ## External Resources
 
@@ -2985,8 +2983,8 @@ Guiding questions for the man pages
     stack?
 
   - Give me an implementation of a reader-writer lock with condition
-    variables, make a struct with whatever you need, it just needs to be
-    able to support the following functions
+    variables, make a struct with whatever you need, it needs to be able
+    to support the following functions
     
     ``` c
     typedef struct {

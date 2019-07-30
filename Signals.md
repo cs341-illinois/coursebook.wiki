@@ -71,7 +71,7 @@ not. The overall process for how a kernel sends a signal are below.
     handlers. This tells the kernel that when the process gets signal X
     that it should jump to function Y.
 
-2.  A signal that is just created is in a "generated" state.
+2.  A signal that is created is in a "generated" state.
 
 3.  The time between when a signal is generated and the kernel can apply
     the mask rules is called the pending state.
@@ -240,7 +240,7 @@ kill(getpid(), int sig); // Same as above
 ```
 
 For non-root processes, signals can only be sent to processes of the
-same user. You can’t just SIGKILL any process\! `man -s2 kill` for more
+same user. You can’t SIGKILL any process\! `man -s2 kill` for more
 details.
 
 ## Handling Signals

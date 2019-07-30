@@ -91,9 +91,9 @@ your shell executes `<current_dir>/exe` which is a valid command.
 
 ### What’s a terminal?
 
-A terminal is just an application that displays the output from the
-shell. You can have your default terminal, a quake based terminal,
-terminator, the options are endless\!
+A terminal is an application that displays the output from the shell.
+You can have your default terminal, a quake based terminal, terminator,
+the options are endless\!
 
 ### Common Utilities
 
@@ -176,14 +176,14 @@ The pipe operator has a fascinating history. The UNIX philosophy is
 writing small programs and chaining them together to do new and
 interesting things. Back in the early days, hard disk space was limited
 and write times were slow. Brian Kernighan wanted to maintain the
-philosophy while also not having to write a bunch of intermediate files
-that take up hard drive space. So, the UNIX pipe was born. A pipe takes
-the `stdout` of the program on its left and feeds it to the `stdin` of
-the program on its write. Consider the command `tee`. It can be used as
-a replacement for the redirection operators because tee will both write
-to a file and output to standard out. It also has the added benefit that
-it doesn’t need to be the last command in the list. Meaning, that you
-can write an intermediate result and continue your piping.
+philosophy while omitting intermediate files that take up hard drive
+space. So, the UNIX pipe was born. A pipe takes the `stdout` of the
+program on its left and feeds it to the `stdin` of the program on its
+write. Consider the command `tee`. It can be used as a replacement for
+the redirection operators because tee will both write to a file and
+output to standard out. It also has the added benefit that it doesn’t
+need to be the last command in the list. Meaning, that you can write an
+intermediate result and continue your piping.
 
 ``` bash
 $ ./program | tee output.txt # Overwrite

@@ -86,15 +86,14 @@ finally writing back (Schweizer, Besta, and Hoefler
 micro-architecture may vary. Or depending on performance operations, it
 may keep that value in cache or in a register which is local to that
 process – try dumping the `-O2` optimized assembly of incrementing a
-variable and printing it out on most modern compilers, which will
-probably just use a register. The problem comes in if two processors try
-to do it at the same time. The two processors could at the same time
-copy the value of the memory address, add one, and store the same result
-back, resulting in the value only being incremented once. That is why we
-have a special set of instructions on modern systems called atomic
-operations. If an instruction is atomic, it makes sure that only one
-processor or thread performs any intermediate step at a time. With x86
-this is done by the `lock` prefix (Guide
+variable. The problem comes in if two processors try to do it at the
+same time. The two processors could at the same time copy the value of
+the memory address, add one, and store the same result back, resulting
+in the value only being incremented once. That is why we have a special
+set of instructions on modern systems called atomic operations. If an
+instruction is atomic, it makes sure that only one processor or thread
+performs any intermediate step at a time. With x86 this is done by the
+`lock` prefix (Guide
 <a href="#ref-guide2011intel">#ref-guide2011intel</a>, 1120).
 
     lock add BYTE PTR [0x20], 1
@@ -104,7 +103,7 @@ time a computer does something it has to make sure that the other cores
 or processors aren’t doing anything, it’ll be much slower. Most of the
 time we differentiate these with special consideration. Meaning, we will
 tell you when we use something like this. Most of the time you can
-assume the instructions are not locked.
+assume the instructions are unlocked.
 
 ### Caching
 
@@ -123,15 +122,15 @@ faster to reach than the memory in terms of time (Levinthal
 22) though exact speeds will vary based on the clock speed and
 architecture. Naturally, this leads to problems because there are two
 different copies of the same value, in the cited paper this refers to an
-unshared line. This isn’t a class about caching, just know how this
-could impact your code. A short but non-complete list could be
+unshared line. This isn’t a class about caching, know how this could
+impact your code. A short but non-complete list could be
 
 1.  Race Conditions\! If a value is stored in two different processor
-    caches, then that value may not be shared.
+    caches, then that value should be accessed by a single thread.
 
-2.  Speed. With a cache, your program may look slower or faster and you
-    may not know why. Just assume that reads and writes that either
-    happened recently or are next to each other in memory are fast.
+2.  Speed. With a cache, your program may look faster mysteriously. Just
+    assume that reads and writes that either happened recently or are
+    next to each other in memory are fast.
 
 3.  Side effects. Every read or write effects the cache state. While
     most of the time this doesn’t help or hurt, it is important to know.
@@ -140,10 +139,10 @@ could impact your code. A short but non-complete list could be
 
 ### Interrupts
 
-Interrupts are a very important part of system programming. An interrupt
-is internally an electrical signal that is delivered to the processor
-when something happens – this is a hardware interrupt (“Chapter 3.
-Hardware Interrupts,”
+Interrupts are a important part of system programming. An interrupt is
+internally an electrical signal that is delivered to the processor when
+something happens – this is a hardware interrupt (“Chapter 3. Hardware
+Interrupts,”
 <a href="#ref-redhat_hardware_int">#ref-redhat_hardware_int</a>). Then
 the hardware decides if this is something that it should handle (i.e.
 handling keyboard or mouse input for older keyboard and mouses) or it
@@ -359,8 +358,8 @@ common ones being `jklh`. To exit vim from this mode, you need to type
 `:q` which quits. If you have any unsaved edits, you must either save
 them `:w`, save and quit `:wq`, or discard changes `:q!`. To make edits
 you can either type `i` to change you into insert mode or `a` to change
-to insert mode **a**fter the cursor. This is the very basics when it
-comes to vim
+to insert mode **a**fter the cursor. This is the basics when it comes to
+vim
 
 Emacs is more of a way of life, and I don’t mean that figuratively. A
 lot of people say that emacs is a powerful operating system lacking a
@@ -371,8 +370,8 @@ gnu-docs
 <a href="https://www.gnu.org/software/emacs/tour/">https://www.gnu.org/software/emacs/tour/</a>.
 Just note that emacs is *insanely* powerful. You can do almost anything
 with it. There are a fair number of students who like the IDE-aspect of
-other programming languages, just know you can set up emacs to be an
-IDE, but you have to learn a bit of lisp
+other programming languages. Know that you can set up emacs to be an
+IDE, but you have to learn a bit of Lisp
 <a href="http://martinsosic.com/development/emacs/2017/12/09/emacs-cpp-ide.html">http://martinsosic.com/development/emacs/2017/12/09/emacs-cpp-ide.html</a>.
 
 Then there are those of you who like to use your own editors. That is
@@ -422,9 +421,9 @@ gurus spend more time editing their editors and actually editing.
 Make your code modular using helper functions. If there is a repeated
 task (getting the pointers to contiguous blocks in the malloc MP, for
 example), make them helper functions. And make sure each function does
-one thing very well so that you don’t have to debug twice. Let’s say
-that we are doing selection sort by finding the minimum element each
-iteration like so,
+one thing well so that you don’t have to debug twice. Let’s say that we
+are doing selection sort by finding the minimum element each iteration
+like so,
 
 ``` c
 void selection_sort(int *a, long len){
@@ -452,11 +451,12 @@ void swap(int *a, long idx1, long idx2);
 void selection_sort(int *a, long len);
 ```
 
-And the error is specifically in one function. In the end, we are not a
-class about refactoring/debugging your code. In fact, most kernel code
-is so atrocious that you don’t want to read it – the defense there is
-that it needs to be. But for the sake of debugging, it may benefit you
-in the long run to adopt some of these practices.
+And the error is specifically in one function. In the end, this class is
+about writing system programs, not a class about refactoring/debugging
+your code. In fact, most kernel code is so atrocious that you don’t want
+to read it – the defense there is that it needs to be. But for the sake
+of debugging, it may benefit you in the long run to adopt some of these
+practices.
 
 ### Asserts
 
@@ -465,16 +465,15 @@ importantly, to make sure you don’t break it later. For example, if your
 data structure is a doubly-linked list, you can do something like
 `assert(node == node->next->prev)` to assert that the next node has a
 pointer to the current node. You can also check the pointer is pointing
-to an expected range of memory address, not null, -\>size is reasonable,
+to an expected range of memory address, non-null, -\>size is reasonable,
 etc. The `DEBUG` macro will disable all assertions, so don’t forget to
 set that once you finish debugging (“Assert,”
 <a href="#ref-cplusplus_assert">#ref-cplusplus_assert</a>).
 
 Here is a quick example with an assert. Let’s say that we are writing
 code using memcpy. We would want to put an assert before that checks
-whether or not my two memory regions overlap. If they do overlap, memcpy
-runs into undefined behavior, so we want to catch that problem than
-later.
+whethermy two memory regions overlap. If they do overlap, memcpy runs
+into undefined behavior, so we want to catch that problem than later.
 
 ``` c
 assert(!(src < dest+n && dest < src+n)); //Checks overlap
@@ -508,8 +507,8 @@ frees, and errors. Suppose we have a simple program like this:
 
 void dummy_function() {
     int* x = malloc(10 * sizeof(int));
-    x[10] = 0;        // error 1:as you can see here we write to an out of bound memory address
-}                    // error 2: memory leak the allocated x not freed
+    x[10] = 0;        // error 1: Out of bounds write, as you can see here we write to an out of bound memory address.
+}                    // error 2: Memory Leak, x is allocated at function exit.
 
 int main(void) {
     dummy_function();
@@ -557,10 +556,10 @@ of an allocated block.
 **Definitely lost**: Memory leak — you probably forgot to free a memory
 block.
 
-Valgrind is a very effective tool to check for errors at runtime. C is
-very special when it comes to such behavior, so after compiling your
-program you can use Valgrind to fix errors that your compiler may not
-catch and that usually happens when your program is running.
+Valgrind is a effective tool to check for errors at runtime. C is
+special when it comes to such behavior, so after compiling your program
+you can use Valgrind to fix errors that your compiler may miss and that
+usually happens when your program is running.
 
 For more information, you can refer to the manual (“4. Memcheck: A
 Memory Error Detector,” <a href="#ref-valgrind">#ref-valgrind</a>)
@@ -631,8 +630,8 @@ a few examples.
 ##### Setting breakpoints programmatically
 
 A breakpoint is a line of code where you want the execution to stop and
-give control back to the debugger. A very useful trick when debugging
-complex C programs with GDB is setting breakpoints in the source code.
+give control back to the debugger. A useful trick when debugging complex
+C programs with GDB is setting breakpoints in the source code.
 
 ``` c
 int main() {
@@ -824,11 +823,10 @@ What do you actually use to run your program? A shell\! A shell is a
 programming language that is running inside your terminal. A terminal is
 merely a window to input commands. Now, on POSIX we usually have one
 shell called `sh` that is linked to a POSIX compliant shell called
-`dash`. Most of the time, you use a shell called `bash` that is not
-entirely POSIX compliant but has some nifty built-in features. If you
-want to be even more advanced, `zsh` has some more powerful features
-like tab complete on programs and fuzzy patterns, but that is neither
-here nor there.
+`dash`. Most of the time, you use a shell called `bash` that is somewhat
+POSIX compliant but has some nifty built-in features. If you want to be
+even more advanced, `zsh` has some more powerful features like tab
+complete on programs and fuzzy patterns.
 
 ### Undefined Behavior Sanitizer
 
@@ -863,8 +861,8 @@ And in addition to the make output, you will get static build warnings.
 ### strace and ltrace
 
 strace and ltrace are two programs that trace the system calls and
-library calls respectively of a running program or command. These may
-not be installed on your system already so to install feel free to do so
+library calls respectively of a running program or command. These may be
+missing on your system so to install feel free to run the following.
 
 ``` bash
 $ sudo apt install strace ltrace
@@ -934,8 +932,8 @@ read(3, "# C Datastructures\n\n[![Build Sta"..., 8192) = 1250
 Newer versions of strace can actually inject faults into your program.
 This is useful when you want to occasionally make reads and writes fail
 for example in a networking application, which your program should
-handle. The problem is as of early 2019, that version is not in any
-ubuntu apt repositories. Meaning that you’ll have to install it from the
+handle. The problem is as of early 2019, that version is missing from
+Ubuntu repositories. Meaning that you’ll have to install it from the
 source.
 
 ### printfs
@@ -1004,8 +1002,8 @@ And then use as appropriately.
 
 This is a high-level overview from the time you compile your program to
 the time you run your program. We often know that compiling your program
-is very easy. You run the program through an IDE or a terminal, and it
-just works.
+is easy. You run the program through an IDE or a terminal, and it just
+works.
 
 ``` bash
 $ cat main.c
@@ -1051,10 +1049,10 @@ Here are the rough stages of compiling for gcc.
 7.  The program is run.
 
 Further classes will teach you about parsing and assembly –
-preprocessing is just an extension of parsing. Most classes won’t teach
-you about the two different types of linking though. Static linking a
-library is not too big of a stretch of the imagination. To create a
-static library, a compiler combines different object files to create one
+preprocessing is an extension of parsing. Most classes won’t teach you
+about the two different types of linking though. Static linking a
+library is similar to combining object files. To create a static
+library, a compiler combines different object files to create one
 executable. A static library is literally is an archive of object files.
 These libraries are useful when you want your executable to be secure,
 you know all the code that is being included into your executable, and
@@ -1154,9 +1152,9 @@ Questions? Comments? Use the current semester’s CS241 Piazza:
 The in-browser virtual machine runs entirely in JavaScript and is
 fastest in Chrome. Note the VM and any code you write is reset when you
 reload the page, **so copy your code to a separate document.** The
-post-video challenges are not part of homework 0 but you learn the most
-by doing rather than just passively watching - so we suggest you have
-some fun with each end-of-video challenge.
+post-video challenges are not part of homework 0, but you learn the most
+by doing rather than passively watching. You have some fun with each
+end-of-video challenge.
 
 HW0 questions are below. Copy your answers into a text document because
 you’ll need to submit them later in the course.
@@ -1308,9 +1306,9 @@ Heap and stack memory, and working with structs
     onto the heap. Use malloc to reserve sufficient memory for everyone
     having up to ten friends. Be sure initialize all fields (why?).
 
-13. `destroy()` should free up not only the memory of the person struct,
-    but also free all of its attributes that are stored on the heap.
-    Destroying one person should not destroy any other.
+13. `destroy()` should free up both the memory of the person struct and
+    all of its attributes that are stored on the heap. Destroying one
+    person keeps other people in tact any other.
 
 ### Chapter 5
 
@@ -1350,8 +1348,8 @@ git. Some web searches will be useful here
 6.  What does `git status` tell you and how would the contents of
     `.gitignore` change its output?
 
-7.  What does `git push` do? Why is it not just sufficient to commit
-    with ` git commit -m ’fixed all bugs’  `?
+7.  What does `git push` do? Why is it insufficient to commit with ` git
+    commit -m ’fixed all bugs’  `?
 
 8.  What does a non-fast-forward error `git push` reject mean? What is
     the most common way of dealing with this?
@@ -1376,7 +1374,7 @@ git. Some web searches will be useful here
 ### Piazza
 
 TAs and student assistants get a ton of questions. Some are
-well-researched, and some...are not. This is a handy guide that’ll help
+well-researched, and some … are not. This is a handy guide that’ll help
 you move away from the latter and towards the former. Oh, and did I
 mention that this is an easy way to score points with your internship
 managers? Ask yourself...
@@ -1402,7 +1400,7 @@ managers? Ask yourself...
 9.  Did I include the console/GDB/Valgrind output \*\*AND\*\* code
     surrounding the bug in my Piazza post?
 
-10. Have I fixed other segmentation faults not related to the issue I’m
+10. Have I fixed other segmentation faults unrelated to the issue I’m
     having?
 
 11. Am I following good programming practice? (i.e. encapsulation,

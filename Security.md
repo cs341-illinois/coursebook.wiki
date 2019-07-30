@@ -63,14 +63,14 @@ has little to no experience in computer security up to speed
 important that we talk about ethics. Before you skip over this section,
 know that your career quite literally can be terminated over an
 unethical decision that you might make. The computer fraud and security
-act is a very broad, and arguably terrible law, that casts any
-non-authorized use of a ‘protected computer’ of a computer as a felony.
-Since most computers are involved in some interstate/international
-commerce (the internet) most computers fall under this category. It is
-important to think about your actions and have some ladder of
-accountability before executing any attack or defense. To be more
-concrete, make sure supervisors in your organization have given you
-their blessing before trying to execute an attack.
+act is a broad, and arguably terrible law, that casts any non-authorized
+use of a ‘protected computer’ of a computer as a felony. Since most
+computers are involved in some interstate/international commerce (the
+internet) most computers fall under this category. It is important to
+think about your actions and have some ladder of accountability before
+executing any attack or defense. To be more concrete, make sure
+supervisors in your organization have given you their blessing before
+trying to execute an attack.
 
 First if at all possible, get written permission from one of your
 superiors. We do realize that this is a cop-out and this puts the blame
@@ -81,11 +81,11 @@ Needed**. If not possible, try to go through the engineering steps
 1.  Figure out what the problem is that you are trying to solve. You
     can’t solve a problem that you don’t fully understand.
 
-2.  Determine whether or not you need to “hack” the system. A hack is
-    defined generally as trying to use a system unintendedly. First, you
-    should determine if your use is intended or unintended or somewhere
-    in the middle – get a decision for them. If you can’t get that, make
-    a reasonable judgement as to what the intended use.
+2.  Determine whetheryou need to “hack” the system. A hack is defined
+    generally as trying to use a system unintendedly. First, you should
+    determine if your use is intended or unintended or somewhere in the
+    middle – get a decision for them. If you can’t get that, make a
+    reasonable judgement as to what the intended use.
 
 3.  Figure out a reasonable estimate of what the cost is to “hacking”
     the system. Get that reasonable estimate checked out with a few
@@ -100,9 +100,9 @@ then create some. This is often called a `policy vacuum`. This may seem
 like busy work and more on the “business side” than computer scientists
 are used to, but your career is at stake here. It is up to you as a
 computing professional to assess the risk and to decide whether to
-execute. Courts generally like sitting on precedent, but you can very
-easily say that you aren’t a legal scholar. In lieu, you must be able to
-say that you reacted as a “reasonable” engineer would react.
+execute. Courts generally like sitting on precedent, but you can easily
+say that you aren’t a legal scholar. In lieu, you must be able to say
+that you reacted as a “reasonable” engineer would react.
 
 TODO: **Link to some case studies of real engineers having to decide**
 
@@ -153,8 +153,8 @@ int main(int argc, char *argv[]) {
 There is no checking on the bounds of strcpy\! This means that we could
 potentially pass in a large string and get the program to do something
 unintended, usually via replacing the return address of the function
-with the address of malicious code. Most strings will just cause the
-program to exit with a segmentation fault
+with the address of malicious code. Most strings will cause the program
+to exit with a segmentation fault
 
     $ ./a.out john
     Hello, john!
@@ -286,7 +286,7 @@ out-of-order instruction execution, while the value of *i* is being
 fetched from memory, we have to force it not to be in a register. Then,
 the processor will try to dereference that address. This should result
 in a SEGFAULT. Since the address was never logically reached by the
-program, the result is just discarded.
+program, the result is discarded.
 
 Now here is the trick. Even though the value of the calculation would
 have resulted in a SEGFAULT, the bug doesn’t clear the cache that refers
@@ -339,9 +339,9 @@ passwords, payment information, etc.
     and execute with the user’s permissions.
 
 6.  Firewall. The Linux kernel provides the netfilter module as a way of
-    deciding whether or not an incoming connection should be allowed and
-    various other restrictions on connections. This can help with a DDOS
-    attack (explained later).
+    deciding whetheran incoming connection should be allowed and various
+    other restrictions on connections. This can help with a DDOS attack
+    (explained later).
 
 7.  AppArmor. AppArmor is a suite of operating system tools at the
     userspace level to restrict applications to certain operations.

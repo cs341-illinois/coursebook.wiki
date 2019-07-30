@@ -24,7 +24,7 @@
             pipes](#race-condition-with-named-pipes)
       - [Files](#files)
           - [Determining File Length](#determining-file-length)
-          - [But don’t do this](#but-dont-do-this)
+          - [Use stat instead](#use-stat-instead)
           - [Gotchas with files](#gotchas-with-files)
       - [IPC Alternativs](#ipc-alternativs)
       - [Topics](#topics)
@@ -43,7 +43,7 @@ Abbott: Well, that’s it - say it that way.
 Costello: That’s what I said.** - **Abbott and Costello on Effective
 Communication**
 
-In very simple embedded systems and early computers, processes directly
+In simple embedded systems and early computers, processes directly
 access memory – “Address 1234” corresponds to a particular byte stored
 in a particular part of physical memory. For example, the IBM 709 had to
 read and write directly to tape with no level of abstraction ((IBM),
@@ -58,11 +58,10 @@ isolated, and there is a translation process between the address of a
 particular CPU instruction or piece of data of a process and the actual
 byte of physical memory (“RAM”). Memory addresses no longer map to
 physical addresses The process runs inside virtual memory. Virtual
-memory not only keeps processes safe because one process cannot directly
-read or modify another process’s memory. Virtual memory also allows the
-system to efficiently allocate and reallocate portions of memory to
-different processes. The modern process of translating memory is as
-follows.
+memory keeps processes safe because one process cannot directly read or
+modify another process’s memory. Virtual memory also allows the system
+to efficiently allocate and reallocate portions of memory to different
+processes. The modern process of translating memory is as follows.
 
 1.  A process makes a memory request
 
@@ -126,8 +125,8 @@ goes from the start of the frame and adds the offset – discussed later.
 A **page table** is a map from a number to a particular frame. For
 example Page 1 might be mapped to frame 45, page 2 mapped to frame 30.
 Other frames might be currently unused or assigned to other running
-processes or used internally by the operating system. You can imagine a
-page table just as that
+processes or used internally by the operating system. Implied from the
+name, imagine a page table as a table.
 
 ![Explicit Frame
 Table](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/frame_table.png)
@@ -195,7 +194,7 @@ below. There is one last piece of terminology that needs to be covered.
 Multi-level pages are one solution to the page table size issue for
 64-bit architectures. We’ll look at the simplest implementation - a
 two-level page table. Each table is a list of pointers that point to the
-next level of tables, not all sub-tables need to exist. An example,
+next level of tables, som sub-tables may be omitted. An example,
 two-level page table for a 32-bit architecture is shown below.
 
 ![Three Way Address
@@ -239,7 +238,7 @@ Thus, the total memory overhead for our multi-level page table has
 shrunk from 4MiB for the single-level implementation to three page
 tables of memory or 2KiB for the top-level and 4KiB for the two
 intermediate levels or 10KiB. Here’s why. We need at least one frame for
-the high-level directory and two frames for just two sub-tables. One
+the high-level directory and two frames for two sub-tables. One
 sub-table is necessary for the low addresses – program code, constants
 and possibly a tiny heap. The other sub-table is for higher addresses
 used by the environment and stack. In practice, real programs will
@@ -262,9 +261,9 @@ TLB (“translation lookaside buffer”). Every time a virtual address needs
 to be translated into a physical memory location, the TLB is queried in
 parallel to the page table. For most memory accesses of most programs,
 there is a significant chance that the TLB has cached the results.
-However if a program does not have good cache coherence, the TLB will
-not have the result cache and now the MMU must use the much slower page
-table to determine the physical frame.
+However if a program has inadequate cache coherence, the address will be
+missing in the TLB, meaning the MMU must use the much slower page table
+translation.
 
 ### MMU Algorithm
 
@@ -347,27 +346,25 @@ that have historically been popular in chipsets.
     read-only and thus not executable. Further reading:
     <a href="http://en.wikipedia.org/wiki/NX_bit#Hardware_background">http://en.wikipedia.org/wiki/NX_bit#Hardware_background</a>
 
-3.  The dirty bit allows for performance optimization. A page on disk
-    that is paged into physical memory then read from, and subsequently
-    paged out again does not needs to be written back to disk, since the
-    page hasn’t changed. However, if the page was written to after it’s
-    paged in, its dirty bit will be set, indicating that the page must
-    be written back to the backing store. This strategy requires that
-    the backing store retain a copy of the page after it is paged into
-    memory. When a dirty bit is not used, the backing store need only be
-    as large as the instantaneous total size of all paged-out pages at
-    any moment. When a dirty bit is used, at all times some pages will
-    exist in both physical memory and the backing store.
+3.  The dirty bit allows for performance optimization. A page
+    exclusively read from can be discarded without syncing to disk,
+    since the page hasn’t changed. However, if the page was written to
+    after it’s paged in, its dirty bit will be set, indicating that the
+    page must be written back to the backing store. This strategy
+    requires that the backing store retain a copy of the page after it
+    is paged into memory. When a dirty bit is omitted, the backing store
+    need only be as large as the instantaneous total size of all
+    paged-out pages at any moment. When a dirty bit is used, at all
+    times some pages will exist in both physical memory and the backing
+    store.
 
 4.  There are plenty of other bits. Take a look at your favorite
     architecture and see what other bits are associated\!
 
 ### Page Faults
 
-A page fault is when a running program tries to access some virtual
-memory in its address space that is not mapped to physical memory. Page
-faults will also occur in other situations. There are three types of
-Page Faults
+A page fault may happen when a process accesses an address in a frame
+missing in memory. There are three types of Page Faults
 
 1.  **Minor** If there is no mapping yet for the page, but it is a valid
     address. This could be memory asked for by `sbrk(2)` but not written
@@ -376,8 +373,8 @@ Page Faults
     system could short circuit the operation to read 0. The OS simply
     makes the page, loads it into memory, and moves on.
 
-2.  **Major** If the mapping to the page is not in memory but on disk.
-    What this will do is swap the page into memory and swap another page
+2.  **Major** If the mapping to the page is exclusively on disk. The
+    operting system will swap the page into memory and swap another page
     out. If this happens frequently enough, your program is said to
     *thrash* the MMU.
 
@@ -399,12 +396,12 @@ synchronization yourself.
 
 ## mmap
 
-`mmap` is a trick of virtual memory of instead of mapping a page to just
-a frame, that frame can be backed by a file on disk, or the frame can be
+`mmap` is a trick of virtual memory of instead of mapping a page to a
+frame, that frame can be backed by a file on disk, or the frame can be
 shared among processes. We can use that to read from a file on disk
 efficiently or sync changes to the file. One of the big optimizations is
-that this does not mean that the file is allocated to memory right away.
-Take the following code for example.
+a file may be lazily to allocated to memory. Take the following code for
+example.
 
 ``` c
 int fd = open(...); //File is 2 Pages
@@ -416,15 +413,14 @@ The kernel sees that the program wants to mmap the file into memory, so
 it will reserve some space in your address space that is the length of
 the file. That means when the program writes to `addr[0]` that it writes
 to the first byte of the file. The kernel can actually do some
-optimizations too. Instead of loading the file into memory, it may only
-load pages at a time because if the file is 1024 pages. A program may
-only access 3 or 4 pages making loading the entire file a waste of time.
-That is why page faults are so powerful. They let the operating system
-take control of when a file is used.
+optimizations too. Instead of loading the whole file into memory, it may
+only load pages at a time. A program may only access 3 or 4 pages making
+loading the entire file a waste of time. Page faults are so powerful
+because let the operating system take control of when a file is used.
 
 ### mmap Definitions
 
-`mmap` does more than just take a file and map it to memory. It is the
+`mmap` does more than take a file and map it to memory. It is the
 general interface for creating shared memory among processes. Currently
 it only supports regular files and POSIX `shmem` (“Mmap”
 <a href="#ref-mmap_2018">#ref-mmap_2018</a>). Naturally, you can read
@@ -603,12 +599,12 @@ This piece of code allocates space for a 100 integers and creates a
 piece of memory that is shared between all processes. The code then
 forks. The parent process writes two integers to the first two slots. To
 avoid a data race, the child sleeps for a second and then prints out the
-stored values. This is not a perfect way to protect against data races.
+stored values. This is an imperfect way to protect against data races.
 We could use a mutex across processes mentioned in the synchronization
-section. But for this simple example, it works just fine. Note that each
+section. But for this simple example, it works fine. Note that each
 process should call munmap when done using the piece of memory.
 
-Sharing anonymous memory is a very efficient form of inter-process
+Sharing anonymous memory is a efficient form of inter-process
 communication because there is no copying, system call, or disk-access
 overhead - the two processes literally share the same physical frame of
 main memory. On the other hand, shared memory, like in a multithreading
@@ -624,12 +620,12 @@ utilities is POSIX pipes. A pipe simply takes in a stream of bytes and
 spits out a sequence of bytes.
 
 One of the big starting points of pipes was way back in the PDP-10 days.
-In those days, a write to the disk or even your terminal was very slow
-as it may have to be printed out. The Unix programmers still wanted to
-create small, portable programs that did one thing very well and could
-be composed. As such, pipes were invented to take the output of one
-program and feed it to the input of another program though they have
-other uses today – you can read more
+In those days, a write to the disk or even your terminal was slow as it
+may have to be printed out. The Unix programmers still wanted to create
+small, portable programs that did one thing well and could be composed.
+As such, pipes were invented to take the output of one program and feed
+it to the input of another program though they have other uses today –
+you can read more
 <a href="https://en.wikipedia.org/wiki/Pipeline_%28Unix%29">https://en.wikipedia.org/wiki/Pipeline_%28Unix%29</a>
 Consider if you type the following into your terminal.
 
@@ -793,8 +789,7 @@ inform the reader that a writer is closing their end of the pipe, a
 program could write your own special byte (e.g. 0xff) or a message
 (`"Bye!"`)
 
-Here’s an example of catching this signal that does not work\! Can you
-see why?
+Here’s an example of catching this signal that fails\! Can you see why?
 
 ``` c
 #include <stdio.h>
@@ -848,15 +843,15 @@ $ cat /dev/urandom | head -n 20
 
 Which grabs 20 lines of input from urandom. `head` will terminate after
 20 newline characters have been read. What about `cat`? `cat` needs to
-receive a SIGPIPE informing it that the program just tried to write to a
-pipe that no one is listening on.
+receive a SIGPIPE informing it that the program tried to write to a pipe
+that no one is listening on.
 
 ### Other pipe facts
 
 A pipe gets filled up when the writer writes too much to the pipe
 without the reader reading any of it. When the pipes become full, all
-writes fail until a read occurs. Even then, a write may partial fail if
-the pipe has a little bit of space left but not enough for the entire
+writes fail until a read occurs. Even then, a write may partially fail
+if the pipe has a little bit of space left but not enough for the entire
 message. Usually, two things are done to avoid this. Either increase the
 size of the pipe. Or more commonly, fix your program design so that the
 pipe is constantly being read from.
@@ -958,9 +953,9 @@ int main() {
   fclose(f);
 ```
 
-For writing to files this is unnecessary - just use `fopen` which does
-the same as `open` and `fdopen` However for pipes, we already have a
-file descriptor - so this is a great time to use `fdopen`
+For writing to files, this is unnecessary. Use `fopen` which does the
+same as `open` and `fdopen`. However for pipes, we already have a file
+descriptor, so this is a great time to use `fdopen`
 
 Here’s a complete example using pipes that almost works\! Can you spot
 the error? Hint: The parent never prints anything\!
@@ -1006,13 +1001,13 @@ to fflush\! Remember back to the introduction section that shows the
 difference between terminal vs non-terminal outputs of stdout.
 
 **Even though we have a section on it, it is highly not recommended to
-fdopen() anything that doesn’t point to an underlying file
-descriptors**. The reason being is that while we get conveniences we
-also get annoyances like the buffering example we mentioned, caching,
-etc. The basic C library motto is that any device a program can properly
-`fseek` or move to an arbitrary position, it should be able to `fdopen`.
-Files satisfy this behavior, shared memory also, terminals, etc. When it
-comes to pipes, sockets, epoll objects, etc, don’t do it.
+use the file descriptor API for non-seekable files**. The reason being
+is that while we get conveniences we also get annoyances like the
+buffering example we mentioned, caching, etc. The basic C library motto
+is that any device a program can properly `fseek` or move to an
+arbitrary position, it should be able to `fdopen`. Files satisfy this
+behavior, shared memory also, terminals, etc. When it comes to pipes,
+sockets, epoll objects, etc, don’t do it.
 
 ## Named Pipes
 
@@ -1025,10 +1020,10 @@ go\! Named pipes take up virtually no space on disk. This means the
 actual contents of the pipe aren’t printed to the file and read from
 that same file. What the operating system tells you when you have a
 named pipe is that it will create an unnamed pipe that refers to the
-named pipe, and that’s it\! There is no additional magic. This is just
-for programming convenience if processes are started without forking
-meaning that there would be no way to get the file descriptor to the
-child process for an unnamed pipe.
+named pipe, and that’s it\! There is no additional magic. This is for
+programming convenience if processes are started without forking meaning
+that there would be no way to get the file descriptor to the child
+process for an unnamed pipe.
 
 ### Why is my named pipe hanging?
 
@@ -1106,7 +1101,7 @@ On Linux, there are two abstractions with files. The first is the Linux
 `fd` level abstraction.
 
   - `open` takes a path to a file and creates a file descriptor entry in
-    the process table. If the file is not available, it errors out.
+    the process table. If the file is unaccessible, it errors out.
 
   - `read` takes a number of bytes that the kernel has received and
     reads them into a user space buffer. If the file is not open in read
@@ -1125,12 +1120,11 @@ On Linux, there are two abstractions with files. The first is the Linux
   - `fcntl` is the catch-all function for file descriptors. Set file
     locks, read, write, edit permissions, etc …
 
-The Linux interface is very powerful and expressive, but sometimes we
-need portability for example if we are writing for a Macintosh or
-windows. This is where C’s abstraction comes into play. On different
-operating systems, C uses the low-level functions to create a wrapper
-around files used everywhere, meaning that C on Linux uses the above
-calls.
+The Linux interface is powerful and expressive, but sometimes we need
+portability for example if we are writing for a Macintosh or windows.
+This is where C’s abstraction comes into play. On different operating
+systems, C uses the low-level functions to create a wrapper around files
+used everywhere, meaning that C on Linux uses the above calls.
 
   - `fopen` opens a file and returns an object. `null` is returned if
     the program doesn’t have permission for the file.
@@ -1155,8 +1149,8 @@ calls.
 But programs don’t get the expressiveness that Linux gives with system
 calls. A program can convert back and forth between them with
 `int fileno(FILE* stream)` and `FILE* fdopen(int fd...)`. Also, C files
-are **buffered** meaning that their contents may not be written right
-away by default. You can change that with C options.
+are **buffered** meaning that their contents may be written to the
+backing after the call returns. You can change that with C options.
 
 **Danger** With portability you lose something important, the ability to
 tell an error. A program can `fopen` a file descriptor and get a `FILE*`
@@ -1195,15 +1189,15 @@ this position. Note writing or reading from the file will change the
 current position. See the man pages for fseek and ftell for more
 information.
 
-### But don’t do this
+### Use stat instead
 
-**Note: This is not recommended in the usual case because of a quirk
-with the C language**. That quirk is that longs only need to be **4
-Bytes big** meaning that the maximum size that `ftell` can return is a
-little under 2 Gibibytes which we know nowadays our files could be
-hundreds of gibibytes or even terabytes on a distributed file system.
-What should we do instead? Use `stat`\! We will cover stat in a later
-part but here is some code that will tell a program the size of the file
+This only works on some architectures and compilers That quirk is that
+longs only need to be **4 Bytes big** meaning that the maximum size that
+`ftell` can return is a little under 2 Gibibytes. Nowadays, our files
+could be hundreds of gibibytes or even terabytes on a distributed file
+system. What should we do instead? Use `stat`\! We will cover stat in a
+later part but here is some code that will tell a program the size of
+the file
 
 ``` c
 struct stat buf;

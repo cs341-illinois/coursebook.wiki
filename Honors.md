@@ -103,10 +103,9 @@ parts of the kernel. Here is a snippet for a kernel call man page:
     GFP_ATOMIC - Allocation will not sleep. May use emergency pools. For example, use this inside interrupt handlers.
 
 You’ll note that some flags are marked as potentially causing sleeps.
-This tells us whether or not we can use those flags in special
-scenarios, like interrupt contexts, where speed is of the essence, and
-operations that may block or wait for another process may never
-complete.
+This tells us whetherwe can use those flags in special scenarios, like
+interrupt contexts, where speed is of the essence, and operations that
+may block or wait for another process may never complete.
 
 ## Containerization
 

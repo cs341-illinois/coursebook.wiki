@@ -22,8 +22,8 @@
 
 # Threads
 
-**If you think your programs were not working before, wait until they
-crash ten times as fast** - **Bhuvy**
+**If you think your programs crashing before, wait until they crash ten
+times as fast** - **Bhuvy**
 
 A thread is short for ‘thread-of-execution’. It represents the sequence
 of instructions that the CPU has and will execute. To remember how to
@@ -185,14 +185,13 @@ Here are some common pthread functions.
     register, so that it can go back to executing the calling function
     after the function is finished.
 
-  - `pthread_cancel` stops a thread. Note the thread may not actually be
-    stopped immediately. For example, it can be terminated when the
-    thread makes an operating system call (e.g. `write`). In practice,
-    `pthread_cancel` is rarely used because it does not allows a thread
-    to clean up after itself (for example, it may have opened some
-    files). An alternative implementation is to use a boolean (int)
-    variable whose value is used to inform other threads that they
-    should finish and clean up.
+  - `pthread_cancel` stops a thread. Note the thread may still continue.
+    For example, it can be terminated when the thread makes an operating
+    system call (e.g. `write`). In practice, `pthread_cancel` is rarely
+    used because a thread won’t clean up open resources like files. An
+    alternative implementation is to use a boolean (int) variable whose
+    value is used to inform other threads that they should finish and
+    clean up.
 
   - `pthread_exit(void *)` stops the calling thread meaning the thread
     never returns after calling `pthread_exit`. The pthread library will

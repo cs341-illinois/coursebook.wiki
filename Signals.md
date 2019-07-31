@@ -246,7 +246,7 @@ details.
 ## Handling Signals
 
 There are strict limitations on the executable code inside a signal
-handler. Most library and system calls are not `async-signal-safe`,
+handler. Most library and system calls are `async-signal-unsafe`,
 meaning they may not be used inside a signal handler because they are
 not re-entrant. Re-entrant safety means that your function can be frozen
 at any point and executed again, can you guarantee that your function
@@ -284,12 +284,12 @@ by removing shared buffers. You must also think about multithreading and
 synchronization – what happens when I double lock a mutex? You also have
 to make sure that each function call is reentrant safe. Suppose your
 original program was interrupted while executing the library code of
-`malloc`. The memory structures used by malloc will not be in a
-consistent state. Calling `printf`, which uses `malloc` as part of the
-signal handler, is unsafe and will result in **undefined behavior**. A
-safe way to avoid this behavior is to set a variable and let the program
-resume operating. The design pattern also helps us in designing programs
-that can receive signals twice and operate correctly.
+`malloc`. The memory structures used by malloc will be inconsistent.
+Calling `printf`, which uses `malloc` as part of the signal handler, is
+unsafe and will result in **undefined behavior**. A safe way to avoid
+this behavior is to set a variable and let the program resume operating.
+The design pattern also helps us in designing programs that can receive
+signals twice and operate correctly.
 
 ``` c
 int pleaseStop ; // See notes on why "volatile sig_atomic_t" is better
@@ -313,7 +313,7 @@ provide a hint to the compiler and the CPU core that will execute the
 `main()` loop. We need to prevent compiler optimization. The expression
 `pleaseStop` doesn’t get changed in the body of the loop, so some
 compilers will optimize it to `true` TODO: **citation needed**.
-Secondly, we need to ensure that the value of `pleaseStop` is not cached
+Secondly, we need to ensure that the value of `pleaseStop` is uncached
 using a CPU register and instead always read from and written to main
 memory. The `sig_atomic_t` type implies that all the bits of the
 variable can be read or modified as an `atomic operation` - a single
@@ -391,9 +391,9 @@ However, we typically may also set the mask and the flags field. The
 mask is a temporary signal mask used during the signal handler
 execution. If the thread serving the signal is interrupted in the middle
 of a system call, the `SA_RESTART` flag will automatically restart some
-(but not all) system calls that otherwise would have returned early with
-EINTR error. The latter means we can simplify the rest of code somewhat
-because a restart loop may no longer be required.
+system calls that otherwise would have returned early with EINTR error.
+The latter means we can simplify the rest of code somewhat because a
+restart loop may no longer be required.
 
 ``` c
 sigfillset(&sa.sa_mask);
@@ -401,7 +401,7 @@ sa.sa_flags = SA_RESTART; /* Restart functions if interrupted by handler */
 ```
 
 It is often better to have your code check for the error and restart
-itself because not every system call is covered under restart.
+itself due to the selective nature of the flag.
 
 ## Blocking Signals
 
@@ -464,8 +464,7 @@ the set of signals that sigwait can catch and return.
 
 One advantage of writing a custom signal handling thread (such as the
 example below) rather than a callback function is that you can now use
-many more C library and system functions that otherwise could not be
-safely used in a signal handler because they are not async signal-safe.
+many more C library and system functions safely.
 
 Based on sigmask code
 (<a href="#ref-pthread_sigmask">#ref-pthread_sigmask</a>)
@@ -563,13 +562,13 @@ pthread_sigmask(SIG_BLOCK, &set, NULL) - add the signal set to the thread's mask
 pthread_sigmask(SIG_UNBLOCK, &set, NULL) - remove the signal set from the thread's mask
 ```
 
-A signal then can be delivered to any signal thread that is not blocking
-that signal. If the two or more threads can receive the signal then
-which thread will be interrupted is arbitrary\! A common practice is to
-have one thread that can receive all signals or if there is a certain
-signal that requires special logic, have multiple threads for multiple
-signals. Even though programs from the outside can’t send signals to
-specific threads, you can do that internally with
+A signal then can be delivered to any signal thread that is willing to
+accept that signal. If the two or more threads can receive the signal
+then which thread will be interrupted is arbitrary\! A common practice
+is to have one thread that can receive all signals or if there is a
+certain signal that requires special logic, have multiple threads for
+multiple signals. Even though programs from the outside can’t send
+signals to specific threads, you can do that internally with
 `pthread_kill(pthread_t thread, int sig)`. In the example below, the
 newly created thread executing `func` will be interrupted by `SIGINT`
 

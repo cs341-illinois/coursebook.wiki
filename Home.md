@@ -114,7 +114,7 @@ This book is an introduction to programming in C, and system programming (proces
 2. [Measurements](./Scheduling#measurements)
 3. [Measures of Efficiency](./Scheduling#measures-of-efficiency)
 4. [Scheduling Algorithms](./Scheduling#scheduling-algorithms)
-5. [Scheduling Conceptually](./Scheduling#scheduling-conceptually)
+5. [Extra: Scheduling Conceptually](./Scheduling#extra:-scheduling-conceptually)
 6. [Topics](./Scheduling#topics)
 7. [Questions](./Scheduling#questions)
 

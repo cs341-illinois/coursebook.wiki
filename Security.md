@@ -47,8 +47,8 @@ has little to no experience in computer security up to speed
     accessing a system you shouldn’t have access to.
 
 2.  A **Defender** is typically the user who is preventing the attacker
-    from breaking into the system. This may or may not be the developer
-    of the system.
+    from breaking into the system. This may be the developer of the
+    system.
 
 3.  There are different types of attackers. There are **white hat**
     hackers who attempt to hack a defender with their consent. This is
@@ -116,8 +116,8 @@ is secure.
 
 2.  Information Integrity means that only authorized parties are allowed
     the modify a piece of information, regardless of whether they are
-    allowed to see it. It ensures that information has not been tampered
-    with in transit.
+    allowed to see it. It ensures that information remains in complete
+    during transit.
 
 3.  Information Availability means information, or a service, is
     available when it is needed.
@@ -235,19 +235,18 @@ accesses and other I/O driven applications. This means that a processor,
 while it is waiting for an operation to complete, will execute the next
 few operations. If any of the operations would possibly alter the final
 result, there is a barrier, or if the re-ordering violates the data
-dependencies of the instructions, the processor will not reorder the
-instructions (Guide
+dependencies of the instructions, the processor keep the instructions in
+the stated order (Guide
 <a href="#ref-guide2011intel">#ref-guide2011intel</a> P. 296).
 
-Naturally, not only has this allowed CPUs to become more
-energy-efficient while executing more instructions in real-time, it has
-also resulted in increased but naturally comes with security risks and
-more complex architectures. What system programmers are worried about is
+Naturally, this allowed CPUs to become more energy-efficient while
+executing more instructions in real-time and increased security risks
+from complex architectures. What system programmers are worried about is
 that operation with mutex locks among threads are out of order – meaning
-that a pure software implementation of a mutex will not work without
-copious memory barriers. Therefore, the programmer has to acknowledge
-that updates may not be seen among a series of threads, given that there
-is no barrier, on modern processors.
+that a pure software implementation of a mutex will fail without copious
+memory barriers. Therefore, the programmer has to acknowledge that
+updates may be missed among a series of threads, given that there is no
+barrier, on modern processors.
 
 One of the most prominent bugs concerning this is Spectre (Kocher et al.
 <a href="#ref-kocher2018spectre">#ref-kocher2018spectre</a>). Spectre is
@@ -290,7 +289,7 @@ program, the result is discarded.
 
 Now here is the trick. Even though the value of the calculation would
 have resulted in a SEGFAULT, the bug doesn’t clear the cache that refers
-to the physical memory where 0xCAFE is located. This is not an exact
+to the physical memory where 0xCAFE is located. This is an inexact
 explanation, but essentially how it works. Since it is still in the
 cache, if you again trick the processor to read form the cache using
 `val` then you will read a memory value that you wouldn’t be able to
@@ -448,16 +447,15 @@ token on a website. If the programmed server returns the request
 immediately after the token doesn’t match the server’s, that is a
 security bug. If the token matches none of the characters, an attacker
 now know that a quick response means that the first few characters were
-off. If the token matches some of the characters but not all, an
-attacker knows that this request will take slightly longer. It is
-important to balance speed and security. If correct authentication
-parameters are supplied, the action should succeed immediately. However,
-if there is a mismatch, there should be no difference in time or content
-of the response for different reasons of failure, nor should any
-information be given to the user about the source of error. This is
-often accomplished by using a standard delay for responses to
-unsuccessful authentication attempts. We want to use a fast `memcmp` but
-it may not be secure.
+off. If the token matches some of the characters, an attacker knows that
+this request will take slightly longer. It is important to balance speed
+and security. If correct authentication parameters are supplied, the
+action should succeed immediately. However, if there is a mismatch,
+there should be no difference in time or content of the response for
+different reasons of failure, nor should any information be given to the
+user about the source of error. This is often accomplished by using a
+standard delay for responses to unsuccessful authentication attempts. We
+want to use a fast `memcmp`, but it may be insecure.
 
 ## Cyber Security
 
@@ -467,7 +465,7 @@ understand how we can protect against these attacks
 
 ### Security at the TCP Level
 
-1.  Encryption. **TCP is not encrypted\!** This means any data that is
+1.  Encryption. **TCP is unencrypted\!** This means any data that is
     sent over a TCP connection is in plain text. If one needs to send
     encrypted data, one needs to use a higher level protocol such as
     HTTPs or develop their own.

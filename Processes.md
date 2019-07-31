@@ -746,11 +746,11 @@ to do to avoid the example.
 4.  Otherwise, the `FILE*` **must** be `fflush`’ed or closed to be
     prepared.
 
-5.  If the file descriptor is prepared, it must not be active in the
-    parent process if the child process is using it or vice versa. A
-    process is using it if it is read or written or if that process *for
-    whatever reason* calls `exit`. If a process uses it when the other
-    process is as well, the whole application’s behavior is undefined.
+5.  If the file descriptor is prepared, it must unactive in the parent
+    process if the child process is using it or vice versa. A process is
+    using it if it is read or written or if that process *for whatever
+    reason* calls `exit`. If a process uses it when the other process is
+    as well, the whole application’s behavior is undefined.
 
 So how would we fix the code? We would have to flush the file before
 forking and refrain from using it until after the `wait` call – more on

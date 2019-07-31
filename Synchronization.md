@@ -112,13 +112,13 @@ int main() {
 ```
 
 A typical output of the above code is `ARGGGH sum is <some number less
-than expected>` because there is a race condition. The code does not
-stop two threads from reading and writing `sum` at the same time. For
-example, both threads copy the current value of sum into CPU that runs
-each thread (let’s pick 123). Both threads increment one to their own
-copy. Both threads write back the value (124). If the threads had
-accessed the sum at different times then the count would have been 125.
-A few of the possible different orderings are below.
+than expected>` because there is a race condition. The code allows two
+threads to read and write `sum` at the same time. For example, both
+threads copy the current value of sum into CPU that runs each thread
+(let’s pick 123). Both threads increment one to their own copy. Both
+threads write back the value (124). If the threads had accessed the sum
+at different times then the count would have been 125. A few of the
+possible different orderings are below.
 
 Permissible Pattern  
 
@@ -292,12 +292,12 @@ If you know the Gaussian sum, you can avoid race conditions altogether,
 but this is for illustration.
 
 Starting with the gotchas. Firstly, C Mutexes do not lock variables. A
-mutex is not that smart. It works with code, not data. If a mutex is
-locked, the other threads will continue. It’s only when a thread
-attempts to lock a mutex that is already locked, will the thread have to
-wait. As soon as the original thread unlocks the mutex, the second
-(waiting) thread will acquire the lock and be able to continue. The
-following code creates a mutex that does effectively nothing.
+mutex is a simple data structure. It works with code, not data. If a
+mutex is locked, the other threads will continue. It’s only when a
+thread attempts to lock a mutex that is already locked, will the thread
+have to wait. As soon as the original thread unlocks the mutex, the
+second (waiting) thread will acquire the lock and be able to continue.
+The following code creates a mutex that does effectively nothing.
 
 ``` c
 int a;
@@ -381,10 +381,10 @@ they have exclusive access to the lock and both threads will continue.
 We might attempt to reduce the CPU overhead a little by calling
 `pthread_yield()` inside the loop - pthread\_yield suggests to the
 operating system that the thread does not use the CPU for a short while,
-so the CPU may be assigned to threads that are waiting to run. But does
-not fix the race-condition. We need a better implementation. We will
-talk about this later in the critical section part of this chapter. For
-now, we will talk about semaphores.
+so the CPU may be assigned to threads that are waiting to run. This
+still leaves the race-condition. We need a better implementation. We
+will talk about this later in the critical section part of this chapter.
+For now, we will talk about semaphores.
 
 ### Extra: Implementing a Mutex with hardware
 
@@ -475,11 +475,10 @@ the lock again. Once we successfully swap, we are in the critical
 section\! We set the mutex’s owner to the current thread for the unlock
 method and return successfully.
 
-How does this guarantee mutual exclusion, when working with atomics we
-are not entirely sure\! But in this simple example, we can because the
-thread that can successfully expect the lock to be UNLOCKED (0) and swap
-it to a LOCKED (1) state is considered the winner. How do we implement
-unlock?
+How does this guarantee mutual exclusion? When working with atomics we
+are unsure\! But in this simple example, we can because the thread that
+can successfully expect the lock to be UNLOCKED (0) and swap it to a
+LOCKED (1) state is considered the winner. How do we implement unlock?
 
 ``` c
 int mutex_unlock(mutex* mtx){
@@ -512,7 +511,7 @@ from UNLOCKED to UNLOCKED, preserving the behavior of unlock.
 
 What is this memory order business? We were talking about memory fences
 earlier, here it is\! We won’t go into detail because it is outside the
-scope of this course but not the scope of
+scope of this course but in the scope of
 <a href="https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync">https://gcc.gnu.org/wiki/Atomic/GCCMM/AtomicSync</a>.
 We need consistency to make sure no loads or stores are ordered before
 or after. A program need to create dependency chains for more efficient
@@ -614,9 +613,9 @@ can unlock a mutex from a different thread.
 #### Signal Safety
 
 Also, `sem_post` is one of a handful of functions that can be correctly
-used inside a signal handler `pthread_mutex_unlock` is not. W can
-release a waiting thread that can now make all of the calls that we were
-not allowed to call inside the signal handler itself e.g. `printf`. Here
+used inside a signal handler `pthread_mutex_unlock` is not. We can
+release a waiting thread that can now make all of the calls that we
+disallowed to call inside the signal handler itself e.g. `printf`. Here
 is some code that utilizes this;
 
 ``` c
@@ -665,10 +664,10 @@ all) threads that are sleeping inside the condition variable.
 
 Condition variables are also used with a mutex and with a loop, so when
 woken up they have to check a condition in a critical section. If a
-thread needs to be woken up not in a critical section, there are other
-ways to do this in POSIX. Threads sleeping inside a condition variable
-are woken up by calling `pthread_cond_broadcast` (wake up all) or
-`pthread_cond_signal` (wake up one). Note despite the function name,
+thread needs to be woken up outside of a critical section, there are
+other ways to do this in POSIX. Threads sleeping inside a condition
+variable are woken up by calling `pthread_cond_broadcast` (wake up all)
+or `pthread_cond_signal` (wake up one). Note despite the function name,
 this has nothing to do with POSIX `signal`s\!
 
 Occasionally, a waiting thread may appear to wake up for no reason. This
@@ -822,8 +821,8 @@ int is_empty() {
 }
 ```
 
-Version 1 of the stack is not thread-safe because if two threads call
-push or pop at the same time then the results or the stack can be
+Version 1 of the stack is thread-unsafe because if two threads call push
+or pop at the same time then the results or the stack can be
 inconsistent. For example, imagine if two threads call pop at the same
 time then both threads may read the same value, both may read the
 original count value.
@@ -875,13 +874,13 @@ the error(s) and work out the consequence(s).
 If three threads called `push()` at the same time, the lock `m1` ensures
 that only one thread at time manipulates the stack on push or is\_empty
 – Two threads will need to wait until the first thread completes A
-similar argument applies to concurrent calls to `pop`. However, version
+similar argument applies to concurrent calls to `pop`. However, Version
 2 does not prevent push and pop from running at the same time because
 `push` and `pop` use two different mutex locks. The fix is simple in
 this case - use the same mutex lock for both the push and pop functions.
 
 The code has a second error. `is_empty` returns after the comparison and
-will not unlock the mutex. However, the error would not be spotted
+leaves the mutex unlocked. However, the error would not be spotted
 immediately. For example, suppose one thread calls `is_empty` and a
 second thread later calls `push`. This thread would mysteriously stop.
 Using debugger, you can discover that the thread is stuck at the lock()
@@ -1321,7 +1320,7 @@ critical section. They are forced into an alternating critical section
 access pattern. If thread 1 wishes to read a hash table every
 millisecond, but another thread writes to a hash table every second,
 then the reading thread would have to wait another 999ms before being
-able to read from the hash table again. This ‘solution’ is not effective
+able to read from the hash table again. This ‘solution’ is ineffective
 because our threads should be able to make progress and enter the
 critical section if no other thread is currently in the critical
 section.

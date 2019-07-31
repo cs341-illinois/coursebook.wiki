@@ -176,7 +176,8 @@ A non-comprehensive list of topics is below.
 2.  Write a complete program that uses `getline`. Ensure your program
     has no memory leaks.
 
-3.  When would you use calloc not malloc? When would realloc be useful?
+3.  When would you use calloc instead of malloc? When would realloc be
+    useful?
 
 4.  What mistake did the programmer make in the following code? Is it
     possible to fix it
@@ -274,7 +275,7 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-9.  Which one of the following does not cause a process to exit?
+9.  Which one of the following may leave a process in running?
     
     1.  Returning from the pthread’s starting function in the last
         running thread.
@@ -317,9 +318,9 @@ A non-comprehensive list of topics is below.
 11. Complete the following code. The following code is supposed to print
     alternating `A` and `B`. It represents two threads that take turns
     to execute. Add condition variable calls to `func` so that the
-    waiting thread does not need to continually check the `turn`
-    variable. Q: Is pthread\_cond\_broadcast necessary or is
-    pthread\_cond\_signal sufficient?
+    waiting thread need not to continually check the `turn` variable. Q:
+    Is pthread\_cond\_broadcast necessary or is pthread\_cond\_signal
+    sufficient?
     
     ``` c
     pthread_cond_t cv = PTHREAD_COND_INITIALIZER;

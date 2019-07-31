@@ -1086,6 +1086,8 @@ the code looks something like this.
 | Time 3 |    close() & exit()     |                          |
 | Time 4 |    print() & exit()     |                          |
 
+Fine Pipe Access Pattern
+
 But here is an invalid series of operations that cause a race
 condition.
 
@@ -1094,6 +1096,8 @@ condition.
 | Time 1 | open(O\_RDWR) & write() |                                       |
 | Time 2 |    close() & exit()     |                                       |
 | Time 3 |                         | open(O\_RDONLY) (Blocks Indefinitely) |
+
+Pipe Race Condition
 
 ## Files
 

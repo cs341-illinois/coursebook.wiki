@@ -479,6 +479,8 @@ terms.
 | Arrival time |           When the job first arrived at the scheduler           |
 |   Run time   | How long does the process take to run if there is no preemption |
 
+Scheduling Variables
+
 And here are the measures we are trying to optimize.
 
 |     Measure     |                  Formula                   |
@@ -486,6 +488,8 @@ And here are the measures we are trying to optimize.
 |  Response Time  |       Start time minus Arrival time        |
 | Turnaround time |        End time minus Arrival time         |
 |    Wait time    | End time minus Arrival time minus Run time |
+
+Scheduling Measures of Efficiency
 
 Different use cases will be discussed after. Let the maximum amount of
 time that a process run be equal to $$ S $$. We will also assume that

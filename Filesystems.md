@@ -97,6 +97,8 @@ following:
 |  MiB   | 1024 \* 1024 B |
 |  GiB   |    10243̂ B    |
 
+Kibibyte Values
+
 The standard notational prefixes mean the following:
 
 | Prefix |   Byte Value   |
@@ -104,6 +106,8 @@ The standard notational prefixes mean the following:
 |   KB   |     1000B      |
 |   MB   | 1000 \* 1000 B |
 |   GB   |    10003̂ B    |
+
+Kilobyte Values
 
 We will do this in the book and in the Networking chapter for the sake
 of consistency and to not confuse anyone. **Confusingly in the real
@@ -787,6 +791,8 @@ conventions:
 |    755     | `rwx` | `r-x` | `r-x`  |
 |    644     | `rw-` | `r–`  |  `r–`  |
 
+Permissions Table
+
 It is worth noting that the `rwx` bits have a slightly different meaning
 for directories. Write access to a directory that will allow a program
 to create or delete new files or directories inside. You can think about
@@ -1004,6 +1010,8 @@ filesystems.
 | `/dev`  | A list of physical and virtual devices (for example network card, cdrom, random number generator |
 | `/proc` |      A list of resources used by each process and (by tradition) set of system information       |
 | `/sys`  |                          An organized list of internal kernel entities                           |
+
+Virtual Filesystem list
 
 If we want a continuous stream of 0s, we can run `cat /dev/zero`.
 

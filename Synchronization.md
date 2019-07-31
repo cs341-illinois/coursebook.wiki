@@ -129,6 +129,8 @@ Permissible Pattern
 | ...                            | Load Addr, Add 1 (i=2 locally) |
 | ...                            |           Store (i=2 globally) |
 
+Good Thread Access Pattern
+
   
 Partial Overlap
 
@@ -140,6 +142,8 @@ Partial Overlap
 | Store (i=1 globally)           | Load Addr, Add 1 (i=1 locally) |
 | ...                            |           Store (i=1 globally) |
 
+Bad Thread Access Pattern
+
   
 Full Overlap  
 
@@ -147,6 +151,8 @@ Full Overlap
 | :----------------------------- | -----------------------------: |
 | Load Addr, Add 1 (i=1 locally) | Load Addr, Add 1 (i=1 locally) |
 | Store (i=1 globally)           |           Store (i=1 globally) |
+
+Horrible Thread Access Pattern
 
   
 We would like the first pattern of the code being mutually exclusive.
@@ -709,6 +715,8 @@ pthread_cond_signal(cv);
 |                         |         answer++          |
 |                         | pthread\_cond\_signal(cv) |
 | pthread\_cond\_wait(cv) |                           |
+
+Signaling without Mutex
 
   
 The problem here is that a programmer expects the signal to wake up the
@@ -1297,6 +1305,8 @@ critical section at the same time.
 | 2    |            | Raise Flag |
 | 3    |    Wait    |    Wait    |
 
+Candidate Solution \#2 Analysis
+
   
 Both processes are now waiting for the other one to lower their flags.
 Neither one will enter the critical section as both are now stuck
@@ -1363,6 +1373,8 @@ Section\!
 | 2    | 2    | If your flag is raised, wait until my turn | Raise my flag                                       |
 | 3    | 2    | // Do Critical Section Stuff               | If your flag is raised, wait until my turn (TRUE\!) |
 | 4    | 2    | // Do Critical Section Stuff               | Do Critical Section Stuff - OOPS                    |
+
+Candidate Solution \#4
 
   
 

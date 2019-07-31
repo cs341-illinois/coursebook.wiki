@@ -352,7 +352,7 @@ reduce the chances of this, limit your maximum number of processes to a
 small number e.g. 40 by typing `ulimit -u 40` into a command line. Note,
 this limit is only for the user, which means if you fork bomb, then you
 won’t be able to kill all created process since calling `killall`
-requires your shell to `fork()` … Quite unfortunate. One solution is to
+requires your shell to `fork()`. Quite unfortunate. One solution is to
 spawn another shell instance as another user (for example root)
 beforehand and kill processes from there.
 

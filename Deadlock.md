@@ -427,7 +427,8 @@ If it’s available, they eat. If it’s not available, they put the left
 fork down and try again. No deadlock\! But, there is a problem. What if
 all the philosophers pick up their left at the same time, try to grab
 their right, put their left down, pick up their left, try to grab their
-right…. Here is what a time evolution of the system would look like.
+right and so on. Here is what a time evolution of the system would look
+like.
 
 ![Livelock
 Failure](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_livelock.png)

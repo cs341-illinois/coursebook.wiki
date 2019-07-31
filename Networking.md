@@ -830,7 +830,7 @@ void send_request(host_info *info) {
 The example above demonstrates a request to the server using The
 Hypertext Transfer Protocol. In general, there are six parts
 
-1.  The method. GET,POST,…
+1.  The method. GET, POST, etc.
 
 2.  The resource. “/” “/index.html” “/image.png”
 

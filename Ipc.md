@@ -1122,7 +1122,7 @@ On Linux, there are two abstractions with files. The first is the Linux
     Can fail if the seek is out of bounds.
 
   - `fcntl` is the catch-all function for file descriptors. Set file
-    locks, read, write, edit permissions, etc …
+    locks, read, write, edit permissions, etc.
 
 The Linux interface is powerful and expressive, but sometimes we need
 portability for example if we are writing for a Macintosh or windows.

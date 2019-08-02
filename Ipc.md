@@ -18,15 +18,14 @@
           - [Pipes and Dup](#pipes-and-dup)
           - [Pipe Conveniences](#pipe-conveniences)
       - [Named Pipes](#named-pipes)
-          - [Why is my named pipe
-            hanging?](#why-is-my-named-pipe-hanging)
+          - [Hanging Named Pipes](#hanging-named-pipes)
           - [Race condition with named
             pipes](#race-condition-with-named-pipes)
       - [Files](#files)
           - [Determining File Length](#determining-file-length)
           - [Use stat instead](#use-stat-instead)
           - [Gotchas with files](#gotchas-with-files)
-      - [IPC Alternativs](#ipc-alternativs)
+      - [IPC Alternatives](#ipc-alternatives)
       - [Topics](#topics)
       - [Questions](#questions)
 
@@ -1025,7 +1024,7 @@ programming convenience if processes are started without forking meaning
 that there would be no way to get the file descriptor to the child
 process for an unnamed pipe.
 
-### Why is my named pipe hanging?
+### Hanging Named Pipes
 
 A named pipe `mkfifo` is a pipe that a program calls `open(2)` on with
 read and/or write permissions. This is useful if you want to have a pipe
@@ -1225,7 +1224,7 @@ file descriptor once a file has been closed. As such, make sure to close
 before forking or at least don’t trigger a cache inconsistency which is
 much harder.
 
-## IPC Alternativs
+## IPC Alternatives
 
 Okay so now you have a list of tools in your toolbox to tackle
 communicating between processes, so what should you use?

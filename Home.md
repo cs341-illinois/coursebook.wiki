@@ -105,7 +105,7 @@ This book is an introduction to programming in C, and system programming (proces
 3. [Pipes](./Ipc#pipes)
 4. [Named Pipes](./Ipc#named-pipes)
 5. [Files](./Ipc#files)
-6. [IPC Alternativs](./Ipc#ipc-alternativs)
+6. [IPC Alternatives](./Ipc#ipc-alternatives)
 7. [Topics](./Ipc#topics)
 8. [Questions](./Ipc#questions)
 

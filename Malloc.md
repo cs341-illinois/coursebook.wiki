@@ -36,7 +36,7 @@ fragmented heap**
 Memory allocation is important\! Allocating and deallocating heap memory
 is one of the most common operations in any application. The heap at the
 system level is contiguous series of addresses that the program can
-expand or contract and use as its own accord (“Overview of Malloc”
+expand or contract and use as its accord (“Overview of Malloc”
 <a href="#ref-mallocinternals">#ref-mallocinternals</a>). In POSIX, this
 is called the system break. We use `sbrk` to move the system break. Most
 programs don’t interact directly with this call, they use a memory
@@ -55,10 +55,10 @@ allocation schemes and methods like `jemalloc`.
     stack memory, the memory remains allocated until `free` is called
     with the same pointer. If `malloc` can either return a pointer to at
     least that much free space requested or `NULL`. That means that
-    malloc can return NULL even if there is some spaces. Robust programs
+    malloc can return NULL even if there is some space. Robust programs
     should check the return value. If your code assumes `malloc`
     succeeds, and it does not, then your program will likely crash
-    (segfault) when it tries to write to address 0. Also, malloc leave
+    (segfault) when it tries to write to address 0. Also, malloc leaves
     garbage in memory because of performance – check your code to make
     sure that a program all program values are initialized.
 
@@ -148,7 +148,7 @@ allocation schemes and methods like `jemalloc`.
     it available for use in subsequent calls to the other allocation
     functions. This is important because we don’t want every process in
     our address space to take an enormous amount of memory. Once we are
-    done using memory, we stop using it with free. A simple usage is
+    done using memory, we stop using it with ‘free‘. A simple usage is
     below.
     
     ``` c
@@ -325,7 +325,7 @@ the memory allocation requests of a database or webserver).
 First, we will have a more mathematical, one-shot approach to each of
 these algorithms (Garey, Graham, and Ullman
 <a href="#ref-Garey:1972:WAM:800152.804907">#ref-Garey:1972:WAM:800152.804907</a>).
-The paper describes a scenario where you have a certain number of bins,
+The paper describes a scenario where you have a certain number of bins
 and a certain number of allocations, and you are trying to fit the
 allocations in as few bins as possible, hence using as little memory as
 possible. The paper discusses theoretical implications and puts a nice
@@ -333,7 +333,7 @@ limit on the ratios in the long run between the ideal memory usage and
 the actual memory usage. For those who are interested, the paper
 concludes that actual memory usage over ideal memory usage as the number
 of bins increases – the bins can have any distribution – is about 1.7
-for first fit and lower bounded by 1.7 for best fit. The problem with
+for First-Fit and lower bounded by 1.7 for best fit. The problem with
 this analysis is that few real-world applications need this type of
 one-shot allocation. Video game object allocations will typically
 designate a different subheap for each level and fill up that subheap if
@@ -354,16 +354,16 @@ some summarized takeaways
     probably won’t use it. A way to get around this could be to set a
     threshold for splitting. This small splitting isn’t observed as
     frequently under a regular workload. Also, the worst-case behavior
-    of best fit is bad, but it doesn’t usually happen \[p. 43\].
+    of Best-Fit is bad, but it doesn’t usually happen \[p. 43\].
 
-2.  The survey also talks about an important distinction of first fit.
+2.  The survey also talks about an important distinction of First-Fit.
     There are multiple notions of first. First could be ordered in terms
-    of the time of freeing, or it could be ordered through the addresses
-    of the start of the block, or it could be ordered by the time of
-    last free – first being least recently used. The survey didn’t go
-    too in-depth into the performance of each but did make a note that
-    address ordered and least recently used lists ended up with better
-    performance than the most recently used first.
+    of the time of ‘free‘’ing, or it could be ordered through the
+    addresses of the start of the block, or it could be ordered by the
+    time of last free – first being least recently used. The survey
+    didn’t go too in-depth into the performance of each but did make a
+    note that address-ordered and Least Recently Used (LRU) lists ended
+    up with better performance than the most recently used first.
 
 3.  The survey concludes by first saying that under simulated random
     (assuming uniform at random) workloads, best fit and first fit do as
@@ -374,28 +374,28 @@ some summarized takeaways
 Some additional notes we make
 
 1.  Best fit may take less time than a full heap scan. When a block of
-    perfect size or of perfect size within a threshold is found, that
-    can be returned, depending on what edge-case policy you have.
+    perfect size or perfect size within a threshold is found, that can
+    be returned, depending on what edge-case policy you have.
 
 2.  Worst fit follows this as well. Your heap could be represented with
     the max-heap data structure and each allocation call could simply
-    pop the top off, reheapify, and possibly insert a split memory
+    pop the top off, re-heapify, and possibly insert a split memory
     block. Using Fibonacci heaps, however, could be extremely
     inefficient.
 
-3.  First fit needs to have a block ordering. Most of the time
-    programmers will default to linked lists which is a fine choice.
-    There aren’t too many improvements you can make with a least
-    recently used and most recently used linked list policy, but with
-    address ordered linked lists you can speed up insertion from O(n) to
-    O(log(n)) by using a randomized skip-list in conjunction with your
-    singly-linked list. An insert would use the skip list as shortcuts
-    to find the right place to insert the block and removal would go
-    through the list as normal.
+3.  First-Fit needs to have a block order. Most of the time programmers
+    will default to linked lists which is a fine choice. There aren’t
+    too many improvements you can make with a least recently used and
+    most recently used linked list policy, but with address ordered
+    linked lists you can speed up insertion from O(n) to O(log(n)) by
+    using a randomized skip-list in conjunction with your singly-linked
+    list. An insert would use the skip list as shortcuts to find the
+    right place to insert the block and removal would go through the
+    list as normal.
 
 4.  There are many placement strategies that we haven’t talked about,
     one is next-fit which is first fit on the next fit block. This adds
-    a deterministic randomness – pardon the oxymoron. You won’t be
+    deterministic randomness – pardon the oxymoron. You won’t be
     expected to know this algorithm, know as you are implementing a
     memory allocator as part of a machine problem, there are more than
     these.
@@ -472,17 +472,16 @@ that pointer arithmetic depends on type. For example, `p += 8` adds
 
 ### Implementing a Memory Allocator
 
-The simplest implementation uses first fit. Start at the first block,
-assuming it exists, and iterate until a block that represents
+The simplest implementation uses First-Fit. Start at the first block,
+assuming it exists, and iterate until a block that represents an
 unallocated space of sufficient size is found, or we’ve checked all the
 blocks. If no suitable block is found, it’s time to call `sbrk()` again
-to sufficiently extend the size of the heap. For the purposes of this
-class, we will try to serve every memory request until the operating
-system tells us we are going to run out of heap space. Other
-applications may limit themselves to a certain heap size and cause
-requests to intermittently fail. In addition, a fast implementation
-might extend it a significant amount so that we will not need to request
-more heap memory soon.
+to sufficiently extend the size of the heap. For this class, we will try
+to serve every memory request until the operating system tells us we are
+going to run out of heap space. Other applications may limit themselves
+to a certain heap size and cause requests to intermittently fail.
+Besides, a fast implementation might extend it a significant amount so
+that we will not need to request more heap memory soon.
 
 When a free block is found, it may be larger than the space we need. If
 so, we will create two entries in our implicit list. The first entry is
@@ -544,7 +543,7 @@ was no memory protection.
 
 As `malloc` does not know how the user will use the allocated memory,
 the pointer returned to the program needs to be aligned for the worst
-case, which is architecture dependent.
+case, which is architecture-dependent.
 
 From glibc documentation, the glibc `malloc` uses the following
 heuristic (“Virtual Memory Allocation and Paging”
@@ -622,7 +621,7 @@ linked list entry.
 
 Using this allocator it is possible to experiment with different
 placement strategies. For example, the allocator could start searching
-from the last deallocated a block. If the allocator stores pointers to
+from the last deallocated block. If the allocator stores pointers to
 blocks, it needs to update the pointers so that they always remain
 valid.
 
@@ -694,7 +693,7 @@ A segregated allocator is one that divides the heap into different areas
 that are handled by different sub-allocators dependent on the size of
 the allocation request. Sizes are grouped into powers of two and each
 size is handled by a different sub-allocator and each size maintains its
-own free list.
+free list.
 
 A well-known allocator of this type is the buddy allocator (Rangan,
 Raman, and Ramanujam
@@ -742,11 +741,11 @@ requirements? Here is a hypothetical shortlist.
 Enter the SLUB allocator `kmalloc`. The SLUB allocator is a segregated
 list allocator with minimal splitting and coalescing. The difference
 here is that the segregated list focuses on more realistic allocation
-sizes, instead of powers of two. SLUB also focuses on low overall memory
-footprint while keeping pages in cache. There are blocks of different
-sizes and the kernel rounds up each allocation request to the lowest
-block size that satisfies it. One of the big differences between this
-allocator and the others is that it usually conforms to page sizes.
+sizes, instead of powers of two. SLUB also focuses on a low overall
+memory footprint while keeping pages in the cache. There are blocks of
+different sizes and the kernel rounds up each allocation request to the
+lowest block size that satisfies it. One of the big differences between
+this allocator and the others is that it usually conforms to page sizes.
 We’ll talk about virtual memory and pages in another chapter, but the
 kernel will be working with direct memory pages in spans of 4Kib or 4096
 Bytes.
@@ -758,7 +757,8 @@ Guiding questions
   - Is malloc’ed memory initialized? How about calloc’ed or realloc’ed
     memory?
 
-  - Does realloc accept a number of elements or bytes?
+  - Does realloc accept, as its argument, the number of elements or
+    space (in bytes)?
 
   - Why may the allocation functions error?
 

@@ -41,7 +41,7 @@ P.237). Have you heard about turn it on and off again? For products
 where the stakes are low (User Operating Systems, Phones), it may be
 more efficient to allow deadlock. But in the cases where “failure is not
 an option” - Apollo 13, you need a system that tracks, breaks, or
-prevents deadlocks. Apollo 13 didn’t failed because of deadlock, but it
+prevents deadlocks. Apollo 13 didn’t fail because of deadlock, but it
 wouldn’t be good to restart the system on liftoff.
 
 Mission-critical operating systems need this guarantee formally because
@@ -66,9 +66,9 @@ node to the resource node. If there is a cycle in the Resource
 Allocation Graph and each resource in the cycle provides only one
 instance, then the processes will deadlock. For example, if process 1
 holds resource A, process 2 holds resource B and process 1 is waiting
-for B and process 2 is waiting for A, then process 1 and 2 will be
+for B and process 2 is waiting for A, then processes 1 and 2 will be
 deadlocked <a href="#ragfigure">#ragfigure</a>. We’ll make the
-distinction that the system is deadlocked by definition if all workers
+distinction that the system is in deadlock by definition if all workers
 cannot perform an operation other than waiting. We can detect a deadlock
 by traversing the graph and searching for a cycle using a graph
 traversal algorithm, such as the Depth First Search (DFS). This graph is
@@ -76,29 +76,29 @@ considered as a directed graph and we can treat both the processes and
 resources as nodes.
 
 ``` C
-typedef struct {
-    int node_id; // Node in this particular graph
-    Graph **reachable_nodes; // List of nodes that can be reached from this node
-    int size_reachable_nodes; // Size of the List
-} Graph;
-
-// isCyclic() traverses a graph using DFS and detects whether it has a cycle
-// isCyclic() uses a recursive approach
-// G points to a node in a graph, can be either a resource or a process
-// is_visited is an array indexed with node_id and initialized with zeros (false) to record whether a particular node has been visited
-int isCyclic(Graph *G, int* is_visited) {
-    if (this graph has been visited) {
-        // Oh! the cycle is found
-        return true;
-    } else {
-        1. Mark this node as visited
-        2. Traverse through all nodes in the reachable_nodes
-        3. Call isCyclic() for each node
-        4. Evaluate the return value of isCyclic()
+    typedef struct {
+        int node_id; // Node in this particular graph
+        Graph **reachable_nodes; // List of nodes that can be reached from this node
+        int size_reachable_nodes; // Size of the List
+    } Graph;
+    
+    // isCyclic() traverses a graph using DFS and detects whether it has a cycle
+    // isCyclic() uses a recursive approach
+    // G points to a node in a graph, which can be either a resource or a process
+    // is_visited is an array indexed with node_id and initialized with zeros (false) to record whether a particular node has been visited
+    int isCyclic(Graph *G, int* is_visited) {
+        if (this graph has been visited) {
+            // Oh! the cycle is found
+            return true;
+            } else {
+            1. Mark this node as visited
+            2. Traverse through all nodes in the reachable_nodes
+            3. Call isCyclic() for each node
+            4. Evaluate the return value of isCyclic()
+        }
+        // Nope, this graph is acyclic
+        return false;
     }
-    // Nope, this graph is acyclic
-    return false;
-}
 ```
 
 ![Graph based
@@ -121,7 +121,7 @@ the Coffman Conditions (Coffman, Elphick, and Shoshani
     time.
 
   - Circular Wait: There exists a cycle in the Resource Allocation
-    Graph, or there exists a set of processes {P1,P2,…} such that P1 is
+    Graph, or there exists a set of processes {P1, P2,…} such that P1 is
     waiting for resources held by P2, which is waiting for P3,…, which
     is waiting for P1.
 
@@ -138,29 +138,29 @@ satisfied.
 $$ → $$ If the system is deadlocked, the four Coffman conditions are
 apparent.
 
-  - For the purposes of contradiction, assume that there is no circular
-    wait. If not then that means the resource allocation graph is
-    acyclic, meaning that there is at least one process that is not
-    waiting on any resource to be freed. Since the system can move
-    forward, the system is not deadlocked.
+  - For contradiction, assume that there is no circular wait. If not
+    then that means the resource allocation graph is acyclic, meaning
+    that there is at least one process that is not waiting on any
+    resource to be freed. Since the system can move forward, the system
+    is not deadlocked.
 
-  - For the purposes of contradiction, assume that there is no mutual
-    exclusion. If not, that means that no process is waiting on any
-    other process for a resource. This breaks circular wait and the
-    previous argument proves correctness.
+  - For contradiction, assume that there is no mutual exclusion. If not,
+    that means that no process is waiting on any other process for a
+    resource. This breaks circular wait and the previous argument proves
+    correctness.
 
-  - For the purposes of contradiction, assume that processes don’t hold
-    and wait but our system still deadlocks. Since we have circular wait
-    from the first condition at least one process must be waiting on
-    another process. If that and processes don’t hold and wait, that
-    means one process must let go of a resource. Since the system has
-    moved forward, it cannot be deadlocked.
+  - For contradiction, assume that processes don’t hold and wait but our
+    system still deadlocks. Since we have circular wait from the first
+    condition at least one process must be waiting on another process.
+    If that and processes don’t hold and wait, that means one process
+    must let go of a resource. Since the system has moved forward, it
+    cannot be deadlocked.
 
-  - For the purposes of contradiction, assume that we have preemption,
-    but the system cannot be un-deadlocked. Have one process, or create
-    one process, that recognizes the circular wait that must be apparent
-    from above and break one the of the links. By the first branch, we
-    must not have deadlocked.
+  - For contradiction, assume that we have preemption, but the system
+    cannot be un-deadlocked. Have one process, or create one process,
+    that recognizes the circular wait that must be apparent from above
+    and break one of the links. By the first branch, we must not have
+    deadlocked.
 
 $$ ← $$ If the four conditions are apparent, the system is deadlocked.
 We will prove that if the system is not deadlocked, the four conditions
@@ -171,14 +171,14 @@ is a set of resources $$ R = \{r_1, r_2, ..., r_m\} $$. For simplicity,
 a process can only request one resource at a time but the proof can be
 generalized to multiple. Let assume that the system is a state at time
 $$ t $$. Let us assume that the state of the system is a tuple
-$$ (h_t, w_t) $$ where there are two function
+$$ (h_t, w_t) $$ where there are two functions
 $$ h_t: R →P ∪\{\text{unassigned}\} $$ that maps resources to the
 processes that own them (this is a function, meaning that we have mutual
 exclusion) and or unassigned and $$ w_t: P →R ∪\{\text{satisfied}\} $$
 that maps the requests that each process makes to a resource or if the
 process is satisfied. If the process is satisfied, we consider the work
 trivial and the process exits, releasing all resources – this can also
-be generalized. Let $$ L_t ⊆P ×R $$ be a set of list of requests that a
+be generalized. Let $$ L_t ⊆P ×R $$ be a set of lists of requests that a
 process uses to release a resource at any given time. The evolution of
 the system is at each step at every time.
 
@@ -211,7 +211,7 @@ If a system breaks any of them, it cannot have deadlock\! Consider the
 scenario where two students need to write both pen and paper and there
 is only one of each. Breaking mutual exclusion means that the students
 share the pen and paper. Breaking circular wait could be that the
-students agree to grab the pen then the paper. As a proof by
+students agree to grab the pen then the paper. As proof by
 contradiction, say that deadlock occurs under the rule and the
 conditions. Without loss of generality, that means a student would have
 to be waiting on a pen while holding the paper and the other waiting on
@@ -220,18 +220,18 @@ student grabbed the paper without grabbing the pen, so deadlock fails to
 occur. Breaking hold and wait could be that the students try to get the
 pen and then the paper and if a student fails to grab the paper then
 they release the pen. This introduces a new problem called *livelock*
-which will be discussed latter. Breaking preemption means that if the
-two students are in deadlock the teacher can come in and break up the
+which will be discussed later. Breaking preemption means that if the two
+students are in deadlock the teacher can come in and break up the
 deadlock by giving one of the students a held item or tell both students
 to put the items down.
 
-livelock relates to deadlock. Consider the breaking hold and wait
-solution as above. Though deadlock is avoided, if the philosopher pick
-up the same device again and again in the exact same pattern, no work
-will be done. Livelock is generally harder to detect because the
-processes generally look like they are working to the outside operating
-system whereas in deadlock the operating system generally knows when two
-processes are waiting on a system wide resource. Another problem is that
+livelock relates to deadlock. Consider the breaking hold-and-wait
+solution as above. Though deadlock is avoided, if the philosopher picks
+up the same device again and again in the same pattern, no work will be
+done. Livelock is generally harder to detect because the processes
+generally look like they are working to the outside operating system
+whereas in deadlock the operating system generally knows when two
+processes are waiting on a system-wide resource. Another problem is that
 there are necessary conditions for livelock (i.e. deadlock fails to
 occur) but not sufficient conditions – meaning there is no set of rules
 where livelock has to occur. You must formally prove in a system by what
@@ -274,28 +274,28 @@ meaning like what files it tries to open). So theoretically, it is
 sound. The problem then gets introduced that we could reach a livelock
 scenario if we preempt a set of resources again and again. The way
 around this is mostly probabilistic. The operating system chooses a
-random resource to break hold and wait. Now even though a user can craft
-a program where breaking hold and wait on each resource will result in a
-livelock, this doesn’t happen as often on machines that run programs in
-practice or the livelock that does happen happens for a couple of
-cycles. These systems are good for products that need to maintain a
-non-deadlocked state but can tolerate a small chance of livelock for a
-short time.
+random resource to break `hold-and-wait`. Now even though a user can
+craft a program where breaking hold and wait on each resource will
+result in a livelock, this doesn’t happen as often on machines that run
+programs in practice or the livelock that does happen happens for a
+couple of cycles. These systems are good for products that need to
+maintain a non-deadlocked state but can tolerate a small chance of
+livelock for a short time.
 
 ### Extra: Banker’s Algorithm
 
-We can start out with a single resource Banker’s Algorithm. Consider a
-banker. The banker has a finite amount of money. With a finite amount of
-money, she want to make loans and eventually get my money back. Let’s
-say that we have a set of $$ n $$ people where each of them has a set
-amount or a limit $$ a_i $$ ($$ i $$ being the $$ i $$th process) that
-they need to obtain before they can do any work. The banker keep track
-in my book how much she has given to each person $$ l_i $$, and she has
-some amount of moeny $$ p $$ at any given time. For people to request
-money, they do the following. Consider the state of the system
+We can start with a single resource Banker’s Algorithm. Consider a
+banker, who has a finite amount of money. With a finite amount of money,
+she wants to make loans and eventually get her money back. Let’s say
+that we have a set of $$ n $$ people where each of them has a set amount
+or a limit $$ a_i $$ ($$ i $$ being the $$ i $$th process) that they
+need to obtain before they can do any work. The banker keeps track of
+how much she has given to each person $$ l_i $$. She maintains an amount
+of money $$ p $$ with her, at all times. For people to request money,
+they do the following: Consider the state of the system
 $$ (A=\{a_1, a_2, ...\}, L_t=\{l_{t,1}, l_{t,2}, ...\}, p) $$ at time
 $$ t $$. A precondition is that we have $$ p ≥min(A) $$, or we have
-enough money to suit at least one person.. Also, each person will work
+enough money to suit at least one person. Also, each person will work
 for a finite period and give back our money.
 
   - A person $$ j $$ requests $$ m $$ from me
@@ -361,10 +361,10 @@ philosophers get to eat? Or, will some philosophers starve, never
 obtaining a second chopstick? Or will all of them deadlock? For example,
 imagine each guest picks up the chopstick on their left and then waits
 for the chopstick on their right to be free. Oops - our philosophers
-have deadlocked\! Each of the philosophers is essentially the same,
-meaning that each philosopher has the same instruction set based on the
-other philosopher i.e. you can’t tell every even philosopher to do one
-thing and every odd philosopher to do another thing.
+have deadlocked\! Each philosopher is essentially the same, meaning that
+each philosopher has the same instruction set based on the other
+philosopher i.e. you can’t tell every even philosopher to do one thing
+and every odd philosopher to do another thing.
 
 ### Failed Solutions
 
@@ -447,8 +447,8 @@ wait\! No philosopher has to wait for any other philosopher. The
 advanced arbitrator solution is to implement a class that determines if
 the philosopher’s forks are in the arbitrator’s possession. If they are,
 they give them to the philosopher, let him eat, and take the forks back.
-This has the added bonus of being able to have multiple philosophers eat
-at the same time.
+This has the bonus of being able to have multiple philosophers eat at
+the same time.
 
 There are a lot of problems with these solutions. One is that they are
 slow and have a single point of failure. Assuming that all the
@@ -482,15 +482,15 @@ Diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/dead
 
 ### Leaving the Table (Stallings’ Solution)
 
-Why does the first solution deadlock? Well there are $$ n $$
+Why does the first solution deadlock? Well, there are $$ n $$
 philosophers and $$ n $$ chopsticks. What if there is only 1 philosopher
 at the table? Can we deadlock? No. How about 2 philosophers? 3? You can
 see where this is going. Stallings’ (Stallings
 <a href="#ref-stalling">#ref-stalling</a> P. 280) solution removes
 philosophers from the table until deadlock is not possible – think about
 what the magic number of philosophers at the table. The way to do this
-in actual system is through semaphores and letting a certain number of
-philosophers through. This has the benefit that multiple philosophers
+in the actual system is through semaphores and letting a certain number
+of philosophers through. This has the benefit that multiple philosophers
 can be eating.
 
 In the case that the philosophers aren’t evil, this solution requires a
@@ -543,7 +543,7 @@ fork first. Philosopher $$ 1 $$ gets fork $$ 1 $$, Philosopher $$ 2 $$
 gets fork $$ 2 $$, and so on until we get to Philosopher $$ n $$. They
 have to choose between fork $$ 1 $$ and $$ n $$. fork $$ 1 $$ is already
 held up by philosopher $$ 1 $$, so they can’t pick up that fork, meaning
-he won’t pick up fork $$ n $$. We have broken circular wait\! Meaning
+he won’t pick up fork $$ n $$. We have broken `circular wait`\! Meaning
 deadlock isn’t possible.
 
 Some problems are that an entity either needs to know the finite set of
@@ -612,11 +612,11 @@ respond to messages. Any time an actor needs something from another
 actor, it sends a message. Most importantly, an actor is only
 responsible for one thing. If we were implementing a real-world
 application, we may have an actor that handles the database, one that
-handles the incoming connections, one that services the connections, etc
+handles the incoming connections, one that services the connections,
 etc. These actors would pass messages to each other like “there is a new
 connection” from the incoming connection actor to the servicing actor.
-The servicing actor may send a data request message the database actor
-and a data response message comes back.
+The servicing actor may send a data request message to the database
+actor and a data response message comes back.
 
 While this seems like the perfect solution there are drawbacks. The
 first is the actual library of communication needs to be synchronized.
@@ -632,9 +632,9 @@ shadow actors who service the same job.
 As mentioned, there are frameworks like
 <a href="https://en.wikipedia.org/wiki/Message_Passing_Interface">https://en.wikipedia.org/wiki/Message_Passing_Interface</a>
 that is somewhat based on the actor model and allows distributed systems
-in high performance computing to work effectively, but your mileage may
+in high-performance computing to work effectively, but your mileage may
 vary If you want to read further on the model, feel free to glance over
-the wikipedia page listed below.
+the Wikipedia page listed below.
 <a href="https://en.wikipedia.org/wiki/Actor_model">https://en.wikipedia.org/wiki/Actor_model</a>
 
 ## Topics
@@ -656,10 +656,9 @@ the wikipedia page listed below.
 
 ## Questions
 
-  - What are the Coffman Conditions?
+  - What are the Coffman conditions?
 
-  - What do each of the Coffman conditions mean? Provide a definition of
-    each one.
+  - What does each of the Coffman conditions mean? Define each one.
 
   - Give a real-life example of breaking each Coffman condition in turn.
     A situation to consider: Painters, Paint, Paint Brushes etc. How

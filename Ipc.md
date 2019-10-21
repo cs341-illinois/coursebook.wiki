@@ -90,9 +90,9 @@ address where we will store the ‘real’ i.e.  physical address. Each
 physical address will need 4 bytes – to hold the 32-bits. Naturally,
 This scheme would require 16 billion bytes to store all of the entries.
 It should be painfully obvious that our lookup scheme would consume all
-of the memory that we could possibly buy for our 4GB machine. Our lookup
-table should be smaller than the memory we have otherwise we will have
-no space left for our actual programs and operating system data. The
+of the memory that we could buy for our 4GB machine. Our lookup table
+should be smaller than the memory we have otherwise we will have no
+space left for our actual programs and operating system data. The
 solution is to chunk memory into small regions called ‘pages’ and
 ‘frames’ and use a lookup table for each page.
 
@@ -135,7 +135,7 @@ sequentially 0, 1, 2, etc and instead we’ll use the offset from the
 start of the table as the entry number.
 
 Now to go through the actual calculations. We will assume that a 32-bit
-machine has 4KiB pages Naturally to address all the possible entries,
+machine has 4KiB pages Naturally, to address all the possible entries,
 there are $$ 2^{20} $$ frames. Since there are $$ 2^{20} $$ possible
 frames, we will need 20 bits to number all of the possible frames
 meaning `Frame Number` must be 2.5 bytes long. In practice, we’ll round
@@ -182,8 +182,8 @@ and is added to the start of the frame when we get it.
 
 We do have a problem with 64-bit operating systems. For a 64-bit machine
 with 4KiB pages, each entry needs 52 bits. Meaning we need roughly With
-$$ 2^{52} $$ entries thats $$ 2^{55} $$ bytes (roughly 40 petabytes). So
-our page table is too large. In 64-bit architecture, memory addresses
+$$ 2^{52} $$ entries, that’s $$ 2^{55} $$ bytes (roughly 40 petabytes).
+So our page table is too large. In 64-bit architecture, memory addresses
 are sparse, so we need a mechanism to reduce the page table size, given
 that most of the entries will never be used. We’ll take about this
 below. There is one last piece of terminology that needs to be covered.
@@ -193,7 +193,7 @@ below. There is one last piece of terminology that needs to be covered.
 Multi-level pages are one solution to the page table size issue for
 64-bit architectures. We’ll look at the simplest implementation - a
 two-level page table. Each table is a list of pointers that point to the
-next level of tables, som sub-tables may be omitted. An example,
+next level of tables, som sub-tables may be omitted. An example, a
 two-level page table for a 32-bit architecture is shown below.
 
 ![Three Way Address
@@ -227,7 +227,7 @@ need 10 bits to store each directory index. We’ll round up to 2 bytes
 for the sake of reasoning. If 2 bytes are used for each entry in the
 top-level table and there are only $$ 2^{10} $$ entries, we only need
 2KiB to store this entire first level page table. Each subtable will
-point to physical frames, and each of their entries need to be the
+point to physical frames, and each of their entries needs to be the
 required 4 bytes to be able to address all the frames as mentioned
 earlier. However, for processes with only tiny memory needs, we only
 need to specify entries for low memory addresses for the heap and
@@ -236,15 +236,15 @@ program code and high memory addresses for the stack.
 Thus, the total memory overhead for our multi-level page table has
 shrunk from 4MiB for the single-level implementation to three page
 tables of memory or 2KiB for the top-level and 4KiB for the two
-intermediate levels or 10KiB. Here’s why. We need at least one frame for
-the high-level directory and two frames for two sub-tables. One
-sub-table is necessary for the low addresses – program code, constants
-and possibly a tiny heap. The other sub-table is for higher addresses
-used by the environment and stack. In practice, real programs will
-likely need more sub-table entries, as each subtable can only reference
-1024\*4KiB = 4MiB of address space. The main point still stands. We have
-significantly reduced the memory overhead required to perform page table
-lookups.
+intermediate levels of size 10KiB. Here’s why. We need at least one
+frame for the high-level directory and two frames for two sub-tables.
+One sub-table is necessary for the low addresses – program code,
+constants and possibly a tiny heap. The other sub-table is for higher
+addresses used by the environment and stack. In practice, real programs
+will likely need more sub-table entries, as each subtable can only
+reference 1024\*4KiB = 4MiB of address space. The main point still
+stands. We have significantly reduced the memory overhead required to
+perform page table lookups.
 
 ### Page Table Disadvantages
 
@@ -260,9 +260,9 @@ TLB (“translation lookaside buffer”). Every time a virtual address needs
 to be translated into a physical memory location, the TLB is queried in
 parallel to the page table. For most memory accesses of most programs,
 there is a significant chance that the TLB has cached the results.
-However if a program has inadequate cache coherence, the address will be
-missing in the TLB, meaning the MMU must use the much slower page table
-translation.
+However, if a program has inadequate cache coherence, the address will
+be missing in the TLB, meaning the MMU must use the much slower page
+table translation.
 
 ### MMU Algorithm
 
@@ -283,7 +283,7 @@ that this is for a single-level page table.
     2.  If the page exists in memory, check if the process has
         permissions to perform the operation on the page meaning the
         process has access to the page, and it is reading from the
-        page/writing to a page that it has permissions to do so.
+        page/writing to a page that it has permission to do so.
         
         1.  If so then do the dereference provide the address, cache the
             results in the TLB
@@ -297,8 +297,8 @@ that this is for a single-level page table.
             allocated or on disk. If it fits the mapping, allocate the
             page and try the operation again.
         
-        2.  Otherwise, this is an invalid access and the kernel will
-            most likely send a SIGSEGV to the process.
+        2.  Otherwise, this is invalid access and the kernel will most
+            likely send a SIGSEGV to the process.
 
 How would you alter this for a multi-level page table?
 
@@ -312,9 +312,10 @@ frame. Read-only frames can then be safely shared between multiple
 processes. For example, the C-library instruction code can be shared
 between all processes that dynamically load the code into the process
 memory. Each process can only read that memory. Meaning that if a
-program try to write to a read-only page in memory, it will `SEGFAULT`.
-That is why sometimes memory accesses SEGFAULT and sometimes they don’t,
-it all depends on if your hardware says that a program can access.
+program tries to write to a read-only page in memory, it will
+`SEGFAULT`. That is why sometimes memory accesses SEGFAULT and sometimes
+they don’t, it all depends on if your hardware says that a program can
+access.
 
 Also, processes can share a page with a child process using the `mmap`
 system call. `mmap` is an interesting call because instead of tying each
@@ -338,11 +339,11 @@ that have historically been popular in chipsets.
     be delayed until the first write occurs.
 
 2.  The execution bit defines whether bytes in a page can be executed as
-    CPU instructions. Processors may will merge these bits into one and
-    deem a page either writable or executable. This bit is useful
-    because it prevents stack overflow or code injection attacks when
-    writing user data into the heap or the stack because those are not
-    read-only and thus not executable. Further reading:
+    CPU instructions. Processors may merge these bits into one and deem
+    a page either writable or executable. This bit is useful because it
+    prevents stack overflow or code injection attacks when writing user
+    data into the heap or the stack because those are not read-only and
+    thus not executable. Further reading:
     <a href="http://en.wikipedia.org/wiki/NX_bit#Hardware_background">http://en.wikipedia.org/wiki/NX_bit#Hardware_background</a>
 
 3.  The dirty bit allows for performance optimization. A page
@@ -373,8 +374,8 @@ missing in memory. There are three types of Page Faults
     makes the page, loads it into memory, and moves on.
 
 2.  **Major** If the mapping to the page is exclusively on disk. The
-    operting system will swap the page into memory and swap another page
-    out. If this happens frequently enough, your program is said to
+    operating system will swap the page into memory and swap another
+    page out. If this happens frequently enough, your program is said to
     *thrash* the MMU.
 
 3.  **Invalid** When a program tries to write to a non-writable memory
@@ -386,8 +387,8 @@ missing in memory. There are three types of Page Faults
 ### Link Back to IPC
 
 What does this have to do with IPC? Before, you knew that processes had
-isolation. One, you one didn’t know how that isolation mapped. Two, you
-may not know how you can break this isolation. To break any memory level
+isolation. One, you didn’t know how that isolation mapped. Two, you may
+not know how you can break this isolation. To break any memory level
 isolation you have two avenues. One is to ask the kernel to provide some
 kind of interface. The other is to ask the kernel to map two pages of
 memory to the same virtual memory area and handle all the
@@ -399,23 +400,23 @@ synchronization yourself.
 frame, that frame can be backed by a file on disk, or the frame can be
 shared among processes. We can use that to read from a file on disk
 efficiently or sync changes to the file. One of the big optimizations is
-a file may be lazily to allocated to memory. Take the following code for
+a file may be lazily allocated to memory. Take the following code for
 example.
 
 ``` c
-int fd = open(...); //File is 2 Pages
-char* addr = mmap(..fd..);
-addr[0] = 'l';
+    int fd = open(...); //File is 2 Pages
+    char* addr = mmap(..fd..);
+    addr[0] = 'l';
 ```
 
 The kernel sees that the program wants to mmap the file into memory, so
 it will reserve some space in your address space that is the length of
 the file. That means when the program writes to `addr[0]` that it writes
-to the first byte of the file. The kernel can actually do some
-optimizations too. Instead of loading the whole file into memory, it may
-only load pages at a time. A program may only access 3 or 4 pages making
-loading the entire file a waste of time. Page faults are so powerful
-because let the operating system take control of when a file is used.
+to the first byte of the file. The kernel can do some optimizations too.
+Instead of loading the whole file into memory, it may only load pages at
+a time. A program may only access 3 or 4 pages making loading the entire
+file a waste of time. Page faults are so powerful because let the
+operating system take control of when a file is used.
 
 ### mmap Definitions
 
@@ -431,16 +432,16 @@ The first option is that the `flags` argument of mmap can take many
 options.
 
 1.  `PROT_READ` This means the process can read the memory. This isn’t
-    the only flag that gives the process read permission however\! The
-    underlying file descriptor in this case must be opened with read
+    the only flag that gives the process read permission, however\! The
+    underlying file descriptor, in this case, must be opened with read
     privileges.
 
 2.  `PROT_WRITE` This means the process can write to the memory. This
     has to be supplied for a process to write to a mapping. If this is
     supplied and `PROT_NONE` is also supplied, the latter wins and no
-    writes can be performed. The underlying file descriptor in this case
-    must either be opened with write privileges or a private mapping
-    must be supplied below
+    writes can be performed. The underlying file descriptor, in this
+    case, must either be opened with write privileges or a private
+    mapping must be supplied below
 
 3.  `PROT_EXEC` This means the process can execute this piece of memory.
     Although this is not stated in POSIX documents, this shouldn’t be
@@ -470,22 +471,22 @@ parameters to mmap are described in the annotated walkthrough below.
 ### Annotated mmap Walkthrough
 
 Below is an annotated walkthrough of the example code in the man pages.
-Our command line utility will take a file, offset, and length to print.
+Our command-line utility will take a file, offset, and length to print.
 We can assume that these are initialized correctly and the offset +
 length is less than the length of the file.
 
 ``` c
-off_t offset;
-size_t length;
+    off_t offset;
+    size_t length;
 ```
 
 We’ll assume that all system calls succeed. First, we have to open the
 file and get the size.
 
 ``` c
-struct stat sb;
-int fd = open(argv[1], O_RDONLY);
-fstat(fd, &sb);
+    struct stat sb;
+    int fd = open(argv[1], O_RDONLY);
+    fstat(fd, &sb);
 ```
 
 Then, we need to introduce another variable known as `page_offset`. mmap
@@ -493,7 +494,7 @@ doesn’t let the program pass in any value as an offset, it needs to be a
 multiple of the page size. In our case, we will round down.
 
 ``` c
-off_t page_offset = offset & ~(sysconf(_SC_PAGE_SIZE) - 1);
+    off_t page_offset = offset & ~(sysconf(_SC_PAGE_SIZE) - 1);
 ```
 
 Then, we make the call to mmap, here is the order of arguments.
@@ -515,8 +516,8 @@ Then, we make the call to mmap, here is the order of arguments.
 <!-- end list -->
 
 ``` c
-char * addr = mmap(NULL, length + offset - page_offset, PROT_READ,
-  MAP_PRIVATE, fd, page_offset);
+    char * addr = mmap(NULL, length + offset - page_offset, PROT_READ,
+     MAP_PRIVATE, fd, page_offset);
 ```
 
 Now, we can interact with the address as if it were a normal buffer.
@@ -524,9 +525,9 @@ After, we have to unmap the file and close the file descriptor to make
 sure other system resources are freed.
 
 ``` c
-write(1, addr + offset - page_offset, length);
-munmap(addr, length + offset - pa_offset);
-close(fd);
+    write(1, addr + offset - page_offset, length);
+    munmap(addr, length + offset - pa_offset);
+    close(fd);
 ```
 
 Check out the full listing in the man pages.
@@ -539,59 +540,59 @@ example. First, we need to allocate some space. We can do that with the
 `mmap` call. We’ll also allocate space for 100 integers
 
 ``` c
-int size = 100 * sizeof(int);
-void *addr = mmap(0, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
-int *shared = addr;
+    int size = 100 * sizeof(int);
+    void *addr = mmap(0, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+    int *shared = addr;
 ```
 
 Then, we need to fork and perform some communication. Our parent will
 store some values, and our child will read those values.
 
 ``` c
-pid_t mychild = fork();
-if (mychild > 0) {
-  shared[0] = 10;
-  shared[1] = 20;
-} else {
-  sleep(1); // Check the synchronization chapter for a better way
-  printf("%d\n", shared[1] + shared[0]);
-}
+    pid_t mychild = fork();
+    if (mychild > 0) {
+     shared[0] = 10;
+     shared[1] = 20;
+    } else {
+     sleep(1); // Check the synchronization chapter for a better way
+     printf("%d\n", shared[1] + shared[0]);
+    }
 ```
 
 Now, there is no assurance that the values will be communicated because
-the process used `sleep` not a mutex. Most of the time this will work.
+the process used `sleep`, not a mutex. Most of the time this will work.
 
 ``` c
-#include <stdio.h>
-#include <stdlib.h>
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <sys/mman.h> /* mmap() is defined in this header */
-#include <fcntl.h>
-#include <unistd.h>
-#include <errno.h>
-#include <string.h>
-
-int main() {
-
-  int size = 100 * sizeof(int);
-  void *addr = mmap(0, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
-
-  printf("Mapped at %p\n", addr);
-
-  int *shared = addr;
-  pid_t mychild = fork();
-  if (mychild > 0) {
-    shared[0] = 10;
-    shared[1] = 20;
-  } else {
-    sleep(1); // We will talk about synchronization later
-    printf("%d\n", shared[1] + shared[0]);
-  }
-
-  munmap(addr,size);
-  return 0;
-}
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <sys/types.h>
+    #include <sys/stat.h>
+    #include <sys/mman.h> /* mmap() is defined in this header */
+    #include <fcntl.h>
+    #include <unistd.h>
+    #include <errno.h>
+    #include <string.h>
+     
+    int main() {
+     
+     int size = 100 * sizeof(int);
+     void *addr = mmap(0, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+     
+     printf("Mapped at %p\n", addr);
+     
+     int *shared = addr;
+     pid_t mychild = fork();
+     if (mychild > 0) {
+     shared[0] = 10;
+     shared[1] = 20;
+     } else {
+     sleep(1); // We will talk about synchronization later
+     printf("%d\n", shared[1] + shared[0]);
+     }
+     
+     munmap(addr,size);
+     return 0;
+    }
 ```
 
 This piece of code allocates space for a 100 integers and creates a
@@ -599,14 +600,15 @@ piece of memory that is shared between all processes. The code then
 forks. The parent process writes two integers to the first two slots. To
 avoid a data race, the child sleeps for a second and then prints out the
 stored values. This is an imperfect way to protect against data races.
-We could use a mutex across processes mentioned in the synchronization
-section. But for this simple example, it works fine. Note that each
-process should call munmap when done using the piece of memory.
+We could use a mutex across the processes mentioned in the
+synchronization section. But for this simple example, it works fine.
+Note that each process should call munmap when done using the piece of
+memory.
 
-Sharing anonymous memory is a efficient form of inter-process
+Sharing anonymous memory is an efficient form of inter-process
 communication because there is no copying, system call, or disk-access
-overhead - the two processes literally share the same physical frame of
-main memory. On the other hand, shared memory, like in a multithreading
+overhead - the two processes share the same physical frame of main
+memory. On the other hand, shared memory, like in a multithreading
 context, creates room for data races. Processes that share writable
 memory might need to use synchronization primitives like mutexes to
 prevent these from happening.
@@ -629,15 +631,15 @@ you can read more
 Consider if you type the following into your terminal.
 
 ``` bash
-$ ls -1 | cut -d'.' -f1 | sort | uniq | tee dirents
+    $ ls -1 | cut -d'.' -f1 | sort | uniq | tee dirents
 ```
 
 What does the following code do? First, it lists the current directory.
 The -1 means that it outputs one entry per line. The `cut` command then
 takes everything before the first period. `sort` sorts all the input
-lines, `uniq` makes sure all the lines are uniq. Finally, `tee` outputs
-the contents to the file `dir_contents` and the terminal for your
-perusal. The important part is that bash creates **5 separate
+lines, `uniq` makes sure all the lines are unique. Finally, `tee`
+outputs the contents to the file `dir_contents` and the terminal for
+your perusal. The important part is that bash creates **5 separate
 processes** and connects their standard outs/stdins with pipes the trail
 looks something like this.
 
@@ -656,16 +658,16 @@ using pipes is to create the pipe before forking to communicate with a
 child process
 
 ``` c
-int filedes[2];
-pipe (filedes);
-pid_t child = fork();
-if (child > 0) { /* I must be the parent */
-  char buffer[80];
-  int bytesread = read(filedes[0], buffer, sizeof(buffer));
-  // do something with the bytes read
-} else {
-  write(filedes[1], "done", 4);
-}
+    int filedes[2];
+    pipe (filedes);
+    pid_t child = fork();
+    if (child > 0) { /* I must be the parent */
+     char buffer[80];
+     int bytesread = read(filedes[0], buffer, sizeof(buffer));
+     // do something with the bytes read
+    } else {
+     write(filedes[1], "done", 4);
+    }
 ```
 
 There are two file descriptors that pipe creates. `filedes[0]` contains
@@ -678,27 +680,27 @@ One can use pipes inside of the same process, but there tends to be no
 added benefit. Here’s an example program that sends a message to itself.
 
 ``` c
-#include <unistd.h>
-#include <stdlib.h>
-#include <stdio.h>
-
-int main() {
-  int fh[2];
-  pipe(fh);
-  FILE *reader = fdopen(fh[0], "r");
-  FILE *writer = fdopen(fh[1], "w");
-  // Hurrah now I can use printf
-  printf("Writing...\n");
-  fprintf(writer,"%d %d %d\n", 10, 20, 30);
-  fflush(writer);
-
-  printf("Reading...\n");
-  int results[3];
-  int ok = fscanf(reader,"%d %d %d", results, results + 1, results + 2);
-  printf("%d values parsed: %d %d %d\n", ok, results[0], results[1], results[2]);
-
-  return 0;
-}
+    #include <unistd.h>
+    #include <stdlib.h>
+    #include <stdio.h>
+     
+    int main() {
+     int fh[2];
+     pipe(fh);
+     FILE *reader = fdopen(fh[0], "r");
+     FILE *writer = fdopen(fh[1], "w");
+     // Hurrah now I can use printf
+     printf("Writing...\n");
+     fprintf(writer,"%d %d %d\n", 10, 20, 30);
+     fflush(writer);
+     
+     printf("Reading...\n");
+     int results[3];
+     int ok = fscanf(reader,"%d %d %d", results, results + 1, results + 2);
+     printf("%d values parsed: %d %d %d\n", ok, results[0], results[1], results[2]);
+     
+     return 0;
+    }
 ```
 
 The problem with using a pipe in this fashion is that writing to a pipe
@@ -707,18 +709,18 @@ maximum size of the buffer is system-dependent; typical values from 4KiB
 up to 128KiB though they can be changed.
 
 ``` c
-int main() {
-  int fh[2];
-  pipe(fh);
-  int b = 0;
-  #define MESG "..............................."
-  while(1) {
-    printf("%d\n",b);
-    write(fh[1], MESG, sizeof(MESG))
-    b+=sizeof(MESG);
-  }
-  return 0;
-}
+    int main() {
+     int fh[2];
+     pipe(fh);
+     int b = 0;
+     #define MESG "..............................."
+     while(1) {
+     printf("%d\n",b);
+     write(fh[1], MESG, sizeof(MESG))
+     b+=sizeof(MESG);
+     }
+     return 0;
+    }
 ```
 
 ### Pipe Gotchas
@@ -728,34 +730,34 @@ at a time from the pipe and prints it out - but we never see the
 message\! Can you see why?
 
 ``` c
-#include <stdio.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <signal.h>
-
-int main() {
-  int fd[2];
-  pipe(fd);
-  //You must read from fd[0] and write from fd[1]
-  printf("Reading from %d, writing to %d\n", fd[0], fd[1]);
-
-  pid_t p = fork();
-  if (p > 0) {
-    /* I have a child, therefore I am the parent */
-    write(fd[1],"Hi Child!",9);
-
-    /*don't forget your child*/
-    wait(NULL);
-  } else {
-    char buf;
-    int bytesread;
-    // read one byte at a time.
-    while ((bytesread = read(fd[0], &buf, 1)) > 0) {
-      putchar(buf);
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <unistd.h>
+    #include <signal.h>
+     
+    int main() {
+     int fd[2];
+     pipe(fd);
+     //You must read from fd[0] and write from fd[1]
+     printf("Reading from %d, writing to %d\n", fd[0], fd[1]);
+     
+     pid_t p = fork();
+     if (p > 0) {
+     /* I have a child, therefore I am the parent */
+     write(fd[1],"Hi Child!",9);
+     
+     /*don't forget your child*/
+     wait(NULL);
+     } else {
+     char buf;
+     int bytesread;
+     // read one byte at a time.
+     while ((bytesread = read(fd[0], &buf, 1)) > 0) {
+     putchar(buf);
+     }
+     }
+     return 0;
     }
-  }
-  return 0;
-}
 ```
 
 The parent sends the bytes `H,i,(space),C...!` into the pipe. The child
@@ -767,10 +769,10 @@ solution could also exit the loop by checking for an end-of-message
 marker,
 
 ``` c
-while ((bytesread = read(fd[0], &buf, 1)) > 0) {
-  putchar(buf);
-  if (buf == '!') break; /* End of message */
-}
+    while ((bytesread = read(fd[0], &buf, 1)) > 0) {
+     putchar(buf);
+     if (buf == '!') break; /* End of message */
+    }
 ```
 
 We know that when a process tries to read from a pipe where there are
@@ -778,47 +780,49 @@ still writers, the process blocks. If no pipe has no writers, read
 returns 0. If a process tries to write with some reader’s read goes
 through, or fails – partially or completely – if the pipe is full. Why
 happens when a process tries to write when there are no readers
-    left?
+left?
 
+``` 
     If all file descriptors referring to the read end of a pipe have been closed,
     then a write(2) will cause a SIGPIPE signal to be generated for the calling process.
+```
 
 Tip: Notice only the writer (not a reader) can use this signal. To
 inform the reader that a writer is closing their end of the pipe, a
-program could write your own special byte (e.g. 0xff) or a message
+program could write your special byte (e.g. 0xff) or a message
 (`"Bye!"`)
 
 Here’s an example of catching this signal that fails\! Can you see why?
 
 ``` c
-#include <stdio.h>
-#include <stdio.h>
-#include <unistd.h>
-#include <signal.h>
-
-void no_one_listening(int signal) {
-  write(1, "No one is listening!\n", 21);
-}
-
-int main() {
-  signal(SIGPIPE, no_one_listening);
-  int filedes[2];
-
-  pipe(filedes);
-  pid_t child = fork();
-  if (child > 0) {
-    /* This process is the parent. Close the listening end of the pipe */
-    close(filedes[0]);
-  } else {
-    /* Child writes messages to the pipe */
-    write(filedes[1], "One", 3);
-    sleep(2);
-    // Will this write generate SIGPIPE ?
-    write(filedes[1], "Two", 3);
-    write(1, "Done\n", 5);
-  }
-  return 0;
-}
+    #include <stdio.h>
+    #include <stdio.h>
+    #include <unistd.h>
+    #include <signal.h>
+     
+    void no_one_listening(int signal) {
+     write(1, "No one is listening!\n", 21);
+    }
+     
+    int main() {
+     signal(SIGPIPE, no_one_listening);
+     int filedes[2];
+     
+     pipe(filedes);
+     pid_t child = fork();
+     if (child > 0) {
+     /* This process is the parent. Close the listening end of the pipe */
+     close(filedes[0]);
+     } else {
+     /* Child writes messages to the pipe */
+     write(filedes[1], "One", 3);
+     sleep(2);
+     // Will this write generate SIGPIPE ?
+     write(filedes[1], "Two", 3);
+     write(1, "Done\n", 5);
+     }
+     return 0;
+    }
 ```
 
 The mistake in the above code is that there is still a reader for the
@@ -837,7 +841,7 @@ behavior is it makes the pipe example above work. Consider this useless
 use of cat
 
 ``` bash
-$ cat /dev/urandom | head -n 20
+    $ cat /dev/urandom | head -n 20
 ```
 
 Which grabs 20 lines of input from urandom. `head` will terminate after
@@ -869,8 +873,8 @@ freed.
 
 It is also common design for a pipe to be one way – meaning one process
 should do the writing and one process do the reading. Otherwise, the
-child would attempt to read its own data intended for the parent (and
-vice versa)\!
+child would attempt to read its data intended for the parent (and vice
+versa)\!
 
 ### Pipes and Dup
 
@@ -878,53 +882,53 @@ Often, you’ll want to use `pipe2` in combination with dup. Take for
 example the simple program in the command line.
 
 ``` bash
-$ ls -1 | cut -f1 -d.
+    $ ls -1 | cut -f1 -d.
 ```
 
 This command takes the output of `ls -1` which lists the content of the
 current directory on one line each and pipes it to cut. Cut take a
-delimiter, in this case a dot, and a field position, in our case 1, and
+delimiter, in this case, a dot, and a field position, in our case 1, and
 outputs per line the nth field by each delimiter. At a high level, this
 grabs the file names without the extension of our current directory.
 
 Underneath the hood, this is how bash does it internally.
 
 ``` c
-#define _GNU_SOURCE
-
-#include <stdio.h>
-#include <fcntl.h>
-#include <unistd.h>
-#include <stdlib.h>
-
-int main() {
-
-  int pipe_fds[2];
-  // Call with the O_CLOEXEC flag to prevent any commands from blocking
-  pipe2(pipe_fds, O_CLOEXEC);
-
-  // Remember for pipe_fds, the program read then write (reading is 0 and writing is 1)
-
-  if(!fork()) {
-    // Child
-
-    // Make the stdout of the process, the write end
-    dup2(pipe_fds[1], 1);
-
-    // Exec! Don't forget the cast
-    execlp("ls", "ls", "-1", (char*)NULL);
-    exit(-1);
-  }
-
-  // Same here, except the stdin of the process is the read end
-  dup2(pipe_fds[0], 0);
-
-  // Same deal here
-  execlp("cut", "cut", "-f1", "-d.", (char*)NULL);
-  exit(-1);
-
-  return 0;
-}
+    #define _GNU_SOURCE
+     
+    #include <stdio.h>
+    #include <fcntl.h>
+    #include <unistd.h>
+    #include <stdlib.h>
+     
+    int main() {
+     
+     int pipe_fds[2];
+     // Call with the O_CLOEXEC flag to prevent any commands from blocking
+     pipe2(pipe_fds, O_CLOEXEC);
+     
+     // Remember for pipe_fds, the program read then write (reading is 0 and writing is 1)
+     
+     if(!fork()) {
+     // Child
+     
+     // Make the stdout of the process, the write end
+     dup2(pipe_fds[1], 1);
+     
+     // Exec! Don't forget the cast
+     execlp("ls", "ls", "-1", (char*)NULL);
+     exit(-1);
+     }
+     
+     // Same here, except the stdin of the process is the read end
+     dup2(pipe_fds[0], 0);
+     
+     // Same deal here
+     execlp("cut", "cut", "-f1", "-d.", (char*)NULL);
+     exit(-1);
+     
+     return 0;
+    }
 ```
 
 The results of the two programs should be the same. Remember as you
@@ -934,22 +938,22 @@ deadlock waiting for your processes to finish.
 
 ### Pipe Conveniences
 
-If the program already have a file descriptor, it can ‘wrap’ it yourself
+If the program already has a file descriptor, it can ‘wrap’ it yourself
 into a FILE pointer using `fdopen`.
 
 ``` c
-#include <sys/types.h>
-#include <sys/stat.h>
-#include <fcntl.h>
-
-int main() {
-  char *name="Fred";
-  int score = 123;
-  int filedes = open("mydata.txt", "w", O_CREAT, S_IWUSR | S_IRUSR);
-
-  FILE *f = fdopen(filedes, "w");
-  fprintf(f, "Name:%s Score:%d\n", name, score);
-  fclose(f);
+    #include <sys/types.h>
+    #include <sys/stat.h>
+    #include <fcntl.h>
+     
+    int main() {
+     char *name="Fred";
+     int score = 123;
+     int filedes = open("mydata.txt", "w", O_CREAT, S_IWUSR | S_IRUSR);
+     
+     FILE *f = fdopen(filedes, "w");
+     fprintf(f, "Name:%s Score:%d\n", name, score);
+     fclose(f);
 ```
 
 For writing to files, this is unnecessary. Use `fopen` which does the
@@ -960,26 +964,26 @@ Here’s a complete example using pipes that almost works\! Can you spot
 the error? Hint: The parent never prints anything\!
 
 ``` c
-#include <unistd.h>
-#include <stdlib.h>
-#include <stdio.h>
-
-int main() {
-  int fh[2];
-  pipe(fh);
-  FILE *reader = fdopen(fh[0], "r");
-  FILE *writer = fdopen(fh[1], "w");
-  pid_t p = fork();
-  if (p > 0) {
-    int score;
-    fscanf(reader, "Score %d", &score);
-    printf("The child says the score is %d\n", score);
-  } else {
-    fprintf(writer, "Score %d", 10 + 10);
-    fflush(writer);
-  }
-  return 0;
-}
+    #include <unistd.h>
+    #include <stdlib.h>
+    #include <stdio.h>
+     
+    int main() {
+     int fh[2];
+     pipe(fh);
+     FILE *reader = fdopen(fh[0], "r");
+     FILE *writer = fdopen(fh[1], "w");
+     pid_t p = fork();
+     if (p > 0) {
+     int score;
+     fscanf(reader, "Score %d", &score);
+     printf("The child says the score is %d\n", score);
+     } else {
+     fprintf(writer, "Score %d", 10 + 10);
+     fflush(writer);
+     }
+     return 0;
+    }
 ```
 
 Note the unnamed pipe resource will disappear once both the child and
@@ -991,8 +995,8 @@ forever\! The fix is to ensure we send a newline character so that
 `fscanf` will return.
 
 ``` c
-change:   fprintf(writer, "Score %d", 10 + 10);
-to:       fprintf(writer, "Score %d\n", 10 + 10);
+    change: fprintf(writer, "Score %d", 10 + 10);
+    to: fprintf(writer, "Score %d\n", 10 + 10);
 ```
 
 If you want your bytes to be sent to the pipe immediately, you’ll need
@@ -1015,8 +1019,8 @@ An alternative to *unnamed* pipes is *named* pipes created using
 `int mkfifo(const char pathname, mode_t mode);`
 
 You give it the pathname and the operation mode, it will be ready to
-go\! Named pipes take up virtually no space on disk. This means the
-actual contents of the pipe aren’t printed to the file and read from
+go\! Named pipes take up virtually no space on a file system. This means
+the actual contents of the pipe aren’t printed to the file and read from
 that same file. What the operating system tells you when you have a
 named pipe is that it will create an unnamed pipe that refers to the
 named pipe, and that’s it\! There is no additional magic. This is for
@@ -1035,11 +1039,11 @@ writes hang on Named Pipes until there is at least one reader and one
 writer, take this.
 
 ``` bash
-1$ mkfifo fifo
-1$ echo Hello > fifo
-# This will hang until the following command is run on another terminal or another process
-2$ cat fifo
-Hello
+    1$ mkfifo fifo
+    1$ echo Hello > fifo
+    # This will hang until the following command is run on another terminal or another process
+    2$ cat fifo
+    Hello
 ```
 
 Any `open` is called on a named pipe the kernel blocks until another
@@ -1052,24 +1056,24 @@ process calls the opposite open. Meaning, echo calls
 What is wrong with the following program?
 
 ``` c
-//Program 1
-
-int main(){
-  int fd = open("fifo", O_RDWR | O_TRUNC);
-  write(fd, "Hello!", 6);
-  close(fd);
-  return 0;
-}
-
-//Program 2
-int main() {
-  char buffer[7];
-  int fd = open("fifo", O_RDONLY);
-  read(fd, buffer, 6);
-  buffer[6] = '\0';
-  printf("%s\n", buffer);
-  return 0;
-}
+    //Program 1
+     
+    int main(){
+     int fd = open("fifo", O_RDWR | O_TRUNC);
+     write(fd, "Hello!", 6);
+     close(fd);
+     return 0;
+    }
+     
+    //Program 2
+    int main() {
+     char buffer[7];
+     int fd = open("fifo", O_RDONLY);
+     read(fd, buffer, 6);
+     buffer[6] = '\0';
+     printf("%s\n", buffer);
+     return 0;
+    }
 ```
 
 This may never print hello because of a race condition. Since a program
@@ -1104,21 +1108,21 @@ On Linux, there are two abstractions with files. The first is the Linux
 `fd` level abstraction.
 
   - `open` takes a path to a file and creates a file descriptor entry in
-    the process table. If the file is unaccessible, it errors out.
+    the process table. If the file is inaccessible, it errors out.
 
-  - `read` takes a number of bytes that the kernel has received and
-    reads them into a user space buffer. If the file is not open in read
-    mode, this will break.
+  - `read` takes a certain number of bytes that the kernel has received
+    and reads them into a user-space buffer. If the file is not open in
+    read mode, this will break.
 
-  - `write` outputs a number of bytes to a file descriptor. If the file
-    is not open in write mode, this will break. This may be buffered
-    internally.
+  - `write` outputs a certain number of bytes to a file descriptor. If
+    the file is not open in write mode, this will break. This may be
+    buffered internally.
 
   - `close` removes a file descriptor from a process’ file descriptors.
-    This always succeeds on a valid file descriptor.
+    This always succeeds for a valid file descriptor.
 
   - `lseek` takes a file descriptor and moves it to a certain position.
-    Can fail if the seek is out of bounds.
+    It can fail if the seek is out of bounds.
 
   - `fcntl` is the catch-all function for file descriptors. Set file
     locks, read, write, edit permissions, etc.
@@ -1164,7 +1168,7 @@ operations with its buffering. The problem is the API won’t give a lot
 of warning because C needs to maintain compatibility with other
 operating systems. To keep things simple, use the C API of files when
 dealing with a file on disk, which will work fine. Otherwise, be in for
-a rough ride for portability sake.
+a rough ride for portability’s sake.
 
 ### Determining File Length
 
@@ -1173,8 +1177,8 @@ simple way to accomplish this. Move to the end of the file and find out
 the current position.
 
 ``` c
-fseek(f, 0, SEEK_END);
-long pos = ftell(f);
+    fseek(f, 0, SEEK_END);
+    long pos = ftell(f);
 ```
 
 This tells us the current position in the file in bytes - i.e. the
@@ -1183,8 +1187,8 @@ length of the file\!
 `fseek` can also be used to set the absolute position.
 
 ``` c
-fseek(f, 0, SEEK_SET); // Move to the start of the file
-fseek(f, posn, SEEK_SET);  // Move to 'posn' in the file.
+    fseek(f, 0, SEEK_SET); // Move to the start of the file
+    fseek(f, posn, SEEK_SET); // Move to 'posn' in the file.
 ```
 
 All future reads and writes in the parent or child processes will honor
@@ -1203,11 +1207,11 @@ later part but here is some code that will tell a program the size of
 the file
 
 ``` c
-struct stat buf;
-if(stat(filename, &buf) == -1){
-  return -1;
-}
-return (ssize_t)buf.st_size;
+    struct stat buf;
+    if(stat(filename, &buf) == -1){
+     return -1;
+    }
+    return (ssize_t)buf.st_size;
 ```
 
 `buf.st_size` is of type `off_t` which is big enough for large files.
@@ -1216,9 +1220,9 @@ return (ssize_t)buf.st_size;
 
 What happens when file streams are closed by two different processes?
 Closing a file stream is unique to each process. Other processes can
-continue to use their own file-handle. Remember, everything is copied
-over when a child is created, even the relative positions of the files.
-As you might have observed with using `fork`, there is a quirk of the
+continue to use their file handles. Remember, everything is copied over
+when a child is created, even the relative positions of the files. As
+you might have observed with using `fork`, there is a quirk of the
 implementation of files and their caches on Ubuntu that will rewind a
 file descriptor once a file has been closed. As such, make sure to close
 before forking or at least don’t trigger a cache inconsistency which is
@@ -1242,14 +1246,14 @@ processes will read from those tables. We generally use files under a
 few cases. One case is if we want to save the intermediate results of an
 operation to a file for future use. Another case is if putting it in
 memory would cause an out of memory error. On Linux, file operations are
-generally pretty cheap, so most programmers use it as larger
+generally pretty cheap, so most programmers use it for larger
 intermediate storage.
 
 mmap is used for two scenarios. One is a `linear` or `near-linear` read
 through of the file. Meaning, a program reads the file front to back or
-back to front. The key is that the program don’t jump around too much.
+back to front. The key is that the program doesn’t jump around too much.
 Jumping around too much causes thrashing and loses all the benefits of
-using mmap. The other case of mmap is a direct memory inter-process
+using mmap. The other usage of mmap is for direct memory inter-process
 communication. This means that a program can store structures in a piece
 of mmap’ed memory and share them between two processes. Python and Ruby
 use this mapping all the time to utilize copy on write semantics.
@@ -1312,14 +1316,14 @@ use this mapping all the time to utilize copy on write semantics.
     SEGFAULT?
 
 5.  What are the advantages to a single-level page table? Disadvantages?
-    How about a multi leveled table?
+    How about a multi-level table?
 
-6.  What does a multi leveled table look like in memory?
+6.  What does a multi-leveled table look like in memory?
 
 7.  How do you determine how many bits are used in the page offset?
 
 8.  Given a 64-bit address space, 4kb pages and frames, and a 3 level
-    page table, how many bits is the Virtual page number 1, VPN2, VPN3
+    page table, how many bits are the Virtual page number 1, VPN2, VPN3
     and the offset?
 
 9.  What is a pipe? How do we create pipes?
@@ -1331,7 +1335,7 @@ use this mapping all the time to utilize copy on write semantics.
 
 12. What is the difference between a named pipe and an unnamed pipe?
 
-13. Is a pipe thread safe?
+13. Is a pipe thread-safe?
 
 14. Write a function that uses fseek and ftell to replace the middle
     character of a file with an ’X’

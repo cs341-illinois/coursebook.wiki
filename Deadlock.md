@@ -300,7 +300,7 @@ for a finite period and give back our money.
 
   - A person $$ j $$ requests $$ m $$ from me
     
-      - if $$ m < p $$, they are denied.
+      - if $$ m ≥p $$, they are denied.
     
       - if $$ m + l_j > a_i $$ they are denied
     

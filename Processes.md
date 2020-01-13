@@ -1259,7 +1259,7 @@ are already defined
 
 ``` bash
 $ echo $HOME
-/home/bhuvy
+/home/user
 $ echo $PATH
 /usr/local/sbin:/usr/bin:...
 ```
@@ -1268,8 +1268,8 @@ How would a program later these in C? They can call `getenv` and
 `setenv` function respectively.
 
 ``` c
-char* home = getenv("HOME"); // Will return /home/bhuvy
-setenv("HOME", "/home/bhuvan", 1 /*set overwrite to true*/ );
+char* home = getenv("HOME"); // Will return /home/user
+setenv("HOME", "/home/user", 1 /*set overwrite to true*/ );
 ```
 
 Environment variables are important because they are inherited between

@@ -61,7 +61,7 @@
 
 # Synchronization
 
-**When multithreading gets interesting** - **Bhuvy**
+**When multithreading gets interesting** - ****
 
 Synchronization coordinates various tasks so that they all finishin the
 the correct state. In C, we have series of mechanisms to control what

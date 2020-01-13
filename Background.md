@@ -47,7 +47,7 @@
 # Background
 
 **Sometimes the journey of a thousand steps begins by learning to walk**
-- **Bhuvy**
+- ****
 
 ## Systems Architecture
 
@@ -390,7 +390,7 @@ different machines.
 At that point, the files on your VM are synced with the files on your
 machine and edits can be made and will be synced.
 
-At the time of writing, Bhuvy (That’s me\!) likes to use spacemacs
+At the time of writing, an author likes to use spacemacs
 <a href="http://spacemacs.org/">http://spacemacs.org/</a> which marries
 both vim and emacs and both of their difficulties. I’ll give my soapbox
 for why I like it, but be warned that if you are starting from
@@ -925,7 +925,7 @@ You can also trace files or targets.
 
 ``` bash
 $ strace -e trace=read,write -P README.md head README.md
-strace: Requested path 'README.md' resolved into '/mnt/c/Users/bhuvy/personal/libds/README.md'
+strace: Requested path 'README.md' resolved into '/mnt/c/Users/user/personal/libds/README.md'
 read(3, "# C Datastructures\n\n[![Build Sta"..., 8192) = 1250
 ```
 

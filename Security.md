@@ -410,9 +410,9 @@ provided through virtualization
 1.  chroot is a contrived way of creating a virtualization environment.
     chroot is short for change root. This changes where a program
     believes that (/) is mounted on the system. For example with chroot,
-    one can make a hello world program believe `/home/bhuvan/` is
-    actually the root directory. This is useful because no other files
-    are exposed. This is contrived because Linux still needs additional
+    one can make a hello world program believe `/home/user/` is actually
+    the root directory. This is useful because no other files are
+    exposed. This is contrived because Linux still needs additional
     tools (think the c standard library) to come from different
     directories such as `/usr/lib` which means those could still be
     vulnerable.

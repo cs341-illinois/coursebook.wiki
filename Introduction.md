@@ -9,7 +9,7 @@
 **To thy happy children of the future, those of the past send
 greetings.** - **Alma Mater**
 
-At the University of Illinois at Urbana-Champaign, I fundamentally
+At the University of Illinois at Urbana-Champaign, We fundamentally
 believe that we have a right to make the university better for all
 future students. It is a message etched into our Alma Mater and makes up
 the DNA of our course staff. As such, we created the coursebook. The
@@ -35,13 +35,10 @@ All these peoples’ hard work is included in the section below.
 
 Thanks again and happy reading\!
 
-– Bhuvy
-
 ## Authors
 
 ``` markdown
 Lawrence Angrave <angrave@illinois.edu>
-Bhuvan Venkatesh <bhuvan.venkatesh21@gmail.com>
 joebenassi <joebenassi@gmail.com>
 jakebailey <zikaeroh@gmail.com>
 Ebrahim Byagowi <ebrahim@gnu.org>

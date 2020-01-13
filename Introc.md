@@ -59,7 +59,7 @@
 
 **If you want to teach systems, don’t drum up the programmers, sort the
 issues, and make PRs. Instead, teach them to yearn for the vast and
-endless C.** - **Antoine de Saint-Exupéry (With edits from Bhuvy)**
+endless C.** - **Antoine de Saint-Exupéry (With edits)**
 
 Note: This chapter is long and goes into a lot of detail. Feel free to
 gloss over parts with which you have experience in.
@@ -1575,7 +1575,7 @@ struct contact {
   unsigned int phone;
 };
 
-struct contact bhuvan;
+struct contact person;
 ```
 
 We will often use the following typedef, so we can write use the struct
@@ -1583,7 +1583,7 @@ name as the full type.
 
 ``` c
 typedef struct contact contact;
-contact bhuvan;
+contact person;
 
 typedef struct optional_name {
   ...
@@ -1594,10 +1594,10 @@ If you compile the code without any optimizations and reordering, you
 can expect the addresses of each of the variables to look like this.
 
 ``` c
-&bhuvan           // 0x100
-&bhuvan.firstname // 0x100 = 0x100+0x00
-&bhuvan.lastname  // 0x114 = 0x100+0x14
-&bhuvan.phone     // 0x128 = 0x100+0x28
+&person           // 0x100
+&person.firstname // 0x100 = 0x100+0x00
+&person.lastname  // 0x114 = 0x100+0x14
+&person.phone     // 0x128 = 0x100+0x28
 ```
 
 All your compiler does is say "reserve this much space". Whenever a read
@@ -1614,12 +1614,12 @@ typedef struct {
   char c_str[0];
 } string;
 
-const char* to_convert = "bhuvan";
+const char* to_convert = "person";
 int length = strlen(to_convert);
 
 // Let's convert to a c string
-string* bhuvan_name;
-bhuvan_name = malloc(sizeof(string) + length+1);
+string* person;
+person = malloc(sizeof(string) + length+1);
 ```
 
 Currently, our memory looks like the following image. There is nothing
@@ -1634,7 +1634,7 @@ untouched. We will assume that our machine is big endian. This means
 that the least significant byte is last.
 
 ``` c
-bhuvan_name->length = length;
+person->length = length;
 ```
 
 ![Struct pointing to 11 boxes, 4 filled with 0006, 7
@@ -1644,16 +1644,16 @@ Now, we can write a string to the end of our struct with the following
 call.
 
 ``` C
-strcpy(bhuvan_name->c_str, to_convert);
+strcpy(person->c_str, to_convert);
 ```
 
 ![Struct pointing to 11 boxes, 4 filled with 0006, 7 the stirng
-“bhuvan”](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/introc/drawings/memory_model_full.png)
+“person”](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/introc/drawings/memory_model_full.png)
 
 We can even do a sanity check to make sure that the strings are equal.
 
 ``` C
-strcmp(bhuvan_name->c_str, "bhuvan") == 0 //The strings are equal!
+strcmp(person->c_str, "person") == 0 //The strings are equal!
 ```
 
 What that zero length array does is point to the **end of the struct**
@@ -1791,8 +1791,8 @@ program, which is immutable. Two string literals may share the same
 space in memory. An example follows.
 
 ``` c
-char *str1 = "Bhuvy likes books";
-char *str2 = "Bhuvy likes books";
+char *str1 = "Mark Twain likes books";
+char *str2 = "Mark Twain likes books";
 ```
 
 The strings pointed to by `str1` and `str2` may actually reside in the
@@ -1803,8 +1803,8 @@ from the code segment into either the stack or static memory. These
 following char arrays reside in different memory locations.
 
 ``` c
-char arr1[] = "Bhuvy also likes to write";
-char arr2[] = "Bhuvy also likes to write";
+char arr1[] = "Mark Twain also likes to write";
+char arr2[] = "Mark Twain also likes to write";
 ```
 
 Here are some common ways to initialize a string include. Where do they
@@ -2340,7 +2340,7 @@ productivity metric.
     What does `sizeof` return for one of them?
     
     ``` c
-    char str1[] = "bhuvan";
+    char str1[] = "first one";
     char *str2 = "another one";
     ```
 

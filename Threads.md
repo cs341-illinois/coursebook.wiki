@@ -23,7 +23,7 @@
 # Threads
 
 **If you think your programs crashing before, wait until they crash ten
-times as fast** - **Bhuvy**
+times as fast** - ****
 
 A thread is short for ‘thread-of-execution’. It represents the sequence
 of instructions that the CPU has and will execute. To remember how to

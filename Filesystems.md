@@ -47,7 +47,7 @@
 
 # Filesystems
 
-**`/home` is where the heart is** - **Bhuvy**
+**`/home` is where the heart is** - ****
 
 Filesystems are important because they allow you to persist data after a
 computer is shut down, crashes, or has memory corruption. Back in the

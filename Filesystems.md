@@ -36,9 +36,6 @@
           - [Performing Reads](#performing-reads)
           - [Performing Writes](#performing-writes)
           - [Adding Deletes](#adding-deletes)
-      - [Extra: Modern Filesystems](#extra-modern-filesystems)
-          - [Extra: Cutting Edge File
-            systems](#extra-cutting-edge-file-systems)
       - [Topics](#topics)
       - [Questions](#questions)
 
@@ -1647,86 +1644,8 @@ overwritten.
 If the inode is a directory, the filesystem checks if it is empty. If
 not, then the kernel will most likely mark an error.
 
-## Extra: Modern Filesystems
-
-While the API for most filesystems have stayed the same on POSIX over
-the years, the actual filesystems themselves provide lots of important
-aspects.
-
-  - Data Integrity. File systems use journaling and sometimes checksums
-    to ensure that the data written to is valid. Journalling is a simple
-    invention where the file system writes an operation in a journal. If
-    the filesystem crashes before the operation is complete, it can
-    resume the operation when booted up again using the partial journal.
-
-  - Caching. Linux does a good job of caching file system operations
-    like finding inodes. This makes disk operations seem nearly instant.
-    If you want to see a slow system, look at Windows with FAT/NTFS.
-    Disk operations need to be cached by the application, or it will
-    burn through the CPU.
-
-  - Speed. On spinning disk machines, data that is toward the end of a
-    metallic platter will spin faster (angular velocity is farther from
-    the center). Programs used this to reduce time loading large files
-    like movies in a video editing piece of software. SSDs don’t have
-    this problem because there is no spinning disk, but they will
-    portion off a section of their space to be used as "swap space" for
-    fiels.
-
-  - Parallelism. Filesystems with multiple heads (for physical hard
-    disks) or multiple controllers (for SSDs) can utilize parallelism by
-    multiplexing the PCIe slot with data, always serving some data to
-    the application whenever possible.
-
-  - Encryption. Data can be encrypted with one or more keys. A good
-    example of this is Apple’s APFS file systems.
-
-  - Redundancy. Sometimes data can be replicated to blocks to ensure
-    that the data is always available.
-
-  - Efficient Backups. Many of us have data that we can’t store on the
-    cloud for one reason or another. It is useful that when a
-    filesystems is either being used as a backup medium or is the source
-    to the backup that it is able to calculate what has changed
-    efficiently, compress files, and sync between the external drive.
-
-  - Integriy and Bootability. File systems need to be resillient to bit
-    flipping. Most readers have their operating system installed on the
-    same paritition as the file system that they used to do different
-    operations. The file system needs to make sure a stray read or write
-    doesn’t destroy the boot sector – meaning your computer can’t start
-    up again.
-
-  - Fragmentation. Just like a memory allocator, allocating space for a
-    file leads to both internal and external fragmentation. The same
-    caching benefit occurs when disk blocks for a single file are
-    located next to each other. File systems need to perform well under
-    low, high, and possible fragmentation usage.
-
-  - Distributed. Sometimes, the filesystem should be single machine
-    fault tolerant. Hadoop and other distributed file system allow you
-    to do that.
-
-### Extra: Cutting Edge File systems
-
-There are a few filesystem hardware nowadays that are truly cutting
-edge. The one we’d briefly like to touch on is AMD’s StoreMI. We aren’t
-trying to sell AMD chipsets, but the featureset of StoreMI warrants a
-mention.
-
-StoreMI is a hardware microcontroller that analyzes how the operating
-system accesses files and moves files/blocks around to speed up the load
-time. A common usage can be imagined as having a fast, but small
-capacity SSD and a slower, large capcity HDD. To make it seem like all
-the files are on an SSD, the StoreMI matches the pattern of file access.
-If you are starting up Windows, Windows will often access many files in
-the same order. StoreMI takes note of that and when the microcontroller
-notices it is starting the boot, it will move files from the HDD drive
-to the SSD before they are requested by the operating system. By the
-time the operating system needs then, they are already on the SSD.
-StoreMI also does this with other applications as well. The technology
-still has a lot to be desired for, but it is an interesting intersection
-of data and pattern matching with filesystems.
+Be sure to check out the appendix for modern and cutting edge
+filesystems.
 
 ## Topics
 

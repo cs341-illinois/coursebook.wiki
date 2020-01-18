@@ -24,7 +24,6 @@
           - [Clang Static Build Tools](#clang-static-build-tools)
           - [strace and ltrace](#strace-and-ltrace)
           - [printfs](#printfs)
-      - [Extra: Compiling and Linking](#extra-compiling-and-linking)
       - [Homework 0](#homework-0)
           - [So you want to master System Programming? And get a better
             grade than
@@ -996,97 +995,10 @@ your variables.
   }
 ```
 
-And then use as appropriately.
-
-## Extra: Compiling and Linking
-
-This is a high-level overview from the time you compile your program to
-the time you run your program. We often know that compiling your program
-is easy. You run the program through an IDE or a terminal, and it just
-works.
-
-``` bash
-$ cat main.c
-#include <stdio.h>
-
-int main() {
-    printf("Hello World!\n");
-    return 0;
-}
-$ gcc main.c -o main
-$ ./main
-Hello World!
-$
-```
-
-Here are the rough stages of compiling for gcc.
-
-1.  Preprocessing: The preprocessor expands all preprocesor directives.
-
-2.  Parsing: The compiler parses the text file for function
-    declarations, variable declarations, etc.
-
-3.  Assembly Generation: The compiler then generates assembly code for
-    all the functions after some optimizations if enabled.
-
-4.  Assembling: The assembler turns the assembly into 0s and 1s and
-    creates an object file. This object file maps names to pieces of
-    code.
-
-5.  Static Linking: The linker then takes a series of objects and static
-    libraries and resolves references of variables and functions from
-    one object file to another. The linker then finds the main method
-    and makes that the entry point for the function. The linker also
-    notices when a function is meant to be dynamically linked. The
-    compiler also creates a section in the executable that tells the
-    operating system that these functions need addresses right before
-    running.
-
-6.  Dynamic Linking: As the program is getting ready to be executed, the
-    operating system looks at what libraries that the program needs and
-    links those functions to the dynamic library.
-
-7.  The program is run.
-
-Further classes will teach you about parsing and assembly –
-preprocessing is an extension of parsing. Most classes won’t teach you
-about the two different types of linking though. Static linking a
-library is similar to combining object files. To create a static
-library, a compiler combines different object files to create one
-executable. A static library is literally is an archive of object files.
-These libraries are useful when you want your executable to be secure,
-you know all the code that is being included into your executable, and
-portable, all the code is bundled with your executable meaning no
-additional installs.
-
-The other type is a dynamic library. Typically, dynamic libraries are
-installed user-wide or system-wide and are accessible by most programs.
-Dynamic libraries’ functions are filled in right before they are run.
-There are a number of benefits to this.
-
-  - Lower code footprint for common libraries like the C standard
-    library
-
-  - Late binding means more generalized code and less reliance on
-    specific behavior.
-
-  - Differentiation means that the shared library can be updated while
-    keeping the executable the same.
-
-There are a number of drawbacks as well.
-
-  - All the code is no longer bundled into your program. This means that
-    users have to install something else.
-
-  - There could be security flaws in the other code leading to security
-    exploits in your program.
-
-  - Standard Linux allows you to "replace" dynamic libraries, leading to
-    possible social engineering attacks.
-
-  - This adds additional complexity to your application. Two identical
-    binaries with different shared libraries could lead to different
-    results.
+And then use as appropriately. Check out the compiling and linking
+section in the appendix if you have any questions on how a C program
+gets translated to machine
+code.
 
 ## Homework 0
 

@@ -4,8 +4,6 @@
       - [Crash course introduction to
         C](#crash-course-introduction-to-c)
           - [Preprocessor](#preprocessor)
-          - [Extra: Includes and
-            conditionals](#extra-includes-and-conditionals)
       - [Language Facilities](#language-facilities)
           - [Keywords](#keywords)
           - [C data types](#c-data-types)
@@ -263,64 +261,6 @@ array takes up and dividing it by the `sizeof(an_element)` would give
 the number of entries. But if passed a pointer to a piece of memory,
 taking the sizeof the pointer and dividing it by the size of the first
 entry won’t always give us the size of the array.
-
-### Extra: Includes and conditionals
-
-The other preprocessor include is the `#include` directive and
-conditionals. The include directive is explained by example.
-
-``` c
-// foo.h
-int bar();
-```
-
-This is our file `bar.c` unpreprocessed.
-
-``` c
-#include "foo.h"
-int bar() {
-}
-```
-
-After preprocessing, the compiler sees this
-
-``` c
-// foo.c unpreprocessed
-int bar();
-
-int bar() {
-
-}
-```
-
-The other tool is preprocessor conditionals. If a macro is defined or
-truthy, that branch is taken.
-
-``` c
-int main() {
-  #ifdef __GNUC__
-  return 1;
-  #else
-  return 0;
-  #endif
-}
-```
-
-Using `gcc` your compiler would preprocess the source to the following.
-
-``` c
-int main() {
-  return 1;
-}
-```
-
-Using `clang` your compiler would preprocess to this.
-
-``` c
-int main() {
-  return 0;
-}
-```
 
 ## Language Facilities
 
@@ -1667,80 +1607,6 @@ because to have a variable length string any other way, one would need
 to have two different memory allocation calls. This is highly
 inefficient for doing something as common in programming as is string
 manipulation.
-
-#### Extra: Struct packing
-
-Structs may require something called
-<a href="http://www.catb.org/esr/structure-packing/">http://www.catb.org/esr/structure-packing/</a>
-(tutorial). **We do not expect you to pack structs in this course, know
-that compilers perform it**. This is because in the early days (and even
-now) loading an address in memory happens in 32-bit or 64-bit blocks.
-This also meant requested addresses had to be multiples of block sizes.
-
-``` c
-struct picture{
-  int height;
-  pixel** data;
-  int width;
-  char* encoding;
-}
-```
-
-You think the picture looks like this. One box is four bytes.
-
-![Six box
-struct](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/introc/drawings/struct_clean.png)
-
-<span id="fig:clean_struct" label="fig:clean_struct">\[fig:clean\_struct\]</span>
-
-However, with struct packing, it would conceptually look like this:
-
-``` c
-struct picture{
-  int height;
-  char slop1[4];
-  pixel** data;
-  int width;
-  char slop2[4];
-  char* encoding;
-}
-```
-
-Visually, we’d add two extra boxes to our diagram
-
-![Eight box struct, two boxes of
-slop](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/introc/drawings/struct_slop.png)
-
-<span id="fig:sloppy_struct" label="fig:sloppy_struct">\[fig:sloppy\_struct\]</span>
-
-This padding is common on a 64-bit system. Other time, a processor
-supports unaligned access, leaving the compiler able to pack structs.
-What does this mean? We can have a variable start at a non-64-bit
-boundary. The processor will figure out the rest. To enable this, set an
-attribute.
-
-``` c
-struct __attribute__((packed, aligned(4))) picture{
-  int height;
-  pixel** data;
-  int width;
-  char* encoding;
-}
-```
-
-Now our figure will look like the clean struct as in figure
-<a href="#fig:clean_struct">#fig:clean_struct</a> But now, every time
-the processor needs to access `data` or `encoding`, two memory accesses
-are required. A possible alternative is to reorder the struct.
-
-``` c
-struct picture{
-  int height;
-  int width;
-  pixel** data;
-  char* encoding;
-}
-```
 
 ### Strings in C
 

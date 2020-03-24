@@ -272,9 +272,10 @@ canonical race condition.
 
 ``` c
 void *thread_main(void *p) {
-  int x = *p;
+  int *p_int = (int*) p;
+  int x = *p_int;
   x += x;
-  *p = x;
+  *p_int = x;
   return NULL;
 }
 

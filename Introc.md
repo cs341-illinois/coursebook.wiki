@@ -65,7 +65,7 @@ gloss over parts with which you have experience in.
 C is the de-facto programming language to do serious system serious
 programming. Why? Most kernels have their API accessible through C. The
 Linux kernel (Love <a href="#ref-Love">#ref-Love</a>) and the XNU kernel
-Inc. (<a href="#ref-xnukernel">#ref-xnukernel</a>) of which MacOS is
+(Inc. <a href="#ref-xnukernel">#ref-xnukernel</a>) of which MacOS is
 based on are written in C and have C API - Application Programming
 Interface. The Windows Kernel uses C++, but doing system programming on
 that is much harder on windows that UNIX for novice system programmers.

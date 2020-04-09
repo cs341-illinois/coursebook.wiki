@@ -33,11 +33,16 @@ This work is based on the original coursebook located at
 <a href="https://github.com/angrave/SystemProgramming/wiki">https://github.com/angrave/SystemProgramming/wiki</a>.
 All these peoples’ hard work is included in the section below.
 
+Oh and the duck? Keep reading until synchronization :).
+
 Thanks again and happy reading\!
+
+– Bhuvy
 
 ## Authors
 
 ``` markdown
+Bhuvan Venkatesh <bhuvan.venkatesh21@gmail.com>
 Lawrence Angrave <angrave@illinois.edu>
 joebenassi <joebenassi@gmail.com>
 jakebailey <zikaeroh@gmail.com>

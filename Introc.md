@@ -229,7 +229,7 @@ int main() {
 Macros are simple text substitution so the above example expands to
 
 ``` c
-x++ < 100 ? x++ : 100
+x++ < 5 ? x++ : 5
 ```
 
 In this case, it is opaque what gets printed out, but it will be 6. Can

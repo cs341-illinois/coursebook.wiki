@@ -389,8 +389,6 @@ on requests to read a directory.
 
 2.  `..` represents the parent directory
 
-3.  `~` is the name of the home directory usually
-
 Counterintuitively, `...` could be the name of a file, not the
 grandparent directory. Only the current directory and the parent
 directory have special aliases involving `.` (namely , `.` and `..`).
@@ -401,19 +399,21 @@ does interpret `...` as a handy shortcut to the grandparent directory
 
 Additional facts about name-related conventions:
 
-1.  Files that start with ’.’ (a period) on disk are conventionally
+1.  `~` is usually expanded to the home directory by the shell
+
+2.  Files that start with ’.’ (a period) on disk are conventionally
     considered ’hidden’ and will be omitted by programs like `ls`
     without additional flags (`-a`). This is not a feature of the
     filesystem, and programs may choose to ignore this.
 
-2.  Some files may also start with a NUL byte. These are usually
+3.  Some files may also start with a NUL byte. These are usually
     *abstract UNIX sockets* and are used to prevent cluttering up the
     filesystem since they will be effectively hidden by any unexpecting
     program. They will, however, be listed by tools that detail
     information about sockets, so this is not a feature providing
     security.
 
-3.  If you want to annoy your neighbor, create a file with the terminal
+4.  If you want to annoy your neighbor, create a file with the terminal
     bell character. Every single time the file is listed (by calling
     ‘ls’, for example), an audible bell will be heard.
 

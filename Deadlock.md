@@ -24,7 +24,7 @@ You can’t always get what you want
 But if you try sometimes you find  
 You get what you need** - **The philosophers Jagger & Richards**
 
-Deadlock is defined as when a system cannot make and forward progress.
+Deadlock is defined as when a system cannot make any forward progress.
 We define a system for the rest of the chapter as a set of rules by
 which a set of processes can move from one state to another, where a
 state is either working or waiting for a particular resource. Forward
@@ -488,7 +488,7 @@ deadlock isn’t possible.
 
 Some problems are that an entity either needs to know the finite set of
 resources in advance or be able to produce a consistent partial order
-suck that circular wait cannot happen. This also implies that there
+such that circular wait cannot happen. This also implies that there
 needs to be some entity, either the operating system or another process,
 deciding on the number and all of the philosophers need to agree on the
 number as new resources come in. As we have also seen with previous

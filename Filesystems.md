@@ -389,13 +389,12 @@ on requests to read a directory.
 
 2.  `..` represents the parent directory
 
-Counterintuitively, `...` could be the name of a file, not the
-grandparent directory. Only the current directory and the parent
-directory have special aliases involving `.` (namely , `.` and `..`).
-However, `...` *could* however be the name of a file or directory on
-disk (You can try this with `mkdir ...`). Confusingly, the shell `zsh`
-does interpret `...` as a handy shortcut to the grandparent directory
-(should it exist) while expanding shell commands.
+Counterintuitively, `...` could be the name of a file or directory on
+disk (You can try this with `mkdir ...`), not the grandparent directory.
+Only the current directory and the parent directory have special aliases
+involving `.` (namely , `.` and `..`). Confusingly, the shell `zsh` does
+interpret `...` as a handy shortcut to the grandparent directory (should
+it exist) while expanding shell commands.
 
 Additional facts about name-related conventions:
 
@@ -524,8 +523,8 @@ for more details.
 
 ### Linking
 
-Links are what force us to model a filesystem as a tree rather than a
-graph.
+Links are what force us to model a filesystem as a graph rather than a
+tree.
 
 While modeling the filesystem as a tree would imply that every inode has
 a unique parent directory, links allow inodes to present themselves as

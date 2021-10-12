@@ -68,7 +68,7 @@ the add instruction though it is more verbose.
     add BYTE PTR [0x20], 1
 
 Why do we mention this? Because it is important that although you are
-going to be doing most of this class in C. That this is what the code is
+going to be doing most of this class in C, that this is what the code is
 translated into. Serious implications arise for race conditions and
 atomic operations.
 
@@ -351,14 +351,21 @@ editor. In the editor war that spans decades, we have come to the battle
 of vim vs emacs.
 
 Vim is a text editor and a Unix-like utility. You enter vim by typing
-`vim [file]`. This takes you into the editor. You start off in normal
-mode. In this mode, you can move around with many keys with the most
-common ones being `jklh`. To exit vim from this mode, you need to type
-`:q` which quits. If you have any unsaved edits, you must either save
-them `:w`, save and quit `:wq`, or discard changes `:q!`. To make edits
-you can either type `i` to change you into insert mode or `a` to change
-to insert mode **a**fter the cursor. This is the basics when it comes to
-vim
+`vim [file]`, which takes you into the editor. There are three most
+commonly used modes: normal mode, insert mode, and command mode. You
+start off in normal mode. In this mode, you can move around with many
+keys with the most common ones being `hjkl` (corresponding to left,
+down, up, and right respectively). To run commands in vim, you can first
+type `:` and then a command after it. For instance, to quit vim, simply
+type `:q` (q stands for quit). If you have any unsaved edits, you must
+either save them `:w`, save and quit `:wq`, or quit and discard changes
+`:q!`. To make edits you can either type `i` to change you into insert
+mode or `a` to change to insert mode **a**fter the cursor. This is the
+basics when it comes to vim. In addition to the countless great
+resources out there on the internet, vim also has its own built-in
+tutorials set up for beginners. To access the interactive tutorial,
+enter `vimtutor` in the command line (not inside of vim), and you are
+all set\!
 
 Emacs is more of a way of life, and I don’t mean that figuratively. A
 lot of people say that emacs is a powerful operating system lacking a
@@ -471,7 +478,7 @@ set that once you finish debugging (“Assert,”
 
 Here is a quick example with an assert. Let’s say that we are writing
 code using memcpy. We would want to put an assert before that checks
-whethermy two memory regions overlap. If they do overlap, memcpy runs
+whether my two memory regions overlap. If they do overlap, memcpy runs
 into undefined behavior, so we want to catch that problem than later.
 
 ``` c

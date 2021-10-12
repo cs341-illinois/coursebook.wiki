@@ -950,7 +950,7 @@ precedence.
     either be before or after the operator. `a = 0; ++a === 1` and `a
     = 1; a++ === 0`.
 
-  - `–` is the decrement operator. This has the same semantics as the
+  - `--` is the decrement operator. This has the same semantics as the
     increment operator except that it decreases the value of the
     variable by one.
 

@@ -1793,7 +1793,7 @@ Reading works roughly the same way, except you put the variable in the
 spot that it needs the value.
 
 ``` c
-int double = *ptr * 2
+int doubled = *ptr * 2;
 ```
 
 Reading and writing to non-primitive types gets tricky. The compilation

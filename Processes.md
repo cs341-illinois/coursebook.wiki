@@ -191,14 +191,16 @@ of other processes.
 When a process starts, it gets its own address space. Each process gets
 the following.
 
-  - **A Stack**. The stack is the place where automatically allocated
-    variables and function call return addresses are stored. Every time
-    a new variable is declared, the program moves the stack pointer down
-    to reserve space for the variable. This segment of the stack is
-    writable but not executable. This behavior is controlled by the
-    no-execute (NX) bit, sometimes called the WX̂ (write XOR execute)
-    bit, which helps prevent malicious code, such as `shellcode` from
-    being run on the stack.
+  - **A Stack**
+    
+    The stack is the place where automatically allocated variables and
+    function call return addresses are stored. Every time a new variable
+    is declared, the program moves the stack pointer down to reserve
+    space for the variable. This segment of the stack is writable but
+    not executable. This behavior is controlled by the no-execute (NX)
+    bit, sometimes called the WX̂ (write XOR execute) bit, which helps
+    prevent malicious code, such as `shellcode` from being run on the
+    stack.
     
     If the stack grows too far – meaning that it either grows beyond a
     preset boundary or intersects the heap – the program will stack
@@ -206,10 +208,11 @@ the following.
     statically allocated by default; there is only a certain amount of
     space to which one can write.**
 
-  - **A Heap**. The heap is a contiguous, expanding region of memory
-    (“Overview of Malloc”
-    <a href="#ref-mallocinternals">#ref-mallocinternals</a>). If a
-    program wants to allocate an object whose lifetime is manually
+  - **A Heap**
+    
+    The heap is a contiguous, expanding region of memory (“Overview of
+    Malloc” <a href="#ref-mallocinternals">#ref-mallocinternals</a>). If
+    a program wants to allocate an object whose lifetime is manually
     controlled or whose size cannot be determined at compile-time, it
     would want to create a heap variable.
     
@@ -259,45 +262,31 @@ the following.
         ```
         
         This variable will be zeroed; otherwise, we would have a
-        security risk involving isolation from other processes.
-        
-        They get put in a different section to speed up process start up
-        time.
-        
+        security risk involving isolation from other processes. They get
+        put in a different section to speed up process start up time.
         This section starts at the end of the data segment and is also
         static in size because the amount of globals is known at compile
-        time.
-        
-        Currently, both the initialized and BSS data segments are
+        time. Currently, both the initialized and BSS data segments are
         combined and referred to as the data segment (Van der Linden
         <a href="#ref-van1994expert">#ref-van1994expert</a> P. 124),
         despite being somewhat different in purpose.
+
+  - **A Text Segment**
     
-      - **A Text Segment**. This is where all executable instructions
-        are stored, and is readable (function pointers) but not
-        writable.
-        
-        The program counter moves through this segment executing
-        instructions one after the other.
-        
-        It is important to note that this is the only executable section
-        of the program, by default.
-        
-        If a program’s code while it’s running, the program most likely
-        will SEGFAULT.
-        
-        There are ways around it, but we will not be exploring these in
-        this course.
-        
-        Why doesn’t it always start at zero? This is because of a
-        security feature called
-        <a href="https://en.wikipedia.org/wiki/Address_space_layout_randomization">https://en.wikipedia.org/wiki/Address_space_layout_randomization</a>.
-        
-        The reasons for and explanation about this is outside the scope
-        of this class, but it is good to know about its existence.
-        
-        Having said that, this address can be made constant, if a
-        program is compiled with the DEBUG flag.
+    This is where all executable instructions are stored, and is
+    readable (function pointers) but not writable. The program counter
+    moves through this segment executing instructions one after the
+    other. It is important to note that this is the only executable
+    section of the program, by default. If a program’s code while it’s
+    running, the program most likely will SEGFAULT. There are ways
+    around it, but we will not be exploring these in this course. Why
+    doesn’t it always start at zero? This is because of a security
+    feature called
+    <a href="https://en.wikipedia.org/wiki/Address_space_layout_randomization">https://en.wikipedia.org/wiki/Address_space_layout_randomization</a>.
+    The reasons for and explanation about this is outside the scope of
+    this class, but it is good to know about its existence. Having said
+    that, this address can be made constant, if a program is compiled
+    with the DEBUG flag.
 
 ![Process address
 space](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/processes/drawings/address_space.png)
@@ -311,31 +300,31 @@ Every process has a parent, that parent could be `init.d`.
 
 Processes could also contain the following information:
 
-  - Running State - Whether a process is getting ready, running,
+  - **Running State** - Whether a process is getting ready, running,
     stopped, terminated, etc. (more on this is covered in the chapter on
     Scheduling).
 
-  - File Descriptors - A list of mappings from integers to real devices
-    (files, USB flash drives, sockets)
+  - **File Descriptors** - A list of mappings from integers to real
+    devices (files, USB flash drives, sockets)
 
-  - Permissions - What `user` the file is running on and what `group`
-    the process belongs to. The process can then only perform operations
-    based on the permissions given to the `user` or `group`, such as
-    accessing files. There are tricks to make a program take a different
-    user than who started the program i.e. `sudo` takes a program that a
-    `user` starts and executes it as `root`. More specifically, a
-    process has a real user ID (identifies the owner of the process), an
-    effective user ID (used for non-privileged users trying to access
-    files only accessible by superusers), and a saved user ID (used when
-    privileged users perform non-privileged actions).
+  - **Permissions** - What `user` the file is running on and what
+    `group` the process belongs to. The process can then only perform
+    operations based on the permissions given to the `user` or `group`,
+    such as accessing files. There are tricks to make a program take a
+    different user than who started the program i.e. `sudo` takes a
+    program that a `user` starts and executes it as `root`. More
+    specifically, a process has a real user ID (identifies the owner of
+    the process), an effective user ID (used for non-privileged users
+    trying to access files only accessible by superusers), and a saved
+    user ID (used when privileged users perform non-privileged actions).
 
-  - Arguments - a list of strings that tell your program what parameters
-    to run under.
+  - **Arguments** - a list of strings that tell your program what
+    parameters to run under.
 
-  - Environment Variables - a list of key-value pair strings in the form
-    `NAME=VALUE` that one can modify. These are often used to specify
-    paths to libraries and binaries, program configuration settings,
-    etc.
+  - **Environment Variables** - a list of key-value pair strings in the
+    form `NAME=VALUE` that one can modify. These are often used to
+    specify paths to libraries and binaries, program configuration
+    settings, etc.
 
 According to the POSIX specification, a process only needs a thread and
 address space, but most kernel developers and users know that only these

@@ -883,10 +883,11 @@ either integers or floating point numbers and other types are variations
 of these.
 
 1.  `char` Represents exactly one byte of data. The number of bits in a
-    byte might vary. `unsigned char` and `signed char` means the exact
-    same thing. This must be aligned on a boundary (meaning you cannot
-    use bits in between two addresses). The rest of the types will
-    assume 8 bits in a byte.
+    byte might vary. `unsigned char` and `signed char` are always the
+    same size, which is true for the `unsigned` and `signed` versions of
+    all data types. This must be aligned on a boundary (meaning you
+    cannot use bits in between two addresses). The rest of the types
+    will assume 8 bits in a byte.
 
 2.  `short (short int)` must be at least two bytes. This is aligned on a
     two byte boundary, meaning that the address must be divisible by
@@ -922,7 +923,7 @@ Operators are language constructs in C that are defined as part of the
 grammar of the language. These operators are listed in order of
 precedence.
 
-  - `[]` is the subscript operator. `a[n] == (a + n)*` where `n` is a
+  - `[]` is the subscript operator. `a[n] == *(a + n)` where `n` is a
     number type and `a` is a pointer type.
 
   - `->` is the structure dereference (or arrow) operator. If you have a

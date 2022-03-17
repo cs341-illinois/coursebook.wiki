@@ -1187,8 +1187,8 @@ void cond_broadcast(cond_t *cv) {
 
 So how does this work? Instead of allocating space which could lead to
 deadlock. We keep the data structures or the linked list nodes on each
-thread’s stack. The linked list in the wait function is created **While
-the thread has the mutex lock** this is important because we may have a
+thread’s stack. The linked list in the wait function is created **while
+the thread has the mutex lock.** This is important because we may have a
 race condition on the insert and removal. A more robust implementation
 would have a mutex per condition variable.
 
@@ -1204,7 +1204,7 @@ NULL, then the binding is lost.
 The signal and broadcast functions merely tell either one thread or all
 threads respectively that they should be woken up. **It doesn’t modify
 the linked lists because there is no mutex to prevent corruption if two
-threads call signal or broadcast**
+threads call signal or broadcast.**
 
 Now an advanced point. Do you see how a broadcast could cause a spurious
 wakeup in this case? Consider this series of events.

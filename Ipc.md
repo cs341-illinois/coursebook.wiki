@@ -1153,22 +1153,19 @@ used everywhere, meaning that C on Linux uses the above calls.
 
   - `fflush` Take any buffered changes and flush them to a file
 
+  - `feof` Returns true if you are at the end of a file
+
+  - `ferror` Returns true if an error occured reading, writing or
+    seeking.
+
+  - `setvbuf` Sets the buffering (None,Line or Full) and the memory used
+    for buffering
+
 But programs don’t get the expressiveness that Linux gives with system
 calls. A program can convert back and forth between them with
 `int fileno(FILE* stream)` and `FILE* fdopen(int fd...)`. Also, C files
 are **buffered** meaning that their contents may be written to the
 backing after the call returns. You can change that with C options.
-
-**Danger** With portability you lose something important, the ability to
-tell an error. A program can `fopen` a file descriptor and get a `FILE*`
-object but **it won’t be the same as a file** meaning that certain calls
-will fail or act weirdly. The C API reduces this weirdness, but for
-example a program cannot `fseek` to a part of the file, or perform any
-operations with its buffering. The problem is the API won’t give a lot
-of warning because C needs to maintain compatibility with other
-operating systems. To keep things simple, use the C API of files when
-dealing with a file on disk, which will work fine. Otherwise, be in for
-a rough ride for portability’s sake.
 
 ### Determining File Length
 

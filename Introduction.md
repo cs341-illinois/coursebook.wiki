@@ -25,7 +25,7 @@ ideas, typos, and chapters to work on. If you find any issues, please
 file an
 <a href="https://github.com/illinois-cs241/coursebook/issues">https://github.com/illinois-cs241/coursebook/issues</a>
 or email a list of typos to
-<a href="http://cs241.cs.illinois.edu/staff">http://cs241.cs.illinois.edu/staff</a>,
+<a href="http://cs341.cs.illinois.edu/staff">http://cs341.cs.illinois.edu/staff</a>,
 and we’ll be happy to work on it. We are constantly trying to make the
 book better for students a year and ten years from now.
 
@@ -253,4 +253,5 @@ williamsentosa95 <38774380+williamsentosa95@users.noreply.github.com>
 Pradyumna Shome <pradyumna.shome@gmail.com>
 Benjamin West Pollak <benjaminwpollak@gmail.com>
 姜芃越 Pengyue Jiang <pengyue3@illinois.edu>
+Andrew Orals <aorals2@illinois.edu>
 ```

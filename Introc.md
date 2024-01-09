@@ -541,7 +541,7 @@ should know briefly as of C99.
     ```
 
 10. `inline` is a compiler keyword that tells the compiler it’s okay to
-    moit the C function call procedure and "paste" the code in the
+    omit the C function call procedure and "paste" the code in the
     callee. Instead, the compiler is hinted at substituting the function
     body directly into the calling function. This is not always
     recommended explicitly as the compiler is usually smart enough to

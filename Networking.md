@@ -1249,7 +1249,7 @@ the dot hierarchy. This hierarchy first resolves top-level domains
 `.edu` `.gov` etc. Next, it resolves the next level i.e. `illinois.edu`.
 Then the local resolvers can resolve any number of URLs. For example,
 the Illinois DNS server handles both `cs.illinois.edu` and
-`cs241.cs.illinois.edu`. There is a limit on how many subdomains you can
+`cs341.cs.illinois.edu`. There is a limit on how many subdomains you can
 have, but this is often used to route requests to different servers to
 avoid having to buy many high performant servers to route requests.
 

@@ -287,9 +287,6 @@ return NULL;
 }
 ```
 
-If you know the Gaussian sum, you can avoid race conditions altogether,
-but this is for illustration.
-
 Starting with the gotchas. Firstly, C Mutexes do not lock variables. A
 mutex is a simple data structure. It works with code, not data. If a
 mutex is locked, the other threads will continue. It’s only when a
@@ -1624,7 +1621,7 @@ better\! Let’s use a condition variable and then we will use a
 broadcast/signal functions to wake up the sleeping threads.
 
 A reminder, a condition variable is similar to a house\! Threads go
-there to sleep (`pthread_cond_wait`). A threa can choose to wake up one
+there to sleep (`pthread_cond_wait`). A thread can choose to wake up one
 thread (`pthread_cond_signal`) or all of them
 (`pthread_cond_broadcast`). If there are no threads currently waiting
 then these two calls have no effect.

@@ -58,9 +58,6 @@ Creating separate processes is useful when
 
   - When you don’t want to worry about race conditions
 
-  - If one thread blocks in a task (say IO) then all threads block.
-    Processes don’t have that same restriction.
-
   - When the amount of communication is minimal enough that simple IPC
     needs to be used.
 

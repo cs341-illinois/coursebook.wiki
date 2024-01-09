@@ -131,7 +131,7 @@ impact your code. A short but non-complete list could be
     assume that reads and writes that either happened recently or are
     next to each other in memory are fast.
 
-3.  Side effects. Every read or write effects the cache state. While
+3.  Side effects. Every read or write affects the cache state. While
     most of the time this doesn’t help or hurt, it is important to know.
     Check the Intel programmer guide on the lock prefix for more
     information.
@@ -157,11 +157,11 @@ hardware as well. This is an oversimplification because there are
 certain hardware faults that can’t be ignored or masked away, but this
 class isn’t about teaching you to build an operating system.
 
-An important application of this is this is how system calls are
-served\! There is a well-established set of registers that the arguments
-go in according to the kernel as well as a system call “number” again
-defined by the kernel. Then the operating system triggers an interrupt
-which the kernel catches and serves the system call (Garg
+An important application of this is how system calls are served\! There
+is a well-established set of registers that the arguments go in
+according to the kernel as well as a system call “number” again defined
+by the kernel. Then the operating system triggers an interrupt which the
+kernel catches and serves the system call (Garg
 <a href="#ref-garg_2006">#ref-garg_2006</a>).
 
 Operating system developers and instruction set developers alike didn’t
@@ -209,7 +209,7 @@ protocol that allows you to spawn a shell on a remote machine. Most of
 the times in this class you will need to ssh into your VM like this
 
 ``` bash
-$ ssh netid@sem-cs241-VM.cs.illinois.edu
+$ ssh netid@sem-cs341-VM.cs.illinois.edu
 ```
 
 If you don’t want to type your password out every time, you can generate
@@ -220,9 +220,9 @@ key pair, you can skip to the copy id stage.
 > ssh-keygen -t rsa -b 4096
 # Do whatever keygen tells you
 # Don't feel like you need a passcode if your login password is secure
-> ssh-copy-id netid@sem-cs241-VM.cs.illinois.edu
+> ssh-copy-id netid@sem-cs341-VM.cs.illinois.edu
 # Enter your password for maybe the final time
-> ssh  netid@sem-cs241-VM.cs.illinois.edu
+> ssh  netid@sem-cs341-VM.cs.illinois.edu
 ```
 
 If you still think that that is too much typing, you can always alias
@@ -235,7 +235,7 @@ aliases in PuTTY
 > cat ~/.ssh/config
 Host vm
   User          netid
-  HostName      sem-cs241-VM.cs.illinois.edu
+  HostName      sem-cs341-VM.cs.illinois.edu
 > ssh vm
 ```
 
@@ -253,7 +253,7 @@ this with a clone. Whatever you do, **do not go through the README.md
 tutorial**.
 
 ``` bash
-$ git clone https://github-dev.cs.illinois.edu/cs241-fa18/<netid>.git
+$ git clone https://github.com/illinois-cs-coursework/fa23_cs341_<netid>
 ```
 
 This will create a local repository. The workflow is you make a change
@@ -479,10 +479,12 @@ set that once you finish debugging (“Assert,”
 Here is a quick example with an assert. Let’s say that we are writing
 code using memcpy. We would want to put an assert before that checks
 whether my two memory regions overlap. If they do overlap, memcpy runs
-into undefined behavior, so we want to catch that problem than later.
+into undefined behavior, so we want to discover that problem sooner
+rather than
+later.
 
 ``` c
-assert(!(src < dest+n && dest < src+n)); //Checks overlap
+assert( src+n < dest || src >= dest + n); // source should finish before the destination or the source starts after the end of destination
 memcpy(dest, src, n);
 ```
 
@@ -1065,8 +1067,8 @@ here:
 
 <a href="http://cs-education.github.io/sys/">http://cs-education.github.io/sys/</a>
 
-Questions? Comments? Use the current semester’s CS241 Piazza:
-<a href="https://piazza.com/">https://piazza.com/</a>
+Questions? Comments? Use the current semester’s CS341 Edstem:
+<a href="https://edstem.org/us/courses/41378/discussion/">https://edstem.org/us/courses/41378/discussion/</a>
 
 The in-browser virtual machine runs entirely in JavaScript and is
 fastest in Chrome. Note the VM and any code you write is reset when you

@@ -21,11 +21,11 @@ Giants** - **Sir Isaac Newton**
 
 This chapter contains the contents of some of the honors lectures (CS
 296-41). These topics are aimed at students who want to dive deeper into
-the topics of CS 241.
+the topics of CS 341.
 
 ## The Linux Kernel
 
-Throughout the course of CS 241, you become familiar with system calls -
+Throughout the course of CS 341, you become familiar with system calls -
 the userspace interface to interacting with the kernel. How does this
 kernel actually work? What is a kernel? In this section, we will explore
 these questions in more detail and shed some light on various black

@@ -164,7 +164,7 @@ chapter. For right now let’s use the black box that the pthread library
 gives us. Here is how we declare a mutex.
 
 ``` c
-pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER; // global variable
+pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
 pthread_mutex_lock(&m); // start of Critical Section
 // Critical section
 pthread_mutex_unlock(&m); //end of Critical Section
@@ -172,15 +172,20 @@ pthread_mutex_unlock(&m); //end of Critical Section
 
 ### Mutex Lifetime
 
-There are a few ways of initializing a mutex. A program can use the
-macro `PTHREAD_MUTEX_INITIALIZER` only for global (‘static’) variables.
-`m = PTHREAD_MUTEX_INITIALIZER` is functionally equivalent to the more
-general purpose `pthread_mutex_init(&m,NULL)`. The init version includes
-options to trade performance for additional error-checking and advanced
-sharing options. The init version also makes sure that the mutex is
-correctly initialized after the call, global mutexes are initialized on
-the first lock. A program can also call the init function inside of a
-program for a mutex located on the heap.
+For all mutexes, there are two ways of initializing a mutex:
+
+  - `PTHREAD_MUTEX_INITIALIZER`
+
+  - `pthread_mutex_init(pthread_mutex_t *mutex, pthread_mutexattr_t
+    *attr)`
+
+The macro `PTHREAD_MUTEX_INITIALIZER` is functionally equivalent to the
+more general purpose `pthread_mutex_init(&m,NULL)`. In other words,
+`PTHREAD_MUTEX_INITIALIZER` will create a mutex with default properties.
+The `attr` in the init version includes options to trade performance for
+additional error-checking, advanced sharing, and more. While we
+recommend using the init function inside of a program for a mutex
+located on the heap, you can use either method.
 
 ``` c
 pthread_mutex_t *lock = malloc(sizeof(pthread_mutex_t));
@@ -193,18 +198,19 @@ free(lock);
 Once we are finished with the mutex we should also call
 `pthread_mutex_destroy(&m)` too. Note, a program can only destroy an
 unlocked mutex, destroy on a locked mutex is undefined behavior. Things
-to keep in mind about `init` and `destroy` A program doesn’t need to
-destroy a mutex created with the global initializer.
+to keep in mind about initializing and destroying mutexes:
 
-1.  Multiple threads init/destroy has undefined behavior
+1.  Initializing an already initialized mutex is undefined behavior
 
-2.  Destroying a locked mutex has undefined behavior
+2.  Destroying a locked mutex is undefined behavior
 
 3.  Keep to the pattern of one and only one thread initializing a mutex.
 
 4.  Copying the bytes of the mutex to a new memory location and then
     using the copy is *not* supported. To reference a mutex, a program
     *must* to have a pointer to that memory address.
+
+5.  Global/Static mutexes need not be destroyed.
 
 ### Mutex Usages
 
@@ -215,7 +221,7 @@ the earlier piece of code.
 #include <stdio.h>
 #include <pthread.h>
 
-// Create a mutex this ready to be locked!
+// Create a global mutex, this is ready to be locked!
 pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
 
 int sum = 0;

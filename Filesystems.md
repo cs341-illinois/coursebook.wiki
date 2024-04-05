@@ -92,7 +92,7 @@ following:
 | :----: | :------------: |
 |  KiB   |     1024B      |
 |  MiB   | 1024 \* 1024 B |
-|  GiB   |    10243̂ B    |
+|  GiB   |   1024 3̂ B    |
 
 Kibibyte Values
 
@@ -102,7 +102,7 @@ The standard notational prefixes mean the following:
 | :----: | :------------: |
 |   KB   |     1000B      |
 |   MB   | 1000 \* 1000 B |
-|   GB   |    10003̂ B    |
+|   GB   |   1000 3̂ B    |
 
 Kilobyte Values
 

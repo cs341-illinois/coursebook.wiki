@@ -821,7 +821,7 @@ specific ones that can help you get
 
 1.  <a href="http://www.cs.cmu.edu/~gilpin/tutorial/">http://www.cs.cmu.edu/~gilpin/tutorial/</a>
 
-2.  <a href="http://www.delorie.com/gnu/docs/gdb/gdb_56.html">http://www.delorie.com/gnu/docs/gdb/gdb_56.html</a>
+2.  <a href="https://ftp.gnu.org/old-gnu/Manuals/gdb/html_node/gdb_toc.html">https://ftp.gnu.org/old-gnu/Manuals/gdb/html_node/gdb_toc.html</a>
 
 3.  <a href="https://www.youtube.com/watch?v=PorfLSr3DDI">https://www.youtube.com/watch?v=PorfLSr3DDI</a>
 

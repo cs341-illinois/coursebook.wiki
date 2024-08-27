@@ -37,8 +37,9 @@
           - [Chapter 5](#chapter-5)
           - [C Development](#c-development)
           - [Optional: Just for fun](#optional-just-for-fun)
-      - [UIUC Specific Guidelines](#uiuc-specific-guidelines)
-          - [Piazza](#piazza)
+      - [University of Illinois Specific
+        Guidelines](#university-of-illinois-specific-guidelines)
+          - [The class forum](#the-class-forum)
 
 
 <span> </span>
@@ -326,7 +327,7 @@ nothing to commit, working directory clean
 
 Don’t panic, but your repository may be in an unworkable state. If you
 aren’t nearing a deadline, come to office hours or ask your question on
-Piazza, and we’d be happy to help. In an emergency scenario, delete your
+Edstem, and we’d be happy to help. In an emergency scenario, delete your
 repository and re-clone (you’ll have to add the `release` as above).
 **This will lose any local uncommitted changes. Make sure to copy any
 files you were working on outside the directory, remove and copy them
@@ -1278,21 +1279,21 @@ git. Some web searches will be useful here
 ### Optional: Just for fun
 
   - Convert a song lyrics into System Programming and C code covered in
-    this wiki book and share on Piazza.
+    this wiki book and share on the class forum.
 
   - Find, in your opinion, the best and worst C code on the web and post
-    the link to Piazza.
+    the link to the class forum.
 
   - Write a short C program with a deliberate subtle C bug and post it
-    on Piazza to see if others can spot your bug.
+    on the class forum to see if others can spot your bug.
 
   - Do you have any cool/disastrous system programming bugs you’ve heard
     about? Feel free to share with your peers and the course staff on
-    Piazza.
+    the class forum.
 
-## UIUC Specific Guidelines
+## University of Illinois Specific Guidelines
 
-### Piazza
+### The class forum
 
 TAs and student assistants get a ton of questions. Some are
 well-researched, and some are not. This is a handy guide that’ll help
@@ -1304,7 +1305,7 @@ managers? Ask yourself...
 
 2.  **Did I check the man pages?**
 
-3.  Have I searched for similar questions/followups on Piazza?
+3.  Have I searched for similar questions/followups on the class forum?
 
 4.  Have I read the MP/Lab specification completely?
 
@@ -1319,7 +1320,7 @@ managers? Ask yourself...
 8.  **Did I commit my code to git in case the TAs need more context?**
 
 9.  Did I include the console/GDB/Valgrind output \*\*AND\*\* code
-    surrounding the bug in my Piazza post?
+    surrounding the bug in my the class forum post?
 
 10. Have I fixed other segmentation faults unrelated to the issue I’m
     having?
@@ -1327,9 +1328,9 @@ managers? Ask yourself...
 11. Am I following good programming practice? (i.e. encapsulation,
     functions to limit repetition, etc)
 
-The biggest tip that we can give you when asking a question on piazza if
-you want a swift answer is to **ask your question like you were trying
-to answer it**. Like before you ask a question, try to answer it
+The biggest tip that we can give you when asking a question on the class
+forum if you want a swift answer is to **ask your question like you were
+trying to answer it**. Like before you ask a question, try to answer it
 yourself. If you are thinking about posting
 
 > Hi, My code got a 50

@@ -24,7 +24,7 @@ This book is an introduction to programming in C, and system programming (proces
 3. [Valgrind](./Background#valgrind)
 4. [GDB](./Background#gdb)
 5. [Homework 0](./Background#homework-0)
-6. [UIUC Specific Guidelines](./Background#uiuc-specific-guidelines)
+6. [University of Illinois Specific Guidelines](./Background#university-of-illinois-specific-guidelines)
 
 ## 3. [The C Programming Language](./Introc) [<img src="https://raw.githubusercontent.com/illinois-cs241/coursebook/master/_images/pdf_icon.png" width="auto" height="50px" />](https://github.com/illinois-cs241/coursebook/blob/pdf_deploy/introc.pdf) 
 1. [History of C](./Introc#history-of-c)

@@ -948,8 +948,8 @@ precedence.
 
   - `++` is the increment operator. You can use it as a prefix or
     postfix, meaning that the variable that is being incremented can
-    either be before or after the operator. `a = 0; ++a === 1` and `a
-    = 1; a++ === 0`.
+    either be before or after the operator. `a = 0; ++a == 1` and `a
+    = 1; a++ == 0`.
 
   - `--` is the decrement operator. This has the same semantics as the
     increment operator except that it decreases the value of the
@@ -1027,7 +1027,7 @@ precedence.
   - `?:` is the ternary / conditional operator. You put a boolean
     condition before the and if it evaluates to non-zero the element
     before the colon is returned otherwise the element after is. `1 ? a
-    : b === a` and `0 ? a : b === b`.
+    : b == a` and `0 ? a : b == b`.
 
   - `a, b` is the comma operator. `a` is evaluated and then `b` is
     evaluated and `b` is returned. In a sequence of multiple statements

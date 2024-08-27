@@ -107,11 +107,11 @@ assume the instructions are unlocked.
 
 ### Caching
 
-Ah yes, Caching. One of computer science’s greatest problems. Caching
-that we are referring is processor caching. If a particular address is
-already in the cache when reading or writing, the processor will perform
-the operation on the cache such as adding and update the actual memory
-later because updating memory is slow (Intel
+Ah yes, Caching. One of computer science’s greatest problems. The
+caching that we are referring to is processor caching. If a particular
+address is already in the cache when reading or writing, the processor
+will perform the operation on the cache, such as adding and update the
+actual memory, later because updating memory is slow (Intel
 <a href="#ref-intel2015improving">#ref-intel2015improving</a> Section
 3.4). If it isn’t, the processor requests a chunk of memory from the
 memory chip and stores it in the cache, kicking out the least recently
@@ -122,8 +122,8 @@ faster to reach than the memory in terms of time (Levinthal
 22) though exact speeds will vary based on the clock speed and
 architecture. Naturally, this leads to problems because there are two
 different copies of the same value, in the cited paper this refers to an
-unshared line. This isn’t a class about caching, know how this could
-impact your code. A short but non-complete list could be
+unshared line. This isn’t a class about caching, but you should know how
+this could impact your code. A short but non-complete list could be
 
 1.  Race Conditions\! If a value is stored in two different processor
     caches, then that value should be accessed by a single thread.
@@ -139,24 +139,24 @@ impact your code. A short but non-complete list could be
 
 ### Interrupts
 
-Interrupts are a important part of system programming. An interrupt is
+Interrupts are an important part of system programming. An interrupt is
 internally an electrical signal that is delivered to the processor when
 something happens – this is a hardware interrupt (“Chapter 3. Hardware
 Interrupts,”
 <a href="#ref-redhat_hardware_int">#ref-redhat_hardware_int</a>). Then
-the hardware decides if this is something that it should handle (i.e.
+the hardware decides if this is something that it should handle (e.g.,
 handling keyboard or mouse input for older keyboard and mouses) or it
 should pass to the operating system. The operating system then decides
-if this is something that it should handle (i.e. paging a memory table
-from disk) or something the application should handle (i.e. a SEGFAULT).
-If the operating system decides that this is something that the process
-or program should take care of, it sends a **software fault** and that
-software fault is then propagated. The application then decides if it is
-an error (SEGFAULT) or not (SIGPIPE for example) and reports to the
-user. Applications can also send signals to the kernel and to the
-hardware as well. This is an oversimplification because there are
-certain hardware faults that can’t be ignored or masked away, but this
-class isn’t about teaching you to build an operating system.
+if this is something that it should handle (e.g., paging a memory table
+from disk) or something the application should handle (e.g., a
+SEGFAULT). If the operating system decides that this is something that
+the process or program should take care of, it sends a **software
+fault** and that software fault is then propagated. The application then
+decides if it is an error (SEGFAULT) or not (SIGPIPE for example) and
+reports to the user. Applications can also send signals to the kernel
+and to the hardware as well. This is an oversimplification because there
+are certain hardware faults that can’t be ignored or masked away, but
+this class isn’t about teaching you to build an operating system.
 
 An important application of this is how system calls are served\! There
 is a well-established set of registers that the arguments go in
@@ -185,12 +185,12 @@ is more instructions executed in a shorter time. This potentially means
 that you can divide the number of cores you need to power smaller
 devices.
 
-There be dragons here though. With hyperthreading, you must be wary of
-optimizations. A famous hyperthreading bug that caused programs to crash
-if at least two processes were scheduled on a physical core, using
-specific registers, in a tight loop. The actual problem is better
-explained through an architecture lens. But, the actual application was
-found through systems programmers working on OCaml’s mainline (Leroy
+There be dragons here, though. With hyperthreading, you must be wary of
+optimizations. A famous hyperthreading bug caused programs to crash if
+at least two processes were scheduled on a physical core, using specific
+registers, in a tight loop. The actual problem is better explained
+through an architecture lens. But, the actual application was found
+through systems programmers working on OCaml’s mainline (Leroy
 <a href="#ref-leroy_2017">#ref-leroy_2017</a>).
 
 ## Debugging and Environments
@@ -247,11 +247,10 @@ stores the entire history of a directory. We refer to the directory as a
 repository. So what do you need to know is a few things. First, create
 your repository with the repo creator. If you haven’t already signed
 into enterprise GitHub, make sure to do so otherwise your repository
-won’t be created for you. After that, that means your repository is
-created on the server. Git is a decentralized version control system,
-meaning that you’ll need to get a repository onto your VM. We can do
-this with a clone. Whatever you do, **do not go through the README.md
-tutorial**.
+won’t be created for you. After that, your repository is created on
+the server. Git is a decentralized version control system, meaning that
+you’ll need to get a repository onto your VM. We can do this with a
+clone. Whatever you do, **do not go through the README.md tutorial**.
 
 ``` bash
 $ git clone https://github.com/illinois-cs-coursework/fa23_cs341_<netid>

@@ -355,13 +355,13 @@ Vim is a text editor and a Unix-like utility. You enter vim by typing
 commonly used modes: normal mode, insert mode, and command mode. You
 start off in normal mode. In this mode, you can move around with many
 keys with the most common ones being `hjkl` (corresponding to left,
-down, up, and right respectively). To run commands in vim, you can first
-type `:` and then a command after it. For instance, to quit vim, simply
-type `:q` (q stands for quit). If you have any unsaved edits, you must
-either save them `:w`, save and quit `:wq`, or quit and discard changes
-`:q!`. To make edits you can either type `i` to change you into insert
-mode or `a` to change to insert mode **a**fter the cursor. This is the
-basics when it comes to vim. In addition to the countless great
+down, up, and right, respectively). To run commands in vim, you can
+first type `:` and then a command after it. For instance, to quit vim,
+simply type `:q` (q stands for quit). If you have any unsaved edits, you
+must either save them `:w`, save and quit `:wq`, or quit and discard
+changes `:q!`. To make edits you can either type `i` to change you into
+insert mode or `a` to change to insert mode **a**fter the cursor. This
+is the basics when it comes to vim. In addition to the countless great
 resources out there on the internet, vim also has its own built-in
 tutorials set up for beginners. To access the interactive tutorial,
 enter `vimtutor` in the command line (not inside of vim), and you are
@@ -869,8 +869,8 @@ And in addition to the make output, you will get static build warnings.
 ### strace and ltrace
 
 strace and ltrace are two programs that trace the system calls and
-library calls respectively of a running program or command. These may be
-missing on your system so to install feel free to run the following.
+library calls, respectively, of a running program or command. These may
+be missing on your system, so to install, run the following:
 
 ``` bash
 $ sudo apt install strace ltrace
@@ -1068,7 +1068,7 @@ here:
 <a href="http://cs-education.github.io/sys/">http://cs-education.github.io/sys/</a>
 
 Questions? Comments? Use the current semester’s CS341 Edstem:
-<a href="https://edstem.org/us/courses/41378/discussion/">https://edstem.org/us/courses/41378/discussion/</a>
+<a href="https://edstem.org/us/courses/61021/discussion/">https://edstem.org/us/courses/61021/discussion/</a>
 
 The in-browser virtual machine runs entirely in JavaScript and is
 fastest in Chrome. Note the VM and any code you write is reset when you

@@ -198,7 +198,7 @@ the following.
     is declared, the program moves the stack pointer down to reserve
     space for the variable. This segment of the stack is writable but
     not executable. This behavior is controlled by the no-execute (NX)
-    bit, sometimes called the WX̂ (write XOR execute) bit, which helps
+    bit, sometimes called the W^X (write XOR execute) bit, which helps
     prevent malicious code, such as `shellcode` from being run on the
     stack.
     
@@ -311,8 +311,8 @@ Processes could also contain the following information:
     `group` the process belongs to. The process can then only perform
     operations based on the permissions given to the `user` or `group`,
     such as accessing files. There are tricks to make a program take a
-    different user than who started the program i.e. `sudo` takes a
-    program that a `user` starts and executes it as `root`. More
+    different user than who started the program (e.g., `sudo` takes a
+    program that a `user` starts and executes it as `root`). More
     specifically, a process has a real user ID (identifies the owner of
     the process), an effective user ID (used for non-privileged users
     trying to access files only accessible by superusers), and a saved
@@ -617,9 +617,10 @@ what is relevant:
 1.  Fork will return a non-negative integer on success.
 
 2.  A child will inherit any open file descriptors of the parent. That
-    means if a parent half of the file and forks, the child will start
-    at that offset. A read on the child’s end will shift the parent’s
-    offset by the same amount. Any other flags are also carried over.
+    means if a parent reads half of the file and forks, the child will
+    start at that offset. A read on the child’s end will shift the
+    parent’s offset by the same amount. Any other flags are also carried
+    over.
 
 3.  Pending signals are not inherited. This means that if a parent has a
     pending signal and creates a child, the child will not receive that
@@ -841,9 +842,10 @@ calls above are explained below.
 
 ### Exit statuses
 
-To find the return value of `main()` or value included in `exit()`), Use
-the `Wait macros` - typically a program will use `WIFEXITED` and
-`WEXITSTATUS` . See `wait`/`waitpid` man page for more information.
+To find the return value of `main()` or value included in `exit()` from
+a child process, use the `Wait macros`. Typically, a program will use
+`WIFEXITED` and `WEXITSTATUS`. See `wait`/`waitpid` man page for more
+information.
 
 ``` c
 int status;
@@ -977,8 +979,7 @@ void cleanup(int signal) {
 
 ## exec
 
-To make the child process execute another program, use one of the
-<a href="http://man7.org/linux/man-pages/man3/exec.3.html">http://man7.org/linux/man-pages/man3/exec.3.html</a>
+To make the child process execute another program, use one of the `exec`
 functions after forking. The `exec` set of functions replaces the
 process image with that of the specified program. This means that any
 lines of code after the `exec` call are replaced with those of the
@@ -1054,13 +1055,13 @@ The example writes "Captain’s Log" to a file then prints everything in
 /usr/include to the same file. There’s no error checking in the above
 code (we assume close, open, chdir etc. work as expected).
 
-1.  `open` – will use the lowest available file descriptor (i.e. 1) ; so
-    standard out(stdout) is now redirected to the log file.
+1.  `open` – will use the lowest available file descriptor (i.e. 1), so
+    standard out (stdout) is now redirected to the log file.
 
-2.  `chdir` – Change the current directory to /usr/include
+2.  `chdir` – Change the current directory to /usr/include.
 
 3.  `execl` – Replace the program image with /bin/ls and call its main()
-    method
+    method.
 
 4.  `perror` – We don’t expect to get here - if we did then `exec`
     failed.
@@ -1071,7 +1072,7 @@ code (we assume close, open, chdir etc. work as expected).
 ### POSIX Exec Details
 
 POSIX details all of the semantics that exec needs to cover (“Exec”
-<a href="#ref-exec_2018">#ref-exec_2018</a>). Note the following
+<a href="#ref-exec_2018">#ref-exec_2018</a>). Note the following:
 
 1.  File descriptors are preserved after an exec. That means if a
     program open a file and doesn’t to close it, it remains open in the
@@ -1082,21 +1083,21 @@ POSIX details all of the semantics that exec needs to cover (“Exec”
     descriptor has the Close-On-Exec flag set (O\_CLOEXEC) – we will go
     over setting flags later.
 
-2.  Various signal semantics. The executed processes preserve the signal
-    mask and the pending signal set but does not preserve the signal
+2.  Various signal semantics: the executed processes preserve the signal
+    mask and the pending signal set but do not preserve the signal
     handlers since it is a different program.
 
 3.  Environment variables are preserved unless using an environ version
-    of exec
+    of exec.
 
 4.  The operating system may open up 0, 1, 2 – stdin, stdout, stderr, if
-    they are closed after exec, most of the time they leave them closed.
+    they are closed after exec; most of the time they leave them closed.
 
 5.  The executed process runs as the same PID and has the same parent
     and process group as the previous process.
 
 6.  The executed process is run on the same user and group with the same
-    working directory
+    working directory.
 
 ### Shortcuts
 
@@ -1152,7 +1153,6 @@ the child process to finish.
 diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/processes/drawings/fork_exec_wait.png)
 
 ``` c
-[language=C]
 #include <unistd.h>
 
 int main() {
@@ -1178,7 +1178,7 @@ or read the output of the function call.
 
 Environment variables are variables that the system keeps for all
 processes to use. Your system has these set up right now\! In Bash, some
-are already defined
+are already defined.
 
 ``` bash
 $ echo $HOME

@@ -42,13 +42,13 @@ your code faster.
 
 ## Processes vs threads
 
-Creating separate processes is useful when
+Creating separate processes is useful when:
 
   - When more security is desired. For example, Chrome browser uses
     different processes for different tabs.
 
   - When running an existing and complete program then a new process is
-    required, for example starting ‘gcc’.
+    required, for example starting ‘gcc‘.
 
   - When you are running into synchronization primitives and each
     process is operating on something in the system.
@@ -61,7 +61,7 @@ Creating separate processes is useful when
   - When the amount of communication is minimal enough that simple IPC
     needs to be used.
 
-On the other hand, creating threads is more useful when
+On the other hand, creating threads is more useful when:
 
   - You want to leverage the power of a multi-core system to do one task
 
@@ -168,9 +168,9 @@ though.
 
 ## Pthread Functions
 
-Here are some common pthread functions.
+Here are some common pthread functions:
 
-  - `pthread_create`. Creates a new thread. Every thread gets a new
+  - `pthread_create` creates a new thread. Every thread gets a new
     stack. If a program calls `pthread_create` twice, Your process will
     contain three stacks - one for each thread. The first thread is
     created when the process start, the other two after the create.
@@ -237,7 +237,7 @@ Here are some common pthread functions.
     // ...
     ```
 
-There are many ways to exit threads. Here is a non-complete list.
+There are many ways to exit threads. Here is a non-complete list:
 
   - Returning from the thread function
 
@@ -508,7 +508,7 @@ coherency rules at this level. The other thing that we know is that CPUs
 don’t have infinite cores. To get around that, we typically keep a
 worker pool. You won’t see the speedup right away because of things like
 cache coherency and scheduling extra threads. Over the bigger pieces of
-code though, you will start to see speedups.
+code, though, you will start to see speedups.
 
 Another embarrassingly parallel problem is parallel map. Say we want to
 apply a function to an entire array, one element at a time.
@@ -578,7 +578,7 @@ From
 
 In the beginning of the chapter, we mentioned that threads are
 processes. What do we mean by that? You can create a thread like a
-process Take a look at the example code below
+process. Take a look at the example code below.
 
 ``` c
 
@@ -633,7 +633,7 @@ careful and research edge cases.
 
 ### Further Reading
 
-Guiding questions
+Guiding questions:
 
   - What is the first argument to pthread create?
 

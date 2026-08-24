@@ -277,10 +277,10 @@ the following.
     readable (function pointers) but not writable. The program counter
     moves through this segment executing instructions one after the
     other. It is important to note that this is the only executable
-    section of the program, by default. If a program’s code while it’s
-    running, the program most likely will SEGFAULT. There are ways
-    around it, but we will not be exploring these in this course. Why
-    doesn’t it always start at zero? This is because of a security
+    section of the program, by default. If a program’s code is modified
+    while it’s running, the program most likely will SEGFAULT. There are
+    ways around it, but we will not be exploring these in this course.
+    Why doesn’t it always start at zero? This is because of a security
     feature called
     <a href="https://en.wikipedia.org/wiki/Address_space_layout_randomization">https://en.wikipedia.org/wiki/Address_space_layout_randomization</a>.
     The reasons for and explanation about this is outside the scope of
@@ -338,12 +338,12 @@ aren’t enough (“Definitions”
 Process forking is a powerful and dangerous tool. If you make a mistake
 resulting in a fork bomb, **you can bring down an entire system**. To
 reduce the chances of this, limit your maximum number of processes to a
-small number e.g. 40 by typing `ulimit -u 40` into a command line. Note,
-this limit is only for the user, which means if you fork bomb, then you
-won’t be able to kill all created process since calling `killall`
-requires your shell to `fork()`. Quite unfortunate. One solution is to
-spawn another shell instance as another user (for example root)
-beforehand and kill processes from there.
+small number e.g. 1024 by typing `ulimit -u 1024` into a command line.
+Note, this limit is only for the user, which means if you fork bomb,
+then you won’t be able to kill all created process since calling
+`killall` requires your shell to `fork()`. Quite unfortunate. One
+solution is to spawn another shell instance as another user (for example
+root) beforehand and kill processes from there.
 
 Another is to use the built-in `exec` command to kill all the user
 processes (you only have one attempt at this).

@@ -60,7 +60,7 @@ allocation schemes and methods like `jemalloc`.
     succeeds, and it does not, then your program will likely crash
     (segfault) when it tries to write to address 0. Also, malloc leaves
     garbage in memory because of performance – check your code to make
-    sure that a program all program values are initialized.
+    sure that all program values are initialized.
 
   - `realloc(void *space, size_t bytes)` allows a program to resize an
     existing memory allocation that was previously allocated on the heap

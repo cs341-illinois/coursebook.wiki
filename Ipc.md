@@ -716,7 +716,7 @@ up to 128KiB though they can be changed.
      #define MESG "..............................."
      while(1) {
      printf("%d\n",b);
-     write(fh[1], MESG, sizeof(MESG))
+     write(fh[1], MESG, sizeof(MESG));
      b+=sizeof(MESG);
      }
      return 0;

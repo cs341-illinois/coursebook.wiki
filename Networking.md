@@ -554,7 +554,7 @@ the kernel provides primitives that contribute to this. Note that you
 need to be root to create a raw socket. Also, you need to have a lot of
 “set up” or starter code, be prepared to have your datagrams be
 dropped due to bad form as well. For more information see this
-<a href="http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html">http://www.beej.us/guide/bgnet/output/html/multipage/getaddrinfoman.html</a>.
+<a href="https://beej.us/guide/bgnet/html/split/man-pages.html#getaddrinfoman">https://beej.us/guide/bgnet/html/split/man-pages.html#getaddrinfoman</a>.
 
 ### Sending some data
 

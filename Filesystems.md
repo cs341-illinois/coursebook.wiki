@@ -1444,9 +1444,9 @@ survive single disk, rack of servers, or whole data center failures.
 
 Simple redundancy (2 or 3 copies of each file) e.g., Google GFS (2001).
 More efficient redundancy (analogous to RAID 3++) e.g.,
-<a href="http://goo.gl/LwFIy">http://goo.gl/LwFIy</a> (\~2010):
-customizable replication including Reed-Solomon codes with 1.5x
-redundancy
+<a href="https://web.archive.org/web/20160910131226/http://static.googleusercontent.com/media/research.google.com/en/us/university/relations/facultysummit2010/storage_architecture_and_challenges.pdf">https://web.archive.org/web/20160910131226/http://static.googleusercontent.com/media/research.google.com/en/us/university/relations/facultysummit2010/storage_architecture_and_challenges.pdf</a>
+(\~2010): customizable replication including Reed-Solomon codes with
+1.5x redundancy
 
 ## Simple Filesystem Model
 

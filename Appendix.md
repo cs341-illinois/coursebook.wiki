@@ -968,7 +968,7 @@ documentation on memory
 
 1.  <a href="http://bartoszmilewski.com/2008/11/05/who-ordered-memory-fences-on-an-x86/">http://bartoszmilewski.com/2008/11/05/who-ordered-memory-fences-on-an-x86/</a>
 
-2.  <a href="http://lxr.free-electrons.com/source/Documentation/memory-barriers.txt">http://lxr.free-electrons.com/source/Documentation/memory-barriers.txt</a>
+2.  <a href="https://www.kernel.org/doc/Documentation/memory-barriers.txt">https://www.kernel.org/doc/Documentation/memory-barriers.txt</a>
 
 ## The Curious Case of Spurious Wakeups
 

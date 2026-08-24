@@ -388,7 +388,7 @@ different machines.
     <a href="https://github.com/billziss-gh/sshfs-win">https://github.com/billziss-gh/sshfs-win</a>
 
 2.  Mac
-    <a href="https://github.com/osxfuse/osxfuse/wiki/SSHFS">https://github.com/osxfuse/osxfuse/wiki/SSHFS</a>
+    <a href="https://web.archive.org/web/20240913220726/https://github.com/osxfuse/osxfuse/wiki/SSHFS">https://web.archive.org/web/20240913220726/https://github.com/osxfuse/osxfuse/wiki/SSHFS</a>
 
 3.  Linux
     <a href="https://help.ubuntu.com/community/SSHFS">https://help.ubuntu.com/community/SSHFS</a>
@@ -1068,7 +1068,7 @@ here:
 <a href="http://cs-education.github.io/sys/">http://cs-education.github.io/sys/</a>
 
 Questions? Comments? Use the current semester’s CS341 Edstem:
-<a href="https://edstem.org/us/courses/61021/discussion/">https://edstem.org/us/courses/61021/discussion/</a>
+<a href="https://edstem.org/">https://edstem.org/</a>
 
 The in-browser virtual machine runs entirely in JavaScript and is
 fastest in Chrome. Note the VM and any code you write is reset when you

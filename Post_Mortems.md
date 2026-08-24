@@ -252,7 +252,7 @@ certificates trust code.
 Required Sections: Intro to
 C
 
-<a href="https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/">https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/</a>
+<a href="https://web.archive.org/web/20191216004115/https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/">https://web.archive.org/web/20191216004115/https://www.geek.com/games/why-gandhi-is-always-a-warmongering-jerk-in-civilization-1608515/</a>
 
 This is probably well known to gamers why someone as (in real life)
 non-violent as Ghandi was aggressive in the video game civilization. In

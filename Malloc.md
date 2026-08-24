@@ -564,7 +564,7 @@ int s = (requested_bytes + tag_overhead_bytes + 15) / 16
 The additional constant ensures incomplete units are rounded up. Note,
 real code is more likely to symbol sizes e.g. `sizeof(x) - 1`, rather
 than coding numerical constant 15.
-<a href="http://www.ibm.com/developerworks/library/pa-dalign/">http://www.ibm.com/developerworks/library/pa-dalign/</a>
+<a href="https://web.archive.org/web/20190313121701/https://www.ibm.com/developerworks/library/pa-dalign/">https://web.archive.org/web/20190313121701/https://www.ibm.com/developerworks/library/pa-dalign/</a>
 
 Another added effect could be internal fragmentation happens when the
 given block is larger than their allocation size. Let’s say that we have

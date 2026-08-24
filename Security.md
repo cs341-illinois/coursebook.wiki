@@ -483,7 +483,7 @@ understand how we can protect against these attacks
 
 As of 2019, the United States Department of Homeland Security released a
 directive to switch all services from DNS to DNSSec
-<a href="https://cyber.dhs.gov/assets/report/ed-19-01.pdf">https://cyber.dhs.gov/assets/report/ed-19-01.pdf</a>.
+<a href="https://www.cisa.gov/news-events/directives/ed-19-01-mitigate-dns-infrastructure-tampering-closed">https://www.cisa.gov/news-events/directives/ed-19-01-mitigate-dns-infrastructure-tampering-closed</a>.
 This directive is an inherent flaw of the DNS system. First, DNS doesn’t
 offer any sort of verification on domain name requests. That is, it is
 easy to spoof DNS nameservers such that they point your browser to

@@ -30,7 +30,7 @@ which a set of processes can move from one state to another, where a
 state is either working or waiting for a particular resource. Forward
 progress is defined as if there is at least one process working or we
 can award a process waiting for a resource that resource. In a lot of
-systems, Deadlock is avoided by ignoring the entire concept
+systems, deadlock is avoided by ignoring the entire concept
 (Silberschatz, Galvin, and Gagne
 <a href="#ref-silberschatz2006operating">#ref-silberschatz2006operating</a>,
 P.237). Have you heard about turn it on and off again? For products
@@ -161,13 +161,13 @@ apparent.
 $$ ← $$ If the four conditions are apparent, the system is deadlocked.
 We will prove that if the system is not deadlocked, the four conditions
 are not apparent. Though this proof is not formal, let us build a system
-with the three requirements not including circular wait. Let assume that
-there is a set of processes $$ P = \{p_1, p_2, ..., p_n\} $$ and there
-is a set of resources $$ R = \{r_1, r_2, ..., r_m\} $$. For simplicity,
-a process can only request one resource at a time but the proof can be
-generalized to multiple. Let assume that the system is a state at time
-$$ t $$. Let us assume that the state of the system is a tuple
-$$ (h_t, w_t) $$ where there are two functions
+with the three requirements not including circular wait. Let us assume
+that there is a set of processes $$ P = \{p_1, p_2, ..., p_n\} $$ and
+there is a set of resources $$ R = \{r_1, r_2, ..., r_m\} $$. For
+simplicity, a process can only request one resource at a time but the
+proof can be generalized to multiple. Let us assume that the system is
+in a state at time $$ t $$. Let us assume that the state of the system
+is a tuple $$ (h_t, w_t) $$ where there are two functions
 $$ h_t: R →P ∪\{\text{unassigned}\} $$ that maps resources to the
 processes that own them (this is a function, meaning that we have mutual
 exclusion) and or unassigned and $$ w_t: P →R ∪\{\text{satisfied}\} $$
@@ -218,10 +218,10 @@ pen and then the paper and if a student fails to grab the paper then
 they release the pen. This introduces a new problem called *livelock*
 which will be discussed later. Breaking preemption means that if the two
 students are in deadlock the teacher can come in and break up the
-deadlock by giving one of the students a held item or tell both students
-to put the items down.
+deadlock by giving one of the students a held item or telling both
+students to put the items down.
 
-livelock relates to deadlock. Consider the breaking hold-and-wait
+Livelock relates to deadlock. Consider the breaking hold-and-wait
 solution as above. Though deadlock is avoided, if the philosopher picks
 up the same device again and again in the same pattern, no work will be
 done. Livelock is generally harder to detect because the processes
@@ -278,9 +278,9 @@ couple of cycles. These systems are good for products that need to
 maintain a non-deadlocked state but can tolerate a small chance of
 livelock for a short time.
 
-In addition, we have the *Banker’s Algorithm*. Which the basic premise
-is the bank never runs dry, which prevents livelock. Feel free to check
-out the appendix for more details.
+In addition, we have the *Banker’s Algorithm*, whose basic premise is
+that the bank never runs dry, which prevents livelock. Feel free to
+check out the appendix for more details.
 
 ## Dining Philosophers
 
@@ -288,7 +288,7 @@ The Dining Philosophers problem is a classic synchronization problem.
 Imagine we invite $$ n $$ (let’s say 6) philosophers to a meal. We will
 sit them at a table with 6 chopsticks, one between each philosopher. A
 philosopher alternates between wanting to eat or think. To eat the
-philosopher must pick up the two chopsticks either side of their
+philosopher must pick up the two chopsticks on either side of their
 position. The original problem required each philosopher to have two
 forks, but one can eat with a single fork so we rule this out. However,
 these chopsticks are shared with his neighbor.
@@ -326,11 +326,11 @@ void* philosopher(void* forks){
 This looks good but. What if everyone picks up their left fork and is
 waiting on their right fork? We have deadlocked the program. It is
 important to note that deadlock doesn’t happen all the time and the
-probability that this solution deadlock goes down as the number of
-philosophers goes up. What is important to note is that eventually that
-this solution will deadlock, letting threads starve which is bad. Here
-is a simple resource allocation graph that shows how the system could be
-deadlocked
+probability that this solution deadlocks goes down as the number of
+philosophers goes up. What is important to note is that eventually this
+solution will deadlock, letting threads starve which is bad. Here is a
+simple resource allocation graph that shows how the system could be
+deadlocked.
 
 ![Left right dining philosopher
 cycle](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_naive.png)
@@ -378,7 +378,7 @@ starving, so let’s give them some proper solutions.
 
 ## Viable Solutions
 
-The naive arbitrator solution has one arbitrator a mutex for example.
+The naive arbitrator solution has one arbitrator, a mutex for example.
 Have each of the philosophers ask the arbitrator for permission to eat
 or trylock an arbitrator mutex. This solution allows one philosopher to
 eat at a time. When they are done, another philosopher can ask for
@@ -397,7 +397,7 @@ practical systems, the arbitrator tends to give forks to the same
 processes because of scheduling or pseudo-randomness. Another important
 thing to note is that this prevents deadlock for the entire system. But
 in our model of dining philosophers, the philosopher has to release the
-lock themselves. Then, you can consider the case of the malicious
+lock themselves. Then, you can consider the case where a malicious
 philosopher (let’s say Descartes because of his Evil Demons) could hold
 on to the arbitrator forever. He would make forward progress and the
 system would make forward progress but there is no way of ensuring that
@@ -428,10 +428,10 @@ at the table? Can we deadlock? No. How about 2 philosophers? 3? You can
 see where this is going. Stallings’ (Stallings
 <a href="#ref-stalling">#ref-stalling</a> P. 280) solution removes
 philosophers from the table until deadlock is not possible – think about
-what the magic number of philosophers at the table. The way to do this
-in the actual system is through semaphores and letting a certain number
-of philosophers through. This has the benefit that multiple philosophers
-can be eating.
+what the magic number of philosophers at the table is. The way to do
+this in the actual system is through semaphores and letting a certain
+number of philosophers through. This has the benefit that multiple
+philosophers can be eating.
 
 In the case that the philosophers aren’t evil, this solution requires a
 lot of time-consuming context switching. There is also no reliable way
@@ -455,18 +455,18 @@ $$ \{r_0, r_1, .., r_{n-1}\} $$. A philosopher $$ p_i $$ needs resource
 $$ r_{i-1 \mod n} $$ and $$ r_{i + 1 \mod n} $$. Without loss of
 generality, let us take $$ p_i $$ out of the picture. Each resource had
 exactly two philosophers that could use it. Now resources
-$$ r_{i-1 \mod n} $$ and $$ r_{i + 1 \mod n} $$ only have on philosopher
-waiting on it. Even if hold and wait, no preemption, and mutual
-exclusion or present, the resources can never enter a state where one
-philosopher requests them and they are held by another philosopher
-because only one philosopher can request them. Since there is no way to
-generate a cycle otherwise, circular wait cannot hold. Since circular
-wait cannot hold, deadlock cannot happen.  
+$$ r_{i-1 \mod n} $$ and $$ r_{i + 1 \mod n} $$ only have one
+philosopher waiting on it. Even if hold and wait, no preemption, and
+mutual exclusion are present, the resources can never enter a state
+where one philosopher requests them and they are held by another
+philosopher because only one philosopher can request them. Since there
+is no way to generate a cycle otherwise, circular wait cannot hold.
+Since circular wait cannot hold, deadlock cannot happen.  
 **(Optional) ■**  
 Here is a visualization of the worst-case. The system is about to
 deadlock, but the approach resolves it.
 
-![Stalling solution almost
+![Stallings solution almost
 deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_stalling.png)
 
 ### Partial Ordering (Dijkstra’s Solution)
@@ -476,12 +476,12 @@ This is Dijkstra’s solution (Dijkstra,
 propose this problem on an exam. Why does the first solution deadlock?
 Dijkstra thought that the last philosopher who picks up his left fork
 (causing the solution to deadlock) should pick up his right. He
-accomplishes it by number the forks $$ 1..n $$, and tells each of the
+accomplishes it by numbering the forks $$ 1..n $$, and tells each of the
 philosophers to pick up his lower number fork. Let’s run through the
 deadlock condition again. Everyone tries to pick up their lower number
 fork first. Philosopher $$ 1 $$ gets fork $$ 1 $$, Philosopher $$ 2 $$
 gets fork $$ 2 $$, and so on until we get to Philosopher $$ n $$. They
-have to choose between fork $$ 1 $$ and $$ n $$. fork $$ 1 $$ is already
+have to choose between fork $$ 1 $$ and $$ n $$. Fork $$ 1 $$ is already
 held up by philosopher $$ 1 $$, so they can’t pick up that fork, meaning
 he won’t pick up fork $$ n $$. We have broken `circular wait`\! Meaning
 deadlock isn’t possible.
@@ -506,7 +506,7 @@ $$ \{r_0, r_1, .., r_{n-1}\} $$. A philosopher $$ p_i $$ needs resource
 $$ r_{i-1 \mod n} $$ and $$ r_{i + 1 \mod n} $$. Each philosopher will
 grab $$ r_{i-1 \mod n} $$ then $$ r_{i + 1 \mod n} $$ but the last
 philosopher will grab in the reverse order. Even if hold and wait, no
-preemption, and mutual exclusion or present. Since the last philosopher
+preemption, and mutual exclusion are present. Since the last philosopher
 will grab $$ r_{n-1} $$ then $$ r_0 $$ there are two cases either the
 philosopher has the first lock or the philosopher doesn’t.
 
@@ -514,11 +514,11 @@ If the last philosopher $$ p_{n-1} $$ holds the first lock meaning the
 previous philosopher $$ p_{n-2} $$ is waiting on $$ r_{n-1} $$ meaning
 $$ r_{n-2} $$ is available. Since no other blockers, the philosopher
 previous $$ p_{n-3} $$ will grab her first lock. This is now a reduction
-to the previous proof of stalling because we now have $$ n $$ resources
+to the previous proof of Stallings because we now have $$ n $$ resources
 but only $$ n-1 $$ philosophers, meaning this cannot deadlock.
 
 If the philosopher doesn’t obtain that first lock, then we have a
-reduction to Stalling’s proof above because now have $$ n-1 $$
+reduction to Stallings’ proof above because we now have $$ n-1 $$
 philosophers vying for $$ n $$ resources. Since we can’t reach deadlock
 in either case, this solution cannot deadlock which is what we needed to
 show.
@@ -526,7 +526,7 @@ show.
   
 **(Optional) ■**  
 
-![Stalling solution partial
+![Stallings solution partial
 deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_partial.png)
 
 There are a few other solutions (clean/dirty forks and the actor model)

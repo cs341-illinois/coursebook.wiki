@@ -52,7 +52,7 @@ be strict in our notation for sizes. That means that when we refer to
 the SI prefixes of Kilo-, Mega-, etc, then we are always referring to a
 power of 10. A kilobyte is one thousand bytes, a megabyte is a thousand
 kilobytes and so on. If we need to refer to `1024` bytes, we will use
-the more accurate term Kibibyte. Mibibyte and Gibibyte are the analogs
+the more accurate term Kibibyte. Mebibyte and Gibibyte are the analogs
 of Megabyte and Gigabyte respectively. We make this distinction to make
 sure that we aren’t off by 24. The reasons for this misnomer will be
 explained in the filesystems chapter.
@@ -62,7 +62,7 @@ explained in the filesystems chapter.
 The Open Source Interconnection 7 layer model (OSI Model) is a sequence
 of segments that define standards for both infrastructure and protocols
 for forms of radio communication, in our case the Internet. The 7 layer
-model is as follows
+model is as follows:
 
 1.  Layer 1: The Physical Layer. These are the actual waves that carry
     the bauds across the wire. As an aside, bits don’t cross the wire
@@ -91,7 +91,7 @@ model is as follows
 
 6.  Layer 6: The Presentation Layer. This layer deals with encryption,
     compression, and data translation. For example, portability between
-    different operating systems like translating newlines to windows
+    different operating systems like translating newlines to Windows
     newlines.
 
 7.  Layer 7: The Application Layer. HTTP and FTP are both defined at
@@ -115,7 +115,7 @@ primary way to send datagrams of information from one machine to
 another. “IP4”, or more precisely, IPv4 is version 4 of the Internet
 Protocol that describes how to send packets of information across a
 network from one machine to another. Even as of 2018, IPv4 still
-dominates Internet traffic, but google reports that 24 countries now
+dominates Internet traffic, but Google reports that 24 countries now
 supply 15% of their traffic through IPv6 (“State of Ipv6 Deployment
 2018”
 <a href="#ref-internet_society_2018">#ref-internet_society_2018</a>). A
@@ -135,7 +135,7 @@ A newer packet protocol IPv6 solves many of the limitations of IPv4 like
 making routing tables simpler and 128-bit addresses. However, little web
 traffic is IPv6 based on comparison as of 2018 (“State of Ipv6
 Deployment 2018”
-<a href="#ref-internet_society_2018">#ref-internet_society_2018</a>) We
+<a href="#ref-internet_society_2018">#ref-internet_society_2018</a>). We
 write IPv6 addresses in a sequence of eight, four hexadecimal delimiters
 like "1F45:0000:0000:0000:0000:0000:0000:0000". Since that can get
 unruly, we can omit the zeros "1F45::". A machine can have an IPv6
@@ -186,7 +186,7 @@ To obtain a linked list of IP addresses of the current machine use
 addresses among other interfaces as well. We can examine each entry and
 use `getnameinfo` to print the host’s IP address. The `ifaddrs` struct
 includes the family but does not include the sizeof the struct.
-Therefore we need to manually determine the struct sized based on the
+Therefore we need to manually determine the struct size based on the
 family.
 
 ``` c
@@ -320,8 +320,9 @@ Transport Control Protocol is a connection-based protocol that is built
 on top of IPv4 and IPv6 and therefore can be described as “TCP/IP” or
 “TCP over IP”. TCP creates a *pipe* between two machines and abstracts
 away the low-level packet-nature of the Internet. Thus, under most
-conditions, bytes sent over a TCP connection delivered and uncorrupted.
-High performance and error-prone code won’t even assume that\!
+conditions, bytes sent over a TCP connection are delivered and
+uncorrupted. High performance and error-prone code won’t even assume
+that\!
 
 TCP has many features that set it apart from the other transport
 protocol UDP.
@@ -341,9 +342,9 @@ protocol UDP.
 
 2.  Retransmission Packets can get dropped due to network errors or
     congestion. As such, they need to be retransmitted. At the same
-    time, the retransmission shouldn’t cause packets more packets to be
-    dropped. This needs to balance the tradeoff between flooding the
-    network and speed.
+    time, the retransmission shouldn’t cause more packets to be dropped.
+    This needs to balance the tradeoff between flooding the network and
+    speed.
 
 3.  Out of order packets. Packets may get routed more favorably due to
     various reasons in IP. If a later packet arrives before another
@@ -364,7 +365,7 @@ protocol UDP.
     local network’s traffic is stable.
 
 7.  Congestion control. Congestion control is performed on the sender’s
-    side. Congestion control is to avoid a sender from flooding the
+    side. Congestion control is to prevent a sender from flooding the
     network with too many packets. This is important to make sure that
     each TCP connection is treated fairly. Meaning that two connections
     leaving a computer to google and youtube receive the same bandwidth
@@ -381,8 +382,8 @@ protocol UDP.
     start on. Then the receiver will send a SYN-ACK message
     acknowledging the synchronization number. Then the client will
     ACKnowledge that with one last packet. The connection is now open
-    for both reading and writing on both ends TCP will send data and the
-    receiver of the data will acknowledge that it received a packet.
+    for both reading and writing on both ends. TCP will send data and
+    the receiver of the data will acknowledge that it received a packet.
     Then every so often if a packet is not sent, TCP will trade
     zero-length packets to make sure the connection is still alive. At
     any point, the client and server can send a FIN packet meaning that
@@ -409,7 +410,7 @@ TCP doesn’t provide many things, though.
     way of telling each other that this request or response is over.
     HTTP delimits the header through two carriage returns and uses
     either a length field or one keeps listening until the connection
-    closes
+    closes.
 
 ### Note on network orders
 
@@ -445,8 +446,8 @@ endianness to send in little-endian order.
 Why is network order defined to be big-endian? The simple answer is that
 RFC1700 says so (Reynolds and Postel
 <a href="#ref-RFC1700">#ref-RFC1700</a>). If you want more information,
-we’ll cite the famous article located that argued for a particular
-version (Cohen <a href="#ref-cohen_1980">#ref-cohen_1980</a>). The most
+we’ll cite the famous article that argued for a particular version
+(Cohen <a href="#ref-cohen_1980">#ref-cohen_1980</a>). The most
 important part is that it is standard. What happens when we don’t have
 one standard? We have 4 different USB plug types (Regular, Micro, Mini,
 and USB-C) that don’t interact well with each other. Include relevant
@@ -464,8 +465,8 @@ There are three basic system calls to connect to a remote machine.
     one.
     
     Also, you can use the hints struct to only grab certain entries like
-    certain IP protocols, etc. The addrinfo structure that is passed
-    into `getaddrinfo` to define the kind of connection you’d like. For
+    certain IP protocols, etc. The addrinfo structure is passed into
+    `getaddrinfo` to define the kind of connection you’d like. For
     example, to specify stream-based protocols over IPv6, you can use
     the following snippet.
     
@@ -503,13 +504,13 @@ There are three basic system calls to connect to a remote machine.
     haven’t connected the socket to anything yet\!
     
     Sockets are created with a domain `AF_INET` for `IPv4` or `AF_INET6`
-    for `IPv6`, `socket_type` is whether to use UDP, TCP, or other some
-    other socket type, the `protocol` is an optional choice of protocol
-    configuration for our examples this we can leave this as 0 for
-    default. This call creates a socket object in the kernel with which
-    one can communicate with the outside world/network. You can use the
-    result of `getaddressinfo` to fill in the `socket` parameters, or
-    provide them manually.
+    for `IPv6`, `socket_type` is whether to use UDP, TCP, or some other
+    socket type, the `protocol` is an optional choice of protocol
+    configuration; for our examples we can leave this as 0 for default.
+    This call creates a socket object in the kernel with which one can
+    communicate with the outside world/network. You can use the result
+    of `getaddressinfo` to fill in the `socket` parameters, or provide
+    them manually.
     
     The socket call returns an integer - a file descriptor - and, for
     TCP clients, you can use it as a regular file descriptor. You can
@@ -530,7 +531,7 @@ There are three basic system calls to connect to a remote machine.
     require more memory. So in addition to passing the pointer, the size
     of the structure is also passed. To help identify errors and
     mistakes it is good practice to check the return value of all
-    networking calls, including `connect`
+    networking calls, including `connect`.
     
     ``` c
     // Pull out the socket address info from the addrinfo struct:
@@ -540,10 +541,10 @@ There are three basic system calls to connect to a remote machine.
 4.  (Optional) To clean up code call `freeaddrinfo(struct addrinfo *ai)`
     on the first level `addrinfo` struct.
 
-There is an old function `gethostbyname` is deprecated. It’s the old way
-convert a hostname into an IP address. The port address still needs to
-be manually set using `htons` function. It’s much easier to write code
-to support IPv4 AND IPv6 using the newer `getaddrinfo`
+There is an old function `gethostbyname` that is deprecated. It’s the
+old way to convert a hostname into an IP address. The port address still
+needs to be manually set using `htons` function. It’s much easier to
+write code to support IPv4 AND IPv6 using the newer `getaddrinfo`.
 
 This is all that is needed to create a *simple* TCP client. However,
 network communications offer many different levels of abstraction and
@@ -564,9 +565,9 @@ want to conform to the HTTP protocol specification to get any sort of
 meaningful results back. There are libraries to do this. Usually, you
 don’t connect at the socket level. The number of bytes read or written
 may be smaller than expected. Thus, it is important to check the return
-value of and `write`. A simple HTTP client that sends a request to a
-compliant URL is below. First, we’ll start with the boring stuff and the
-parsing code.
+value of `read` and `write`. A simple HTTP client that sends a request
+to a compliant URL is below. First, we’ll start with the boring stuff
+and the parsing code.
 
 ``` c
 typedef struct _host_info {
@@ -676,7 +677,7 @@ void send_request(host_info *info) {
 ```
 
 The example above demonstrates a request to the server using the
-HyperText Transfer Protocol. In general, there are six parts
+HyperText Transfer Protocol. In general, there are six parts:
 
 1.  The method. GET, POST, etc.
 
@@ -698,8 +699,8 @@ whether the request is successful using a 3 digit response code.
     HTTP/1.1 200 OK
 
 If the client had requested a non-existent path, e.g. `GET
-/nosuchfile.html HTTP/1.0` Then the first line includes the response
-code is the well-known `404` response code.
+/nosuchfile.html HTTP/1.0` Then the first line includes the well-known
+`404` response code.
 
     HTTP/1.1 404 Not Found
 
@@ -711,13 +712,13 @@ the most common HTTP method today (Fielding and Reschke
 
 The four system calls required to create a minimal TCP server are
 `socket`, `bind`, `listen`, and `accept`. Each has a specific purpose
-and should be called in roughly the above order
+and should be called in roughly the above order.
 
 1.  `int socket(int domain, int socket_type, int protocol)`
     
     To create an endpoint for networking communication. A new socket by
-    itself is stores bytes. Though we’ve specified either a packet or
-    stream-based connections, it is unbound to a particular network
+    itself stores bytes. Though we’ve specified either a packet or
+    stream-based connection, it is unbound to a particular network
     interface or port. Instead, socket returns a network descriptor that
     can be used with later calls to bind, listen and accept.
     
@@ -729,7 +730,7 @@ and should be called in roughly the above order
     connection.
     
     Since a TCP connection is defined by the sender address and port
-    along with a receiver address and port, a particular server port
+    along with a receiver address and port, for a particular server port
     there can be one passive server socket but multiple active sockets.
     One for each currently open connection. The server’s operating
     system maintains a lookup table that associates a unique tuple with
@@ -766,7 +767,7 @@ and should be called in roughly the above order
 3.  `int listen(int sockfd, int backlog);`
     
     The `listen` call specifies the queue size for the number of
-    incoming, unhandled connections. There are the connections
+    incoming, unhandled connections. These are the connections
     unassigned to a file descriptor by `accept`. Typical values for a
     high-performance server are 128 or more.
 
@@ -827,7 +828,7 @@ and should be called in roughly the above order
     `NI_NUMERICHOST` gets the hostname as a numeric IP address and
     similarly for `NI_NUMERICSERV` although the port is usually numeric,
     to begin with. The
-    <a href="https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST">https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST</a>
+    <a href="https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST">https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST</a>.
 
 5.  `int close(int fd)` and `int shutdown(int fd, int how)`
     
@@ -839,7 +840,7 @@ and should be called in roughly the above order
     a moment later, a blocked `read` call could return 0 to indicate
     that no more bytes are expected. Similarly, a write to a TCP
     connection that has been shut down for reading will generate a
-    SIGPIPE
+    SIGPIPE.
     
     Use `close` when your process no longer needs the socket file
     descriptor.
@@ -849,7 +850,7 @@ and should be called in roughly the above order
     be reused. If you shut down a socket for further read, all processes
     are affected because you’ve changed the socket, not the file
     descriptor. Well written code will `shutdown` a socket before
-    calling `close` it.
+    calling `close` on it.
 
 There are a few gotchas to creating a server.
 
@@ -933,8 +934,6 @@ printf("===\n");
 printf("%s\n", buffer);
 ```
 
-\[language=C\]
-
 ### Sorry To Interrupt
 
 One concept that we need to make clear is that you need to handle
@@ -959,7 +958,7 @@ while bytes_read isn't count {
 }
 ```
 
-We can assure you that the following code *experience errors*. Can you
+We can assure you that the following code *experiences errors*. Can you
 see why? On the surface, it does restart a call after a read or write.
 But what else happens when the error is EINTR? Are the contents of the
 buffer correct? What other problems can you spot?
@@ -975,7 +974,7 @@ congested. Packets may be duplicated or arrive out of order.
 A typical use case for UDP is when receiving up to date data is more
 important than receiving all of the data. For example, a game may send
 continuous updates of player positions. A streaming video signal may
-send picture updates using UDP
+send picture updates using UDP.
 
 ### UDP Attributes
 
@@ -1018,7 +1017,7 @@ choosing between UDP over TCP involves more than the above factors.
 
 ### UDP Client
 
-UDP Clients are pretty versatile below is a simple client that sends a
+UDP Clients are pretty versatile. Below is a simple client that sends a
 packet to a server specified through the command line. Note that this
 client sends a packet and doesn’t wait for an acknowledgment. It fires
 and forgets. The example below also uses `gethostbyname` because some
@@ -1078,8 +1077,8 @@ int send_ret = sendto(sock_fd, // Socket
    sizeof(ipaddr)); // How long the address is
 ```
 
-The above code simply sends “Hello” through a UDP. There is no idea of
-if the packet arrives, is processed, etc.
+The above code simply sends “Hello” through UDP. There is no idea of if
+the packet arrives, is processed, etc.
 
 ### UDP Server
 
@@ -1100,7 +1099,7 @@ Next, use getaddrinfo to specify the port number. We don’t need to
 specify a host as we are creating a server socket, not sending a packet
 to a remote host. Be careful not to send “localhost” or any other
 synonym for the loop-back address. We may end up trying to passively
-listen to ourselves and resulting in bind errors.
+listen to ourselves, resulting in bind errors.
 
 ``` c
 getaddrinfo(NULL, "300", &hints, &res);
@@ -1179,42 +1178,42 @@ you have enough space, use 64 KiB as storage space.
 
 ## Layer 7: HTTP
 
-Layer 7 of the OSI layer deals with application-level interfaces.
+Layer 7 of the OSI model deals with application-level interfaces.
 Meaning that you can ignore everything below this layer and treat the
-Internet as a way of communicating with another computer than can be
+Internet as a way of communicating with another computer that can be
 secure and the session may reconnect. Common layer 7 protocols are the
-following
+following:
 
 1.  HTTP(S) - Hypertext Transfer Protocol. Sends arbitrary data and
-    executes remote actions on a web server. The S standards for secure
+    executes remote actions on a web server. The S stands for secure
     where the TCP connection uses the TLS protocol to ensure that the
     communication can’t be read easily by an onlooker.
 
 2.  FTP - File Transfer Protocol. Transfers a file from one computer to
-    another
+    another.
 
 3.  TFTP - Trivial File Transfer Protocol. Same as above but using UDP.
 
-4.  DNS - Domain Name Service. Translates hostnames to IP addresses
+4.  DNS - Domain Name Service. Translates hostnames to IP addresses.
 
 5.  SMTP - Simple Mail Transfer Protocol. Allows one to send plain text
-    emails to an email server
+    emails to an email server.
 
 6.  SSH - Secure SHell. Allows one computer to connect to another
     computer and execute commands remotely.
 
-7.  Bitcoin - Decentralized cryptocurrency
+7.  Bitcoin - Decentralized cryptocurrency.
 
-8.  BitTorrent - Peer to peer file sharing protocol
+8.  BitTorrent - Peer to peer file sharing protocol.
 
 9.  NTP - Network Time Protocol. This protocol helps keep your
-    computer’s clock synced with the outside world
+    computer’s clock synced with the outside world.
 
 ### What’s my name?
 
 Remember when we were talking before about converting a website to an IP
 address? A system called “DNS” (Domain Name Service) is used. If the IP
-address is missing form a machine’s cache then it sends a UDP packet to
+address is missing from a machine’s cache then it sends a UDP packet to
 a local DNS server. This server may query other upstream DNS servers.
 
 DNS by itself is fast but insecure. DNS requests are unencrypted and
@@ -1226,12 +1225,12 @@ usually made over HTTPS. HTTPS uses what is called the TLS (formerly
 known as SSL) to secure transmissions and verify that the hostname is
 recognized by a Certificate Authority. Certificate Authorities often get
 hacked so be careful of equating a green lock to secure. Even with this
-added layer of security, the united states government has recently
+added layer of security, the United States government has recently
 issued a request for everyone to upgrade their DNS to DNSSec which
 includes additional security-focused technologies to verify with high
 probability that an IP address is truly associated with a hostname.
 
-Digression aside, DNS works like this in a nutshell
+Digression aside, DNS works like this in a nutshell:
 
 1.  Send a UDP packet to your DNS server
 
@@ -1240,8 +1239,8 @@ Digression aside, DNS works like this in a nutshell
 3.  If not, ask higher-level DNS servers for the answer. Cache and send
     the result
 
-4.  If either packet is not answered from within a guessed timeout,
-    resend the request.
+4.  If either packet is not answered within a guessed timeout, resend
+    the request.
 
 If you want the full bits and pieces, feel free to look at the Wikipedia
 page. In essence, there is a hierarchy of DNS servers. First, there is
@@ -1446,11 +1445,11 @@ To shut down an epoll instance, close its file descriptor.
 close(epfd);
 ```
 
-Also to non-blocking `read()` and `write()`, any calls to `connect()` on
-a non-blocking socket will also be non-blocking. To wait for the
-connection to complete, use `select()` or epoll to wait for the socket
-to be writable. There are reasons to use epoll over select but due to
-interface, there are fundamental problems with doing
+In addition to non-blocking `read()` and `write()`, any calls to
+`connect()` on a non-blocking socket will also be non-blocking. To wait
+for the connection to complete, use `select()` or epoll to wait for the
+socket to be writable. There are reasons to use epoll over select but
+due to interface, there are fundamental problems with doing
 so.
 
 <a href="https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/">https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/</a>
@@ -1536,7 +1535,7 @@ There are several problems with using epoll. Here we will detail a few.
     will be returned by epoll when calling the ctl function. In
     edge-triggered, the caller will only get the file descriptor once it
     goes from zero events to an event. This means if you forget to read,
-    write, accept etc on the file descriptor until you get a
+    write, accept etc on the file descriptor until you get an
     EWOULDBLOCK, that file descriptor will be dropped.
 
 2.  If at any point you duplicate a file descriptor and add it to epoll,
@@ -1545,7 +1544,7 @@ There are several problems with using epoll. Here we will detail a few.
 
 3.  You can add an epoll object to epoll. Edge triggered and
     level-triggered modes are the same because ctl will reset the state
-    to zero events
+    to zero events.
 
 4.  Depending on the conditions, you may get a file descriptor that was
     closed from Epoll. This isn’t a bug. The reason that this happens is
@@ -1556,7 +1555,7 @@ There are several problems with using epoll. Here we will detail a few.
     kernel object.
 
 5.  Epoll has the `EPOLLONESHOT` flag which will remove a file
-    descriptor after it has been returned in `epoll_wait`
+    descriptor after it has been returned in `epoll_wait`.
 
 6.  Epoll using level-triggered mode could starve certain file
     descriptors because it is unknown how much data the application will
@@ -1679,7 +1678,7 @@ A secure RPC will need to implement additional security checks including
 authentication and authorization, validate data and encrypt
 communication between the client and host. A lot of the time, the RPC
 system can do this efficiently for you. Consider if you have both an RPC
-client and server on the same machine. Starting up a thrift or Google
+client and server on the same machine. Starting up a Thrift or Google
 RPC server could validate and route the request to a local socket which
 wouldn’t be sent over the network.
 

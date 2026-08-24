@@ -37,7 +37,7 @@ the field of making programs do what you want to do.
 ## Security Terminology and Ethics
 
 There is some terminology that needs to be explained to get someone who
-has little to no experience in computer security up to speed
+has little to no experience in computer security up to speed.
 
 1.  An **Attacker** is typically the user who is trying to break into
     the system. Breaking into the system means performing an action that
@@ -62,28 +62,28 @@ important that we talk about ethics. Before you skip over this section,
 know that your career quite literally can be terminated over an
 unethical decision that you might make. The computer fraud and security
 act is a broad, and arguably terrible law, that casts any non-authorized
-use of a ‘protected computer’ of a computer as a felony. Since most
-computers are involved in some interstate/international commerce (the
-internet) most computers fall under this category. It is important to
-think about your actions and have some ladder of accountability before
-executing any attack or defense. To be more concrete, make sure
-supervisors in your organization have given you their blessing before
-trying to execute an attack.
+use of a ‘protected computer’ as a felony. Since most computers are
+involved in some interstate/international commerce (the internet) most
+computers fall under this category. It is important to think about your
+actions and have some ladder of accountability before executing any
+attack or defense. To be more concrete, make sure supervisors in your
+organization have given you their blessing before trying to execute an
+attack.
 
 First if at all possible, get written permission from one of your
 superiors. We do realize that this is a cop-out and this puts the blame
 up a level, but at the risk of sounding cynical organizations will often
 put blame on an individual employee to avoid damages TODO: **Citation
-Needed**. If not possible, try to go through the engineering steps
+Needed**. If not possible, try to go through the engineering steps.
 
 1.  Figure out what the problem is that you are trying to solve. You
     can’t solve a problem that you don’t fully understand.
 
-2.  Determine whetheryou need to “hack” the system. A hack is defined
+2.  Determine whether you need to “hack” the system. A hack is defined
     generally as trying to use a system unintendedly. First, you should
     determine if your use is intended or unintended or somewhere in the
-    middle – get a decision for them. If you can’t get that, make a
-    reasonable judgement as to what the intended use.
+    middle – get a decision from them. If you can’t get that, make a
+    reasonable judgement as to what the intended use is.
 
 3.  Figure out a reasonable estimate of what the cost is to “hacking”
     the system. Get that reasonable estimate checked out with a few
@@ -110,11 +110,11 @@ There are three commonly accepted goals to help understand if a system
 is secure.
 
 1.  Information Confidentiality means that only authorized parties are
-    allowed to see a piece of information
+    allowed to see a piece of information.
 
 2.  Information Integrity means that only authorized parties are allowed
-    the modify a piece of information, regardless of whether they are
-    allowed to see it. It ensures that information remains in complete
+    to modify a piece of information, regardless of whether they are
+    allowed to see it. It ensures that information remains complete
     during transit.
 
 3.  Information Availability means information, or a service, is
@@ -130,7 +130,7 @@ or piece of information) has been compromised.
 
 ### Stack Smashing
 
-Consider the following code snippet
+Consider the following code snippet.
 
 ``` c
 void greeting(const char *name) {
@@ -152,7 +152,7 @@ There is no checking on the bounds of strcpy\! This means that we could
 potentially pass in a large string and get the program to do something
 unintended, usually via replacing the return address of the function
 with the address of malicious code. Most strings will cause the program
-to exit with a segmentation fault
+to exit with a segmentation fault.
 
     $ ./a.out john
     Hello, john!
@@ -179,9 +179,9 @@ later will fix this issue as well.
 
 ### Buffer Overflow
 
-Most of you are already familiar with Buffer Overflows\! A lot of time
-they are fairly tame, leading to simple program crashes or funny
-mistakes. Here is a complete example
+Most of you are already familiar with Buffer Overflows\! A lot of the
+time they are fairly tame, leading to simple program crashes or funny
+mistakes. Here is a complete example.
 
     > cat main.c
     #include <stdio.h>
@@ -233,18 +233,18 @@ accesses and other I/O driven applications. This means that a processor,
 while it is waiting for an operation to complete, will execute the next
 few operations. If any of the operations would possibly alter the final
 result, there is a barrier, or if the re-ordering violates the data
-dependencies of the instructions, the processor keep the instructions in
-the stated order (Guide
+dependencies of the instructions, the processor keeps the instructions
+in the stated order (Guide
 <a href="#ref-guide2011intel">#ref-guide2011intel</a> P. 296).
 
 Naturally, this allowed CPUs to become more energy-efficient while
 executing more instructions in real-time and increased security risks
 from complex architectures. What system programmers are worried about is
-that operation with mutex locks among threads are out of order – meaning
-that a pure software implementation of a mutex will fail without copious
-memory barriers. Therefore, the programmer has to acknowledge that
-updates may be missed among a series of threads, given that there is no
-barrier, on modern processors.
+that operations with mutex locks among threads are out of order –
+meaning that a pure software implementation of a mutex will fail without
+copious memory barriers. Therefore, the programmer has to acknowledge
+that updates may be missed among a series of threads, given that there
+is no barrier, on modern processors.
 
 One of the most prominent bugs concerning this is Spectre (Kocher et al.
 <a href="#ref-kocher2018spectre">#ref-kocher2018spectre</a>). Spectre is
@@ -289,7 +289,7 @@ Now here is the trick. Even though the value of the calculation would
 have resulted in a SEGFAULT, the bug doesn’t clear the cache that refers
 to the physical memory where 0xCAFE is located. This is an inexact
 explanation, but essentially how it works. Since it is still in the
-cache, if you again trick the processor to read form the cache using
+cache, if you again trick the processor to read from the cache using
 `val` then you will read a memory value that you wouldn’t be able to
 read normally. This could include important information such as
 passwords, payment information, etc.
@@ -336,9 +336,9 @@ passwords, payment information, etc.
     and execute with the user’s permissions.
 
 6.  Firewall. The Linux kernel provides the netfilter module as a way of
-    deciding whetheran incoming connection should be allowed and various
-    other restrictions on connections. This can help with a DDOS attack
-    (explained later).
+    deciding whether an incoming connection should be allowed and
+    various other restrictions on connections. This can help with a DDOS
+    attack (explained later).
 
 7.  AppArmor. AppArmor is a suite of operating system tools at the
     userspace level to restrict applications to certain operations.
@@ -346,7 +346,7 @@ passwords, payment information, etc.
 OpenBSD is an arguably better system for security. It has many security
 oriented features. Some of these features have been touched upon
 earlier. An exhaustive list of features is at
-<a href="https://www.openbsd.org/innovations.html">https://www.openbsd.org/innovations.html</a>
+<a href="https://www.openbsd.org/innovations.html">https://www.openbsd.org/innovations.html</a>.
 
 1.  pledge. Pledge is a powerful command that restricts system calls.
     This means if you have a simple program like `cat` which only reads
@@ -371,11 +371,12 @@ earlier. An exhaustive list of features is at
     to find an exploit in the executable, it can only compromise the
     installation directory.
 
-3.  sudo. Sudo is an openBSD project that runs everywhere\! Before to
-    run commands as root, one would have to drop to a root shell. Some
-    times that would also mean giving users scary system capabilities.
-    Sudo gives you access to perform commands as root for one-offs
-    without giving a long list of capabilities to all of your users.
+3.  sudo. Sudo is an openBSD project that runs everywhere\! Before, to
+    run commands as root, one would have to drop to a root shell.
+    Sometimes that would also mean giving users scary system
+    capabilities. Sudo gives you access to perform commands as root for
+    one-offs without giving a long list of capabilities to all of your
+    users.
 
 ### Virtualization Security
 
@@ -422,16 +423,16 @@ provided through virtualization
 3.  Hardware virtualization technology. Hardware vendors have become
     increasingly aware that physical protections are needed when
     emulating instructions. As such, there can be switches enabled by
-    the user that allows the operating system to flip into a
+    the user that allow the operating system to flip into a
     virtualization mode where instructions are run as normal but are
     monitored for malicious activity. This helps the performance and
     increases the security of virtualized environments.
 
 ## Cyber Security
 
-Cyber Security is arguably the most popular area of security. More and
-more of our systems are hacked over the web, it is important to
-understand how we can protect against these attacks
+Cyber Security is arguably the most popular area of security. As more
+and more of our systems are hacked over the web, it is important to
+understand how we can protect against these attacks.
 
 ### Security at the TCP Level
 
@@ -446,7 +447,7 @@ understand how we can protect against these attacks
     gave a reasonable response which is almost always the incorrect
     answer. Apart from systems that have an approved white list or a
     “secret” connection protocol, there is little at the TCP level
-    that one can do to stop.
+    that one can do to stop this.
 
 3.  Syn-Ack Sequence Number. This is a security improvement. TCP
     features what we call sequence numbers. That means that during the
@@ -455,7 +456,7 @@ understand how we can protect against these attacks
     (pretend those packets are coming from your program) that means that
     the attacker must either correctly guess – which is hard – or be in
     the route that your packet takes to the destination – much more
-    likely. ISPs help out with the destination problem because it may
+    likely. ISPs help out with the destination problem because they may
     send a connection through varying routers which makes it hard for an
     attacker to sit anywhere and be sure that they will receive your
     packets – this is why security experts usually advise against using
@@ -536,14 +537,14 @@ bank.
 
 11. Does deadlock affect the availability of a service?
 
-12. Do buffer overflows / underflows affect the integrity of a data?
+12. Do buffer overflows / underflows affect the integrity of data?
 
-13. Why shouldn’t stack memory be executable.
+13. Why shouldn’t stack memory be executable?
 
 14. HeartBleed is an example of what kind of security issue? Which
     one(s) of the triad does it break?
 
-15. Meltdown and Spectre is an example of what kind of security issue?
+15. Meltdown and Spectre are examples of what kind of security issue?
     Which one(s) of the triad does it break?
 
 <div id="refs" class="references">

@@ -203,10 +203,10 @@ the following.
     stack.
     
     If the stack grows too far – meaning that it either grows beyond a
-    preset boundary or intersects the heap – the program will stack
-    overflow error, most likely resulting in a SEGFAULT. **The stack is
-    statically allocated by default; there is only a certain amount of
-    space to which one can write.**
+    preset boundary or intersects the heap – the program will produce a
+    stack overflow error, most likely resulting in a SEGFAULT. **The
+    stack is statically allocated by default; there is only a certain
+    amount of space to which one can write.**
 
   - **A Heap**
     
@@ -223,7 +223,7 @@ the following.
     We will explore this in more depth in our chapter on memory
     allocation. This area is also writable but not executable. One can
     run out of heap memory if the system is constrained or if a program
-    run out of addresses, a phenomenon that is more common on a 32-bit
+    runs out of addresses, a phenomenon that is more common on a 32-bit
     system.
 
   - **A Data Segment**
@@ -283,7 +283,7 @@ the following.
     Why doesn’t it always start at zero? This is because of a security
     feature called
     <a href="https://en.wikipedia.org/wiki/Address_space_layout_randomization">https://en.wikipedia.org/wiki/Address_space_layout_randomization</a>.
-    The reasons for and explanation about this is outside the scope of
+    The reasons for and explanation about this are outside the scope of
     this class, but it is good to know about its existence. Having said
     that, this address can be made constant, if a program is compiled
     with the DEBUG flag.
@@ -340,7 +340,7 @@ resulting in a fork bomb, **you can bring down an entire system**. To
 reduce the chances of this, limit your maximum number of processes to a
 small number e.g. 1024 by typing `ulimit -u 1024` into a command line.
 Note, this limit is only for the user, which means if you fork bomb,
-then you won’t be able to kill all created process since calling
+then you won’t be able to kill all created processes since calling
 `killall` requires your shell to `fork()`. Quite unfortunate. One
 solution is to spawn another shell instance as another user (for example
 root) beforehand and kill processes from there.
@@ -414,7 +414,7 @@ To write code that is different for the parent and child process, check
 the return value of `fork()`. If `fork()` returns -1, that implies
 something went wrong in the process of creating a new child. One should
 check the value stored in *errno* to determine what kind of error
-occurred. Common errors include `EAGAIN` and `ENOENT` Which are
+occurred. Common errors include `EAGAIN` and `ENOENT`, which are
 essentially "try again – resource temporarily unavailable", and "no such
 file or directory".
 
@@ -467,8 +467,8 @@ int main(int argc, char **argv) {
 }
 ```
 
-Another example is below. This is the amazing parallel apparent-O(N)
-*sleepsort* is today’s silly winner. First published on
+Another example is below. The amazing parallel apparent-O(N) *sleepsort*
+is today’s silly winner. First published on
 <a href="https://dis.4chan.org/read/prog/1295544154">https://dis.4chan.org/read/prog/1295544154</a>.
 A version of this awful but amusing sorting algorithm is shown below.
 This sorting algorithm may fail to produce the correct output.
@@ -736,15 +736,15 @@ to do to avoid the example.
 4.  Otherwise, the `FILE*` **must** be `fflush`’ed or closed to be
     prepared.
 
-5.  If the file descriptor is prepared, it must unactive in the parent
-    process if the child process is using it or vice versa. A process is
-    using it if it is read or written or if that process *for whatever
-    reason* calls `exit`. If a process uses it when the other process is
-    as well, the whole application’s behavior is undefined.
+5.  If the file descriptor is prepared, it must be inactive in the
+    parent process if the child process is using it or vice versa. A
+    process is using it if it is read or written or if that process *for
+    whatever reason* calls `exit`. If a process uses it when the other
+    process is as well, the whole application’s behavior is undefined.
 
 So how would we fix the code? We would have to flush the file before
 forking and refrain from using it until after the `wait` call – more on
-the specifics of this next section.
+the specifics of this in the next section.
 
 ``` c
 size_t buffer_cap = 0;
@@ -764,9 +764,10 @@ while((nread = getline(&buffer, &buffer_cap, file) != -1) {
 
 What if the parent process and the child process need to perform
 asynchronously and need to keep the file handle open? Due to event
-ordering, we need to make sure that parent process knows that the child
-is finished using `wait`. We’ll talk about Inter-Process communication
-in a later chapter, but now we can use the double fork method.
+ordering, we need to make sure that the parent process knows that the
+child is finished using `wait`. We’ll talk about Inter-Process
+communication in a later chapter, but now we can use the double fork
+method.
 
 ``` c
 //... 
@@ -800,7 +801,7 @@ states, which can be one of the following:
 
 3.  The child was resumed by a signal
 
-Note that waitpid can be set to be non-blocking, which means they will
+Note that waitpid can be set to be non-blocking, which means it will
 return immediately, letting a program know if the child has exited.
 
 ``` c
@@ -821,21 +822,23 @@ if (child_id > 0) {
 integer and waits on any child process. After the first one changes
 state, `wait` returns. Here is the behavior of `waitpid`:
 
-A program *can* wait on a specific process, or it can pass in special
-values for the `pid` to do different things (check the man pages).
+1.  A program *can* wait on a specific process, or it can pass in
+    special values for the `pid` to do different things (check the man
+    pages).
 
-The last parameter to waitpid is an option parameter. The options are
-listed below:
-
-WNOHANG - Return whetherthe searched process has exited
-
-WNOWAIT - Wait, but leave the child wait-able by another wait call
-
-WEXITED - Wait for exited children
-
-WSTOPPED - Wait for stopped children
-
-WCONTINUED - Wait for continued children
+2.  The last parameter to waitpid is an option parameter. The options
+    are listed below:
+    
+    1.  WNOHANG - Return whether the searched process has exited
+    
+    2.  WNOWAIT - Wait, but leave the child wait-able by another wait
+        call
+    
+    3.  WEXITED - Wait for exited children
+    
+    4.  WSTOPPED - Wait for stopped children
+    
+    5.  WCONTINUED - Wait for continued children
 
 Exit statuses or the value stored in the integer pointer for both of the
 calls above are explained below.
@@ -869,9 +872,9 @@ if (child > 0) {
 A process can only have 256 return values, the rest of the bits are
 informational, and the information is extracted with bit shifting.
 However, the kernel has an internal way of keeping track of signaled,
-exited, or stopped processes. This API is abstracted so that that the
-kernel developers are free to change it at will. Remember: these macros
-only make sense if the precondition is met. For example, a process’ exit
+exited, or stopped processes. This API is abstracted so that the kernel
+developers are free to change it at will. Remember: these macros only
+make sense if the precondition is met. For example, a process’ exit
 status won’t be defined if the process isn’t signaled. The macros will
 not do the checking for the program, so it’s up to the programmer to
 make sure the logic is correct. As an example above, the program should
@@ -879,7 +882,7 @@ use the `WIFSTOPPED` to check if a process was stopped and then the
 `WSTOPSIG` to find the signal that stopped it. As such, there is no need
 to memorize the following. This is a high-level overview of how
 information is stored inside the status variables. From the `sys/wait.h`
-of an old Berkeley Standard Distribution(BSD) kernel (“Source to
+of an old Berkeley Standard Distribution (BSD) kernel (“Source to
 Sys/Wait.h,” <a href="#ref-sys/wait.h">#ref-sys/wait.h</a>):
 
 ``` c
@@ -898,14 +901,14 @@ and everything was successful, then a zero should be returned. Beyond
 that, there aren’t too many widely accepted conventions. If a program
 specifies return codes to mean certain conditions, it may be able to
 make more sense of the 256 error codes. For example, a program could
-return `1` if the program went to stage 1 (like writing to a file) `2`
+return `1` if the program went to stage 1 (like writing to a file), `2`
 if it did something else, etc. Usually, UNIX programs are not designed
 to follow this policy, for the sake of simplicity.
 
 ### Zombies and Orphans
 
 It is good practice to wait on your process’ children. If a parent
-doesn’t wait on your children they become, what are called zombies.
+doesn’t wait on your children they become what are called zombies.
 Zombies are created when a child terminates and then takes up a spot in
 the kernel process table for your process. The process table keeps track
 of the following information about a process: PID, status, and how it
@@ -1075,7 +1078,7 @@ POSIX details all of the semantics that exec needs to cover (“Exec”
 <a href="#ref-exec_2018">#ref-exec_2018</a>). Note the following:
 
 1.  File descriptors are preserved after an exec. That means if a
-    program open a file and doesn’t to close it, it remains open in the
+    program opens a file and doesn’t close it, it remains open in the
     child. This is a problem because usually the child doesn’t know
     about those file descriptors. Nevertheless, they take up a slot in
     the file descriptor table and could possibly prevent other processes
@@ -1187,8 +1190,8 @@ $ echo $PATH
 /usr/local/sbin:/usr/bin:...
 ```
 
-How would a program later these in C? They can call `getenv` and
-`setenv` function respectively.
+How would a program alter these in C? They can call `getenv` and
+`setenv` functions respectively.
 
 ``` c
 char* home = getenv("HOME"); // Will return /home/user
@@ -1253,7 +1256,7 @@ questions. Note that we aren’t expecting you to memorize the man page.
 
   - SIGKILL vs SIGSTOP vs SIGINT.
 
-  - What signal is sent when press CTRL-C at a terminal?
+  - What signal is sent when you press CTRL-C at a terminal?
 
   - Using kill from the shell or the kill POSIX call.
 
@@ -1292,7 +1295,7 @@ questions. Note that we aren’t expecting you to memorize the man page.
     Write me the terminal command and the C code to send `SIGQUIT` to
     it.
 
-  - Can one process alter another processes memory through normal means?
+  - Can one process alter another process’ memory through normal means?
     Why?
 
   - Where is the heap, stack, data, and text segment? Which segments can

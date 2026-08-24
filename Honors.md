@@ -38,13 +38,13 @@ examples pertain to the Linux kernel unless otherwise specified.
 As it stands, most of you are probably familiar with the Linux kernel,
 at least in terms of interacting with it via system calls. Some of you
 may also have explored the Windows kernel, which we won’t talk about too
-much in this chapter. or `Darwin`, the UNIX-like kernel for macOS (a
+much in this chapter, or `Darwin`, the UNIX-like kernel for macOS (a
 derivative of BSD). Those of you who might have done a bit more digging
-might have also encountered projects such a `GNU HURD` or `zircon`.
+might have also encountered projects such as `GNU HURD` or `zircon`.
 
 Kernels can generally be classified into one of two categories, a
 monolithic kernel or a micro-kernel. A monolithic kernel is essentially
-a kernel and all of it’s associated services as a single program. A
+a kernel and all of its associated services as a single program. A
 micro-kernel on the other hand is designed to have a *main* component
 which provides the bare-minimum functionality that a kernel needs. This
 involves setting up important device drivers, the root filesystem,
@@ -103,7 +103,7 @@ parts of the kernel. Here is a snippet for a kernel call man page:
     GFP_ATOMIC - Allocation will not sleep. May use emergency pools. For example, use this inside interrupt handlers.
 
 You’ll note that some flags are marked as potentially causing sleeps.
-This tells us whetherwe can use those flags in special scenarios, like
+This tells us whether we can use those flags in special scenarios, like
 interrupt contexts, where speed is of the essence, and operations that
 may block or wait for another process may never complete.
 
@@ -118,7 +118,7 @@ develop applications. As if that wasn’t enough, efforts to simplify
 software distribution and development, like package manager systems can
 often lead to headaches of their own, leading to broken packages,
 dependencies that are impossible to resolve and other such environmental
-nightmares that have become all to common today. While these seem like
+nightmares that have become all too common today. While these seem like
 disjoint problems at first, all of these and more can be solved by
 throwing `containerization` at the problem.
 

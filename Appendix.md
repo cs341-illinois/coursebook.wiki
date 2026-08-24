@@ -189,8 +189,8 @@ the options are endless\!
     /usr/
     ```
 
-6.  `man` every system programmers favorite command tells you more about
-    all your favorite functions\!
+6.  `man` every system programmer’s favorite command tells you more
+    about all your favorite functions\!
 
 7.  `make` executes programs according to a makefile.
 
@@ -220,7 +220,7 @@ and write times were slow. Brian Kernighan wanted to maintain the
 philosophy while omitting intermediate files that take up hard drive
 space. So, the UNIX pipe was born. A pipe takes the `stdout` of the
 program on its left and feeds it to the `stdin` of the program on its
-write. Consider the command `tee`. It can be used as a replacement for
+right. Consider the command `tee`. It can be used as a replacement for
 the redirection operators because tee will both write to a file and
 output to standard out. It also has the added benefit that it doesn’t
 need to be the last command in the list. Meaning, that you can write an
@@ -255,7 +255,7 @@ any other process).
 
 For example, you can write a C program that loops through all of the
 time zones and executes the `date` command to print out the date and
-time in all locals. Environment variables are used for all sorts of
+time in all locales. Environment variables are used for all sorts of
 programs so modifying them is important.
 
 #### Struct packing
@@ -303,7 +303,7 @@ slop](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/appendi
 
 <span id="fig:sloppy_struct" label="fig:sloppy_struct">\[fig:sloppy\_struct\]</span>
 
-This padding is common on a 64-bit system. Other time, a processor
+This padding is common on a 64-bit system. Other times, a processor
 supports unaligned access, leaving the compiler able to pack structs.
 What does this mean? We can have a variable start at a non-64-bit
 boundary. The processor will figure out the rest. To enable this, set an
@@ -319,7 +319,7 @@ struct __attribute__((packed, aligned(4))) picture{
 ```
 
 Now our figure will look like the clean struct as in figure
-<a href="#fig:clean_struct">#fig:clean_struct</a> But now, every time
+<a href="#fig:clean_struct">#fig:clean_struct</a>. But now, every time
 the processor needs to access `data` or `encoding`, two memory accesses
 are required. A possible alternative is to reorder the struct.
 
@@ -338,12 +338,12 @@ Each thread uses a stack memory. The stack ‘grows downwards’ - if a
 function calls another function, then the stack is extended to smaller
 memory addresses. Stack memory includes non-static automatic (temporary)
 variables, parameter values, and the return address. If a buffer is too
-small some data (e.g. input values from the user), then there is a real
-possibility that other stack variables and even the return address will
-be overwritten. The precise layout of the stack’s contents and order of
-the automatic variables is architecture and compiler dependent. With a
-little investigative work, we can learn how to deliberately smash the
-stack for a particular architecture.
+small for some data (e.g. input values from the user), then there is a
+real possibility that other stack variables and even the return address
+will be overwritten. The precise layout of the stack’s contents and
+order of the automatic variables is architecture and compiler dependent.
+With a little investigative work, we can learn how to deliberately smash
+the stack for a particular architecture.
 
 The example below demonstrates how the return address is stored on the
 stack. For a particular 32 bit architecture
@@ -412,7 +412,7 @@ $
 
 Here are the rough stages of compiling for gcc.
 
-1.  Preprocessing: The preprocessor expands all preprocesor directives.
+1.  Preprocessing: The preprocessor expands all preprocessor directives.
 
 2.  Parsing: The compiler parses the text file for function
     declarations, variable declarations, etc.
@@ -444,7 +444,7 @@ preprocessing is an extension of parsing. Most classes won’t teach you
 about the two different types of linking though. Static linking a
 library is similar to combining object files. To create a static
 library, a compiler combines different object files to create one
-executable. A static library is literally is an archive of object files.
+executable. A static library is literally an archive of object files.
 These libraries are useful when you want your executable to be secure,
 you know all the code that is being included into your executable, and
 portable, all the code is bundled with your executable meaning no
@@ -652,7 +652,7 @@ As mentioned, there are frameworks like
 <a href="https://en.wikipedia.org/wiki/Message_Passing_Interface">https://en.wikipedia.org/wiki/Message_Passing_Interface</a>
 that is somewhat based on the actor model and allows distributed systems
 in high-performance computing to work effectively, but your mileage may
-vary If you want to read further on the model, feel free to glance over
+vary. If you want to read further on the model, feel free to glance over
 the Wikipedia page listed below.
 <a href="https://en.wikipedia.org/wiki/Actor_model">https://en.wikipedia.org/wiki/Actor_model</a>
 
@@ -728,17 +728,17 @@ OpenMP framework
 
   - `dynamic scheduling` as a new problem becomes available to have a
     thread serve it. This is useful when you don’t know how long the
-    scheduling will take
+    scheduling will take.
 
   - `guided scheduling` This is a mix of the above with a mix of the
     benefits and tradeoffs. You start with static scheduling and move
-    slowly to dynamic if needed
+    slowly to dynamic if needed.
 
   - `runtime scheduling` You have absolutely no idea how long the
     problems are going to take. Instead of deciding it yourself, let the
     program decide what to do\!
 
-No need to memorize any of the scheduling routines though. Openmp is a
+No need to memorize any of the scheduling routines though. OpenMP is a
 standard that is an alternative to pthreads. For example, here is how to
 parallelize a for loop
 
@@ -752,9 +752,9 @@ for (int i = 0; i < n; i++) {
 // #pragma omp parallel for scheduling(static)
 ```
 
-Static scheduling will divide the problem into fixed-size chunks Dynamic
-scheduling will give a job once the loop is over Guided scheduling is
-Dynamic with chunks Runtime is a whole bag of worms.
+Static scheduling will divide the problem into fixed-size chunks.
+Dynamic scheduling will give a job once the loop is over. Guided
+scheduling is Dynamic with chunks. Runtime is a whole bag of worms.
 
 ## threads.h
 
@@ -789,8 +789,8 @@ a few reasons
 
 ## Modern Filesystems
 
-While the API for most filesystems have stayed the same on POSIX over
-the years, the actual filesystems themselves provide lots of important
+While the API for most filesystems has stayed the same on POSIX over the
+years, the actual filesystems themselves provide lots of important
 aspects.
 
   - Data Integrity. File systems use journaling and sometimes checksums
@@ -811,7 +811,7 @@ aspects.
     like movies in a video editing piece of software. SSDs don’t have
     this problem because there is no spinning disk, but they will
     portion off a section of their space to be used as "swap space" for
-    fiels.
+    files.
 
   - Parallelism. Filesystems with multiple heads (for physical hard
     disks) or multiple controllers (for SSDs) can utilize parallelism by
@@ -825,14 +825,14 @@ aspects.
     that the data is always available.
 
   - Efficient Backups. Many of us have data that we can’t store on the
-    cloud for one reason or another. It is useful that when a
-    filesystems is either being used as a backup medium or is the source
-    to the backup that it is able to calculate what has changed
-    efficiently, compress files, and sync between the external drive.
+    cloud for one reason or another. It is useful that when a filesystem
+    is either being used as a backup medium or is the source to the
+    backup that it is able to calculate what has changed efficiently,
+    compress files, and sync between the external drive.
 
-  - Integriy and Bootability. File systems need to be resillient to bit
+  - Integrity and Bootability. File systems need to be resilient to bit
     flipping. Most readers have their operating system installed on the
-    same paritition as the file system that they used to do different
+    same partition as the file system that they used to do different
     operations. The file system needs to make sure a stray read or write
     doesn’t destroy the boot sector – meaning your computer can’t start
     up again.
@@ -844,7 +844,7 @@ aspects.
     low, high, and possible fragmentation usage.
 
   - Distributed. Sometimes, the filesystem should be single machine
-    fault tolerant. Hadoop and other distributed file system allow you
+    fault tolerant. Hadoop and other distributed file systems allow you
     to do that.
 
 ### Cutting Edge File systems
@@ -857,15 +857,15 @@ mention.
 StoreMI is a hardware microcontroller that analyzes how the operating
 system accesses files and moves files/blocks around to speed up the load
 time. A common usage can be imagined as having a fast, but small
-capacity SSD and a slower, large capcity HDD. To make it seem like all
+capacity SSD and a slower, large capacity HDD. To make it seem like all
 the files are on an SSD, the StoreMI matches the pattern of file access.
 If you are starting up Windows, Windows will often access many files in
 the same order. StoreMI takes note of that and when the microcontroller
 notices it is starting the boot, it will move files from the HDD drive
 to the SSD before they are requested by the operating system. By the
-time the operating system needs then, they are already on the SSD.
+time the operating system needs them, they are already on the SSD.
 StoreMI also does this with other applications as well. The technology
-still has a lot to be desired for, but it is an interesting intersection
+still leaves a lot to be desired, but it is an interesting intersection
 of data and pattern matching with filesystems.
 
 ## Linux Scheduling
@@ -881,7 +881,7 @@ for more information.
 
 Here is how the CFS schedules
 
-  - The CPU creates a Red-Black tree with the processes virtual runtime
+  - The CPU creates a Red-Black tree with the processes’ virtual runtime
     (runtime / nice\_value) and sleeper fairness flag – if the process
     is waiting on something, give it the CPU when it is done waiting.
 
@@ -893,7 +893,7 @@ Here is how the CFS schedules
     red-black tree is self-balancing this operation is guaranteed
     $$ O(log(n)) $$ (selecting the min process is the same runtime)
 
-Although it is called the Fair Scheduler there are a fair bit of
+Although it is called the Fair Scheduler there are a fair number of
 problems.
 
   - Groups of processes that are scheduled may have imbalanced loads so
@@ -921,7 +921,7 @@ problems.
 Yes With a bit of searching, it is possible to find it in production for
 specific simple mobile processors today. Peterson’s algorithm is used to
 implement low-level Linux Kernel locks for the Tegra mobile processor (a
-system-on-chip ARM process and GPU core by Nvidia)
+system-on-chip ARM processor and GPU core by Nvidia)
 <a href="https://android.googlesource.com/kernel/tegra.git/+/android-tegra-3.10/arch/arm/mach-tegra/sleep.S#58">https://android.googlesource.com/kernel/tegra.git/+/android-tegra-3.10/arch/arm/mach-tegra/sleep.S#58</a>
 
 In general now, CPUs and C compilers can re-order CPU instructions or
@@ -936,7 +936,7 @@ while(flag2) { /* busy loop - go around again */
 ```
 
 An efficient compiler would infer that `flag2` variable is never changed
-inside the loop, so that test can be optimized to `while(true)` Using
+inside the loop, so that test can be optimized to `while(true)`. Using
 `volatile` goes some way to prevent compiler optimizations of this kind.
 
 Let’s say that we solved this by telling the compiler not to optimize.
@@ -947,7 +947,7 @@ A related challenge is that CPU cores include a data cache to store
 recently read or modified main memory values. Modified values may not be
 written back to main memory or re-read from memory immediately. Thus
 data changes, such as the state of a flag and turn variable in the above
-example, may not be shared between two CPU codes.
+example, may not be shared between two CPU cores.
 
 But there is a happy ending. Modern hardware addresses these issues
 using ‘memory fences’ also known as a memory barrier. This prevents
@@ -955,14 +955,14 @@ instructions from getting ordered before or after the barrier. There is
 a performance loss, but it is needed for correct programs\!
 
 Also, there are CPU instructions to ensure that main memory and the
-CPU’s cache is in a reasonable and coherent state. Higher-level
-synchronization primitives, such as `pthread_mutex_lock` are will call
-these CPU instructions as part of their implementation. Thus, in
-practice, surrounding critical sections with a mutex lock and unlock
-calls is sufficient to ignore these lower-level problems.
+CPU’s cache are in a reasonable and coherent state. Higher-level
+synchronization primitives, such as `pthread_mutex_lock` will call these
+CPU instructions as part of their implementation. Thus, in practice,
+surrounding critical sections with a mutex lock and unlock calls is
+sufficient to ignore these lower-level problems.
 
 For further reading, we suggest the following web post that discusses
-implementing Peterson’s algorithm on an x86 process and the Linux
+implementing Peterson’s algorithm on an x86 processor and the Linux
 documentation on memory
     barriers.
 
@@ -977,7 +977,7 @@ mutex is needed to synchronize the changes of the *condition variable*
 across threads. Imagine a condition variable needing to provide its own
 internal synchronization to ensure its data structures work correctly.
 Often, we use a mutex to synchronize other parts of our code, so why
-double the cost of using a condition variable. Another example relates
+double the cost of using a condition variable? Another example relates
 to high priority systems. Let’s examine a code snippet.
 
 ``` c
@@ -1185,8 +1185,8 @@ void cond_broadcast(cond_t *cv) {
 }
 ```
 
-So how does this work? Instead of allocating space which could lead to
-deadlock. We keep the data structures or the linked list nodes on each
+So how does this work? Instead of allocating space, which could lead to
+deadlock, we keep the data structures or the linked list nodes on each
 thread’s stack. The linked list in the wait function is created **while
 the thread has the mutex lock.** This is important because we may have a
 race condition on the insert and removal. A more robust implementation
@@ -1213,7 +1213,8 @@ wakeup in this case? Consider this series of events.
 
 2.  Another thread calls broadcast.
 
-3.  That thread calling broadcast is stopped before it wake any threads.
+3.  That thread calling broadcast is stopped before it wakes any
+    threads.
 
 4.  Another thread calls wait on the condition variable and adds itself
     to the queue.
@@ -1240,7 +1241,7 @@ time that broadcast takes could be infinite\!
 
 4.  With our implementation of a condition variable, this would be
     terminated. If you had an implementation that appended to the tail
-    of the list and iterated form the head to the tail, this could go on
+    of the list and iterated from the head to the tail, this could go on
     infinitely many times.
 
 In high-performance systems, we want to make sure that each thread that
@@ -1293,9 +1294,9 @@ threads. In the previous example, the code can now fail.
 
 ### Acquire/Release
 
-The order of atomic variables don’t need to be consistent – meaning if
+The order of atomic variables doesn’t need to be consistent – meaning if
 atomic var y is assigned to 10 then atomic var x to be 0 those don’t
-need to propagate, and a threa could get stale reads. Non-atomic
+need to propagate, and a thread could get stale reads. Non-atomic
 variables have to get updated in all threads though.
 
 ### Consume
@@ -1303,7 +1304,7 @@ variables have to get updated in all threads though.
 Imagine the same as above except non-atomic variables don’t need to get
 updated in all threads. This model was introduced so that there can be
 an Acquire/Release/Consume model without mixing in Relaxed because
-Consume is similar to relax.
+Consume is similar to relaxed.
 
 ## Actor Model and Goroutines
 
@@ -1445,7 +1446,7 @@ And here are the measures we are trying to optimize.
 Scheduling Measures of Efficiency
 
 Different use cases will be discussed after. Let the maximum amount of
-time that a process run be equal to $$ S $$. We will also assume that
+time that a process runs be equal to $$ S $$. We will also assume that
 there are a finite number of processes running at any given time
 $$ c $$. Here are some concepts from queueing theory that you’ll need to
 know that will help simplify the theories.
@@ -1513,7 +1514,7 @@ All results are from Jorma Virtamo’s lectures on the matter
     this. Since we already know the value of the waiting time, we can
     reason about the response time as well.
 
-3.  A discussion of the results is shows something cool discovered by
+3.  A discussion of the results shows something cool discovered by
     Conway and Al
     (<span class="citeproc-not-found" data-reference-id="conway1967theory">**???**</span>).
     Any scheduling discipline that isn’t preemptive and doesn’t take
@@ -1543,8 +1544,8 @@ theory.
     $$ E[W] = 0 $$
     
     Under a non-strict analysis of processor sharing though, the number
-    of time that the scheduler waits is best approximated by the number
-    of times the scheduler need to wait. You’ll need
+    of times that the scheduler waits is best approximated by the number
+    of times the scheduler needs to wait. You’ll need
     $$ \frac{E[S]}{Q} $$ service periods where $$ Q $$ is the quanta,
     and you’ll need about $$ E[N] * Q $$ time in between those periods.
     Leading to an average time of $$ E[W] = E[S] * E[N] $$
@@ -1597,7 +1598,7 @@ theory.
 
 We will introduce the notation that there are $$ k $$ different
 priorities and $$ ρ_i > 0 $$ is the average load contribution for
-priority $$ i $$ We are constrained by
+priority $$ i $$. We are constrained by
 $$ \sum\limits_{i=0}^k ρ_i = ρ $$. We will also denote
 $$ ρ(x) = \sum\limits_{i=0}^x ρ_i $$ which is the load contribution for
 all higher and similar priority processes to $$ x $$. The last bit of
@@ -1613,7 +1614,7 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
     $$ E[W_x] ≤\frac{1 + C}{2}* \frac{ρ}{(1 - ρ(x))^2} * E[S_i] $$
     because the addition of $$ ρ_x $$ can only increase the sum,
     decrease the denominator or increase the overall function. This
-    means that if one is priority 0, then a process only need to wait
+    means that if one is priority 0, then a process only needs to wait
     for the other P0 processes which there should be $$ ρC/ (1 - ρ_0) $$
     P0 processes arrived before to process in FCFS order. Then the next
     priority has to wait for all the others and so on and so forth.
@@ -1706,7 +1707,7 @@ term $$ C_i $$ which denotes the variation among a particular class
 
 $$ C_i = \frac{var(S_i)}{E[S_i]} $$
 
-1.  Response Time. Just a head’s up, this isn’t going to be pretty.
+1.  Response Time. Just a heads up, this isn’t going to be pretty.
     $$ E[R_i] = \frac{\sum\limits_{j=0}^i\frac{(1 + C_j)}{2}}{(1 - ρ(x))*( 1 - ρ(x-1))} * E[S_i] $$
     
     If this looks familiar it should. This is the average wait time in
@@ -1716,16 +1717,16 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     
     $$ E[R] = \sum\limits_{i = 0}^k p_i * E[R_i] $$
     
-    If lower priorities jobs come in at a higher service time variance,
+    If lower priority jobs come in at a higher service time variance,
     that means our average response times could go down, unless they
     make up most of the jobs that come in. Think of the extreme cases.
     If 99% of the jobs are high priority and the rest make up the other
     percent, then the other jobs will get frequently interrupted, but
     high priority jobs will make up most of the jobs, so the expectation
     is still low. The other extreme is if one percent of jobs are high
-    priority and they come in a low variance. That means the chances the
-    system getting a high priority jobs that will take a long time is
-    low, thus making our response times lower on average. We only run
+    priority and they come in at a low variance. That means the chances
+    of the system getting a high priority job that will take a long time
+    is low, thus making our response times lower on average. We only run
     into trouble if high priority jobs make up a non-negligible amount,
     and they have a high variance in service times. This brings down
     response times as well as wait times.
@@ -1781,18 +1782,18 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
 
 3.  The next two octets specify the total length of the datagram. This
     means this is the header, the data, the footer, and the padding.
-    This is given in multiple of octets, meaning that a value of 20
+    This is given in multiples of octets, meaning that a value of 20
     means 20 octets.
 
-4.  The next two are Identification number. IP handles taking packets
-    that are too big to be sent over the physical wire and chunks them
-    up. As such, this number identifies what datagram this originally
-    belonged to.
+4.  The next two are the Identification number. IP handles taking
+    packets that are too big to be sent over the physical wire and
+    chunks them up. As such, this number identifies what datagram this
+    originally belonged to.
 
 5.  The next octet is various bit flags that can be set.
 
 6.  The next octet and half is fragment number. If this packet was
-    fragmented, this is the number this fragment represents
+    fragmented, this is the number this fragment represents.
 
 7.  The next octet is time to live. So this is the number of "hops"
     (travels over a wire) a packet is allowed to go. This is set because
@@ -1800,7 +1801,7 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
     the packets must be dropped at some point.
 
 8.  The next octet is the protocol number. Although protocols between
-    different layers of the OCI model are supposed to be black boxes,
+    different layers of the OSI model are supposed to be black boxes,
     this is included, so that hardware can peer into the underlying
     protocol efficiently. Take for example IP over IP (yes you can do
     that\!). Your ISP wraps IPv4 packets sent from your computer to the
@@ -1810,13 +1811,13 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
     we ran out of IP addresses, and this adds additional overhead but it
     is a necessary fix. Other common protocols are TCP, UDP, etc.
 
-9.  The next two octets is an internet checksum. This is a CRC that is
+9.  The next two octets are an internet checksum. This is a CRC that is
     calculated to make sure that a wide variety of bit errors are
     detected.
 
 10. The source address is what people generally refer to as the IP
     address. There is no verification of this, so one host can pretend
-    to be any IP address possible
+    to be any IP address possible.
 
 11. The destination address is where you want the packet to be sent to.
     Destinations are crucial to the routing process.
@@ -1860,9 +1861,9 @@ level there are two types of routing
 These two protocols have to interplay with each other nicely to make
 sure that packets are mostly delivered. Also, ISPs need to be nice to
 each other. Theoretically, an ISP can handle a smaller load by
-forwarding all packets to another ISP. If everyone does that then, no
+forwarding all packets to another ISP. If everyone does that, then no
 packets get delivered at all which won’t make customers happy at all.
-These two protocols need to be fair so the result works
+These two protocols need to be fair so the result works.
 
 If you want to read more about this, look at the Wikipedia page for
 routing here
@@ -1871,7 +1872,7 @@ routing here
 ### Fragmentation/Reassembly
 
 Lower layers like WiFi and Ethernet have maximum transmission sizes. The
-reason being is
+reasons are
 
 1.  One host shouldn’t crowd the medium for too long
 
@@ -1892,7 +1893,7 @@ packet assuming each fragment is lost with an independent percentage,
 the probability of successfully sending a packet drops off exponentially
 as packet size increases.
 
-As such, TCP slices its packets so that it fits inside on IP datagram.
+As such, TCP slices its packets so that it fits inside one IP datagram.
 The only time that this applies is when sending UDP packets that are too
 big, but most people who are using UDP optimize and set the same packet
 size as well.
@@ -1913,9 +1914,9 @@ could flood the network fast.
 When it comes to Event-Driven IO, the name of the game is to be fast.
 One extra system call is considered slow. OpenBSD and FreeBSD have an
 arguably better model of asynchronous IO from the kqueue model. Kqueue
-is a system call that is exclusive the BSDs and MacOs. It allows you to
-modify file descriptor events and read file descriptors all in a single
-call under a unified interface. So what are the benefits?
+is a system call that is exclusive to the BSDs and MacOs. It allows you
+to modify file descriptor events and read file descriptors all in a
+single call under a unified interface. So what are the benefits?
 
 1.  No more differentiation between file descriptors and kernel objects.
     In the epoll section, we had to discuss this distinction otherwise
@@ -2162,7 +2163,7 @@ more problems than everyone else combined.
 Someone who believes zombies are real.
 
 Someone who doesn’t trust their process to run correctly without testing
-with the same data, kernel, compiler, RAM, filesystem size,file system
+with the same data, kernel, compiler, RAM, filesystem size, file system
 format, disk brand, core count, CPU load, weather, magnetic flux,
 orientation, pixie dust, horoscope sign, wall color, wall gloss and
 reflectance, motherboard, vibration, illumination, backup battery, time

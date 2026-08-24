@@ -36,8 +36,8 @@ hardware event like SIGSEGV.
 
 This chapter will go over how to read information from a process that
 has either exited or been signaled. Then, it will deep dive into what
-are signals, how does the kernel deal with a signal, and the various
-ways processes can handle signals both with and without threads.
+signals are, how the kernel deals with a signal, and the various ways
+processes can handle signals both with and without threads.
 
 ## The Deep Dive of Signals
 
@@ -65,7 +65,7 @@ The actions are
 6.  Execute a custom function.
 
 A signal mask determines whether a particular signal is delivered or
-not. The overall process for how a kernel sends a signal are below.
+not. The overall process for how a kernel sends a signal is below.
 
 1.  If no signals have arrived, the process can install its own signal
     handlers. This tells the kernel that when the process gets signal X
@@ -76,8 +76,8 @@ not. The overall process for how a kernel sends a signal are below.
 3.  The time between when a signal is generated and the kernel can apply
     the mask rules is called the pending state.
 
-4.  Then the kernel then checks the process’ signal mask. If the mask
-    says all the threads in a process are blocking the signal, then the
+4.  Then the kernel checks the process’ signal mask. If the mask says
+    all the threads in a process are blocking the signal, then the
     signal is currently blocked and nothing happens until a thread
     unblocks it.
 
@@ -100,24 +100,26 @@ As a flowchart
 ![Signal lifecycle
 diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/signals/drawings/signal_lifecycle.png)
 
-Here are some common signals that you will see thrown around.
+Here are some common signals that you will see thrown
+around.
 
   
 
-<span>|c|c|c|</span> Name & Portable Number & Default Action & Usual
-Use  
-SIGINT & 2 & Terminate (Can be caught) & Stop a process nicely  
-SIGQUIT & 3 & Terminate (Can be caught) & Stop a process harshly  
-SIGTERM & 15 & Terminate Process & Stop a process even more harshly  
-SIGSTOP & N/A & Stop Process (Cannot be caught) & Suspends a process  
-SIGCONT & N/A & Continues a process & Starts after a stop  
-SIGKILL & 9 & Terminate Process (Cannot be caught) & You want the
-process gone
+|  Name   | Portable Number |            Default Action            |            Usual Use             |
+| :-----: | :-------------: | :----------------------------------: | :------------------------------: |
+| SIGINT  |        2        |      Terminate (Can be caught)       |      Stop a process nicely       |
+| SIGQUIT |        3        |      Terminate (Can be caught)       |      Stop a process harshly      |
+| SIGTERM |       15        |          Terminate Process           | Stop a process even more harshly |
+| SIGSTOP |       N/A       |   Stop Process (Cannot be caught)    |        Suspends a process        |
+| SIGCONT |       N/A       |         Continues a process          |       Starts after a stop        |
+| SIGKILL |        9        | Terminate Process (Cannot be caught) |    You want the process gone     |
+
+POSIX Signals
 
   
 One of our favorite anecdotes is to never use `kill -9` for a host of
 reasons. The following is an excerpt from
-<a href="http://porkmail.org/era/unix/award.html">http://porkmail.org/era/unix/award.html</a>
+<a href="http://porkmail.org/era/unix/award.html">http://porkmail.org/era/unix/award.html</a>.
 
 > No no no. Don’t use kill -9.
 > 
@@ -156,7 +158,7 @@ Signals can be generated in multiple ways.
     which gets intercepted by the kernel. The kernel finds the process
     that caused this and sends a software interrupt signal `SIGSEGV`.
     There are other kernel events like a child being created or a
-    process needs to be resumed.
+    process needing to be resumed.
 
 3.  Finally, another process can send a message. This could be used in
     low-stakes communication of events between processes. If you are
@@ -249,7 +251,7 @@ There are strict limitations on the executable code inside a signal
 handler. Most library and system calls are `async-signal-unsafe`,
 meaning they may not be used inside a signal handler because they are
 not re-entrant. Re-entrant safety means that your function can be frozen
-at any point and executed again, can you guarantee that your function
+at any point and executed again. Can you guarantee that your function
 wouldn’t fail? Let’s take the following
 
 ``` c
@@ -331,13 +333,14 @@ systems can be as small as a `char` and only able to represent (-127 to
 volatile sig_atomic_t pleaseStop;
 ```
 
-Two examples of this pattern can be found in `COMP` a terminal based 1Hz
-4bit computer (Šorn <a href="#ref-Sorn_2015">#ref-Sorn_2015</a>). Two
-boolean flags are used. One to mark the delivery of `SIGINT` (CTRL-C),
-and gracefully shutdown the program, and the other to mark `SIGWINCH`
-signal to detect terminal resize and redraw the entire display.
+Two examples of this pattern can be found in `COMP`, a terminal based
+1Hz 4bit computer (Šorn <a href="#ref-Sorn_2015">#ref-Sorn_2015</a>).
+Two boolean flags are used. One to mark the delivery of `SIGINT`
+(CTRL-C), and gracefully shutdown the program, and the other to mark the
+`SIGWINCH` signal to detect terminal resize and redraw the entire
+display.
 
-You can also choose a handle pending signals asynchronously or
+You can also choose to handle pending signals asynchronously or
 synchronously. To install a signal handler to asynchronously handle
 signals, use `sigaction`. To synchronously catch a pending signal use
 `sigwait` which blocks until a signal is delivered or `signalfd` which
@@ -347,11 +350,11 @@ retrieve pending signals.
 ### Sigaction
 
 You should use `sigaction` instead of `signal` because it has better
-defined semantics. `signal` on different operating system does different
-things which is **bad**. `sigaction` is more portable and is better
-defined for threads. You can use system call `sigaction` to set the
-current handler and disposition for a signal or read the current signal
-handler for a particular
+defined semantics. `signal` on different operating systems does
+different things which is **bad**. `sigaction` is more portable and is
+better defined for threads. You can use system call `sigaction` to set
+the current handler and disposition for a signal or read the current
+signal handler for a particular
 signal.
 
 ``` c
@@ -392,7 +395,7 @@ mask is a temporary signal mask used during the signal handler
 execution. If the thread serving the signal is interrupted in the middle
 of a system call, the `SA_RESTART` flag will automatically restart some
 system calls that otherwise would have returned early with EINTR error.
-The latter means we can simplify the rest of code somewhat because a
+The latter means we can simplify the rest of the code somewhat because a
 restart loop may no longer be required.
 
 ``` c
@@ -521,8 +524,8 @@ have disappeared along with the old process.
 
 Each thread has its own mask. A new thread inherits a copy of the
 calling thread’s mask. On initialization, the calling thread’s mask is
-the exact same as the processes mask. After a new thread is created
-though, the processes signal mask turns into a gray area. Instead, the
+the exact same as the process’s mask. After a new thread is created
+though, the process’s signal mask turns into a gray area. Instead, the
 kernel likes to treat the process as a collection of threads, each of
 which can institute a signal mask and receive signals. To start setting
 your mask, you can use,
@@ -563,14 +566,14 @@ pthread_sigmask(SIG_UNBLOCK, &set, NULL) - remove the signal set from the thread
 ```
 
 A signal then can be delivered to any signal thread that is willing to
-accept that signal. If the two or more threads can receive the signal
-then which thread will be interrupted is arbitrary\! A common practice
-is to have one thread that can receive all signals or if there is a
-certain signal that requires special logic, have multiple threads for
-multiple signals. Even though programs from the outside can’t send
-signals to specific threads, you can do that internally with
+accept that signal. If two or more threads can receive the signal then
+which thread will be interrupted is arbitrary\! A common practice is to
+have one thread that can receive all signals or if there is a certain
+signal that requires special logic, have multiple threads for multiple
+signals. Even though programs from the outside can’t send signals to
+specific threads, you can do that internally with
 `pthread_kill(pthread_t thread, int sig)`. In the example below, the
-newly created thread executing `func` will be interrupted by `SIGINT`
+newly created thread executing `func` will be interrupted by `SIGINT`.
 
 ``` c
 pthread_create(&tid, NULL, func, args);
@@ -580,7 +583,7 @@ pthread_kill(pthread_self(), SIGKILL); // send SIGKILL to myself
 
 As a word of warning `pthread_kill(threadid, SIGKILL)` will kill the
 entire process. Though individual threads can set a signal mask, the
-signal disposition is *per-proces*s not *per-thread*. This means
+signal disposition is *per-process* not *per-thread*. This means
 `sigaction` can be called from any thread because you will be setting a
 signal handler for all threads in the process.
 

@@ -20,8 +20,8 @@
 
 # Threads
 
-**If you think your programs crashing before, wait until they crash ten
-times as fast** - ****
+**If you think your programs were crashing before, wait until they crash
+ten times as fast** - ****
 
 A thread is short for ‘thread-of-execution’. It represents the sequence
 of instructions that the CPU has and will execute. To remember how to
@@ -30,9 +30,9 @@ variables and parameters a thread uses a stack. Almost weirdly, a thread
 is a process, meaning that creating a thread is similar to `fork`,
 except there is **no copying** meaning no copy on write. What this
 allows is for a process to share the same address space, variables,
-heap, file descriptors and etc. The actual system call to create a
-thread is similar to `fork`. It’s `clone`. We won’t go into the
-specifics, but you can read the
+heap, file descriptors, etc. The actual system call to create a thread
+is similar to `fork`. It’s `clone`. We won’t go into the specifics, but
+you can read the
 <a href="http://man7.org/linux/man-pages/man2/clone.2.html">http://man7.org/linux/man-pages/man2/clone.2.html</a>
 keeping in mind that it is outside the direct scope of this course. LWP
 or Lightweight Processes or threads are preferred to forking for a lot
@@ -47,7 +47,7 @@ Creating separate processes is useful when:
   - When more security is desired. For example, Chrome browser uses
     different processes for different tabs.
 
-  - When running an existing and complete program then a new process is
+  - When running an existing and complete program, a new process is
     required, for example starting ‘gcc‘.
 
   - When you are running into synchronization primitives and each
@@ -69,11 +69,11 @@ On the other hand, creating threads is more useful when:
 
   - When you want communication between the processes simplified
 
-  - When you want to threads to be part of the same process
+  - When you want threads to be part of the same process
 
 ## Thread Internals
 
-Your main function and other functions has automatic variables. We will
+Your main function and other functions have automatic variables. We will
 store them in memory using a stack and keep track of how large the stack
 is by using a simple pointer (the “stack pointer”). If the thread calls
 another function, we move our stack pointer down, so that we have more
@@ -92,10 +92,11 @@ the `clone` function call to start the thread at that stack address.
 visualization](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/threads/drawings/thread_stack.png)
 
 A program can have more than one thread running inside a process. The
-programget the first thread for free\! It runs the code you write inside
-‘main’. If a program need more threads, it can call `pthread_create` to
-create a new thread using the pthread library. You’ll need to pass a
-pointer to a function so that the thread knows where to start.
+program gets the first thread for free\! It runs the code you write
+inside ‘main’. If a program needs more threads, it can call
+`pthread_create` to create a new thread using the pthread library.
+You’ll need to pass a pointer to a function so that the thread knows
+where to start.
 
 The threads all live inside the same virtual memory because they are
 part of the same process. Thus they can all see the heap, the global
@@ -139,7 +140,7 @@ void *(*start_routine) (void *), void *arg);
 The argument `void *(*start_routine) (void *)` is difficult to read\! It
 means a pointer that takes a `void *` pointer and returns a `void *`
 pointer. It looks like a function declaration except that the name of
-the function is wrapped with `(* .... )`
+the function is wrapped with `(* .... )`.
 
 ``` c
 #include <stdio.h>
@@ -171,9 +172,9 @@ though.
 Here are some common pthread functions:
 
   - `pthread_create` creates a new thread. Every thread gets a new
-    stack. If a program calls `pthread_create` twice, Your process will
+    stack. If a program calls `pthread_create` twice, your process will
     contain three stacks - one for each thread. The first thread is
-    created when the process start, the other two after the create.
+    created when the process starts, the other two after the create.
     Actually, there can be more stacks than this, but let’s keep it
     simple. The important idea is that each thread requires a stack
     because the stack contains automatic variables and the old CPU PC
@@ -247,7 +248,7 @@ There are many ways to exit threads. Here is a non-complete list:
 
   - Terminating the process through a signal.
 
-  - calling `exit()` or `abort()`
+  - Calling `exit()` or `abort()`
 
   - Returning from `main`
 
@@ -352,7 +353,7 @@ int main() {
 ```
 
 The above code suffers from a `race condition` - the value of i is
-changing. The new threads start later in the example output the last
+changing. The new threads start later; in the example output, the last
 thread starts after the loop has finished. To overcome this
 race-condition, we will give each thread a pointer to its own data area.
 For example, for each thread we may want to store the id, a starting
@@ -377,8 +378,8 @@ int main() {
 }
 ```
 
-Race conditions aren’t in our code. They can be in provided code Some
-functions like `asctime`, `getenv`, `strtok`, `strerror` not
+Race conditions aren’t in our code. They can be in provided code. Some
+functions like `asctime`, `getenv`, `strtok`, `strerror` are not
 thread-safe. Let’s look at a simple function that is also not
 ‘thread-safe’. The result buffer could be stored in global memory.
 This is good in a single-threaded program. We wouldn’t want to return a
@@ -498,11 +499,11 @@ thread for the left half, and one for the right half. Given that your
 CPU has multiple real cores, you will see a speedup following
 <a href="https://en.wikipedia.org/wiki/Amdahl's_law">https://en.wikipedia.org/wiki/Amdahl's_law</a>.
 The time complexity analysis gets interesting here as well. The parallel
-algorithm runs in $$ O(\log^3(n)) $$ running time because we have the
-analysis assumes that we have a lot of cores.
+algorithm runs in $$ O(\log^3(n)) $$ running time because the analysis
+assumes that we have a lot of cores.
 
 In practice though, we typically do two changes. One, once the array
-gets small enough, we ditch the Parallel Merge Sort algorithm and do
+gets small enough, we ditch the Parallel Merge Sort algorithm and do a
 conventional sort that works fast on small arrays, usually cache
 coherency rules at this level. The other thing that we know is that CPUs
 don’t have infinite cores. To get around that, we typically keep a
@@ -525,7 +526,7 @@ int *map(int (*func)(int), int *arr, size_t len){
 
 Since none of the elements depend on any other element, how would you go
 about parallelizing this? What do you think would be the best way to
-split up the work between threads.
+split up the work between threads?
 
 Check out thread scheduling in the appendix for more ways to schedule.
 
@@ -620,9 +621,9 @@ int main() {
 It seems pretty simple right? Why not use this functionality? First,
 there is a decent bit of boilerplate code. In addition, pthreads are
 part of the POSIX standard and have defined functionality. Pthreads let
-a program set various attributes – some that resemble the option in
+a program set various attributes – some that resemble the options in
 clone – to customize your thread. But as we mentioned earlier, with each
-later of abstraction for portability reasons we lose some functionality.
+layer of abstraction for portability reasons we lose some functionality.
 clone can do some neat things like keeping different parts of your heap
 the same while creating copies of other pages. A program has finer
 control of scheduling because it is a process with the same mappings.
@@ -637,7 +638,7 @@ Guiding questions:
 
   - What is the first argument to pthread create?
 
-  - What is the start routing in pthread create? How about arg?
+  - What is the start routine in pthread create? How about arg?
 
   - Why might pthread create fail?
 
@@ -692,7 +693,7 @@ Guiding questions:
     return values)?
 
   - What does `pthread_exit` do if it is not the last thread? What other
-    functions are called when after calling pthread\_exit?
+    functions are called after calling pthread\_exit?
 
   - Give me three conditions under which a multi-threaded process will
     exit. Are there any more?

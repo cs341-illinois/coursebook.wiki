@@ -9,7 +9,7 @@
 **To thy happy children of the future, those of the past send
 greetings.** - **Alma Mater**
 
-At the University of Illinois at Urbana-Champaign, We fundamentally
+At the University of Illinois at Urbana-Champaign, we fundamentally
 believe that we have a right to make the university better for all
 future students. It is a message etched into our Alma Mater and makes up
 the DNA of our course staff. As such, we created the coursebook. The
@@ -29,9 +29,9 @@ or email a list of typos to
 and we’ll be happy to work on it. We are constantly trying to make the
 book better for students a year and ten years from now.
 
-This work is based on the original coursebook located at
+This work is based on the original coursebook located
 <a href="https://github.com/angrave/SystemProgramming/wiki">https://github.com/angrave/SystemProgramming/wiki</a>.
-All these peoples’ hard work is included in the section below.
+All these people’s hard work is included in the section below.
 
 Oh and the duck? Keep reading until synchronization :).
 

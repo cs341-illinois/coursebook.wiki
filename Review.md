@@ -115,7 +115,7 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-10. Implement version of size\_t strlen(const char\*) using a loop and
+10. Implement a version of size\_t strlen(const char\*) using a loop and
     no function calls.
     
     ``` c
@@ -180,7 +180,7 @@ A non-comprehensive list of topics is below.
     useful?
 
 4.  What mistake did the programmer make in the following code? Is it
-    possible to fix it
+    possible to fix it?
     
     i) using heap memory? ii) using global (static) memory?
     
@@ -239,7 +239,7 @@ A non-comprehensive list of topics is below.
     }
     ```
     
-    Be acceptable?
+    be acceptable?
 
 ## Threading and Synchronization
 
@@ -275,7 +275,7 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-9.  Which one of the following may leave a process in running?
+9.  Which one of the following may leave a process running?
     
     1.  Returning from the pthread’s starting function in the last
         running thread.
@@ -318,8 +318,8 @@ A non-comprehensive list of topics is below.
 11. Complete the following code. The following code is supposed to print
     alternating `A` and `B`. It represents two threads that take turns
     to execute. Add condition variable calls to `func` so that the
-    waiting thread need not to continually check the `turn` variable. Q:
-    Is pthread\_cond\_broadcast necessary or is pthread\_cond\_signal
+    waiting thread need not continually check the `turn` variable. Q: Is
+    pthread\_cond\_broadcast necessary or is pthread\_cond\_signal
     sufficient?
     
     ``` c
@@ -370,9 +370,9 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-13. An thread unsafe data structure has `size()` `enq` and `deq`
-    methods. Use condition variable and mutex lock to complete the
-    thread-safe, blocking versions.
+13. A thread unsafe data structure has `size()` `enq` and `deq` methods.
+    Use condition variable and mutex lock to complete the thread-safe,
+    blocking versions.
     
     ``` c
     void enqueue(void* data) {
@@ -402,7 +402,7 @@ A non-comprehensive list of topics is below.
     
     For performance, multiple threads must be able to call `shortest` at
     the same time but the graph can only be modified by one thread when
-    no threads other are executing inside `shortest` or `set_edge`.
+    no other threads are executing inside `shortest` or `set_edge`.
 
 15. Use mutex lock and condition variables to implement a reader-writer
     solution. An incomplete attempt is shown below. Though this attempt
@@ -442,8 +442,8 @@ A non-comprehensive list of topics is below.
 
 ## Deadlock
 
-1.  What do each of the Coffman conditions and what do they mean? Can
-    you provide a definition of each one and an example of breaking them
+1.  What are the Coffman conditions and what do they mean? Can you
+    provide a definition of each one and an example of breaking them
     using mutexes?
 
 2.  Give a real life example of breaking each Coffman condition in turn.
@@ -600,14 +600,14 @@ A non-comprehensive list of topics is below.
 
 3.  What is contained in an inode?
 
-4.  What are the two special file names in every directory
+4.  What are the two special file names in every directory?
 
-5.  How do you resolve the following path `a/../b/./c/../../c`
+5.  How do you resolve the following path `a/../b/./c/../../c`?
 
 6.  What are the rwx groups?
 
-7.  What is an UID? GID? What is the difference between UID and
-    Effective UID?
+7.  What is a UID? GID? What is the difference between UID and Effective
+    UID?
 
 8.  What is umask?
 
@@ -630,10 +630,10 @@ A non-comprehensive list of topics is below.
 14. In an `ext2` filesystem with 32 bit addresses and 4KiB disk blocks,
     an inode can store 10 direct disk block numbers. What is the minimum
     file size required to require a single indirection table? ii) a
-    double direction table?
+    double indirection table?
 
 15. Fix the shell command `chmod` below to set the permission of a file
-    `secret.txt` so that the owner can read,write,and execute
+    `secret.txt` so that the owner can read, write, and execute
     permissions the group can read and everyone else has no access.
     
     ``` bash
@@ -650,7 +650,7 @@ A non-comprehensive list of topics is below.
 
 4.  What is TCP? What is UDP? What are the differences?
 
-5.  Create a TCP client that send “Hello” to a server.
+5.  Create a TCP client that sends “Hello” to a server.
 
 6.  Create a simple TCP echo server. This is a server that reads bytes
     from a client until it closes and echoes the bytes back to the
@@ -698,7 +698,7 @@ A non-comprehensive list of topics is below.
     
     2.  Flow control
     
-    3.  Packet retranmission
+    3.  Packet retransmission
     
     4.  Simple error detection
     
@@ -707,11 +707,11 @@ A non-comprehensive list of topics is below.
 20. What protocol uses sequence numbers? What is their initial value?
     And why?
 
-21. What are the minimum network calls are required to build a TCP
-    server? What is their correct order?
+21. What are the minimum network calls required to build a TCP server?
+    What is their correct order?
 
-22. What are the minimum network calls are required to build a TCP
-    client? What is their correct order?
+22. What are the minimum network calls required to build a TCP client?
+    What is their correct order?
 
 23. When would you call bind on a TCP client?
 
@@ -793,7 +793,7 @@ A non-comprehensive list of topics is below.
 
 2.  What is stack smashing?
 
-3.  What is buffer overflows?
+3.  What is a buffer overflow?
 
 4.  How does an operating system provide security? What are some
     examples from Networking and Filesystems?
@@ -805,9 +805,10 @@ A non-comprehensive list of topics is below.
 ## Signals
 
 1.  Give the names of two signals that are normally generated by the
-    kernel
+    kernel.
 
 2.  Give the name of a signal that can not be caught by a signal
+    handler.
 
 3.  Why is it unsafe to call any function (something that it is not
     signal handler safe) in a signal handler?
@@ -819,4 +820,4 @@ A non-comprehensive list of topics is below.
     signal set?
 
 6.  What attributes are passed over to process children? How about
-    exececuted processes?
+    executed processes?

@@ -56,13 +56,13 @@ modern systems, this is no longer the case. Instead, each process is
 isolated, and there is a translation process between the address of a
 particular CPU instruction or piece of data of a process and the actual
 byte of physical memory (“RAM”). Memory addresses no longer map to
-physical addresses The process runs inside virtual memory. Virtual
+physical addresses. The process runs inside virtual memory. Virtual
 memory keeps processes safe because one process cannot directly read or
 modify another process’s memory. Virtual memory also allows the system
 to efficiently allocate and reallocate portions of memory to different
 processes. The modern process of translating memory is as follows.
 
-1.  A process makes a memory request
+1.  A process makes a memory request.
 
 2.  The circuit first checks the Translation Lookaside Buffer (TLB) if
     the address page is cached into memory. It skips to the reading
@@ -81,14 +81,14 @@ processes. The modern process of translating memory is as follows.
 
 The Memory Management Unit is part of the CPU, and it converts a virtual
 memory address into a physical address. First, we’ll talk about what the
-virtual memory abstraction is and how to translate addresses
+virtual memory abstraction is and how to translate addresses.
 
 To illustrate, consider a 32-bit machine, meaning pointers are 32-bits.
 They can address $$ 2^{32} $$ different locations or 4GB of memory where
 one address is one byte. Imagine we had a large table for every possible
 address where we will store the ‘real’ i.e.  physical address. Each
 physical address will need 4 bytes – to hold the 32-bits. Naturally,
-This scheme would require 16 billion bytes to store all of the entries.
+this scheme would require 16 billion bytes to store all of the entries.
 It should be painfully obvious that our lookup scheme would consume all
 of the memory that we could buy for our 4GB machine. Our lookup table
 should be smaller than the memory we have otherwise we will have no
@@ -103,7 +103,7 @@ is 4KiB or $$ 2^{12} $$ addresses, though one can find examples of
 larger blocks. So rather than talking about individual bytes, we can
 talk about blocks of 4KiBs, each block is called a page. We can also
 number our pages (“Page 0” “Page 1” etc). Let’s do a sample calculation
-of how many pages are there assume page size of 4KiB.
+of how many pages there are. Assume a page size of 4KiB.
 
 For a 32-bit
 machine,
@@ -115,11 +115,11 @@ machine,
 
 $$ 2^{64} \text{address} / 2^{12} \text{(address/page)} = 2^{52} \text{pages} ≈10^{15} \text{pages}. $$
 
-We also call this a **frame** or sometimes called a ‘page frame’ is a
-block of *physical memory* or RAM – Random Access Memory. A frame is the
-same number of bytes as a virtual page or 4KiB on our machine. It stores
-the bytes of interest. To access a particular byte in a frame, an MMU
-goes from the start of the frame and adds the offset – discussed later.
+A **frame**, sometimes called a ‘page frame’, is a block of *physical
+memory* or RAM – Random Access Memory. A frame is the same number of
+bytes as a virtual page or 4KiB on our machine. It stores the bytes of
+interest. To access a particular byte in a frame, an MMU goes from the
+start of the frame and adds the offset – discussed later.
 
 A **page table** is a map from a number to a particular frame. For
 example Page 1 might be mapped to frame 45, page 2 mapped to frame 30.
@@ -135,7 +135,7 @@ sequentially 0, 1, 2, etc and instead we’ll use the offset from the
 start of the table as the entry number.
 
 Now to go through the actual calculations. We will assume that a 32-bit
-machine has 4KiB pages Naturally, to address all the possible entries,
+machine has 4KiB pages. Naturally, to address all the possible entries,
 there are $$ 2^{20} $$ frames. Since there are $$ 2^{20} $$ possible
 frames, we will need 20 bits to number all of the possible frames
 meaning `Frame Number` must be 2.5 bytes long. In practice, we’ll round
@@ -175,17 +175,17 @@ will allow us to find the frame number, find the frame, add the
 **offset** – derived from the last 12 bits – and do the read or write.
 
 There are other ways to split it as well. On a machine with page size
-256 Bytes, then the lowest 8 bits (10101010) will be used as the offset.
-The remaining upper bits will be the page number
-(111100001111000011110000). This offset is treated as a binary number
-and is added to the start of the frame when we get it.
+256 Bytes, the lowest 8 bits (10101010) will be used as the offset. The
+remaining upper bits will be the page number (111100001111000011110000).
+This offset is treated as a binary number and is added to the start of
+the frame when we get it.
 
 We do have a problem with 64-bit operating systems. For a 64-bit machine
 with 4KiB pages, each entry needs 52 bits. Meaning we need roughly With
 $$ 2^{52} $$ entries, that’s $$ 2^{55} $$ bytes (roughly 40 petabytes).
 So our page table is too large. In 64-bit architecture, memory addresses
 are sparse, so we need a mechanism to reduce the page table size, given
-that most of the entries will never be used. We’ll take about this
+that most of the entries will never be used. We’ll talk about this
 below. There is one last piece of terminology that needs to be covered.
 
 ### Multi-level page tables
@@ -193,19 +193,19 @@ below. There is one last piece of terminology that needs to be covered.
 Multi-level pages are one solution to the page table size issue for
 64-bit architectures. We’ll look at the simplest implementation - a
 two-level page table. Each table is a list of pointers that point to the
-next level of tables, som sub-tables may be omitted. An example, a
+next level of tables, some sub-tables may be omitted. As an example, a
 two-level page table for a 32-bit architecture is shown below.
 
 ![Three Way Address
 Split](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/three_address_split.png)
 
 So what is the intuition for dereferencing an address? First, the MMU
-takes the top-level page table and find the `Index1`’th entry. That will
-contain a number that will lead the MMU to the appropriate sub-table
-Then go to the `Index2`’th entry of that table. That will contain a
-frame number. This is the good old fashioned 4KiB RAM that we were
-talking about earlier. Then, the MMU adds the offset and do the read or
-write.
+takes the top-level page table and finds the `Index1`’th entry. That
+will contain a number that will lead the MMU to the appropriate
+sub-table. Then go to the `Index2`’th entry of that table. That will
+contain a frame number. This is the good old fashioned 4KiB RAM that we
+were talking about earlier. Then, the MMU adds the offset and does the
+read or write.
 
 #### Visualizing The Dereference
 
@@ -297,8 +297,8 @@ that this is for a single-level page table.
             allocated or on disk. If it fits the mapping, allocate the
             page and try the operation again.
         
-        2.  Otherwise, this is invalid access and the kernel will most
-            likely send a SIGSEGV to the process.
+        2.  Otherwise, this is an invalid access and the kernel will
+            most likely send a SIGSEGV to the process.
 
 How would you alter this for a multi-level page table?
 
@@ -364,7 +364,7 @@ that have historically been popular in chipsets.
 ### Page Faults
 
 A page fault may happen when a process accesses an address in a frame
-missing in memory. There are three types of Page Faults
+missing in memory. There are three types of Page Faults.
 
 1.  **Minor** If there is no mapping yet for the page, but it is a valid
     address. This could be memory asked for by `sbrk(2)` but not written
@@ -379,10 +379,10 @@ missing in memory. There are three types of Page Faults
     *thrash* the MMU.
 
 3.  **Invalid** When a program tries to write to a non-writable memory
-    address or read to a non-readable memory address. The MMU generates
-    an invalid fault and the OS will usually generate a `SIGSEGV`
-    meaning segmentation violation meaning that the program wrote
-    outside the segment that it could write to.
+    address or read from a non-readable memory address. The MMU
+    generates an invalid fault and the OS will usually generate a
+    `SIGSEGV` meaning segmentation violation meaning that the program
+    wrote outside the segment that it could write to.
 
 ### Link Back to IPC
 
@@ -415,7 +415,7 @@ the file. That means when the program writes to `addr[0]` that it writes
 to the first byte of the file. The kernel can do some optimizations too.
 Instead of loading the whole file into memory, it may only load pages at
 a time. A program may only access 3 or 4 pages making loading the entire
-file a waste of time. Page faults are so powerful because let the
+file a waste of time. Page faults are so powerful because they let the
 operating system take control of when a file is used.
 
 ### mmap Definitions
@@ -441,12 +441,12 @@ options.
     supplied and `PROT_NONE` is also supplied, the latter wins and no
     writes can be performed. The underlying file descriptor, in this
     case, must either be opened with write privileges or a private
-    mapping must be supplied below
+    mapping must be supplied below.
 
 3.  `PROT_EXEC` This means the process can execute this piece of memory.
     Although this is not stated in POSIX documents, this shouldn’t be
     supplied with WRITE or NONE because that would make this invalid
-    under the NX bit or not being able to execute (respectively)
+    under the NX bit or not being able to execute (respectively).
 
 4.  `PROT_NONE` This means the process can’t do anything with the
     mapping. This could be useful if you implement guard pages in terms
@@ -537,7 +537,7 @@ Check out the full listing in the man pages.
 So how would we use mmap to communicate across processes? Conceptually,
 it would be the same as using threading. Let’s go through a broken down
 example. First, we need to allocate some space. We can do that with the
-`mmap` call. We’ll also allocate space for 100 integers
+`mmap` call. We’ll also allocate space for 100 integers.
 
 ``` c
     int size = 100 * sizeof(int);
@@ -595,15 +595,14 @@ the process used `sleep`, not a mutex. Most of the time this will work.
     }
 ```
 
-This piece of code allocates space for a 100 integers and creates a
-piece of memory that is shared between all processes. The code then
-forks. The parent process writes two integers to the first two slots. To
-avoid a data race, the child sleeps for a second and then prints out the
-stored values. This is an imperfect way to protect against data races.
-We could use a mutex across the processes mentioned in the
-synchronization section. But for this simple example, it works fine.
-Note that each process should call munmap when done using the piece of
-memory.
+This piece of code allocates space for 100 integers and creates a piece
+of memory that is shared between all processes. The code then forks. The
+parent process writes two integers to the first two slots. To avoid a
+data race, the child sleeps for a second and then prints out the stored
+values. This is an imperfect way to protect against data races. We could
+use a mutex across the processes mentioned in the synchronization
+section. But for this simple example, it works fine. Note that each
+process should call munmap when done using the piece of memory.
 
 Sharing anonymous memory is an efficient form of inter-process
 communication because there is no copying, system call, or disk-access
@@ -627,7 +626,7 @@ small, portable programs that did one thing well and could be composed.
 As such, pipes were invented to take the output of one program and feed
 it to the input of another program though they have other uses today –
 you can read more
-<a href="https://en.wikipedia.org/wiki/Pipeline_%28Unix%29">https://en.wikipedia.org/wiki/Pipeline_%28Unix%29</a>
+<a href="https://en.wikipedia.org/wiki/Pipeline_%28Unix%29">https://en.wikipedia.org/wiki/Pipeline_%28Unix%29</a>.
 Consider if you type the following into your terminal.
 
 ``` bash
@@ -640,8 +639,8 @@ takes everything before the first period. `sort` sorts all the input
 lines, `uniq` makes sure all the lines are unique. Finally, `tee`
 outputs the contents to the file `dir_contents` and the terminal for
 your perusal. The important part is that bash creates **5 separate
-processes** and connects their standard outs/stdins with pipes the trail
-looks something like this.
+processes** and connects their standard outs/stdins with pipes. The
+trail looks something like this.
 
 ![Pipe Process Filedescriptor
 redirection](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/pipe_process.png)
@@ -655,7 +654,7 @@ direction, one file descriptor is used for reading and the other for
 writing. The `pipe` system call is used to create a pipe. These file
 descriptors can be used with `read` and `write`. A common method of
 using pipes is to create the pipe before forking to communicate with a
-child process
+child process.
 
 ``` c
     int filedes[2];
@@ -764,9 +763,9 @@ The parent sends the bytes `H,i,(space),C...!` into the pipe. The child
 starts reading the pipe one byte at a time. In the above case, the child
 process will read and print each character. However, it never leaves the
 while loop\! When there are no characters left to read it simply blocks
-and waits for more unless **All the writers close their ends** Another
+and waits for more unless **All the writers close their ends**. Another
 solution could also exit the loop by checking for an end-of-message
-marker,
+marker.
 
 ``` c
     while ((bytesread = read(fd[0], &buf, 1)) > 0) {
@@ -776,9 +775,9 @@ marker,
 ```
 
 We know that when a process tries to read from a pipe where there are
-still writers, the process blocks. If no pipe has no writers, read
+still writers, the process blocks. If a pipe has no writers, read
 returns 0. If a process tries to write with some reader’s read goes
-through, or fails – partially or completely – if the pipe is full. Why
+through, or fails – partially or completely – if the pipe is full. What
 happens when a process tries to write when there are no readers
 left?
 
@@ -790,7 +789,7 @@ left?
 Tip: Notice only the writer (not a reader) can use this signal. To
 inform the reader that a writer is closing their end of the pipe, a
 program could write your special byte (e.g. 0xff) or a message
-(`"Bye!"`)
+(`"Bye!"`).
 
 Here’s an example of catching this signal that fails\! Can you see why?
 
@@ -827,7 +826,7 @@ Here’s an example of catching this signal that fails\! Can you see why?
 
 The mistake in the above code is that there is still a reader for the
 pipe\! The child still has the pipe’s first file descriptor open and
-remember the specification? All readers must be closed
+remember the specification? All readers must be closed.
 
 When forking, *It is common practice* to close the unnecessary (unused)
 end of each pipe in the child and parent process. For example, the
@@ -838,7 +837,7 @@ The last addendum is that a program can set the file descriptor to
 return when there is no one listening instead of SIGPIPE because by
 default SIGPIPE terminates your program. The reason that this is default
 behavior is it makes the pipe example above work. Consider this useless
-use of cat
+use of cat.
 
 ``` bash
     $ cat /dev/urandom | head -n 20
@@ -859,7 +858,7 @@ message. Usually, two things are done to avoid this. Either increase the
 size of the pipe. Or more commonly, fix your program design so that the
 pipe is constantly being read from.
 
-As hinted at before, Pipe writes are atomic up to the size of the pipe.
+As hinted at before, pipe writes are atomic up to the size of the pipe.
 Meaning that if two processes try to write to the same pipe, the kernel
 has internal mutexes with the pipe that it will lock, do the write, and
 return. The only gotcha is when the pipe is about to become full. If two
@@ -886,7 +885,7 @@ example the simple program in the command line.
 ```
 
 This command takes the output of `ls -1` which lists the content of the
-current directory on one line each and pipes it to cut. Cut take a
+current directory on one line each and pipes it to cut. Cut takes a
 delimiter, in this case, a dot, and a field position, in our case 1, and
 outputs per line the nth field by each delimiter. At a high level, this
 grabs the file names without the extension of our current directory.
@@ -938,8 +937,8 @@ deadlock waiting for your processes to finish.
 
 ### Pipe Conveniences
 
-If the program already has a file descriptor, it can ‘wrap’ it yourself
-into a FILE pointer using `fdopen`.
+If the program already has a file descriptor, it can ‘wrap’ it into a
+FILE pointer using `fdopen`.
 
 ``` c
     #include <sys/types.h>
@@ -958,7 +957,7 @@ into a FILE pointer using `fdopen`.
 
 For writing to files, this is unnecessary. Use `fopen` which does the
 same as `open` and `fdopen`. However for pipes, we already have a file
-descriptor, so this is a great time to use `fdopen`
+descriptor, so this is a great time to use `fdopen`.
 
 Here’s a complete example using pipes that almost works\! Can you spot
 the error? Hint: The parent never prints anything\!
@@ -1032,7 +1031,7 @@ process for an unnamed pipe.
 
 A named pipe `mkfifo` is a pipe that a program calls `open(2)` on with
 read and/or write permissions. This is useful if you want to have a pipe
-between two processes without one processing having to fork the other
+between two processes without one process having to fork the other
 process. There are some gotchas with named pipes. There is more down
 below, but we’ll introduce it here for a simple example. Reads and
 writes hang on Named Pipes until there is at least one reader and one
@@ -1046,8 +1045,8 @@ writer, take this.
     Hello
 ```
 
-Any `open` is called on a named pipe the kernel blocks until another
-process calls the opposite open. Meaning, echo calls
+Any time `open` is called on a named pipe, the kernel blocks until
+another process calls the opposite open. Meaning, echo calls
 `open(.., O_RDONLY)` but that blocks until cat calls
 `open(.., O_WRONLY)`, then the programs are allowed to continue.
 
@@ -1128,7 +1127,7 @@ On Linux, there are two abstractions with files. The first is the Linux
     locks, read, write, edit permissions, etc.
 
 The Linux interface is powerful and expressive, but sometimes we need
-portability for example if we are writing for a Macintosh or windows.
+portability for example if we are writing for a Macintosh or Windows.
 This is where C’s abstraction comes into play. On different operating
 systems, C uses the low-level functions to create a wrapper around files
 used everywhere, meaning that C on Linux uses the above calls.
@@ -1137,9 +1136,9 @@ used everywhere, meaning that C on Linux uses the above calls.
     the program doesn’t have permission for the file.
 
   - `fread` reads a certain number of bytes from a file. An error is
-    returned if already at the end of the file when which the program
-    must call `feof()` to check if the program attempted to read *past*
-    the end of the file.
+    returned if already at the end of the file, at which point the
+    program must call `feof()` to check if the program attempted to read
+    *past* the end of the file.
 
   - `fgetc/fgets` Get a char or a string from a file
 
@@ -1155,7 +1154,7 @@ used everywhere, meaning that C on Linux uses the above calls.
 
   - `feof` Returns true if you are at the end of a file
 
-  - `ferror` Returns true if an error occured reading, writing or
+  - `ferror` Returns true if an error occurred reading, writing or
     seeking.
 
   - `setvbuf` Sets the buffering (None,Line or Full) and the memory used
@@ -1195,13 +1194,13 @@ information.
 
 ### Use stat instead
 
-This only works on some architectures and compilers That quirk is that
+This only works on some architectures and compilers. That quirk is that
 longs only need to be **4 Bytes big** meaning that the maximum size that
 `ftell` can return is a little under 2 Gibibytes. Nowadays, our files
 could be hundreds of gibibytes or even terabytes on a distributed file
 system. What should we do instead? Use `stat`\! We will cover stat in a
 later part but here is some code that will tell a program the size of
-the file
+the file.
 
 ``` c
     struct stat buf;
@@ -1328,7 +1327,7 @@ use this mapping all the time to utilize copy on write semantics.
 10. When is SIGPIPE delivered to a process?
 
 11. Under what conditions will calling read() on a pipe block? Under
-    what conditions will read() immediately return 0
+    what conditions will read() immediately return 0?
 
 12. What is the difference between a named pipe and an unnamed pipe?
 

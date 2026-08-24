@@ -112,18 +112,19 @@ world, there is a different convention.** That convention is that when a
 file is displayed in the operating system, **KB is the same as KiB**.
 When we are talking about computer networks, CDs, other storage **KB is
 not the same as KiB** and is the ISO / Metric Definition above. This is
-a historical quirk was brought by a clash between network developers and
-memory/hard storage developers. Hard storage and memory developers found
-that if a bit could take one of two states, it would be natural to call
-a Kilo- prefix 1024 because it was about 1000. Network developers had to
-deal with bits, real-time signal processing, and various other factors,
-so they went with the already accepted convention that Kilo- means 1000
-of something (“International,” <a href="#ref-iec">#ref-iec</a>). What
-you need to know is if you see KB in the wild, that it may be 1024 based
-on the context. If any time in this class you see KB or any of the
-family refer to a filesystems question, you can safely infer that they
-are referring to 1024 as the base unit. Though when you are pushing
-production code, make sure to ask about the difference\!
+a historical quirk that was brought about by a clash between network
+developers and memory/hard storage developers. Hard storage and memory
+developers found that if a bit could take one of two states, it would be
+natural to call a Kilo- prefix 1024 because it was about 1000. Network
+developers had to deal with bits, real-time signal processing, and
+various other factors, so they went with the already accepted convention
+that Kilo- means 1000 of something (“International,”
+<a href="#ref-iec">#ref-iec</a>). What you need to know is if you see KB
+in the wild, that it may be 1024 based on the context. If any time in
+this class you see KB or any of the family refer to a filesystems
+question, you can safely infer that they are referring to 1024 as the
+base unit. Though when you are pushing production code, make sure to ask
+about the difference\!
 
 ## What is a filesystem?
 
@@ -244,7 +245,7 @@ thought of as a contiguous region on disk. While its size is sometimes
 determined by some property of the underlying hardware, it is more
 frequently determined based on the size of a page of memory for a given
 system, so that data from the disk can be cached in memory for faster
-access – a important feature of many filesystems.
+access – an important feature of many filesystems.
 
 A filesystem has a special block denoted as a *superblock* that stores
 metadata about the filesystem such as a journal (which logs changes to
@@ -330,25 +331,25 @@ Except for the problem of too many layers of indirection.
 To solve this problem, we introduce `indirect blocks`. A single indirect
 block is a block that stores pointers to more data blocks. Similarly, a
 double indirect block stores pointers to single indirect blocks, and the
-concept can be generalized to arbitrary levels of indirection. This is a
-important concept, as inodes are stored in the superblock, or some other
-structure in a well known location with a constant amount of space,
-indirection allows exponential increases in the amount of space an inode
-can keep track of.
+concept can be generalized to arbitrary levels of indirection. This is
+an important concept, as inodes are stored in the superblock, or some
+other structure in a well known location with a constant amount of
+space, indirection allows exponential increases in the amount of space
+an inode can keep track of.
 
 As a worked example, suppose we divide the disk into 4KiB blocks and we
 want to address up to $$ 2^{32} $$ blocks. The maximum disk size is
 $$ 4KiB *2^{32} = 16TiB $$ remember $$ 2^{10} = 1024 $$. A disk block
 can store $$ \frac{4KiB}{4B} $$ possible pointers or 1024 pointers. Four
 byte wide pointers are needed because we want to address 32 bits worth
-of blocks. Each pointer refers to a 4KiB disk block, so you can refer up
-to $$ 1024*4KiB = 4MiB $$ of data. For the same disk configuration, a
+of blocks. Each pointer refers to a 4KiB disk block, so you can refer to
+up to $$ 1024*4KiB = 4MiB $$ of data. For the same disk configuration, a
 double indirect block stores 1024 pointers to 1024 indirection tables.
-Thus a double-indirect block can refer up to $$ 1024 * 4MiB = 4GiB $$ of
-data. Similarly, a triple indirect block can refer up to 4TiB of data.
-This is three times as slow for reading between blocks, due to increased
-levels of indirection. The actual intra-block reading times don’t
-change.
+Thus a double-indirect block can refer to up to $$ 1024 * 4MiB = 4GiB $$
+of data. Similarly, a triple indirect block can refer to up to 4TiB of
+data. This is three times as slow for reading between blocks, due to
+increased levels of indirection. The actual intra-block reading times
+don’t change.
 
 ### Directory Implementation
 
@@ -358,7 +359,7 @@ structure for its contents. POSIX provides a small set of functions to
 read the filename and inode number for each entry, which we will talk
 about in depth later in this chapter.
 
-Let’s think about what directories looks like in the actual file system.
+Let’s think about what directories look like in the actual file system.
 Theoretically, they are files. The disk blocks will contain *directory
 entries* or *dirents*. What that means is that our disk block can look
 like this
@@ -392,7 +393,7 @@ on requests to read a directory.
 Counterintuitively, `...` could be the name of a file or directory on
 disk (You can try this with `mkdir ...`), not the grandparent directory.
 Only the current directory and the parent directory have special aliases
-involving `.` (namely , `.` and `..`). Confusingly, the shell `zsh` does
+involving `.` (namely, `.` and `..`). Confusingly, the shell `zsh` does
 interpret `...` as a handy shortcut to the grandparent directory (should
 it exist) while expanding shell commands.
 
@@ -421,7 +422,7 @@ Additional facts about name-related conventions:
 While interacting with a file in C is typically done by using `open` to
 open the file and then `read` or `write` to interact with the file
 before calling `close` to release resources, directories have special
-calls such as, `opendir`, `closedir` and `readdir`. There is no function
+calls such as `opendir`, `closedir` and `readdir`. There is no function
 `writedir` since typically that implies creating a file or link. The
 program would use something like `open` or `mkdir`.
 
@@ -464,7 +465,7 @@ undefined.
 
 There are two main gotchas and one consideration. The `readdir` function
 returns “.” (current directory) and “..” (parent directory). The other
-is programs need to explicity exclude subdirectories from a search,
+is programs need to explicitly exclude subdirectories from a search,
 otherwise the search may take a long time.
 
 For many applications, it’s reasonable to check the current directory
@@ -619,15 +620,15 @@ links:
       - Can refer to files (and directories) that exist outside of the
         current file system
     
-    However, symlinks have a key disadvantage, they as slower than
+    However, symlinks have a key disadvantage, they are slower than
     regular files and directories. When the link’s contents are read,
     they must be interpreted as a new path to the target file, resulting
     in an additional call to open and read since the real file must be
     opened and read. Another disadvantage is that POSIX forbids hard
-    linking directories where as soft links are allowed. The `ln`
-    command will only allow root to do this and only if you provide the
-    `-d` option. However, even root may not be able to perform this
-    because most filesystems prevent it\!
+    linking directories whereas soft links are allowed. The `ln` command
+    will only allow root to do this and only if you provide the `-d`
+    option. However, even root may not be able to perform this because
+    most filesystems prevent it\!
 
 The integrity of the file system assumes the directory structure is an
 acyclic tree that is reachable from the root directory. It becomes
@@ -664,7 +665,7 @@ functions will allow uncompressed paths to be passed in. The C library
 provides a function `realpath` to compress the path or get the absolute
 path. To simplify by hand, remember that `..` means ‘parent folder’ and
 that `.` means ‘current folder’. Below is an example that illustrates
-the simplification of the `a/b/../c/.` by using `cd` in a shell to
+the simplification of the path `a/b/../c/.` by using `cd` in a shell to
 navigate a filesystem.
 
 1.  `cd a` (in a)
@@ -697,7 +698,7 @@ stat("notes.txt", &s);
 printf("Last accessed %s", ctime(&s.st_atime));
 ```
 
-There are actually three versions of `stat`;
+There are actually three versions of `stat`:
 
 ``` c
 int stat(const char *path, struct stat *buf);
@@ -767,8 +768,8 @@ description detailing what a user can and can’t do with a given file.
 There are usually three sets of permissions for any file. Permissions
 for the *user*, the *group* and *other* (every user falling outside the
 first two categories). For each of the three categories, we need to keep
-track of whetherthe user is allowed to read the file, write to the file,
-and execute the file. Since there are three categories and three
+track of whether the user is allowed to read the file, write to the
+file, and execute the file. Since there are three categories and three
 permissions, permissions are usually represented as a 3-digit octal
 number. For each digit, the least significant byte corresponds to read
 privileges, the middle one to write privileges and the final byte to
@@ -790,13 +791,13 @@ conventions:
 Permissions Table
 
 It is worth noting that the `rwx` bits have a slightly different meaning
-for directories. Write access to a directory that will allow a program
-to create or delete new files or directories inside. You can think about
+for directories. Write access to a directory will allow a program to
+create or delete new files or directories inside. You can think about
 this as having write access to the directory entry (dirent) mappings.
 Read-access to a directory will allow a program to list a directory’s
 contents. This is read access to the directory entry (dirent) mapping.
 Execute will allow a program to enter the directory using cd. Without
-the execute bit, it any attempt create or remove files or directories
+the execute bit, any attempt to create or remove files or directories
 will fail since you cannot access them. You can, however, list the
 contents of the directory.
 
@@ -816,13 +817,13 @@ capabilities - a way of describing the level of control a user has over
 a system. For example, a group you may have run into is the `sudoers`
 group, a set of trusted users who are allowed to use the command `sudo`
 to temporarily gain higher privileges. We’ll talk more about how `sudo`
-works in this chapter. Every file, upon creation, an owner, the creator
-of the file. This owner’s user ID (`uid`) can be found inside the
-`st_mode` file of a `struct stat` with a call to `stat`. Similarly, the
-group ID (`gid`) is set as well.
+works in this chapter. Every file, upon creation, has an owner, the
+creator of the file. This owner’s user ID (`uid`) can be found inside
+the `st_mode` file of a `struct stat` with a call to `stat`. Similarly,
+the group ID (`gid`) is set as well.
 
 Every process can determine its `uid` and `gid` with `getuid` and
-`getgid`. When a process tries to open a file with a specific mode, it’s
+`getgid`. When a process tries to open a file with a specific mode, its
 `uid` and `gid` are compared with the `uid` and `gid` of the file. If
 the `uid`s match, then the process’s request to open the file will be
 compared with the bits on the user field of the file’s permissions. If
@@ -836,8 +837,8 @@ Before we discuss how to change permission bits, we should be able to
 read them. In C, the `stat` family of library calls can be used. To read
 permission bits from the command line, use `ls -l`. Note, the
 permissions will output in the format ‘trwxrwxrwx’. The first character
-indicates the type of file type. Possible values for the first character
-include but aren’t limited to.
+indicates the file type. Possible values for the first character include
+but aren’t limited to:
 
 1.  (-) regular file
 
@@ -858,7 +859,7 @@ that one could retrieve from the `stat` library call.
 
 To change the permission bits, there is a system call, `int chmod(const
 char *path, mode_t mode);`. To simplify our examples, we will be using
-the command line utility of the same name `chmod` short of “change
+the command line utility of the same name `chmod`, short for “change
 mode”. There are two common ways to use `chmod`, with either an octal
 value or with a symbolic string.
 
@@ -873,7 +874,7 @@ $ chmod o-rx file4
 The base-8 (‘octal’) digits describe the permissions for each role: The
 user who owns the file, the group and everyone else. The octal number is
 the sum of three values given to the three types of permission: read(4),
-write(2), execute(1)
+write(2), execute(1).
 
 Example: `chmod 755 myfile`
 
@@ -919,10 +920,10 @@ S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH
 ### The ‘setuid’ bit
 
 You may have noticed an additional bit that files with execute
-permission may have set. This bit is the `setuid` bit. It indicated that
+permission may have set. This bit is the `setuid` bit. It indicates that
 when run, the program will set the uid of the user to that of the owner
-of the file. Similar, there is a `setgid` bit which sets the gid of the
-executor to the gid of the owner. The canonical example of a program
+of the file. Similarly, there is a `setgid` bit which sets the gid of
+the executor to the gid of the owner. The canonical example of a program
 with `setuid` set is `sudo`.
 
 `sudo` is usually a program that is owned by the root user - a user that
@@ -957,12 +958,12 @@ that the only user who can run the code is root by using `getuid`.
 
 ### The ‘sticky’ bit
 
-Sticky bits as we use them today serve a different purpose from initial
-introduction. Sticky bits were a bit that could be set on an executable
-file that would allow a program’s text segment to remain in swap even
-after the end of the program’s execution. This made subsequent
+Sticky bits as we use them today serve a different purpose from their
+initial introduction. The sticky bit was a bit that could be set on an
+executable file that would allow a program’s text segment to remain in
+swap even after the end of the program’s execution. This made subsequent
 executions of the same program faster. Today, this behavior is no longer
-supported and the sticky bit only holds meaning when set on a directory,
+supported and the sticky bit only holds meaning when set on a directory.
 
 When a directory’s sticky bit is set only the file’s owner, the
 directory’s owner, and the root user can rename or delete the file. This
@@ -1001,11 +1002,11 @@ of the file-system. Files inside these virtual filesystems may be
 generated dynamically or stored in ram. Linux provides 3 main virtual
 filesystems.
 
-| Device  |                                             Use Case                                             |
-| :-----: | :----------------------------------------------------------------------------------------------: |
-| `/dev`  | A list of physical and virtual devices (for example network card, cdrom, random number generator |
-| `/proc` |      A list of resources used by each process and (by tradition) set of system information       |
-| `/sys`  |                          An organized list of internal kernel entities                           |
+| Device  |                                             Use Case                                              |
+| :-----: | :-----------------------------------------------------------------------------------------------: |
+| `/dev`  | A list of physical and virtual devices (for example network card, cdrom, random number generator) |
+| `/proc` |       A list of resources used by each process and (by tradition) set of system information       |
+| `/sys`  |                           An organized list of internal kernel entities                           |
 
 Virtual Filesystem list
 
@@ -1036,13 +1037,13 @@ $ chmod 700 /tmp/mystuff
 ```
 
 There is a window of opportunity between when the directory is created
-and when it’s permissions are changed. This leads to several
+and when its permissions are changed. This leads to several
 vulnerabilities that are based on a race condition.
 
-Another user replaces `mystuff` with a hard link to an existing file or
-directory owned by the second user, then they would be able to read and
-control the contents of the `mystuff` directory. Oh no - our secrets are
-no longer secret\!
+If another user replaces `mystuff` with a hard link to an existing file
+or directory owned by the second user, then they would be able to read
+and control the contents of the `mystuff` directory. Oh no - our secrets
+are no longer secret\!
 
 However in this specific example, the `/tmp` directory has the sticky
 bit set, so only the owner may delete the `mystuff` directory, and the
@@ -1082,7 +1083,7 @@ Otherwise, there are the following reasons.
     exhausts the entropy pool and guesses the seeding bits, but that
     attack has yet to be implemented.
 
-4.  Some operating system don’t have a true `/dev/random` like MacOS.
+4.  Some operating systems don’t have a true `/dev/random` like MacOS.
 
 5.  Security experts will talk about Computational Security vs
     Information Theoretic security, more on this article
@@ -1110,7 +1111,7 @@ or to distribute data to other users.
 
 ### Updating Modification Time
 
-The `touch` executable creates a file if it is non-existant and also
+The `touch` executable creates a file if it is non-existent and also
 updates the file’s last modified time to be the current time. For
 example, we can make a new private file with the current
 time:
@@ -1161,8 +1162,8 @@ SSD-based) filesystems. Here is a typical output of mount
         engr-ews-homes.engr.illinois.edu:/fs1-homes/angrave/linux on /home/angrave type nfs (rw,soft,intr,tcp,noacl,acregmin=30,vers=3,sec=sys,sloppy,addr=128.174.252.102)
 ```
 
-Notice that each line includes the filesystem type source of the
-filesystem and mount point. To reduce this output, we can pipe it into
+Notice that each line includes the filesystem type, source of the
+filesystem, and mount point. To reduce this output, we can pipe it into
 `grep` and only see lines that match a regular expression.
 
 ``` bash
@@ -1174,7 +1175,7 @@ filesystem and mount point. To reduce this output, we can pipe it into
 #### Filesystem Mounting
 
 Suppose you had downloaded a bootable Linux disk image from the
-<a href="https://www.archlinux.org/download/">https://www.archlinux.org/download/</a>
+<a href="https://www.archlinux.org/download/">https://www.archlinux.org/download/</a>.
 
 ``` bash
         $ wget $URL
@@ -1182,7 +1183,7 @@ Suppose you had downloaded a bootable Linux disk image from the
 
 Before putting the filesystem on a CD, we can mount the file as a
 filesystem and explore its contents. Note: mount requires root access,
-so let’s run it using sudo
+so let’s run it using sudo.
 
 ``` bash
         $ mkdir arch
@@ -1211,7 +1212,7 @@ $ mount | grep arch
 
 The iso9660 filesystem is a read-only filesystem originally designed for
 optical storage media (i.e. CDRoms). Attempting to change the contents
-of the filesystem will fail
+of the filesystem will fail.
 
 ``` bash
 $ touch arch/nocando
@@ -1251,7 +1252,7 @@ The process to map a file into memory is as follows.
     first
 
 2.  We seek to our desired size and write one byte to ensure that the
-    file is sufficient length
+    file is of sufficient length
 
 3.  When finished call munmap to unmap the file from memory.
 
@@ -1345,16 +1346,16 @@ physical media. Note, you can also request that all changes associated
 with a particular file descriptor are flushed to disk using `fsync(int
 fd)`. There is a fiery debate about this call being useless, initiated
 by PostgresQL’s team
-<a href="https://lwn.net/Articles/752063/">https://lwn.net/Articles/752063/</a>
+<a href="https://lwn.net/Articles/752063/">https://lwn.net/Articles/752063/</a>.
 
 If your operating system fails in the middle of an operation, most
 modern file systems do something called **journaling** to work around
-this. What the file system does is before it completes a potentially
-expensive operation, is that it writes what it is going to do down in a
-journal. In the case of a crash or failure, one can step through the
-journal and see which files are corrupt and fix them. This is a way to
-salvage hard disks in cases there is critical data and there is no
-apparent backup.
+this. What the file system does, before it completes a potentially
+expensive operation, is write down what it is going to do in a journal.
+In the case of a crash or failure, one can step through the journal and
+see which files are corrupt and fix them. This is a way to salvage hard
+disks in cases where there is critical data and there is no apparent
+backup.
 
 Even though it is unlikely for your computer, programming for data
 centers means that disks fail every few seconds. Disk failures are
@@ -1388,7 +1389,7 @@ but the systems are hooked up in RAID-0 to each other. This means you
 would get roughly the same speed from the slowdowns but now any one disk
 can fail and you can recover that disk. If two disks from opposing raid
 partitions fail, there is a chance that you can recover though we don’t
-could on it most of the time.
+count on it most of the time.
 
 ### Higher Levels of RAID
 
@@ -1423,7 +1424,7 @@ Using typical numbers (MTTR=1day, MTTF=1000days, N-1 = 9, p=0.009)
 
 There is a 1% chance that another drive will fail during the rebuild
 process (at that point you had better hope you still have an accessible
-backup of your original data. In practice, the probability of a second
+backup of your original data). In practice, the probability of a second
 failure during the repair process is likely higher because rebuilding
 the array is I/O-intensive (and on top of normal I/O request activity).
 This higher I/O load will also stress the disk array.
@@ -1457,8 +1458,8 @@ because people have realized that the software models that we have
 devised don’t take full advantage of our current hardware. Additionally,
 the hardware that we use for storing information is getting better all
 the time. As such, you may end up designing a filesystem yourself
-someday. In this section, we will go over one of a fake filesystems and
-“walk through” some examples of how things work.
+someday. In this section, we will go over a fake filesystem and “walk
+through” some examples of how things work.
 
 So, what does our hypothetical filesystem look like? We will base it off
 of the `minixfs`, a simple filesystem that happens to be the first
@@ -1525,7 +1526,7 @@ indirect block to store the disk block numbers of blocks used beyond the
 two direct blocks. While doing our above calculations, we omitted this
 block. This would instead be counted as the overhead of the file, and
 thus the total overhead of storing this file on disk is
-$$ sizeof(indirect\_block)=4KiB) $$.
+$$ sizeof(indirect\_block)=4KiB $$.
 
 Thinking about overhead, a related calculation could be to determine the
 max/min disk usage per file in this filesystem.
@@ -1541,7 +1542,7 @@ observe that the file size will only be $$ 1B $$, despite that
 $$ 4KiB $$ of the disk is used – there is a distinction between file
 size and disk usage because of overhead\!
 
-Finding maximum is slightly more involved. As we saw earlier in this
+Finding the maximum is slightly more involved. As we saw earlier in this
 chapter, a filesystem with this structure can have $$ 1024 $$ data block
 numbers in one indirect block. This implies that the maximum filesize
 can be $$ 2*4KiB + 1024*4KiB = 4MiB + 8KiB $$ (after accounting for the
@@ -1558,12 +1559,12 @@ increasing the number of direct blocks seems promising, but note that
 this requires increasing the size of an inode and reducing the amount of
 space available to store user data – a tradeoff you will have to
 evaluate for yourself. Alternatively always trying to split your data up
-into chunks that never use indirect blocks is may exhaust the limited
-pool of available inodes.
+into chunks that never use indirect blocks may exhaust the limited pool
+of available inodes.
 
 ### Performing Reads
 
-Performing reads tend to be pretty easy in our filesystem because our
+Performing reads tends to be pretty easy in our filesystem because our
 files are compact. Let’s say that we want to read the entirety of this
 particular file. What we’d start by doing is go to the inode’s direct
 struct and find the first direct data block number. In our case, it is
@@ -1575,32 +1576,33 @@ block is either a sentinel node (-1) or the number of *another* data
 block. In our particular example, the first four bytes evaluate to the
 integer 5, meaning that our data continues on the 5th data block from
 the beginning. We do the same for data block \#4 and we stop after
-because we exceed the size of the inode
+because we exceed the size of the inode.
 
 Now, let’s think about the edge cases. How would a program start the
 read starting at an arbitrary offset of $$ n $$ bytes given that block
-sizes are $$ 4 KiBs $$. How many indirect blocks should there be if the
+sizes are $$ 4 KiBs $$? How many indirect blocks should there be if the
 filesystem is correct? (Hint: *think about using the size of the inode*)
 
 ### Performing Writes
 
 #### Writing to files
 
-Performing writes fall into two categories, writes to files and writes
+Performing writes falls into two categories, writes to files and writes
 to directories. First we’ll focus on files and assume that we are
 writing a byte to the $$ 6 $$th KiB of our file. To perform a write on a
 file at a particular offset, first the filesystem must go to the data
-block would start at that offset. For this particular example we would
-have to go to the 2nd or indexed number 1 inode to perform our write. We
-would once again fetch this number from the inode, go to the root of the
-data blocks, go to the $$ 5 $$th data block and perform our write at the
-$$ 2 $$KiB offset from this block because we skipped the first four
-kibibytes of the file in block 7. We perform our write and go on our
-merry way.
+block that would start at that offset. For this particular example we
+would have to go to the 2nd or indexed number 1 inode to perform our
+write. We would once again fetch this number from the inode, go to the
+root of the data blocks, go to the $$ 5 $$th data block and perform our
+write at the $$ 2 $$KiB offset from this block because we skipped the
+first four kibibytes of the file in block 7. We perform our write and go
+on our merry way.
 
 Some questions to consider.
 
-  - How would a program perform a write go across data block boundaries?
+  - How would a program perform a write that goes across data block
+    boundaries?
 
   - How would a program perform a write after adding the offset would
     extend the length of the file?
@@ -1622,8 +1624,8 @@ that the next creation doesn’t overwrite your file\!
 
 Some more questions:
 
-  - How would would a program perform a write when the last data block
-    is already full?
+  - How would a program perform a write when the last data block is
+    already full?
 
   - How about when all the direct blocks have been filled up and the
     inode doesn’t have an indirect block?
@@ -1680,7 +1682,7 @@ filesystems.
 
   - What is a superblock? Inode? Data block?
 
-  - How do we simplify `/./proc/../dev/./random`/
+  - How do we simplify `/./proc/../dev/./random`?
 
   - In ext2, what is stored in an inode, and what is stored in a
     directory entry?

@@ -35,7 +35,7 @@ fragmented heap**
 
 Memory allocation is important\! Allocating and deallocating heap memory
 is one of the most common operations in any application. The heap at the
-system level is contiguous series of addresses that the program can
+system level is a contiguous series of addresses that the program can
 expand or contract and use as its accord (“Overview of Malloc”
 <a href="#ref-mallocinternals">#ref-mallocinternals</a>). In POSIX, this
 is called the system break. We use `sbrk` to move the system break. Most
@@ -53,7 +53,7 @@ allocation schemes and methods like `jemalloc`.
     contiguous block of memory that may be uninitialized (Jones
     <a href="#ref-jones2010wg14">#ref-jones2010wg14</a> P. 348). Unlike
     stack memory, the memory remains allocated until `free` is called
-    with the same pointer. If `malloc` can either return a pointer to at
+    with the same pointer. `malloc` can either return a pointer to at
     least that much free space requested or `NULL`. That means that
     malloc can return NULL even if there is some space. Robust programs
     should check the return value. If your code assumes `malloc`
@@ -171,7 +171,7 @@ address space. Stacks don’t grow like a heap, new parts of the stack are
 allocated for new threads. For typical architectures, the heap will grow
 upwards and the stack grows downwards.
 
-Nowadays, Modern operating system memory allocators no longer need
+Nowadays, modern operating system memory allocators no longer need
 `sbrk`. Instead, they can request independent regions of virtual memory
 and maintain multiple memory regions. For example, gibibyte requests may
 be placed in a different memory region than small allocation requests.
@@ -195,9 +195,9 @@ Note that the memory that was newly obtained by the operating system
 must be zeroed out. If the operating system left the contents of
 physical RAM as-is, it might be possible for one process to learn about
 the memory of another process that had previously used the memory. This
-would be a security leak. Unfortunately, this means that for `malloc`
-requests before any memory has been freed is *often* zero. This is
-unfortunate because many programmers mistakenly write C programs that
+would be a security leak. Unfortunately, this means that memory for
+`malloc` requests before any memory has been freed is *often* zero. This
+is unfortunate because many programmers mistakenly write C programs that
 assume allocated memory will *always* be zero.
 
 ``` c
@@ -250,8 +250,8 @@ is to do the following placement strategies.
 During program execution, memory is allocated and deallocated, so there
 will be a gap in the heap memory that can be re-used for future memory
 requests. The memory allocator needs to keep track of which parts of the
-heap are currently allocated and which are parts are available. Suppose
-our current heap size is 64K. Let’s say that our heap looks like the
+heap are currently allocated and which parts are available. Suppose our
+current heap size is 64K. Let’s say that our heap looks like the
 following table.
 
 ![Empty heap
@@ -262,10 +262,10 @@ should `malloc` reserve the memory? It could use the last 2KiB hole,
 which happens to be the perfect size\! Or it could split one of the
 other two free holes. These choices represent different placement
 strategies. Whichever hole is chosen, the allocator will need to split
-the hole into two. The newly allocated space, which will be returned to
-the program and a smaller hole if there is spare space left over. A
-perfect-fit strategy finds the smallest hole that is of sufficient size
-(at least 2KiB):
+the hole into two. The first is the newly allocated space, which will be
+returned to the program, and the second is a smaller hole if there is
+spare space left over. A perfect-fit strategy finds the smallest hole
+that is of sufficient size (at least 2KiB):
 
 ![Best fit finds an exact
 match](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_best_fit.png)
@@ -283,10 +283,10 @@ look through the entire heap\!
 ![First fit finds the first
 match](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_first_fit.png)
 
-One thing to keep in mind is those placement strategies don’t need to
-replace the block. For example, our first fit allocator could’ve
+One thing to keep in mind is that those placement strategies don’t need
+to replace the block. For example, our first fit allocator could’ve
 returned the original block unbroken. Notice that this would lead to
-about 14KiB of space to be unused by the user and the allocator. We call
+about 14KiB of space being unused by the user and the allocator. We call
 this internal fragmentation.
 
 In contrast, external fragmentation is that even though we have enough
@@ -309,7 +309,7 @@ The challenges of writing a heap allocator are
 
   - Both fragmentation and performance depend on the application
     allocation profile, which can be evaluated but not predicted and in
-    practice, under-specific usage conditions, a special-purpose
+    practice, under specific usage conditions, a special-purpose
     allocator can often out-perform a general-purpose implementation.
 
   - The allocator doesn’t know the program’s memory allocation requests
@@ -396,9 +396,9 @@ Some additional notes we make
 4.  There are many placement strategies that we haven’t talked about,
     one is next-fit which is first fit on the next fit block. This adds
     deterministic randomness – pardon the oxymoron. You won’t be
-    expected to know this algorithm, know as you are implementing a
-    memory allocator as part of a machine problem, there are more than
-    these.
+    expected to know this algorithm, but know that as you are
+    implementing a memory allocator as part of a machine problem, there
+    are more than these.
 
 ## Memory Allocator Tutorial
 
@@ -431,7 +431,7 @@ the block.
 Since we write integers and pointers into memory that we already
 control, we can later consistently hop from one address to the next.
 This internal information represents some overhead. Meaning even if we
-had requested 1024 KiB of contiguous memory from the system, we an
+had requested 1024 KiB of contiguous memory from the system, an
 allocation of that size will fail.
 
 Our heap memory is a list of blocks where each block is either allocated
@@ -487,7 +487,7 @@ When a free block is found, it may be larger than the space we need. If
 so, we will create two entries in our implicit list. The first entry is
 the allocated block, the second entry is the remaining space. There are
 ways to do this if the program wants to keep the overhead small. We
-recommend first for going with readability.
+recommend first going with readability.
 
 ``` c
 typedef struct {
@@ -517,11 +517,11 @@ typedef struct {
 
 The compiler will handle the shifting. After setting up your fields then
 it becomes simply looping through each of the blocks and checking the
-appropriate fields
+appropriate fields.
 
 Here is a visual representation of what happens. If we assume that we
-have a block that looks like this, we want to spit if the allocation is
-let’s say 16 bytes The split we’ll have to do is the following.
+have a block that looks like this, we want to split if the allocation is
+let’s say 16 bytes. The split we’ll have to do is the following.
 
 ![Malloc
 split](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/malloc_split.png)
@@ -562,13 +562,13 @@ int s = (requested_bytes + tag_overhead_bytes + 15) / 16
 ```
 
 The additional constant ensures incomplete units are rounded up. Note,
-real code is more likely to symbol sizes e.g. `sizeof(x) - 1`, rather
-than coding numerical constant 15.
-<a href="https://web.archive.org/web/20190313121701/https://www.ibm.com/developerworks/library/pa-dalign/">https://web.archive.org/web/20190313121701/https://www.ibm.com/developerworks/library/pa-dalign/</a>
+real code is more likely to use symbol sizes e.g. `sizeof(x) - 1`,
+rather than coding numerical constant 15.
+<a href="https://web.archive.org/web/20190313121701/https://www.ibm.com/developerworks/library/pa-dalign/">https://web.archive.org/web/20190313121701/https://www.ibm.com/developerworks/library/pa-dalign/</a>.
 
-Another added effect could be internal fragmentation happens when the
-given block is larger than their allocation size. Let’s say that we have
-a free block of size 16B (not including metadata). If they allocate 7
+Another added effect is internal fragmentation, which happens when the
+given block is larger than the allocation size. Let’s say that we have a
+free block of size 16B (not including metadata). If they allocate 7
 bytes, the allocator may want to round up to 16B and return the entire
 block. This gets sinister when implementing coalescing and splitting. If
 the allocator doesn’t implement either, it may end up returning a block
@@ -590,7 +590,7 @@ p->info.is_free = 0;
 However, we have a bit more work to do. If the current block and the
 next block (if it exists) are both free we need to coalesce these blocks
 into a single block. Similarly, we also need to check the previous
-block, too. If that exists and represents an unallocated memory, then we
+block, too. If that exists and represents unallocated memory, then we
 need to coalesce the blocks into a single large block.
 
 To be able to coalesce a free block with a previous free block we will
@@ -604,7 +604,7 @@ few bytes further back to look up the size of the previous block. With
 this information, the allocator can now jump backward\!
 
 Take for example a double coalesce. If we wanted to free the middle
-block we need to turn the surrounding blocks into one big blocks
+block we need to turn the surrounding blocks into one big block.
 
 ![Free double
 coalesce](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/malloc_double_coalesce.png)
@@ -635,7 +635,7 @@ blocks. A second advantage is that we now have some control over the
 ordering of the linked list. For example, when a block is deallocated,
 we could choose to insert it into the beginning of the linked list
 rather than always between its neighbors. We may update our struct to
-look like this
+look like this.
 
 ``` c
 typedef struct {
@@ -645,7 +645,7 @@ typedef struct {
 } block;
 ```
 
-Here is what that would look like along with our implicit linked list
+Here is what that would look like along with our implicit linked list.
 
 ![Free
 list](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/free_list.png)
@@ -683,7 +683,7 @@ worse than using address order (Wilson et al.
 
 Inserting in address order (“Address ordered policy”) inserts
 deallocated blocks so that the blocks are visited in increasing address
-order. This policy required more time to free a block because the
+order. This policy requires more time to free a block because the
 boundary tags (size data) must be used to find the next and previous
 unallocated blocks. However, there is less fragmentation.
 
@@ -713,7 +713,7 @@ traversing the size tags. Ultimate performance often requires a small
 amount of assembler code to use a specialized CPU instruction to find
 the lowest non-zero bit.
 
-The main disadvantage of the Buddy allocator is that they suffer from
+The main disadvantage of the Buddy allocator is that it suffers from
 *internal fragmentation* because allocations are rounded up to the
 nearest block size. For example, a 68-byte allocation will require a
 128-byte block.
@@ -726,15 +726,15 @@ the Linux kernel
 Imagine you are creating an allocator for the kernel, what are your
 requirements? Here is a hypothetical shortlist.
 
-1.  First and foremost is you want a low memory footprint to have the
-    kernel be able to be installed on all types of hardware: embedded,
-    desktop, supercomputer, etc.
+1.  First and foremost is that you want a low memory footprint to have
+    the kernel be able to be installed on all types of hardware:
+    embedded, desktop, supercomputer, etc.
 
 2.  Then, you want the actual memory to be as contiguous as possible to
     make use of caching. Every time a system call is performed, the
     kernel’s pages need to get loaded into memory. This means that if
     they are all contiguous, the processor will be able to cache them
-    more efficiently
+    more efficiently.
 
 3.  Lastly, you want your allocations to be fast.
 
@@ -747,7 +747,7 @@ different sizes and the kernel rounds up each allocation request to the
 lowest block size that satisfies it. One of the big differences between
 this allocator and the others is that it usually conforms to page sizes.
 We’ll talk about virtual memory and pages in another chapter, but the
-kernel will be working with direct memory pages in spans of 4Kib or 4096
+kernel will be working with direct memory pages in spans of 4KiB or 4096
 Bytes.
 
 ## Further Reading

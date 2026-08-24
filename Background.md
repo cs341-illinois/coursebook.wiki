@@ -61,7 +61,7 @@ language without writing 1’s and 0’s. Each computer has an architecture,
 and that architecture has an associated assembly language. Each assembly
 command has a 1:1 mapping to a set of 1’s and 0’s that tell the computer
 exactly what to do. For example, the following in the widely used x86
-Assembly language add one to the memory address 20 (Wikibooks
+Assembly language adds one to the memory address 20 (Wikibooks
 <a href="#ref-wiki:xxx">#ref-wiki:xxx</a>) – you can also look in (Guide
 <a href="#ref-guide2011intel">#ref-guide2011intel</a>) Section 2A under
 the add instruction though it is more verbose.
@@ -110,8 +110,8 @@ assume the instructions are unlocked.
 Ah yes, Caching. One of computer science’s greatest problems. The
 caching that we are referring to is processor caching. If a particular
 address is already in the cache when reading or writing, the processor
-will perform the operation on the cache, such as adding and update the
-actual memory, later because updating memory is slow (Intel
+will perform the operation on the cache, such as adding, and update the
+actual memory later, because updating memory is slow (Intel
 <a href="#ref-intel2015improving">#ref-intel2015improving</a> Section
 3.4). If it isn’t, the processor requests a chunk of memory from the
 memory chip and stores it in the cache, kicking out the least recently
@@ -145,7 +145,7 @@ something happens – this is a hardware interrupt (“Chapter 3. Hardware
 Interrupts,”
 <a href="#ref-redhat_hardware_int">#ref-redhat_hardware_int</a>). Then
 the hardware decides if this is something that it should handle (e.g.,
-handling keyboard or mouse input for older keyboard and mouses) or it
+handling keyboard or mouse input for older keyboards and mice) or it
 should pass to the operating system. The operating system then decides
 if this is something that it should handle (e.g., paging a memory table
 from disk) or something the application should handle (e.g., a
@@ -167,9 +167,9 @@ kernel catches and serves the system call (Garg
 
 Operating system developers and instruction set developers alike didn’t
 like the overhead of causing an interrupt on a system call. Now, systems
-use `SYSENTER` and `SYSEXIT` which has a cleaner way of transferring
+use `SYSENTER` and `SYSEXIT` which have a cleaner way of transferring
 control safely to the kernel and safely back. What safely means is
-obvious out of the scope for this class, but it persists.
+obviously out of the scope for this class, but it persists.
 
 ### Optional: Hyperthreading
 
@@ -207,7 +207,7 @@ and need to be familiar with.
 `ssh` is short for the Secure Shell (“Ssh(1),”
 <a href="#ref-openbsd_ssh">#ref-openbsd_ssh</a>). It is a network
 protocol that allows you to spawn a shell on a remote machine. Most of
-the times in this class you will need to ssh into your VM like this
+the time in this class you will need to ssh into your VM like this
 
 ``` bash
 $ ssh netid@sem-cs341-VM.cs.illinois.edu
@@ -244,13 +244,13 @@ Host vm
 
 What is ‘git‘? Git is a version control system. What that means is git
 stores the entire history of a directory. We refer to the directory as a
-repository. So what do you need to know is a few things. First, create
-your repository with the repo creator. If you haven’t already signed
-into enterprise GitHub, make sure to do so otherwise your repository
-won’t be created for you. After that, your repository is created on
-the server. Git is a decentralized version control system, meaning that
-you’ll need to get a repository onto your VM. We can do this with a
-clone. Whatever you do, **do not go through the README.md tutorial**.
+repository. So what you need to know is a few things. First, create your
+repository with the repo creator. If you haven’t already signed into
+enterprise GitHub, make sure to do so otherwise your repository won’t be
+created for you. After that, your repository is created on the server.
+Git is a decentralized version control system, meaning that you’ll need
+to get a repository onto your VM. We can do this with a clone. Whatever
+you do, **do not go through the README.md tutorial**.
 
 ``` bash
 $ git clone https://github.com/illinois-cs-coursework/fa23_cs341_<netid>
@@ -271,8 +271,8 @@ Now to explain git well, you need to understand that git for our
 purposes will look like a linked list. You will always be at the head of
 master, and you will do the edit-add-commit-push loop. We have a
 separate branch on Github that we push feedback to under a specific
-branch which you can view on Github website. The markdown file will have
-information on the test cases and results (like standard out).
+branch which you can view on the Github website. The markdown file will
+have information on the test cases and results (like standard out).
 
 Every so often git can break. Here is a list of commands you probably
 won’t need to fix your repo
@@ -330,7 +330,7 @@ Edstem, and we’d be happy to help. In an emergency scenario, delete your
 repository and re-clone (you’ll have to add the `release` as above).
 **This will lose any local uncommitted changes. Make sure to copy any
 files you were working on outside the directory, remove and copy them
-back in**
+back in.**
 
 If you want to learn more about git, there are all but an endless number
 of tutorials and resources online that can help you. Here are some links
@@ -360,8 +360,8 @@ first type `:` and then a command after it. For instance, to quit vim,
 simply type `:q` (q stands for quit). If you have any unsaved edits, you
 must either save them `:w`, save and quit `:wq`, or quit and discard
 changes `:q!`. To make edits you can either type `i` to change you into
-insert mode or `a` to change to insert mode **a**fter the cursor. This
-is the basics when it comes to vim. In addition to the countless great
+insert mode or `a` to change to insert mode **a**fter the cursor. These
+are the basics when it comes to vim. In addition to the countless great
 resources out there on the internet, vim also has its own built-in
 tutorials set up for beginners. To access the interactive tutorial,
 enter `vimtutor` in the command line (not inside of vim), and you are
@@ -370,9 +370,8 @@ all set\!
 Emacs is more of a way of life, and I don’t mean that figuratively. A
 lot of people say that emacs is a powerful operating system lacking a
 decent text editor. This means emacs can house a terminal, gdb session,
-ssh session, code and a whole lot more. It would not be fitting any
-other way to introduce you to the gnu-emacs any other way than the
-gnu-docs
+ssh session, code and a whole lot more. It would not be fitting to
+introduce you to the gnu-emacs any other way than the gnu-docs
 <a href="https://www.gnu.org/software/emacs/tour/">https://www.gnu.org/software/emacs/tour/</a>.
 Just note that emacs is *insanely* powerful. You can do almost anything
 with it. There are a fair number of students who like the IDE-aspect of
@@ -413,14 +412,14 @@ course may be too much.
     and moving around. Spacemacs is the best of both worlds allowing vim
     keybindings to all the emacs goodness underneath.
 
-3.  Lots of preconfiguration done. As opposed with a fresh emacs
-    install, a lot of the configurations with language and projects are
-    done for you like neotree, helm, various language layers. All that
-    you have to do is navigate neotree to the base of your project and
-    emacs will turn into an IDE for that programming language.
+3.  Lots of preconfiguration done. As opposed to a fresh emacs install,
+    a lot of the configurations with language and projects are done for
+    you like neotree, helm, various language layers. All that you have
+    to do is navigate neotree to the base of your project and emacs will
+    turn into an IDE for that programming language.
 
 But obviously to each his or her own. Many people will argue that editor
-gurus spend more time editing their editors and actually editing.
+gurus spend more time editing their editors than actually editing.
 
 ### Clean Code
 
@@ -471,14 +470,14 @@ importantly, to make sure you don’t break it later. For example, if your
 data structure is a doubly-linked list, you can do something like
 `assert(node == node->next->prev)` to assert that the next node has a
 pointer to the current node. You can also check the pointer is pointing
-to an expected range of memory address, non-null, -\>size is reasonable,
-etc. The `DEBUG` macro will disable all assertions, so don’t forget to
-set that once you finish debugging (“Assert,”
+to an expected range of memory addresses, non-null, -\>size is
+reasonable, etc. The `DEBUG` macro will disable all assertions, so don’t
+forget to set that once you finish debugging (“Assert,”
 <a href="#ref-cplusplus_assert">#ref-cplusplus_assert</a>).
 
 Here is a quick example with an assert. Let’s say that we are writing
 code using memcpy. We would want to put an assert before that checks
-whether my two memory regions overlap. If they do overlap, memcpy runs
+whether the two memory regions overlap. If they do overlap, memcpy runs
 into undefined behavior, so we want to discover that problem sooner
 rather than
 later.
@@ -564,21 +563,21 @@ of an allocated block.
 **Definitely lost**: Memory leak — you probably forgot to free a memory
 block.
 
-Valgrind is a effective tool to check for errors at runtime. C is
+Valgrind is an effective tool to check for errors at runtime. C is
 special when it comes to such behavior, so after compiling your program
 you can use Valgrind to fix errors that your compiler may miss and that
 usually happens when your program is running.
 
 For more information, you can refer to the manual (“4. Memcheck: A
-Memory Error Detector,” <a href="#ref-valgrind">#ref-valgrind</a>)
+Memory Error Detector,” <a href="#ref-valgrind">#ref-valgrind</a>).
 
 ### TSAN
 
 ThreadSanitizer is a tool from Google, built into clang and gcc, to help
 you detect race conditions in your code (“ThreadSanitizerCppManual”
 <a href="#ref-threadsanitizercppmanual_2018">#ref-threadsanitizercppmanual_2018</a>).
-Note, that running with tsan will slow your code down a bit. Consider
-the following code.
+Note that running with tsan will slow your code down a bit. Consider the
+following code.
 
 ``` c
 #include <pthread.h>
@@ -602,7 +601,7 @@ int main() {
 
 We can see that there is a race condition on the variable `global`. Both
 the main thread and created thread will try to change the value at the
-same time. But, does ThreadSantizer catch it?
+same time. But, does ThreadSanitizer catch it?
 
 ``` bash
 $ ./a.out
@@ -841,9 +840,9 @@ complete on programs and fuzzy patterns.
 The undefined behavior sanitizer is a wonderful tool provided by the
 llvm project. It allows you to compile code with a runtime checker to
 make sure that you don’t do undefined behavior for various categories.
-We will try to include it into our projects, but requires support form
-all the external libraries that we use so we may not get around to all
-of them.
+We will try to include it into our projects, but it requires support
+from all the external libraries that we use so we may not get around to
+all of them.
 <a href="https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html">https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html</a>
 
 #### Undefined behavior - why we can’t solve it in general
@@ -856,7 +855,7 @@ optimization.
 
 ### Clang Static Build Tools
 
-Clang provides a great drop-in replacement tools for compiling programs.
+Clang provides great drop-in replacement tools for compiling programs.
 If you want to see if there is an error that may cause a race condition,
 casting error, etc, all you need to do is the following.
 
@@ -917,8 +916,8 @@ fstat(3, {st_mode=S_IFREG|0644, st_size=32804, ...}) = 0
 ...
 ```
 
-If the output is too verbose, you can use trace= with a command
-delimited list of syscalls to filter all but those calls.
+If the output is too verbose, you can use trace= with a comma delimited
+list of syscalls to filter all but those calls.
 
 ``` bash
 $ strace -e trace=read,write head README.md
@@ -949,7 +948,7 @@ source.
 When all else fails, print\! Each of your functions should have an idea
 of what it is going to do. You want to test that each of your functions
 is doing what it set out to do and see exactly where your code breaks.
-In the case with race conditions, tsan may be able to help, but having
+In the case of race conditions, tsan may be able to help, but having
 each thread print out data at certain times could help you identify the
 race condition.
 
@@ -1004,9 +1003,9 @@ your variables.
   }
 ```
 
-And then use as appropriately. Check out the compiling and linking
-section in the appendix if you have any questions on how a C program
-gets translated to machine
+And then use as appropriate. Check out the compiling and linking section
+in the appendix if you have any questions on how a C program gets
+translated to machine
 code.
 
 ## Homework 0
@@ -1074,7 +1073,7 @@ The in-browser virtual machine runs entirely in JavaScript and is
 fastest in Chrome. Note the VM and any code you write is reset when you
 reload the page, **so copy your code to a separate document.** The
 post-video challenges are not part of homework 0, but you learn the most
-by doing rather than passively watching. You have some fun with each
+by doing rather than passively watching. Have some fun with each
 end-of-video challenge.
 
 HW0 questions are below. Copy your answers into a text document because
@@ -1099,10 +1098,10 @@ descriptors and writing to files
     ***
     ```
 
-3.  **Writing to files** Take your program from "Hello, World\!" modify
-    it write to a file called `hello_world.txt`. Make sure to use
-    correct flags and a correct mode for `open()` (`man 2 open` is your
-    friend).
+3.  **Writing to files** Take your program from "Hello, World\!" and
+    modify it to write to a file called `hello_world.txt`. Make sure to
+    use correct flags and a correct mode for `open()` (`man 2 open` is
+    your friend).
 
 4.  **Not everything is a system call** Take your program from "Writing
     to files" and replace `write()` with `printf()`. *Make sure to print
@@ -1119,7 +1118,7 @@ incrementing pointers
 
 2.  How many bytes are there in a `char`?
 
-3.  How many bytes the following are on your machine? `int`, `double`,
+3.  How many bytes are the following on your machine? `int`, `double`,
     `float`, `long`, and `long long`
 
 4.  On a machine with 8 byte integers, the declaration for the variable
@@ -1225,11 +1224,11 @@ Heap and stack memory, and working with structs
 
 12. `create()` should take a name and age. The name should be copied
     onto the heap. Use malloc to reserve sufficient memory for everyone
-    having up to ten friends. Be sure initialize all fields (why?).
+    having up to ten friends. Be sure to initialize all fields (why?).
 
 13. `destroy()` should free up both the memory of the person struct and
     all of its attributes that are stored on the heap. Destroying one
-    person keeps other people in tact any other.
+    person keeps other people intact.
 
 ### Chapter 5
 
@@ -1277,7 +1276,7 @@ git. Some web searches will be useful here
 
 ### Optional: Just for fun
 
-  - Convert a song lyrics into System Programming and C code covered in
+  - Convert song lyrics into System Programming and C code covered in
     this wiki book and share on the class forum.
 
   - Find, in your opinion, the best and worst C code on the web and post
@@ -1319,7 +1318,7 @@ managers? Ask yourself...
 8.  **Did I commit my code to git in case the TAs need more context?**
 
 9.  Did I include the console/GDB/Valgrind output \*\*AND\*\* code
-    surrounding the bug in my the class forum post?
+    surrounding the bug in my class forum post?
 
 10. Have I fixed other segmentation faults unrelated to the issue I’m
     having?

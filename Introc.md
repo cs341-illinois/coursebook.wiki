@@ -50,8 +50,7 @@
       - [Rapid Fire: Pointer Arithmetic](#rapid-fire-pointer-arithmetic)
           - [Rapid Fire Solutions](#rapid-fire-solutions)
 
-
-<span> </span>
+\[1\] <span> </span>
 
 # The C Programming Language
 
@@ -161,13 +160,13 @@ int main(void) {
     of declaring `main` but the standard ones are `int main(void)`, `int
     main()`, and `int main(int argc, char *argv[])`.
 
-3.  `printf("Hello World");` is a function call. `printf` is defined as
-    a part of `stdio.h`. The function has been compiled and lives
+3.  `printf("Hello World\n");` is a function call. `printf` is defined
+    as a part of `stdio.h`. The function has been compiled and lives
     somewhere else on our machine - the location of the C standard
     library. Just remember to include the header and call the function
-    with the appropriate parameters (a string literal `"Hello World"`).
-    If the newline isn’t included, the buffer will not be flushed (i.e.
-    the write will not complete immediately).
+    with the appropriate parameters (a string literal `"Hello
+    World\n"`). If the newline isn’t included, the buffer will not be
+    flushed (i.e. the write will not complete immediately).
 
 4.  `return 0`. `main` has to return an integer. By convention,
     `return 0` means success and anything else means failure. Here are
@@ -284,7 +283,6 @@ should know briefly as of C99.
     } /* Continues here */
     ```
     
-      
     In the context of a loop, using it breaks out of the inner-most
     loop. The loop can be either a `for`, `while`, or `do-while`
     construct  
@@ -855,7 +853,6 @@ should know briefly as of C99.
     }
     ```
     
-      
     The compiler may, since the internals of the while loop have nothing
     to do with the flag, optimize it to the following even though a
     function may alter the data.  
@@ -1025,7 +1022,7 @@ precedence.
     will not be set in the output and vice versa.
 
   - `?:` is the ternary / conditional operator. You put a boolean
-    condition before the and if it evaluates to non-zero the element
+    condition before the ? and if it evaluates to non-zero the element
     before the colon is returned otherwise the element after is. `1 ? a
     : b == a` and `0 ? a : b == b`.
 
@@ -1618,7 +1615,7 @@ strings rather than
 <a href="https://en.wikipedia.org/wiki/String_(computer_science)#Length-prefixed">https://en.wikipedia.org/wiki/String_(computer_science)#Length-prefixed</a>
 for historical reasons. For everyday programmers, remember to NUL
 terminate your string\! A string in C is defined as a bunch of bytes
-ended by ‘’ or the NUL Byte.
+ended by ‘\\0’ or the NUL Byte.
 
 ### Places for strings
 

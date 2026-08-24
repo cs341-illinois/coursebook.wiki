@@ -30,8 +30,7 @@
       - [Topics](#topics)
       - [Questions](#questions)
 
-
-<span> </span>
+\[1\] <span> </span>
 
 # Networking
 
@@ -685,7 +684,7 @@ HyperText Transfer Protocol. In general, there are six parts:
 
 3.  The protocol “HTTP/1.0”
 
-4.  A new line (`  r n `). Requests always have a carriage return.
+4.  A new line (`\r\n`). Requests always have a carriage return.
 
 5.  Any other knobs or switch parameters
 

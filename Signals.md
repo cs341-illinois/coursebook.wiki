@@ -10,8 +10,7 @@
       - [Topics](#topics)
       - [Questions](#questions)
 
-
-<span> </span>
+\[1\] <span> </span>
 
 # Signals
 
@@ -103,8 +102,6 @@ diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/sign
 Here are some common signals that you will see thrown
 around.
 
-  
-
 |  Name   | Portable Number |            Default Action            |            Usual Use             |
 | :-----: | :-------------: | :----------------------------------: | :------------------------------: |
 | SIGINT  |        2        |      Terminate (Can be caught)       |      Stop a process nicely       |
@@ -116,7 +113,6 @@ around.
 
 POSIX Signals
 
-  
 One of our favorite anecdotes is to never use `kill -9` for a host of
 reasons. The following is an excerpt from
 <a href="http://porkmail.org/era/unix/award.html">http://porkmail.org/era/unix/award.html</a>.
@@ -469,8 +465,8 @@ One advantage of writing a custom signal handling thread (such as the
 example below) rather than a callback function is that you can now use
 many more C library and system functions safely.
 
-Based on sigmask code
-(<a href="#ref-pthread_sigmask">#ref-pthread_sigmask</a>)
+Based on sigmask code (“Pthread\_sigmask,”
+<a href="#ref-pthread_sigmask">#ref-pthread_sigmask</a>)
 
 ``` c
 static sigset_t signal_mask; /* signals to block */
@@ -648,17 +644,17 @@ Project.
 
 </div>
 
+<div id="ref-pthread_sigmask">
+
+“Pthread\_sigmask.” n.d. *Pthread\_sigmask*. IEEE.
+<a href="http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread_sigmask.html">http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread_sigmask.html</a>.
+
+</div>
+
 <div id="ref-Sorn_2015">
 
 Šorn, Jure. 2015. “Gto76/Comp-Cpp.” *GitHub*.
 <a href="https://github.com/gto76/comp-cpp/blob/1bf9a77eaf8f57f7358a316e5bbada97f2dc8987/src/output.c">https://github.com/gto76/comp-cpp/blob/1bf9a77eaf8f57f7358a316e5bbada97f2dc8987/src/output.c</a>.
-
-</div>
-
-<div id="ref-pthread_sigmask">
-
-n.d. IEEE.
-<a href="http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread_sigmask.html">http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread_sigmask.html</a>.
 
 </div>
 

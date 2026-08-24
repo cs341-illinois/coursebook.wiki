@@ -41,8 +41,7 @@
         Guidelines](#university-of-illinois-specific-guidelines)
           - [The class forum](#the-class-forum)
 
-
-<span> </span>
+\[1\] <span> </span>
 
 # Background
 

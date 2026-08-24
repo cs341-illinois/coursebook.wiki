@@ -56,8 +56,7 @@
           - [System Programmer
             (Definition)](#system-programmer-definition)
 
-
-<span> </span>
+\[1\] <span> </span>
 
 # Appendix
 
@@ -989,8 +988,6 @@ answer = 42
 pthread_cond_signal(cv);
 ```
 
-  
-
 |        Thread 1         |         Thread 2          |
 | :---------------------: | :-----------------------: |
 |   while(answer \< 42)   |                           |
@@ -1000,7 +997,6 @@ pthread_cond_signal(cv);
 
 Signaling without Mutex
 
-  
 The problem here is that a programmer expects the signal to wake up the
 waiting thread. Since instructions are allowed to be interleaved without
 a mutex, this causes an interleaving that is confusing to application

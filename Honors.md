@@ -11,8 +11,7 @@
           - [Containers in the wild: Software distribution is a
             Snap](#containers-in-the-wild-software-distribution-is-a-snap)
 
-
-<span> </span>
+\[1\] <span> </span>
 
 # Honors topics
 

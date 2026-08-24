@@ -41,8 +41,7 @@
       - [Topics](#topics)
       - [Questions](#questions)
 
-
-<span> </span>
+\[1\] <span> </span>
 
 # Synchronization
 
@@ -105,7 +104,7 @@ threads write back the value (124). If the threads had accessed the sum
 at different times then the count would have been 125. A few of the
 possible different orderings are below.
 
-Permissible Pattern  
+Permissible Pattern
 
 | Thread 1                       |                       Thread 2 |
 | :----------------------------- | -----------------------------: |
@@ -116,10 +115,7 @@ Permissible Pattern
 
 Good Thread Access Pattern
 
-  
 Partial Overlap
-
-  
 
 | Thread 1                       |                       Thread 2 |
 | :----------------------------- | -----------------------------: |
@@ -129,8 +125,7 @@ Partial Overlap
 
 Bad Thread Access Pattern
 
-  
-Full Overlap  
+Full Overlap
 
 | Thread 1                       |                       Thread 2 |
 | :----------------------------- | -----------------------------: |
@@ -139,7 +134,6 @@ Full Overlap
 
 Horrible Thread Access Pattern
 
-  
 We would like the first pattern of the code being mutually exclusive.
 Which leads us to our first synchronization primitive, a Mutex.
 
@@ -1193,8 +1187,6 @@ threads to be inside the critical section at the same time. However,
 this code suffers from deadlock\! Suppose two threads wish to enter the
 critical section at the same time.
 
-  
-
 | Time |  Thread 1  |  Thread 2  |
 | :--- | :--------: | :--------: |
 | 1    | Raise Flag |            |
@@ -1203,7 +1195,6 @@ critical section at the same time.
 
 Candidate Solution \#2 Analysis
 
-  
 Both processes are now waiting for the other one to lower their flags.
 Neither one will enter the critical section as both are now stuck
 forever\! This suggests we should use a turn-based variable to try to
@@ -1261,8 +1252,6 @@ Critical Section, the second thread arrives. The second thread can
 immediately continue into the Critical
 Section\!
 
-  
-
 | Time | Turn | Thread \# 1                                | Thread \# 2                                         |
 | :--- | :--- | :----------------------------------------- | :-------------------------------------------------- |
 | 1    | 2    | Raise my flag                              |                                                     |
@@ -1271,8 +1260,6 @@ Section\!
 | 4    | 2    | // Do Critical Section Stuff               | Do Critical Section Stuff - OOPS                    |
 
 Candidate Solution \#4
-
-  
 
 ## Working Solutions
 

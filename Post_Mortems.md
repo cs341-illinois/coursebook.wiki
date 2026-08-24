@@ -16,8 +16,7 @@
       - [Appnexus Double Free](#appnexus-double-free)
       - [ATT Cascading Failures - 1990](#att-cascading-failures---1990)
 
-
-<span> </span>
+\[1\] <span> </span>
 
 # Post Mortems
 

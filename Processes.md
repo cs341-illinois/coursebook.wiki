@@ -1134,7 +1134,8 @@ program can run into all sorts of problems:
 
 ``` c
 int main(int argc, char**argv) {
-  char *to_exec = asprintf("ls %s", argv[1]);
+  char *to_exec;
+  asprintf(&to_exec, "ls %s", argv[1]);
   system(to_exec);
 }
 ```

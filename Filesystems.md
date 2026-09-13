@@ -770,11 +770,11 @@ first two categories). For each of the three categories, we need to keep
 track of whether the user is allowed to read the file, write to the
 file, and execute the file. Since there are three categories and three
 permissions, permissions are usually represented as a 3-digit octal
-number. For each digit, the least significant byte corresponds to read
-privileges, the middle one to write privileges and the final byte to
-execute privileges. They are always presented as *User*, *Group*,
-*Other* (*UGO*). Below are some common examples. Here are the bit
-conventions:
+number. Each octal digit is three bits: the most significant bit (4)
+corresponds to read privileges, the middle bit (2) to write privileges
+and the least significant bit (1) to execute privileges. They are always
+presented as *User*, *Group*, *Other* (*UGO*). Below are some common
+examples. Here are the bit conventions:
 
 1.  `r` means that the set of people can read
 
@@ -818,8 +818,8 @@ group, a set of trusted users who are allowed to use the command `sudo`
 to temporarily gain higher privileges. We’ll talk more about how `sudo`
 works in this chapter. Every file, upon creation, has an owner, the
 creator of the file. This owner’s user ID (`uid`) can be found inside
-the `st_mode` file of a `struct stat` with a call to `stat`. Similarly,
-the group ID (`gid`) is set as well.
+the `st_uid` field of a `struct stat` with a call to `stat`. Similarly,
+the group ID (`gid`) is set as well, and stored in `st_gid`.
 
 Every process can determine its `uid` and `gid` with `getuid` and
 `getgid`. When a process tries to open a file with a specific mode, its

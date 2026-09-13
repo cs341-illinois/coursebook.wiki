@@ -603,8 +603,9 @@ mutex_lock(&s);
 mutex_unlock(&s);
 ```
 
-Also, binary semaphores are different than mutexes because one thread
-can unlock a mutex from a different thread.
+Also, binary semaphores are different than mutexes because a mutex must
+be unlocked by the thread that locked it, whereas any thread can call
+`sem_post` on a semaphore, even one it never waited on.
 
 #### Signal Safety
 
@@ -952,7 +953,7 @@ Let’s use a counting semaphore to keep track of how many spaces remain
 and another semaphore to track the number of items in the stack. We will
 call these two semaphores `sremain` and `sitems`. Remember `sem_wait`
 will wait if the semaphore’s count has been decremented to zero (by
-another thread calling sem\_post).
+other threads calling `sem_wait`).
 
 ``` c
 // Sketch #1
@@ -1432,14 +1433,14 @@ void sem_wait(sem_t *s) {
 ```
 
 That is a complete implementation of a counting semaphore. Notice that
-we are calling `sem_post` every single time. In practice, this means
-`sem_post` would unnecessarily call `pthread_cond_signal` even if there
-are no waiting threads. A more efficient implementation would only call
-`pthread_cond_signal` when necessary
+`sem_post` calls `pthread_cond_signal` every single time. In practice,
+this means `sem_post` would unnecessarily call `pthread_cond_signal`
+even if there are no waiting threads. A more efficient implementation
+would only call `pthread_cond_signal` when necessary
 i.e.
 
 ``` c
-/* Did we increment from zero to one- time to signal a thread sleeping inside sem_post */
+/* Did we increment from zero to one- time to signal a thread sleeping inside sem_wait */
 if (s->count == 1) /* Wake up one waiting thread!*/
 pthread_cond_signal(&s->cv);
 ```

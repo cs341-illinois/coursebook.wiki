@@ -233,9 +233,9 @@ $ ((head output.txt) | wc) | head -n 1 # Same as above
 $ ./program | tee intermediate.txt | wc
 ```
 
-The `&&` and `||` operator are operators that execute a command
-sequentially. `&&` only executes a command if the previous command
-succeeds, and `||` always executes the next command.
+The `&&` and `||` operators execute commands sequentially. `&&` only
+executes the next command if the previous command succeeds, and `||`
+only executes the next command if the previous command fails.
 
 ``` bash
 $ false && echo "Hello!"

@@ -58,7 +58,7 @@ explained in the filesystems chapter.
 
 ## The OSI Model
 
-The Open Source Interconnection 7 layer model (OSI Model) is a sequence
+The Open Systems Interconnection 7 layer model (OSI Model) is a sequence
 of segments that define standards for both infrastructure and protocols
 for forms of radio communication, in our case the Internet. The 7 layer
 model is as follows:
@@ -292,8 +292,8 @@ Possible output.
     212.58.244.70
     212.58.244.71
 
-One can specify IPv4 or IPv6 with `AF_UNSPEC`. Just replace the
-ai\_family attribute in the above code with the following.
+Passing `AF_UNSPEC` (unspecified) accepts either IPv4 or IPv6. Just
+replace the ai\_family attribute in the above code with the following.
 
     hints.ai_family = AF_UNSPEC
 
@@ -315,11 +315,11 @@ Specification](https://raw.githubusercontent.com/illinois-cs241/coursebook/maste
 
 Most services on the Internet today use TCP because it efficiently hides
 the complexity of the lower, packet-level nature of the Internet. TCP or
-Transport Control Protocol is a connection-based protocol that is built
-on top of IPv4 and IPv6 and therefore can be described as “TCP/IP” or
-“TCP over IP”. TCP creates a *pipe* between two machines and abstracts
-away the low-level packet-nature of the Internet. Thus, under most
-conditions, bytes sent over a TCP connection are delivered and
+Transmission Control Protocol is a connection-based protocol that is
+built on top of IPv4 and IPv6 and therefore can be described as “TCP/IP”
+or “TCP over IP”. TCP creates a *pipe* between two machines and
+abstracts away the low-level packet-nature of the Internet. Thus, under
+most conditions, bytes sent over a TCP connection are delivered and
 uncorrupted. High performance and error-prone code won’t even assume
 that\!
 
@@ -477,7 +477,7 @@ There are three basic system calls to connect to a remote machine.
     hints.ai_socktype = SOCK_STREAM; // Only want stream-based connection
     ```
     
-    The other modes for ‘family‘ are `AF_INET4` and `AF_UNSPEC` which
+    The other modes for ‘family‘ are `AF_INET` and `AF_UNSPEC` which
     mean IPv4 and unspecified respectively. This could be useful if you
     are searching for a service that you aren’t entirely sure which IP
     version. Naturally, you get the version in the field back if you
@@ -722,9 +722,10 @@ and should be called in roughly the above order.
     can be used with later calls to bind, listen and accept.
     
     As one gotcha, these sockets must be declared passive. Passive
-    server sockets wait for another host to connect. Instead, they wait
-    for incoming connections. Additionally, server sockets remain open
-    when the peer disconnects. Instead, the client communicates with a
+    server sockets do not send or receive data themselves. Instead, they
+    wait for incoming connections. Additionally, a passive server socket
+    is not used to talk to any particular client, so it remains open
+    when a peer disconnects. Instead, the client communicates with a
     separate active socket on the server that is specific to that
     connection.
     
@@ -740,22 +741,23 @@ and should be called in roughly the above order.
     addrlen);`
     
     The `bind` call associates an abstract socket with an actual network
-    interface and port. It is possible to call bind on a TCP client. The
-    port information used by bind can be set manually (many older
-    IPv4-only C code examples do this), or be created using
+    interface and port. It is possible, though uncommon, to call bind on
+    a TCP client; normally the operating system picks the client’s port
+    automatically. The port information used by bind can be set manually
+    (many older IPv4-only C code examples do this), or be created using
     `getaddrinfo`.
     
-    By default, a port is released after some time when the server
-    socket is closed. Instead, the port enters a “TIMED-WAIT” state.
-    This can lead to significant confusion during development because
-    the timeout can make valid networking code appear to fail.
+    By default, a port is not released immediately when the server
+    socket is closed. Instead, the port enters a “TIME-WAIT” state. This
+    can lead to significant confusion during development because the
+    timeout can make valid networking code appear to fail.
     
-    To be able to immediately reuse a port, specify `SO_REUSEPORT`
+    To be able to immediately reuse a port, specify `SO_REUSEADDR`
     before binding to the port.
     
     ``` c
     int optval = 1;
-    setsockopt(sfd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
+    setsockopt(sfd, SOL_SOCKET, SO_REUSEADDR, &optval, sizeof(optval));
     
     bind(...);
     ```
@@ -1038,7 +1040,7 @@ we pass `SOCK_DGRAM` instead of `SOCK_STREAM`.
 ``` c
 int sockfd = socket(AF_INET, SOCK_DGRAM, 0);
 int optval = 1;
-setsockopt(sockfd, SOL_SOCKET, SO_REUSEPORT, &optval, sizeof(optval));
+setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, &optval, sizeof(optval));
 ```
 
 Then, we can copy over our `hostent` struct into the `sockaddr_in`
@@ -1193,7 +1195,7 @@ following:
 
 3.  TFTP - Trivial File Transfer Protocol. Same as above but using UDP.
 
-4.  DNS - Domain Name Service. Translates hostnames to IP addresses.
+4.  DNS - Domain Name System. Translates hostnames to IP addresses.
 
 5.  SMTP - Simple Mail Transfer Protocol. Allows one to send plain text
     emails to an email server.
@@ -1211,7 +1213,7 @@ following:
 ### What’s my name?
 
 Remember when we were talking before about converting a website to an IP
-address? A system called “DNS” (Domain Name Service) is used. If the IP
+address? A system called “DNS” (Domain Name System) is used. If the IP
 address is missing from a machine’s cache then it sends a UDP packet to
 a local DNS server. This server may query other upstream DNS servers.
 
@@ -1634,7 +1636,7 @@ integer has several common choices.
 
 1.  Signed or unsigned?
 
-2.  ASCII, Unicode Text Format 8, some other encoding?
+2.  ASCII, Unicode Transformation Format 8 (UTF-8), some other encoding?
 
 3.  Fixed number of bytes or variable depending on the magnitude.
 

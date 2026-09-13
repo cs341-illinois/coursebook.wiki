@@ -470,8 +470,9 @@ data structure is a doubly-linked list, you can do something like
 `assert(node == node->next->prev)` to assert that the next node has a
 pointer to the current node. You can also check the pointer is pointing
 to an expected range of memory addresses, non-null, -\>size is
-reasonable, etc. The `DEBUG` macro will disable all assertions, so don’t
-forget to set that once you finish debugging (“Assert,”
+reasonable, etc. Defining the `NDEBUG` macro (for example, compiling
+with `-DNDEBUG`) will disable all assertions, so you can set it once you
+finish debugging (“Assert,”
 <a href="#ref-cplusplus_assert">#ref-cplusplus_assert</a>).
 
 Here is a quick example with an assert. Let’s say that we are writing

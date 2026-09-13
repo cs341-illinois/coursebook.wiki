@@ -946,7 +946,7 @@ precedence.
   - `++` is the increment operator. You can use it as a prefix or
     postfix, meaning that the variable that is being incremented can
     either be before or after the operator. `a = 0; ++a == 1` and `a
-    = 1; a++ == 0`.
+    = 0; a++ == 0` (in both cases, `a` is 1 afterwards).
 
   - `--` is the decrement operator. This has the same semantics as the
     increment operator except that it decreases the value of the
@@ -1247,22 +1247,37 @@ that was returned by `fopen` or `fdopen`. There is a printf equivalent
 that works with file descriptors, called dprintf. Just use
 `dprintf(int fd, char* format_string, ...);`.
 
-To print data into a C string, use `sprintf` or better `snprintf`.
-`snprintf` returns the number of characters written excluding the
-terminating byte. We would use `sprintf` if the size of the printed
-string is less than the provided buffer – think about printing an
-integer, it will never be more than 11 characters with the NUL byte. If
-printf is dealing with variadic input, it is safer to use the former
-function as shown in the following snippet.
+To print data into a C string, use `sprintf`, or better `snprintf`, or
+best `asprintf`. `sprintf` does no bounds checking, so only use it when
+the output is guaranteed to fit in the buffer – think about printing a
+32-bit integer, it will never be more than 12 bytes including the sign
+and the NUL byte. `snprintf` is told the size of the buffer and never
+writes past it. It returns the number of characters that would have been
+written, excluding the terminating byte, so a return value greater than
+or equal to the buffer size means the output was truncated. `asprintf`
+is best: it allocates a buffer on the heap that is large enough for the
+entire result, so the output can never be truncated or overflow, at the
+cost of a heap allocation that the caller must later `free`.
 
 ``` c
-// Fixed
+// Fixed length: sprintf is OK because the output always fits
 char int_string[20];
 sprintf(int_string, "%d", integer);
 
-// Variable length
+// Variable length: snprintf never overflows, but may truncate
 char result[200];
 int len = snprintf(result, sizeof(result), "%s:%d", name, score);
+if (len >= (int) sizeof(result)) {
+  // Output was truncated
+}
+
+// Variable length: asprintf allocates exactly enough memory
+char *message = NULL;
+if (asprintf(&message, "%s:%d", name, score) == -1) {
+  // Allocation failed
+}
+// ...
+free(message);
 ```
 
 ### stdin oriented functions

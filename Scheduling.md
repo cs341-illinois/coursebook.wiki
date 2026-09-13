@@ -349,9 +349,12 @@ convoy effect for P5.
 
 **Disadvantages**
 
-  - Simple algorithm and implementation
+  - Convoy effect: short processes that arrive behind a long-running
+    process must wait for it to finish
 
-  - Context switches infrequent when there are long-running processes
+  - Poor average waiting and response times when job lengths vary
+
+  - No preemption, so it is unsuitable for interactive systems
 
 ### Round Robin (RR)
 

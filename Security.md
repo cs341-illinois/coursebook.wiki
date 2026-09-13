@@ -59,9 +59,9 @@ has little to no experience in computer security up to speed.
 **Danger Will Robinson** Before we let you go much further, it is
 important that we talk about ethics. Before you skip over this section,
 know that your career quite literally can be terminated over an
-unethical decision that you might make. The computer fraud and security
-act is a broad, and arguably terrible law, that casts any non-authorized
-use of a ‘protected computer’ as a felony. Since most computers are
+unethical decision that you might make. The Computer Fraud and Abuse Act
+(CFAA) is a broad, and arguably terrible law, that casts non-authorized
+use of a ‘protected computer’ as a crime. Since most computers are
 involved in some interstate/international commerce (the internet) most
 computers fall under this category. It is important to think about your
 actions and have some ladder of accountability before executing any
@@ -90,7 +90,7 @@ Needed**. If not possible, try to go through the engineering steps.
     to get someone to sign off on the plan.
 
 4.  Execute the plan with caution. If at any point something seems
-    wrong, weigh the risks and execute the plan.
+    wrong, stop and weigh the risks again before continuing.
 
 If there isn’t a certain ethical guideline for the current application,
 then create some. This is often called a `policy vacuum`. This may seem
@@ -316,8 +316,10 @@ passwords, payment information, etc.
     address of the executable and the positions of the stack, heap and
     libraries, to start at randomized values, on every run. This is so
     that an attacker with a running executable has to randomly guess
-    where sensitive information could be hidden. For example, an
-    attacker may use this to easily perform a `return-to-libc` attack.
+    where sensitive information could be hidden. Without ASLR, an
+    attacker could, for example, easily perform a `return-to-libc`
+    attack, because the address of each library function would be the
+    same on every run.
 
 4.  Stack Protectors. Let’s say you’ve programmed a buffer overflow as
     above. In most cases, what happens? Unless specifically turned off,
@@ -370,12 +372,13 @@ earlier. An exhaustive list of features is at
     to find an exploit in the executable, it can only compromise the
     installation directory.
 
-3.  sudo. Sudo is an openBSD project that runs everywhere\! Before, to
-    run commands as root, one would have to drop to a root shell.
-    Sometimes that would also mean giving users scary system
-    capabilities. Sudo gives you access to perform commands as root for
-    one-offs without giving a long list of capabilities to all of your
-    users.
+3.  sudo. Sudo is not an OpenBSD invention, but its long-time maintainer
+    is an OpenBSD developer, and it runs everywhere\! (OpenBSD itself
+    now ships a simpler replacement, `doas`.) Before, to run commands as
+    root, one would have to drop to a root shell. Sometimes that would
+    also mean giving users scary system capabilities. Sudo gives you
+    access to perform commands as root for one-offs without giving a
+    long list of capabilities to all of your users.
 
 ### Virtualization Security
 
@@ -394,9 +397,12 @@ We will discuss two popular forms below. One form is virtual machines.
 These programs emulate *all* forms of motherboard peripherals to create
 a full machine. Another form is containers. Virtual machines are good
 but are often bulky and programs only need a certain level of
-protection. Containers are virtual machines that don’t emulate all
-motherboard peripherals and instead share with the host operating
-system, adding in additional layers of security.
+protection. Containers are not virtual machines: instead of emulating
+motherboard peripherals, they share the host operating system’s kernel
+and use kernel features (such as namespaces and control groups) to
+isolate programs from each other. They are much lighter-weight than
+virtual machines, but because they share a kernel with the host, they
+provide a weaker isolation boundary.
 
 Now, you can’t have proper virtualization without security. One of the
 reasons to have virtualization is to ensure that the virtualized

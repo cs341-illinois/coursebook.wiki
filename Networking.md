@@ -1459,9 +1459,11 @@ close(epfd);
 In addition to non-blocking `read()` and `write()`, any calls to
 `connect()` on a non-blocking socket will also be non-blocking. To wait
 for the connection to complete, use `select()` or epoll to wait for the
-socket to be writable. There are reasons to use epoll over select but
-due to interface, there are fundamental problems with doing
-so.
+socket to be writable. There are good reasons to prefer epoll over
+select, because select’s interface has fundamental problems. It can only
+watch descriptor numbers below `FD_SETSIZE` (usually 1024), and every
+call costs time proportional to the number of descriptors
+watched.
 
 <a href="https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/">https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/</a>
 

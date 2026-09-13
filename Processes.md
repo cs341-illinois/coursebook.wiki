@@ -344,11 +344,12 @@ then you won’t be able to kill all created processes since calling
 solution is to spawn another shell instance as another user (for example
 root) beforehand and kill processes from there.
 
-Another is to use the built-in `exec` command to kill all the user
-processes (you only have one attempt at this).
+Another is the shell’s built-in `exec`, which replaces the shell instead
+of forking, so it works even when no new processes can be created. For
+example, `exec kill -9 -1` kills all of your processes. You only get one
+attempt, because your shell is replaced.
 
-Finally, you could reboot the system, but you only have one shot at this
-with the exec function.
+As a last resort, reboot the machine.
 
 When testing fork() code, ensure that you have either root and/or
 physical access to the machine involved. If you must work on fork() code
@@ -1092,8 +1093,11 @@ POSIX details all of the semantics that exec needs to cover (“Exec”
 3.  Environment variables are preserved unless using an environ version
     of exec.
 
-4.  The operating system may open up 0, 1, 2 – stdin, stdout, stderr, if
-    they are closed after exec; most of the time they leave them closed.
+4.  Open file descriptors stay open across exec unless they are marked
+    close-on-exec (`O_CLOEXEC`), and closed ones stay closed. The
+    exception is a setuid program: some systems open `/dev/null` on any
+    of 0, 1 or 2 that are closed, so the program can’t accidentally
+    write into a file it opens later.
 
 5.  The executed process runs as the same PID and has the same parent
     and process group as the previous process.

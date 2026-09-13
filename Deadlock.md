@@ -305,11 +305,11 @@ detects deadlock, it does nothing out of the ordinary, and any deadlock
 usually goes away. An operating system preempts processes when stopping
 them for context switches. The operating system can interrupt any system
 call, potentially breaking a deadlock scenario. The OS also makes some
-files read-only thus making the resource shareable. What the algorithm
-refers to is that if there is an adversary that specifically crafts a
-program – or equivalently a user who poorly writes a program – that the
-OS deadlocks. For everyday life, this tends to be fine. When it is not
-we can turn to the following method.
+files read-only thus making the resource shareable. The ostrich
+algorithm accepts that a malicious or badly written program can still
+deadlock; the operating system simply doesn’t try to prevent it. For
+everyday life, this tends to be fine. When it is not we can turn to the
+following method.
 
 Deadlock detection allows the system to enter a deadlocked state. After
 entering, the system uses the information to break deadlock. As an

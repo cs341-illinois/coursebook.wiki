@@ -149,16 +149,18 @@ int main(void) {
 2.  The `int main(void)` is a function declaration. The first word `int`
     tells the compiler the return type of the function. The part before
     the parenthesis (`main`) is the function name. In C, no two
-    functions can have the same name in a single compiled program,
-    although shared libraries may be able. Then, the parameter list
-    comes after. When we provide the parameter list for regular
-    functions `(void)` that means that the compiler should produce an
-    error if the function is called with a non-zero number of arguments.
-    For regular functions having a declaration like `void func()` means
-    that the function can be called like `func(1, 2, 3)`, because there
-    is no delimiter. `main` is a special function. There are many ways
-    of declaring `main` but the standard ones are `int main(void)`, `int
-    main()`, and `int main(int argc, char *argv[])`.
+    functions in a program can have the same name, because C has no
+    function overloading. Two shared libraries can export the same
+    symbol name, though, and the dynamic linker uses the first one it
+    finds. Then, the parameter list comes after. When we provide the
+    parameter list for regular functions `(void)` that means that the
+    compiler should produce an error if the function is called with a
+    non-zero number of arguments. For regular functions having a
+    declaration like `void func()` means that the function can be called
+    like `func(1, 2, 3)`, because there is no delimiter. `main` is a
+    special function. There are many ways of declaring `main` but the
+    standard ones are `int main(void)`, `int main()`, and `int main(int
+    argc, char *argv[])`.
 
 3.  `printf("Hello World\n");` is a function call. `printf` is defined
     as a part of `stdio.h`. The function has been compiled and lives
@@ -398,10 +400,10 @@ should know briefly as of C99.
     }
     ```
 
-6.  `extern` is a special keyword that tells the compiler that the
-    variable may be defined in another object file or a library, so the
-    program compiles on missing variable because the program will
-    reference a variable in the system or another file.
+6.  `extern` declares a variable without defining it. It tells the
+    compiler that the variable exists and is defined in another source
+    file or library, so the file compiles, and the linker connects the
+    name to its definition later.
     
     ``` c
     // file1.c
@@ -1077,12 +1079,13 @@ call is. If you are a student and have completed HW0, feel free to gloss
 over this section.
 
 A system call is an operation that the kernel carries out. First, the
-operating system prepares a system call. Next, the kernel executes the
-system call to the best of its ability in kernel space and is a
-privileged operation. In the previous example, we got access to a file
-descriptor object. We can now also write some bytes to the file
-descriptor object that represents a file, and the operating system will
-do its best to get the bytes written to the disk.
+program places the system call number and its arguments in registers and
+executes a trap instruction. The kernel then carries out the call in
+kernel space, where it can perform privileged operations that user code
+cannot. In the previous example, we got access to a file descriptor
+object. We can now also write some bytes to the file descriptor object
+that represents a file, and the operating system will do its best to get
+the bytes written to the disk.
 
 ``` c
 write(file_fd, "Hello!", 6);

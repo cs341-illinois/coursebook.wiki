@@ -169,19 +169,24 @@ A non-comprehensive list of topics is below.
 
 ### Input parsing
 
-1.  Why should you check the return value of sscanf and scanf? \#\# Q
-    5.2 Why is ‘gets’ dangerous?
+1.  Why should you check the return value of sscanf and scanf?
 
-2.  Write a complete program that uses `getline`. Ensure your program
+2.  Why is `gets` dangerous?
+
+3.  Write a complete program that uses `getline`. Ensure your program
     has no memory leaks.
 
-3.  When would you use calloc instead of malloc? When would realloc be
+4.  When would you use calloc instead of malloc? When would realloc be
     useful?
 
-4.  What mistake did the programmer make in the following code? Is it
+5.  What mistake did the programmer make in the following code? Is it
     possible to fix it?
     
-    i) using heap memory? ii) using global (static) memory?
+    1.  using heap memory?
+    
+    2.  using global (static) memory?
+    
+    <!-- end list -->
     
     ``` c
     static int id;
@@ -689,7 +694,7 @@ A non-comprehensive list of topics is below.
 17. Which common protocol is stream-based and will resend data if
     packets are lost?
 
-18. What is the SYN ACK ACK-SYN handshake?
+18. What is the SYN, SYN-ACK, ACK handshake?
 
 19. Which one of the following is NOT a feature of TCP?
     
@@ -741,8 +746,9 @@ A non-comprehensive list of topics is below.
 34. How does Network Address Translation (NAT) work?
 
 35. Assuming a network has a 20ms One Way Transit Time between Client
-    and Server, how much time would it take to establish a TCP
-    Connection?
+    and Server, how much time does the TCP three-way handshake (SYN,
+    SYN-ACK, ACK) take to complete, measured from when the client sends
+    the SYN until the server receives the final ACK?
     
     1.  20ms
     

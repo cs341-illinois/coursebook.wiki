@@ -180,12 +180,13 @@ This offset is treated as a binary number and is added to the start of
 the frame when we get it.
 
 We do have a problem with 64-bit operating systems. For a 64-bit machine
-with 4KiB pages, each entry needs 52 bits. Meaning we need roughly With
-$$ 2^{52} $$ entries, that’s $$ 2^{55} $$ bytes (roughly 40 petabytes).
-So our page table is too large. In 64-bit architecture, memory addresses
-are sparse, so we need a mechanism to reduce the page table size, given
-that most of the entries will never be used. We’ll talk about this
-below. There is one last piece of terminology that needs to be covered.
+with 4KiB pages, each entry needs 52 bits. Rounding each entry up to 8
+bytes, with $$ 2^{52} $$ entries that’s $$ 2^{55} $$ bytes (32 PiB,
+roughly 36 petabytes). So our page table is too large. In 64-bit
+architecture, memory addresses are sparse, so we need a mechanism to
+reduce the page table size, given that most of the entries will never be
+used. We’ll talk about this below. There is one last piece of
+terminology that needs to be covered.
 
 ### Multi-level page tables
 
@@ -259,9 +260,9 @@ TLB (“translation lookaside buffer”). Every time a virtual address needs
 to be translated into a physical memory location, the TLB is queried in
 parallel to the page table. For most memory accesses of most programs,
 there is a significant chance that the TLB has cached the results.
-However, if a program has inadequate cache coherence, the address will
-be missing in the TLB, meaning the MMU must use the much slower page
-table translation.
+However, if a program has poor locality of reference, the address will
+often be missing in the TLB, meaning the MMU must use the much slower
+page table translation.
 
 ### MMU Algorithm
 
@@ -420,15 +421,16 @@ operating system take control of when a file is used.
 ### mmap Definitions
 
 `mmap` does more than take a file and map it to memory. It is the
-general interface for creating shared memory among processes. Currently
-it only supports regular files and POSIX `shmem` (“Mmap”
-<a href="#ref-mmap_2018">#ref-mmap_2018</a>). Naturally, you can read
-all about it in the reference above, which references the current
-working group POSIX standard. Some other options to note in the page
-will follow.
+general interface for creating shared memory among processes. POSIX
+requires it to support regular files and POSIX `shmem` objects (“Mmap”
+<a href="#ref-mmap_2018">#ref-mmap_2018</a>); Linux also supports
+anonymous mappings that are not backed by any file, which we use later
+in this chapter. Naturally, you can read all about it in the reference
+above, which references the current working group POSIX standard. Some
+other options to note in the page will follow.
 
-The first option is that the `flags` argument of mmap can take many
-options.
+The `prot` and `flags` arguments of mmap can take many options: the
+`PROT_` values go in `prot` and the `MAP_` values go in `flags`.
 
 1.  `PROT_READ` This means the process can read the memory. This isn’t
     the only flag that gives the process read permission, however\! The
@@ -436,25 +438,25 @@ options.
     privileges.
 
 2.  `PROT_WRITE` This means the process can write to the memory. This
-    has to be supplied for a process to write to a mapping. If this is
-    supplied and `PROT_NONE` is also supplied, the latter wins and no
-    writes can be performed. The underlying file descriptor, in this
-    case, must either be opened with write privileges or a private
-    mapping must be supplied below.
+    has to be supplied for a process to write to a mapping. The
+    underlying file descriptor, in this case, must either be opened with
+    write privileges or a private mapping must be supplied below.
 
 3.  `PROT_EXEC` This means the process can execute this piece of memory.
     Although this is not stated in POSIX documents, this shouldn’t be
-    supplied with WRITE or NONE because that would make this invalid
-    under the NX bit or not being able to execute (respectively).
+    supplied with WRITE because that would make this invalid under the
+    NX bit.
 
 4.  `PROT_NONE` This means the process can’t do anything with the
-    mapping. This could be useful if you implement guard pages in terms
-    of security. If you surround critical data with many more pages that
-    can’t be accessed, that decreases the chance of various attacks.
+    mapping. Its value is zero, so it can’t be combined with the other
+    `PROT_` values to take permissions away. This could be useful if you
+    implement guard pages in terms of security. If you surround critical
+    data with many more pages that can’t be accessed, that decreases the
+    chance of various attacks.
 
 5.  `MAP_SHARED` This mapping will be synchronized to the underlying
-    file object. The file descriptor must’ve been opened with write
-    permissions in this case.
+    file object. If the mapping is also writable (`PROT_WRITE`), the
+    file descriptor must’ve been opened with write permissions.
 
 6.  `MAP_PRIVATE` This mapping will only be visible to the process
     itself. Useful to not thrash the operating system.
@@ -510,7 +512,7 @@ Then, we make the call to mmap, here is the order of arguments.
 
 5.  fd, object descriptor that we refer to
 
-6.  pa\_offset, the page aligned offset to start from
+6.  page\_offset, the page aligned offset to start from
 
 <!-- end list -->
 
@@ -525,7 +527,7 @@ sure other system resources are freed.
 
 ``` c
     write(1, addr + offset - page_offset, length);
-    munmap(addr, length + offset - pa_offset);
+    munmap(addr, length + offset - page_offset);
     close(fd);
 ```
 
@@ -636,8 +638,8 @@ What does the following code do? First, it lists the current directory.
 The -1 means that it outputs one entry per line. The `cut` command then
 takes everything before the first period. `sort` sorts all the input
 lines, `uniq` makes sure all the lines are unique. Finally, `tee`
-outputs the contents to the file `dir_contents` and the terminal for
-your perusal. The important part is that bash creates **5 separate
+outputs the contents to the file `dirents` and the terminal for your
+perusal. The important part is that bash creates **5 separate
 processes** and connects their standard outs/stdins with pipes. The
 trail looks something like this.
 
@@ -943,15 +945,18 @@ FILE pointer using `fdopen`.
     #include <sys/types.h>
     #include <sys/stat.h>
     #include <fcntl.h>
-     
+    #include <stdio.h>
+
     int main() {
      char *name="Fred";
      int score = 123;
-     int filedes = open("mydata.txt", "w", O_CREAT, S_IWUSR | S_IRUSR);
-     
+     int filedes = open("mydata.txt", O_WRONLY | O_CREAT | O_TRUNC, S_IWUSR | S_IRUSR);
+
      FILE *f = fdopen(filedes, "w");
      fprintf(f, "Name:%s Score:%d\n", name, score);
-     fclose(f);
+     fclose(f); // also closes filedes
+     return 0;
+    }
 ```
 
 For writing to files, this is unnecessary. Use `fopen` which does the
@@ -1046,8 +1051,8 @@ writer, take this.
 
 Any time `open` is called on a named pipe, the kernel blocks until
 another process calls the opposite open. Meaning, echo calls
-`open(.., O_RDONLY)` but that blocks until cat calls
-`open(.., O_WRONLY)`, then the programs are allowed to continue.
+`open(.., O_WRONLY)` but that blocks until cat calls
+`open(.., O_RDONLY)`, then the programs are allowed to continue.
 
 ### Race condition with named pipes
 
@@ -1085,7 +1090,7 @@ the code looks something like this.
 | Time 1 | open(O\_RDWR) & write() |                          |
 | Time 2 |                         | open(O\_RDONLY) & read() |
 | Time 3 |    close() & exit()     |                          |
-| Time 4 |    print() & exit()     |                          |
+| Time 4 |                         |     print() & exit()     |
 
 Fine Pipe Access Pattern
 

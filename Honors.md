@@ -5,11 +5,6 @@
           - [System Calls Demystified](#system-calls-demystified)
       - [Containerization](#containerization)
           - [What is a container?](#what-is-a-container)
-          - [Linux Namespaces](#linux-namespaces)
-          - [Building a container from
-            scratch](#building-a-container-from-scratch)
-          - [Containers in the wild: Software distribution is a
-            Snap](#containers-in-the-wild-software-distribution-is-a-snap)
 
 \[1\] <span> </span>
 
@@ -39,21 +34,21 @@ at least in terms of interacting with it via system calls. Some of you
 may also have explored the Windows kernel, which we won’t talk about too
 much in this chapter, or `Darwin`, the UNIX-like kernel for macOS (a
 derivative of BSD). Those of you who might have done a bit more digging
-might have also encountered projects such as `GNU HURD` or `zircon`.
+might have also encountered projects such as `GNU HURD` or `Zircon`.
 
 Kernels can generally be classified into one of two categories, a
 monolithic kernel or a micro-kernel. A monolithic kernel is essentially
 a kernel and all of its associated services as a single program. A
 micro-kernel on the other hand is designed to have a *main* component
 which provides the bare-minimum functionality that a kernel needs. This
-involves setting up important device drivers, the root filesystem,
-paging or other functionality that is imperative for other higher-level
-features to be implemented. The higher-level features (such as a
-networking stack, other filesystems, and non-critical device drivers)
-are then implemented as separate programs that can interact with the
-kernel by some form of IPC, typically RPC. As a result of this design,
-micro-kernels have traditionally been slower than monolithic kernels due
-to the IPC overhead.
+typically means scheduling, memory management and paging, and IPC, the
+functionality that is imperative for other higher-level features to be
+implemented. The higher-level features (such as a networking stack,
+filesystems, and device drivers) are then implemented as separate
+programs that can interact with the kernel by some form of IPC,
+typically RPC. As a result of this design, micro-kernels have
+traditionally been slower than monolithic kernels due to the IPC
+overhead.
 
 We will devote our discussion from here onwards to focusing on
 monolithic kernels and unless specified otherwise, **specifically** the
@@ -62,11 +57,11 @@ Linux kernel.
 ### System Calls Demystified
 
 System Calls use an instruction that can be run by a program operating
-in userspace that *traps* to the kernel (by use of a signal) to complete
-the call. This includes actions such as writing data to disk,
-interacting directly with hardware in general or operations related to
-gaining or relinquishing privileges (e.g. becoming the root user and
-gaining all capabilities).
+in userspace that *traps* to the kernel (for example, the `syscall`
+instruction on x86-64, not a POSIX signal) to complete the call. This
+includes actions such as writing data to disk, interacting directly with
+hardware in general or operations related to gaining or relinquishing
+privileges (e.g. becoming the root user and gaining all capabilities).
 
 In order to fulfill a user’s request, the kernel will rely on `kernel
 calls`. Kernel calls are essentially the "public" functions of the
@@ -108,18 +103,18 @@ may block or wait for another process may never complete.
 
 ## Containerization
 
-As we enter an era of unprecedented scale with around 20 billion devices
-connected to the internet in 2018, we need technologies that help us
-develop and maintain software capable of scaling upwards. Additionally,
-as software increases in complexity, and designing secure software
-becomes harder, we find that we have new constraints imposed on us as we
-develop applications. As if that wasn’t enough, efforts to simplify
-software distribution and development, like package manager systems can
-often lead to headaches of their own, leading to broken packages,
-dependencies that are impossible to resolve and other such environmental
-nightmares that have become all too common today. While these seem like
-disjoint problems at first, all of these and more can be solved by
-throwing `containerization` at the problem.
+We live in an era of unprecedented scale, with billions of devices
+connected to the internet, so we need technologies that help us develop
+and maintain software capable of scaling upwards. Additionally, as
+software increases in complexity, and designing secure software becomes
+harder, we find that we have new constraints imposed on us as we develop
+applications. As if that wasn’t enough, efforts to simplify software
+distribution and development, like package manager systems can often
+lead to headaches of their own, leading to broken packages, dependencies
+that are impossible to resolve and other such environmental nightmares
+that have become all too common today. While these seem like disjoint
+problems at first, all of these and more can be solved by throwing
+`containerization` at the problem.
 
 ### What is a container?
 
@@ -130,9 +125,3 @@ machine, while isolating itself from other containers or processes on
 the host. You may have encountered containers while working with
 technologies such as `Docker`, perhaps the most well-known
 implementation of containers out there.
-
-### Linux Namespaces
-
-### Building a container from scratch
-
-### Containers in the wild: Software distribution is a Snap

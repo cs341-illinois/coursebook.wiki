@@ -80,7 +80,7 @@ C was developed by Dennis Ritchie and Ken Thompson at Bell Labs back in
 <a href="#ref-Ritchie:1993:DCL:155360.155580">#ref-Ritchie:1993:DCL:155360.155580</a>).
 Back then, we had gems of programming languages like Fortran, ALGOL, and
 LISP. The goal of C was two-fold. Firstly, it was made to target the
-most popular computers at the time, such as the PDP-7. Secondly, it
+most popular computers at the time, such as the PDP-11. Secondly, it
 tried to remove some of the lower-level constructs (managing registers,
 and programming assembly for jumps), and create a language that had the
 power to express programs procedurally (as opposed to mathematically
@@ -528,7 +528,7 @@ should know briefly as of C99.
       exit(-2);
     }
     
-    // (1)
+    // (4)
     if (connect(...)) {
       exit(-1);
     } else if (bind(..)) {
@@ -540,24 +540,24 @@ should know briefly as of C99.
 
 10. `inline` is a compiler keyword that tells the compiler it’s okay to
     omit the C function call procedure and "paste" the code in the
-    callee. Instead, the compiler is hinted at substituting the function
+    caller. That is, the compiler is hinted at substituting the function
     body directly into the calling function. This is not always
     recommended explicitly as the compiler is usually smart enough to
     know when to `inline` a function for you.
     
     ``` c
-    inline int max(int a, int b) {
-      return a < b ? a : b;
+    static inline int max(int a, int b) {
+      return a > b ? a : b;
     }
     
     int main() {
       printf("Max %d", max(a, b));
-      // printf("Max %d", a < b ? a : b);
+      // printf("Max %d", a > b ? a : b);
     }
     ```
 
 11. `restrict` is a keyword that tells the compiler that this particular
-    memory region shouldn’t overlap with all other memory regions. The
+    memory region shouldn’t overlap with any other memory regions. The
     use case for this is to tell users of the program that it is
     undefined behavior if the memory regions overlap. Note that memcpy
     has undefined behavior when memory regions overlap. If this might be
@@ -571,9 +571,9 @@ should know briefly as of C99.
       *a += *c;
     }
     int *a = malloc(3*sizeof(*a));
-    *a = 1; *a = 2; *a = 3;
-    add_array(a + 1, a) // Well defined
-    add_array(a, a) // Undefined
+    a[0] = 1; a[1] = 2; a[2] = 3;
+    add_array(a + 1, a); // Well defined
+    add_array(a, a); // Undefined
     ```
 
 12. `return` is a control flow operator that exits the current function.
@@ -581,11 +581,11 @@ should know briefly as of C99.
     Otherwise, another parameter follows as the return value.
     
     ``` c
-    void process() {
+    int process() {
       if (connect(...)) {
         return -1;
       } else if (bind(...)) {
-        return -2
+        return -2;
       }
       return 0;
     }
@@ -664,6 +664,10 @@ should know briefly as of C99.
         variable has static allocation – meaning that the variable is
         allocated once at program startup not every time the program is
         run, and its lifetime is extended to that of the program.
+    
+    3.  When used inside the brackets of an array parameter (C99), as in
+        `void f(int a[static 10])`, it promises that the caller passes a
+        pointer to at least that many elements.
     
     <!-- end list -->
     
@@ -1353,10 +1357,10 @@ To have a library function parse input in addition to reading it, use
 stream, an arbitrary file stream or a C string, respectively. All of
 those functions will return how many items were parsed. It is a good
 idea to check if the number is equal to the amount expected. Also
-naturally like `printf`, `scanf` functions require valid pointers.
-Instead of pointing to valid memory, they need to also be writable. It’s
-a common source of error to pass in an incorrect pointer value. For
-example,
+naturally like `printf`, `scanf` functions require valid pointers. In
+addition to pointing to valid memory, they need to also be writable.
+It’s a common source of error to pass in an incorrect pointer value.
+For example,
 
 ``` c
 int *data = malloc(sizeof(int));
@@ -1366,11 +1370,11 @@ char type;
 int ok = 2 == sscanf(line, "%c %d", &type, &data); // pointer error
 ```
 
-We wanted to write the character value into c and the integer value into
-the malloc’d memory. However, we passed the address of the data pointer,
-not what the pointer is pointing to\! So `sscanf` will change the
-pointer itself. The pointer will now point to address 10 so this code
-will later fail when free(data) is called.
+We wanted to write the character value into `type` and the integer value
+into the malloc’d memory. However, we passed the address of the data
+pointer, not what the pointer is pointing to\! So `sscanf` will change
+the pointer itself. The pointer will now point to address 10 so this
+code will later fail when free(data) is called.
 
 Now, scanf will keep reading characters until the string ends. To stop
 scanf from causing a buffer overflow, use a format specifier. Make sure
@@ -1398,12 +1402,14 @@ equal to the byte 0x00.
 Any behavior missing from the documentation, such as the result of
 `strlen(NULL)` is considered undefined behavior.
 
-  - `int strlen(const char *s)` returns the length of the string.
+  - `size_t strlen(const char *s)` returns the length of the string.
 
   - `int strcmp(const char *s1, const char *s2)` returns an integer
     determining the lexicographic order of the strings. If s1 were to
-    come before s2 in a dictionary, then a -1 is returned. If the two
-    strings are equal, then 0. Else, 1.
+    come before s2 in a dictionary, then a negative value is returned.
+    If the two strings are equal, then 0. Else, a positive value. Only
+    the sign is guaranteed, so compare the result with 0 rather than
+    with -1 or 1.
 
   - `char *strcpy(char *dest, const char *src)` Copies the string at
     `src` to `dest`. **This function assumes dest has enough space for
@@ -1486,7 +1492,7 @@ Any behavior missing from the documentation, such as the result of
               const char *input = "0"; // or "!##@" or ""
               char* endptr;
               int saved_errno = errno;
-              errno = 0
+              errno = 0;
               long int parsed = strtol(input, &endptr, 10);
               if(parsed == 0 && errno != 0){
                 // Definitely an error
@@ -1520,7 +1526,7 @@ another family member and later we `free` it.
 In low-level terms, a struct is a piece of contiguous memory, nothing
 more. Just like an array, a struct has enough space to keep all of its
 members. But unlike an array, it can store different types. Consider the
-contact struct declared above.
+contact struct declared below.
 
 ``` c
 struct contact {
@@ -1871,14 +1877,14 @@ printf("%s", ptr);
 ```
 
 Notice how only ’EFGH’ is printed. Why is that? Well as mentioned above,
-when performing ’bna+=1’ we are increasing the \*\*integer\*\* pointer
-by 1, (translates to 4 bytes on most systems) which is equivalent to 4
+when performing ’bna+=1’ we are increasing the **integer** pointer by 1,
+(translates to 4 bytes on most systems) which is equivalent to 4
 characters (each character is only 1 byte). Because pointer arithmetic
 in C is always automatically scaled by the size of the type that is
-pointed to, POSIX standards forbid arithmetic on void pointers. Having
-said that, compilers will often treat the underlying type as `char`.
-Here is a machine translation. The following two pointer arithmetic
-operations are equal.
+pointed to, the ISO C standard forbids arithmetic on void pointers.
+Having said that, compilers will often treat the underlying type as
+`char`. Here is a machine translation. The following two pointer
+arithmetic operations are equal.
 
 ``` c
 int *ptr1 = ...;
@@ -2098,12 +2104,17 @@ if (answer = 42) { printf("The answer is %d", answer);}
 
 The quick way to fix that is to get in the habit of putting constants
 first. This mistake is common enough in while loop conditions. Most
-modern compilers disallow assigning variables a condition without
-parenthesis.
+modern compilers warn about an assignment used as a condition unless it
+is wrapped in an extra set of parentheses (for example, `gcc -Wall`
+enables `-Wparentheses`).
 
 ``` c
   if (42 = answer) { printf("The answer is %d", answer);}
 ```
+
+With the constant first, the missing `=` becomes a compile error,
+because you cannot assign to `42`. Once you notice the error, write `if
+(42 == answer)`.
 
 There are cases where we want to do it. A common example is getline.
 
@@ -2126,8 +2137,9 @@ time_t start = time();
 
 The system function ‘time’ actually takes as a parameter a pointer to
 some memory that can receive the time\_t structure or NULL. The compiler
-fails to catch this error because the programmer omitted the valid
-function prototype by including `time.h`.
+fails to catch this error because the programmer did not include
+`time.h`, so there is no valid function prototype to check the call
+against.
 
 More confusingly this could compile, work for decades and then crash.
 The reason for that is that time would be found at link time, not

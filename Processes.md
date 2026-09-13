@@ -11,7 +11,7 @@
           - [Signals](#signals)
           - [POSIX Fork Details](#posix-fork-details)
           - [Fork and FILEs](#fork-and-files)
-      - [Waiting and Executing](#waiting-and-executing)
+      - [Waiting and Executing](#sec:waiting_and_executing)
           - [Exit statuses](#exit-statuses)
           - [Zombies and Orphans](#zombies-and-orphans)
           - [Advanced: Asynchronously
@@ -671,7 +671,7 @@ snippet contains only one description.
 
 ``` c
   int file = open(...);
-  if(!fork) {
+  if(!fork()) {
     read(file, ...);
   } else {
     read(file, ...);
@@ -683,7 +683,7 @@ another part of the file. In the following example, there are two
 descriptions caused by two different file handles.
 
 ``` c
-  if(!fork) {
+  if(!fork()) {
     int file = open(...);
     read(file, ...);
   } else {
@@ -708,8 +708,7 @@ size_t buffer_cap = 0;
 char * buffer = NULL;
 ssize_t nread;
 FILE * file = fopen("test.txt", "r");
-int count = 0;
-while((nread = getline(&buffer, &buffer_cap, file) != -1) {
+while((nread = getline(&buffer, &buffer_cap, file)) != -1) {
   printf("%s", buffer);
   if(fork() == 0) { 
     exit(0);
@@ -750,8 +749,7 @@ size_t buffer_cap = 0;
 char * buffer = NULL;
 ssize_t nread;
 FILE * file = fopen("test.txt", "r");
-int count = 0;
-while((nread = getline(&buffer, &buffer_cap, file) != -1) {
+while((nread = getline(&buffer, &buffer_cap, file)) != -1) {
   printf("%s", buffer);
   fflush(file);
   if(fork() == 0) { 
@@ -1055,7 +1053,7 @@ int main() {
 }
 ```
 
-The example writes "Captain’s Log" to a file then prints everything in
+The example writes "Captain’s log" to a file then prints everything in
 /usr/include to the same file. There’s no error checking in the above
 code (we assume close, open, chdir etc. work as expected).
 
@@ -1205,8 +1203,10 @@ processes and can be used to specify a standard set of behaviors
 (“Environment Variables”
 <a href="#ref-env_std_2018">#ref-env_std_2018</a>), although you don’t
 need to memorize the options. Another security related concern is that
-environment variables cannot be read by an outside process, whereas argv
-can be.
+argv is visible to other users, for example in the output of `ps`,
+whereas environment variables are not displayed there. However,
+environment variables are not secret: on Linux, a process running as the
+same user (or as root) can read them from `/proc/<pid>/environ`.
 
 ## Further Reading
 

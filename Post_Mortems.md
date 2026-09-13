@@ -21,8 +21,8 @@
 
 **Hindsight is 20-20** - **Unknown**
 
-This chapter is meant to serve as a big "why are we learning all of
-this". In all of your previous classes, you were learning what to do.
+This chapter is meant to serve as a big “why are we learning all of
+this”. In all of your previous classes, you were learning what to do.
 How to program a data structure, how to code a for loop, how to prove
 something. This is the first class that is largely focused on what *not*
 to do. As a result, we draw experience from our past in real ways. Sit
@@ -247,8 +247,8 @@ certificates, trust code.
 
 ## The Woes of Shell Scripting
 
-Required Sections: Intro to
-C/Appending
+Required Sections:
+Appendix/Shell
 
 <a href="https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html">https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html</a>
 

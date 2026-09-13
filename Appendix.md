@@ -1056,7 +1056,7 @@ while (1) {
   pthread_mutex_lock(&m);
   count++;
   pthread_cond_signal(&cv);
-  /* Even though the other thread is woken up it cannot not return */
+  /* Even though the other thread is woken up it cannot return */
   /* from pthread_cond_wait until we have unlocked the mutex. This is */
   /* a good thing! In fact, it is usually the best practice to call */
   /* cond_signal or cond_broadcast before unlocking the mutex */
@@ -1260,16 +1260,18 @@ Sequentially consistent is the simplest, least error-prone and most
 expensive model. This model says that any change that happens, all
 changes before it will be synchronized between all threads.
 
+Suppose that `x` is atomic, `y` is an ordinary variable, and both start
+at 0.
+
 ``` 
     Thread 1                    Thread 2
-    1.0 atomic_store(x, 1)
-    1.1 y = 10                  2.1 if (atomic_load(x) == 0)
-    1.2 atomic_store(x, 0);     2.2    y != 10 && abort();
+    1.1 y = 1;                  2.1 if (atomic_load(x) == 2)
+    1.2 atomic_store(x, 2);     2.2    assert(y == 1);
 ```
 
-Will never quit. This is because either the store happens before the if
-statement in thread 2 and y == 1 or the store happens after and x does
-not equal 2.
+The assert will never abort. This is because either the store happens
+before the if statement in thread 2 and y == 1 or the store happens
+after and x does not equal 2.
 
 ### Relaxed
 
@@ -1286,14 +1288,16 @@ old.
 ```
 
 But that means that previous loads and stores don’t need to affect other
-threads. In the previous example, the code can now fail.
+threads. If the sequentially consistent example above used relaxed
+ordering, the code could now fail: thread 2 could see `x` == 2 but still
+read the old value `y` == 0, so the assert can abort.
 
 ### Acquire/Release
 
 The order of atomic variables doesn’t need to be consistent – meaning if
-atomic var y is assigned to 10 then atomic var x to be 0 those don’t
-need to propagate, and a thread could get stale reads. Non-atomic
-variables have to get updated in all threads though.
+atomic var y is assigned to 1 then atomic var x to be 2 those don’t need
+to propagate, and a thread could get stale reads. Non-atomic variables
+have to get updated in all threads though.
 
 ### Consume
 
@@ -1473,8 +1477,8 @@ know that will help simplify the theories.
     and that the coefficient of variation $$ C $$ is defined as
     $$ C^2 = \frac{var(S)}{E[S]^2} $$ to help us control for processes
     that take a while to finish. An important note is that when
-    $$ C > 1 $$ we say that the running times of the process are
-    variadic. We will note below that this rockets up the wait and
+    $$ C > 1 $$ we say that the running times of the process are highly
+    variable. We will note below that this rockets up the wait and
     response times for FCFS quadratically.
 
 4.  $$ ρ= \frac{λ}{μ} < 1 $$ Otherwise, our queue would become
@@ -1511,7 +1515,7 @@ All results are from Jorma Virtamo’s lectures on the matter
     reason about the response time as well.
 
 3.  A discussion of the results shows something cool discovered by
-    Conway and Al
+    Conway et al.
     (<span class="citeproc-not-found" data-reference-id="conway1967theory">**???**</span>).
     Any scheduling discipline that isn’t preemptive and doesn’t take
     into account the run time of the process or a priority will have the
@@ -1742,7 +1746,7 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     an additional cost based on what the probabilities are of lower
     priority jobs coming in and taking this job out. That is what we
     call the average interruption time. This follows the same laws as
-    before. Since we have a variadic, pyramid summation if we have a lot
+    before. Since we have a variable, pyramid summation if we have a lot
     of jobs with small service times then the wait time goes down for
     both additive pieces. It can be analytically shown that this is
     better given certain probability distributions. For example, try
@@ -1770,9 +1774,10 @@ of fragments. Datagrams are formatted as such
 ![IP Datagram
 divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/appendix/drawings/ip_datagram.png)
 
-1.  The first octet is the version number, either 4 or 6
+1.  The first four bits are the version number, which is 4 for IPv4.
 
-2.  The next octet is how long the header is. Although it may seem that
+2.  The next four bits, completing the first octet, are the header
+    length (IHL), counted in 4-octet words. Although it may seem that
     the header is a constant size, you can include optional parameters
     to augment the path that is taken or other instructions.
 
@@ -1786,10 +1791,13 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
     chunks them up. As such, this number identifies what datagram this
     originally belonged to.
 
-5.  The next octet is various bit flags that can be set.
+5.  The next three bits are flags that can be set, such as “don’t
+    fragment” and “more fragments”.
 
-6.  The next octet and half is fragment number. If this packet was
-    fragmented, this is the number this fragment represents.
+6.  The next thirteen bits, completing those two octets, are the
+    fragment offset. If this packet was fragmented, this says where this
+    fragment’s data belongs in the original datagram, counted in units
+    of 8 octets.
 
 7.  The next octet is time to live. So this is the number of "hops"
     (travels over a wire) a packet is allowed to go. This is set because
@@ -1818,7 +1826,7 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
 11. The destination address is where you want the packet to be sent to.
     Destinations are crucial to the routing process.
 
-12. Additional options: Hosts of additional options, this is variadic in
+12. Additional options: Hosts of additional options, this is variable in
     size.
 
 13. Footer: A bit of padding to make sure your data is a multiple of 4
@@ -1910,7 +1918,7 @@ could flood the network fast.
 When it comes to Event-Driven IO, the name of the game is to be fast.
 One extra system call is considered slow. OpenBSD and FreeBSD have an
 arguably better model of asynchronous IO from the kqueue model. Kqueue
-is a system call that is exclusive to the BSDs and MacOs. It allows you
+is a system call that is exclusive to the BSDs and macOS. It allows you
 to modify file descriptor events and read file descriptors all in a
 single call under a unified interface. So what are the benefits?
 

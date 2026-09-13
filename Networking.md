@@ -113,17 +113,14 @@ The following is a short introduction to internet protocol (IP), the
 primary way to send datagrams of information from one machine to
 another. “IP4”, or more precisely, IPv4 is version 4 of the Internet
 Protocol that describes how to send packets of information across a
-network from one machine to another. Even as of 2018, IPv4 still
-dominates Internet traffic, but Google reports that 24 countries now
-supply 15% of their traffic through IPv6 (“State of Ipv6 Deployment
-2018”
-<a href="#ref-internet_society_2018">#ref-internet_society_2018</a>). A
-significant limitation of IPv4 is that source and destination addresses
-are limited to 32 bits. IPv4 was designed at a time when the idea of 4
-billion devices connected to the same network was unthinkable or at
-least not worth making the packet size larger. IPv4 addresses are
-written typically in a sequence of four octets delimited by periods
-"255.255.255.0" for example.
+network from one machine to another. IPv4 carried most Internet traffic
+for decades and is still widely used today, although IPv6 is catching up
+(see below). A significant limitation of IPv4 is that source and
+destination addresses are limited to 32 bits. IPv4 was designed at a
+time when the idea of 4 billion devices connected to the same network
+was unthinkable or at least not worth making the packet size larger.
+IPv4 addresses are written typically in a sequence of four octets
+delimited by periods "255.255.255.0" for example.
 
 Each IPv4 datagram includes a small header - typically 20 octets, that
 includes a source and destination address. Conceptually the source and
@@ -131,14 +128,17 @@ destination addresses can be split into two: a network number the upper
 bits and lower bits represent a particular host number on that network.
 
 A newer packet protocol IPv6 solves many of the limitations of IPv4 like
-making routing tables simpler and 128-bit addresses. However, little web
-traffic is IPv6 based on comparison as of 2018 (“State of Ipv6
-Deployment 2018”
-<a href="#ref-internet_society_2018">#ref-internet_society_2018</a>). We
-write IPv6 addresses in a sequence of eight, four hexadecimal delimiters
-like "1F45:0000:0000:0000:0000:0000:0000:0000". Since that can get
-unruly, we can omit the zeros "1F45::". A machine can have an IPv6
-address and an IPv4 address.
+making routing tables simpler and 128-bit addresses. Adoption was slow
+at first: in 2018, only a small fraction of web traffic used IPv6
+(“State of Ipv6 Deployment 2018”
+<a href="#ref-internet_society_2018">#ref-internet_society_2018</a>). By
+the mid-2020s, Google measured roughly half of its user traffic arriving
+over IPv6 (Google
+<a href="#ref-google_ipv6_stats">#ref-google_ipv6_stats</a>). We write
+IPv6 addresses in a sequence of eight, four hexadecimal delimiters like
+"1F45:0000:0000:0000:0000:0000:0000:0000". Since that can get unruly, we
+can omit the zeros "1F45::". A machine can have an IPv6 address and an
+IPv4 address.
 
 There are special IP Addresses. One such in IPv4 is `127.0.0.1`, IPv6 as
 `0:0:0:0:0:0:0:1` or `::1` also known as localhost. Packets sent to
@@ -157,12 +157,10 @@ aside follows.
 divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/networking/drawings/ipv6_datagram.png)
 
 One of the big features of IPv6 is the address space. The world ran out
-of IP addresses a while ago and has been using hacks to get around that.
-With IPv6 there are enough internal and external addresses so even if we
-discover alien civilizations, we probably won’t run out. The other
-benefit is that these addresses are leased not bought, meaning that if
-something drastic happens in let’s say the Internet of things and there
-needs to be a change in the block addressing scheme, it can be done.
+of IPv4 addresses years ago (IANA handed out its last free blocks in
+2011) and has been using hacks to get around that. With IPv6 there are
+enough internal and external addresses so even if we discover alien
+civilizations, we probably won’t run out.
 
 Another big feature is security through IPsec. IPv4 was designed with
 little to no security in mind. As such, now there is a key exchange
@@ -424,7 +422,7 @@ network byte order. `htonl(xyz)` returns the 32-bit unsigned integer
 have the computers specify the order.
 
 These functions are read as ‘host to network’. The inverse functions
-(`ntohs`, `ntohl`) convert network ordered byte values to host-ordered
+(`ntohs`, `ntohl`) convert network ordered byte values to host byte
 ordering. So, is host-ordering little-endian or big-endian? The answer
 is - it depends on your machine\! It depends on the actual architecture
 of the host running the code. If the architecture happens to be the same
@@ -703,9 +701,10 @@ If the client had requested a non-existent path, e.g. `GET
 
     HTTP/1.1 404 Not Found
 
-For more information, RFC 7231 has the most current specifications on
-the most common HTTP method today (Fielding and Reschke
-<a href="#ref-rfc7231">#ref-rfc7231</a>).
+For more information, RFC 9110 (which replaced RFC 7231 in 2022) is the
+current specification of HTTP semantics, including the request methods
+and status codes (Fielding, Nottingham, and Reschke
+<a href="#ref-rfc9110">#ref-rfc9110</a>).
 
 ## Layer 4: TCP Server
 
@@ -1226,10 +1225,10 @@ usually made over HTTPS. HTTPS uses what is called the TLS (formerly
 known as SSL) to secure transmissions and verify that the hostname is
 recognized by a Certificate Authority. Certificate Authorities often get
 hacked so be careful of equating a green lock to secure. Even with this
-added layer of security, the United States government has recently
-issued a request for everyone to upgrade their DNS to DNSSec which
-includes additional security-focused technologies to verify with high
-probability that an IP address is truly associated with a hostname.
+added layer of security, the United States government has required its
+federal agencies to deploy DNSSEC since 2008; DNSSEC includes additional
+security-focused technologies to verify with high probability that an IP
+address is truly associated with a hostname.
 
 Digression aside, DNS works like this in a nutshell:
 
@@ -1533,19 +1532,17 @@ There are several problems with using epoll. Here we will detail a few.
 
 1.  There are two modes. Level triggered and edge-triggered. Level
     triggered means that while the file descriptor has events on it, it
-    will be returned by epoll when calling the ctl function. In
-    edge-triggered, the caller will only get the file descriptor once it
-    goes from zero events to an event. This means if you forget to read,
-    write, accept etc on the file descriptor until you get an
-    EWOULDBLOCK, that file descriptor will be dropped.
+    will be returned by every call to `epoll_wait`. In edge-triggered,
+    the caller will only get the file descriptor once it goes from zero
+    events to an event. This means if you forget to read, write, accept
+    etc on the file descriptor until you get an EWOULDBLOCK, that file
+    descriptor will be dropped.
 
 2.  If at any point you duplicate a file descriptor and add it to epoll,
     you will get an event from that file descriptor and the duplicated
     one.
 
-3.  You can add an epoll object to epoll. Edge triggered and
-    level-triggered modes are the same because ctl will reset the state
-    to zero events.
+3.  You can add an epoll object to epoll.
 
 4.  Depending on the conditions, you may get a file descriptor that was
     closed from Epoll. This isn’t a bug. The reason that this happens is
@@ -1598,25 +1595,28 @@ a remote procedure call. One of the roles of the stub code is to
 stream to a remote server.
 
 ``` c
-// On the outside, 'getHiscore' looks like a normal function call
+// On the outside, 'getHighScore' looks like a normal function call
 // On the inside, the stub code performs all of the work to send and receive data to and from the remote machine.
 
 int getHighScore(char* game) {
   // Marshal the request into a sequence of bytes:
   char* buffer;
-  asprintf(&buffer,"getHiscore(%s)!", name);
+  asprintf(&buffer,"getHighScore(%s)!", game);
 
   // Send down the wire (we do not send the zero byte; the '!' signifies the end of the message)
+  // fd is an already-connected socket to the remote server
   write(fd, buffer, strlen(buffer) );
+  free(buffer);
 
   // Wait for the server to send a response
-  ssize_t bytesread = read(fd, buffer, sizeof(buffer));
+  char response[64];
+  ssize_t bytesread = read(fd, response, sizeof(response) - 1);
+  if (bytesread < 0) return -1;
 
   // Example: unmarshal the bytes received back from text into an int
-  buffer[bytesread] = 0; // Turn the result into a C string
+  response[bytesread] = 0; // Turn the result into a C string
 
-  int score= atoi(buffer);
-  free(buffer);
+  int score = atoi(response);
   return score;
 }
 ```
@@ -1775,12 +1775,18 @@ Cohen, Danny. 1980. “ON Holy Wars and a Plea for Peace.” *IETF*. IETF.
 
 </div>
 
-<div id="ref-rfc7231">
+<div id="ref-rfc9110">
 
-Fielding, Roy T., and Julian Reschke. 2014. “Hypertext Transfer Protocol
-(HTTP/1.1): Semantics and Content.” Request for Comments. RFC 7231; RFC
-Editor.
-<a href="https://doi.org/10.17487/RFC7231">https://doi.org/10.17487/RFC7231</a>.
+Fielding, Roy T., Mark Nottingham, and Julian Reschke. 2022. “HTTP
+Semantics.” Request for Comments. RFC 9110; RFC Editor.
+<a href="https://doi.org/10.17487/RFC9110">https://doi.org/10.17487/RFC9110</a>.
+
+</div>
+
+<div id="ref-google_ipv6_stats">
+
+Google. 2026. “IPv6 Adoption Statistics.”
+<a href="https://www.google.com/intl/en/ipv6/statistics.html">https://www.google.com/intl/en/ipv6/statistics.html</a>.
 
 </div>
 

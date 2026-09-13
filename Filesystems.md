@@ -513,9 +513,12 @@ if (0 == stat(newpath,&s) && S_ISDIR(s.st_mode)) dirlist(newpath)
 closedir(dirp);
 ```
 
-One final note of caution. `readdir` is not thread-safe\! You shouldn’t
-use the re-entrant version of the function. Synchronizing the filesystem
-within a process is important, so use locks around `readdir`.
+One final note of caution. `readdir` is not guaranteed to be thread-safe
+when several threads share the same directory stream. Don’t reach for
+the re-entrant version `readdir_r`; it is deprecated in glibc. Instead,
+threads that read from separate `DIR*` streams need no extra care, while
+threads that share one `DIR*` stream must use a lock around each call to
+`readdir`.
 
 See the
 <a href="https://linux.die.net/man/3/readdir">https://linux.die.net/man/3/readdir</a>
@@ -576,7 +579,7 @@ links:
     demonstrated below.
     
         $ ln -s file1.txt file2.txt
-        $ ls -i file1.txt blip.txt
+        $ ls -i file1.txt file2.txt blip.txt
         134235 file1.txt
         134236 file2.txt
         134235 blip.txt
@@ -591,13 +594,13 @@ links:
         file1!
         edited file2
         $ cat file2.txt
-        I'm file1!
+        file1!
         edited file2
         $ cat blip.txt
         file1!
         edited file2
-        $ readlink myfile.txt
-        file2.txt
+        $ readlink file2.txt
+        file1.txt
     
     Note that `file2.txt` and `file1.txt` have different inode numbers,
     unlike the hard link, `blip.txt`.
@@ -877,7 +880,7 @@ write(2), execute(1).
 
 Example: `chmod 755 myfile`
 
-1.  r + w + x = digit \* user has 4+2+1, full permission
+1.  user has 4+2+1, read, write and execute (full) permission
 
 2.  group has 4+0+1, read and execute permission
 
@@ -1012,7 +1015,7 @@ Virtual Filesystem list
 If we want a continuous stream of 0s, we can run `cat /dev/zero`.
 
 Another example is the file `/dev/null`, a great place to store bits
-that you never need to read. Bytes sent to `/dev/null/` are never stored
+that you never need to read. Bytes sent to `/dev/null` are never stored
 and simply discarded. A common use of `/dev/null` is to discard standard
 output. For example,
 
@@ -1186,7 +1189,7 @@ so let’s run it using sudo.
 
 ``` bash
         $ mkdir arch
-        $ sudo mount -o loop archlinux-2015.04.01-dual.iso ./arch
+        $ sudo mount -o loop archlinux-2014.11.01-dual.iso ./arch
         $ cd arch
 ```
 
@@ -1468,7 +1471,7 @@ metadata about the entire filesystem. Since we want to be able to read
 this block before we know anything else about the data on disk, this
 needs to be in a well-known location so the start of the disk is a good
 choice. After the superblock, we’ll keep a map of which inodes are being
-used. The nth bit is set if the nth inode – $$ 0 $$ being the inode root
+used. The nth bit is set if the nth inode – $$ 0 $$ being the root inode
 – is being used. Similarly, we store a map recording which data blocks
 are used. Finally, we have an array of inodes followed by the rest of
 the disk - implicitly partitioned into data blocks. One data block may

@@ -283,13 +283,13 @@ look through the entire heap\!
 match](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_first_fit.png)
 
 One thing to keep in mind is that those placement strategies don’t need
-to replace the block. For example, our first fit allocator could’ve
+to split the block. For example, our first fit allocator could’ve
 returned the original block unbroken. Notice that this would lead to
 about 14KiB of space being unused by the user and the allocator. We call
 this internal fragmentation.
 
 In contrast, external fragmentation is that even though we have enough
-memory in the heap, it may be divided up in a way so a continuous block
+memory in the heap, it may be divided up in a way so a contiguous block
 of that size is unavailable. In our previous example, of the 64KiB of
 heap memory, 17KiB is allocated, and 47KiB is free. However, the largest
 available block is only 30KiB because our available unallocated heap
@@ -339,7 +339,7 @@ designate a different subheap for each level and fill up that subheap if
 they need a quick memory allocation scheme that they can throw away.
 
 In practice, we’ll be using the result from a more rigorous survey
-conducted in 2005 (Wilson et al.
+conducted in 1995 (Wilson et al.
 <a href="#ref-10.1007/3-540-60368-9_19">#ref-10.1007/3-540-60368-9_19</a>).
 The survey makes sure to note that memory allocation is a moving target.
 A good allocation scheme to one program may not be a good allocation
@@ -393,11 +393,12 @@ Some additional notes we make
     list as normal.
 
 4.  There are many placement strategies that we haven’t talked about,
-    one is next-fit which is first fit on the next fit block. This adds
-    deterministic randomness – pardon the oxymoron. You won’t be
-    expected to know this algorithm, but know that as you are
-    implementing a memory allocator as part of a machine problem, there
-    are more than these.
+    one is next-fit, which is like first fit except that each search
+    resumes where the previous search stopped instead of starting at the
+    beginning of the heap. This adds deterministic randomness – pardon
+    the oxymoron. You won’t be expected to know this algorithm, but know
+    that as you are implementing a memory allocator as part of a machine
+    problem, there are more than these.
 
 ## Memory Allocator Tutorial
 
@@ -443,8 +444,12 @@ typedef struct {
   size_t block_size;
   char data[0];
 } block;
+// Stored at the end of each block (bt in the figures above)
+typedef struct {
+  size_t block_size;
+} boundary_tag;
 block *p = sbrk(100);
-p->size = 100 - sizeof(*p) - sizeof(BTag);
+p->block_size = 100 - sizeof(*p) - sizeof(boundary_tag);
 // Other block allocations
 ```
 
@@ -452,7 +457,7 @@ We could navigate from one block to the next block by adding the block’s
 size.
 
 ``` c
-p + sizeof(metadata) + p->block_size + sizeof(BTag)
+p + sizeof(metadata) + p->block_size + sizeof(boundary_tag)
 ```
 
 Make sure to get your casting right\! Otherwise, the program will move
@@ -495,7 +500,7 @@ typedef struct {
   char data[0];
 } block;
 block *p = sbrk(100);
-p->size = 100 - sizeof(*p) - sizeof(boundary_tag);
+p->block_size = 100 - sizeof(*p) - sizeof(boundary_tag);
 // Other block allocations
 ```
 
@@ -579,11 +584,11 @@ allocation which is what we are trying to avoid.
 When `free` is called we need to re-apply the offset to get back to the
 ‘real’ start of the block – to where we stored the size information. A
 naive implementation would simply mark the block as unused. If we are
-storing the block allocation status in a bitfield, then we need to clear
-the bit:
+storing the block allocation status in a bitfield, then we need to set
+the `is_free` bit:
 
 ``` c
-p->info.is_free = 0;
+p->info.is_free = 1;
 ```
 
 However, we have a bit more work to do. If the current block and the
@@ -812,7 +817,7 @@ or the appendix of the book
     with Fragmentation, right? Expected Time Complexity?
 
   - Let’s say that we are using a buddy allocator with a new slab of
-    64kb. How does it go about allocating 1.5kb?
+    64KiB. How does it go about allocating 1.5KiB?
 
   - When does the 5 line `sbrk` implementation of malloc have a use?
 

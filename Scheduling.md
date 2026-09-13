@@ -280,8 +280,8 @@ the total running time of the process as a proxy for the burst time.
 
 Preemptive shortest job first is like shortest job first but if a new
 job comes in with a shorter runtime than the total runtime of the
-current job, it is run instead. If it is equal like our example our
-algorithm can choose. The scheduler uses the *total* runtime of the
+current job, it is run instead. If the runtimes are equal, our algorithm
+can choose either. The scheduler uses the *total* runtime of the
 process. If the scheduler wants to compare the shortest *remaining* time
 left, that is a variant of PSJF called Shortest Remaining Time First
 (SRTF).
@@ -301,12 +301,15 @@ scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/s
 
 Here’s what our algorithm does. It runs P2 because it is the only thing
 to run. Then P1 comes in at 1000ms, P2 runs for 2000ms, so our scheduler
-preemptively stops P2, and lets P1 run all the way through. This is
-completely up to the algorithm because the times are equal. Then, P5
-comes in – since no processes are running, the scheduler will run
-process 5. P4 comes in, and since the runtimes are equal to P5, the
-scheduler stops P5 and runs P4. Finally, P3 comes in, preempts P4, and
-runs to completion. Then P4 runs, then P5 runs.
+preemptively stops P2, and lets P1 run all the way through, because P1’s
+total runtime (1000ms) is shorter than P2’s (2000ms). P2 then runs to
+completion. Then, P5 comes in – since no processes are running, the
+scheduler will run process 5. P4 comes in, and since its total runtime
+(4000ms) is shorter than P5’s (5000ms), the scheduler stops P5 and runs
+P4. Finally, P3 comes in, preempts P4, and runs to completion. Then P4
+runs, then P5 runs. Under SRTF (shortest remaining time first), which
+compares remaining rather than total time, each of these preemptions
+(when P1, P4 and P3 arrive) would be a tie.
 
 **Advantages**
 
@@ -363,8 +366,8 @@ After a small time step though, a running process will be forcibly
 removed from the running state and placed back on the ready queue. This
 ensures long-running processes refrain from starving all other processes
 from running. The maximum amount of time that a process can execute
-before being returned to the ready queue is called the time quanta. As
-the time quanta approaches infinity, Round Robin will be equivalent to
+before being returned to the ready queue is called the time quantum. As
+the time quantum approaches infinity, Round Robin will be equivalent to
 FCFS.
 
 ![Round Robin

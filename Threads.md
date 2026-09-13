@@ -66,7 +66,7 @@ On the other hand, creating threads is more useful when:
 
   - When you can’t deal with the overhead of processes
 
-  - When you want communication between the processes simplified
+  - When you want communication between the threads simplified
 
   - When you want threads to be part of the same process
 
@@ -80,7 +80,7 @@ space for parameters and automatic variables. Once it returns from a
 function, we can move the stack pointer back up to its previous value.
 We keep a copy of the old stack pointer value - on the stack\! This is
 why returning from a function is quick. It’s easy to ‘free’ the memory
-used by automatic variables because the program needs to change the
+used by automatic variables because the program only needs to change the
 stack pointer.
 
 In a multi-threaded program, there are multiple stacks but only one
@@ -377,8 +377,8 @@ int main() {
 }
 ```
 
-Race conditions aren’t in our code. They can be in provided code. Some
-functions like `asctime`, `getenv`, `strtok`, `strerror` are not
+Race conditions aren’t only in our code. They can be in provided code.
+Some functions like `asctime`, `getenv`, `strtok`, `strerror` are not
 thread-safe. Let’s look at a simple function that is also not
 ‘thread-safe’. The result buffer could be stored in global memory.
 This is good in a single-threaded program. We wouldn’t want to return a
@@ -402,15 +402,14 @@ solution.
 
 ``` c
 int to_message_r(int num, char *buf, size_t nbytes) {
-  size_t written;
+  int written;
   if (num < 10) {
-    written = snprintf(buf, nbtytes, "%d : blah blah" , num);
+    written = snprintf(buf, nbytes, "%d : blah blah" , num);
   } else {
-    strncpy(buf, "Unknown", nbytes);
-    buf[nbytes] = '\0';
-    written = strlen(buf) + 1;
+    written = snprintf(buf, nbytes, "%s", "Unknown");
   }
-  return written <= nbytes;
+  // Nonzero if the whole message (and its '\0') fit in buf
+  return written >= 0 && (size_t) written < nbytes;
 }
 ```
 
@@ -497,9 +496,11 @@ With your new understanding of threads, all you need to do is create a
 thread for the left half, and one for the right half. Given that your
 CPU has multiple real cores, you will see a speedup following
 <a href="https://en.wikipedia.org/wiki/Amdahl's_law">https://en.wikipedia.org/wiki/Amdahl's_law</a>.
-The time complexity analysis gets interesting here as well. The parallel
-algorithm runs in $$ O(\log^3(n)) $$ running time because the analysis
-assumes that we have a lot of cores.
+The time complexity analysis gets interesting here as well. Even if we
+assume that we have as many cores as we need, the algorithm as written
+runs in $$ O(n) $$ time, because the final merge of the two halves is
+still done sequentially by a single thread. Parallelizing the merge step
+as well brings the running time down to $$ O(\log^2(n)) $$.
 
 In practice though, we typically do two changes. One, once the array
 gets small enough, we ditch the Parallel Merge Sort algorithm and do a
@@ -582,13 +583,13 @@ process. Take a look at the example code below.
 
 ``` c
 
-// 8 KiB stacks
+// 8 MiB stacks
 #define STACK_SIZE (8 * 1024 * 1024)
 
 int thread_start(void *arg) {
   // Just like the pthread function
-  puts("Hello Clone!")
-  // This share the same heap and address space!
+  puts("Hello Clone!");
+  // This shares the same heap and address space!
   return 0;
 }
 
@@ -597,10 +598,10 @@ int main() {
   char *child_stack = malloc(STACK_SIZE);
   // Remember stacks work by growing down, so we need
   // to give the top of the stack
-  char *stack_top = stack + STACK_SIZE;
+  char *stack_top = child_stack + STACK_SIZE;
 
   // clone create thread
-  pid_t pid = clone(thread_start, stack_top, SIGCHLD, NULL);
+  pid_t pid = clone(thread_start, stack_top, CLONE_VM | SIGCHLD, NULL);
   if (pid == -1) {
     perror("clone");
     exit(1);

@@ -62,13 +62,13 @@ Allocation Graph and each resource in the cycle provides only one
 instance, then the processes will deadlock. For example, if process 1
 holds resource A, process 2 holds resource B and process 1 is waiting
 for B and process 2 is waiting for A, then processes 1 and 2 will be
-deadlocked <a href="#ragfigure">#ragfigure</a>. We’ll make the
-distinction that the system is in deadlock by definition if all workers
-cannot perform an operation other than waiting. So, as long as every
-resource offers a single instance, detecting deadlock means searching
-the graph for a cycle. Both the processes and the resources are nodes,
-and every edge has a direction, so this is cycle detection in a
-*directed* graph. The usual tool is a depth-first search that records
+deadlocked (see Figure <a href="#ragfigure">#ragfigure</a>). We’ll make
+the distinction that the system is in deadlock by definition if all
+workers cannot perform an operation other than waiting. So, as long as
+every resource offers a single instance, detecting deadlock means
+searching the graph for a cycle. Both the processes and the resources
+are nodes, and every edge has a direction, so this is cycle detection in
+a *directed* graph. The usual tool is a depth-first search that records
 two different facts about each node: whether we have finished exploring
 it, and whether it sits on the path we are currently walking. The
 pseudocode below keeps each of those facts in a `set`, which you can
@@ -262,16 +262,16 @@ share the pen and paper. Breaking circular wait could be that the
 students agree to grab the pen then the paper. As proof by
 contradiction, say that deadlock occurs under the rule and the
 conditions. Without loss of generality, that means a student would have
-to be waiting on a pen while holding the paper and the other waiting on
-a pen and holding the paper. We have contradicted ourselves because one
-student grabbed the paper without grabbing the pen, so deadlock fails to
-occur. Breaking hold and wait could be that the students try to get the
-pen and then the paper and if a student fails to grab the paper then
-they release the pen. This introduces a new problem called *livelock*
-which will be discussed later. Breaking preemption means that if the two
-students are in deadlock the teacher can come in and break up the
-deadlock by giving one of the students a held item or telling both
-students to put the items down.
+to be waiting on the pen while holding the paper and the other waiting
+on the paper while holding the pen. We have contradicted ourselves
+because one student grabbed the paper without grabbing the pen, so
+deadlock fails to occur. Breaking hold and wait could be that the
+students try to get the pen and then the paper and if a student fails to
+grab the paper then they release the pen. This introduces a new problem
+called *livelock* which will be discussed later. Breaking preemption
+means that if the two students are in deadlock the teacher can come in
+and break up the deadlock by giving one of the students a held item or
+telling both students to put the items down.
 
 Livelock relates to deadlock. Consider the breaking hold-and-wait
 solution as above. Though deadlock is avoided, if the philosopher picks
@@ -518,7 +518,7 @@ Since circular wait cannot hold, deadlock cannot happen.
 Here is a visualization of the worst-case. The system is about to
 deadlock, but the approach resolves it.
 
-![Stallings solution almost
+![Stallings’ solution almost
 deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_stalling.png)
 
 ### Partial Ordering (Dijkstra’s Solution)
@@ -578,8 +578,8 @@ show.
   
 **(Optional) ■**  
 
-![Stallings solution partial
-deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_partial.png)
+![Dijkstra’s partial ordering
+solution](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_partial.png)
 
 There are a few other solutions (clean/dirty forks and the actor model)
 in the appendix.

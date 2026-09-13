@@ -95,7 +95,7 @@ int main() {
 }
 ```
 
-A typical output of the above code is `ARGGGH sum is <some number less
+A typical output of the above code is `ARRRRG sum is <some number less
 than expected>` because there is a race condition. The code allows two
 threads to read and write `sum` at the same time. For example, both
 threads copy the current value of sum into CPU that runs each thread
@@ -266,12 +266,12 @@ return NULL;
 }
 ```
 
-This process runs slower because we lock and unlock the mutex a million
-times, which is expensive - at least compared with incrementing a
-variable. In this simple example, we didn’t need threads - we could have
-added up twice\! A faster multi-thread example would be to add one
-million using an automatic (local) variable and only then adding it to a
-shared total after the calculation loop has finished:
+This process runs slower because we lock and unlock the mutex ten
+million times, which is expensive - at least compared with incrementing
+a variable. In this simple example, we didn’t need threads. A faster
+multi-thread example would be to add ten million using an automatic
+(local) variable and only then adding it to a shared total after the
+calculation loop has finished:
 
 ``` c
 int local = 0;
@@ -298,7 +298,7 @@ The following code creates a mutex that does effectively nothing.
 ``` c
 int a;
 pthread_mutex_t m1 = PTHREAD_MUTEX_INITIALIZER,
-m2 = = PTHREAD_MUTEX_INITIALIZER;
+m2 = PTHREAD_MUTEX_INITIALIZER;
 // later
 // Thread 1
 pthread_mutex_lock(&m1);
@@ -371,7 +371,7 @@ void unlock(mutex_t *m) {
 Version 1 uses ‘busy-waiting’ unnecessarily wasting CPU resources.
 However, there is a more serious problem. We have a race-condition\! If
 two threads both called `lock` concurrently, it is possible that both
-threads would read `m_locked` as zero. Thus both threads would believe
+threads would read `m->locked` as zero. Thus both threads would believe
 they have exclusive access to the lock and both threads will continue.
 
 We might attempt to reduce the CPU overhead a little by calling
@@ -417,7 +417,7 @@ int mutex_init(mutex* mtx){
 ```
 
 This is the initialization code, nothing fancy here. We set the state of
-the mutex to unlocked and set the owner to locked.
+the mutex to unlocked and set the owner to unassigned.
 
 ``` c
 int mutex_lock(mutex* mtx){
@@ -884,8 +884,8 @@ int main() {
 
 Before we fix the problems with semaphores, how would we fix the
 problems with condition variables? Try it out before you look at the
-code in the previous section. We need to wait in push and pop if our
-stack is full or empty respectively. Attempted solution:
+code below. We need to wait in push and pop if our stack is full or
+empty respectively. Attempted solution:
 
 ``` c
 // Assume cv is a condition variable
@@ -907,8 +907,8 @@ double pop(stack_t *s) {
 }
 ```
 
-Does the following solution work? Take a second before looking at the
-answer to spot the errors.
+Does the above solution work? Take a second before looking at the answer
+to spot the errors.
 
 So did you catch all of them?
 
@@ -970,12 +970,13 @@ double pop() {
   // Wait until there's at least one item
   sem_wait(&sitems);
   ...
+}
 
-  void push(double v) {
-    // Wait until there's at least one space
-    sem_wait(&sremain);
-    ...
-  }
+void push(double v) {
+  // Wait until there's at least one space
+  sem_wait(&sremain);
+  ...
+}
 ```
 
 Sketch \#2 has implemented the `post` too early. Another thread waiting
@@ -1039,7 +1040,7 @@ sem_t sitems, sremain;
 
 void init() {
   sem_init(&sitems, 0, 0);
-  sem_init(&sremains, 0, SPACES); // 10 spaces
+  sem_init(&sremain, 0, SPACES); // 10 spaces
 }
 
 double pop() {
@@ -1328,9 +1329,9 @@ version of his algorithm is shown below that uses a shared variable
     // Do Critical Section stuff
     lower my flag
 
-This solution satisfies Mutual Exclusion, Bounded Wait and Progress. If
-thread \#2 has set turn to 2 and is currently inside the critical
-section. Thread \#1 arrives, *sets the turn back to 1* and now waits
+This solution satisfies Mutual Exclusion, Bounded Wait and Progress.
+Suppose thread \#2 has set turn to 1 and is currently inside the
+critical section. Thread \#1 arrives, *sets the turn to 2* and now waits
 until thread 2 lowers the flag.
 
 1.  Mutual Exclusion. Let’s try to sketch a simple proof again. A thread
@@ -1374,7 +1375,7 @@ a primitive, or we may deadlock\!
     typedef struct sem_t {
       ssize_t count;
       pthread_mutex_t m;
-      pthread_condition_t cv;
+      pthread_cond_t cv;
     } sem_t;
     ```
 
@@ -1776,11 +1777,12 @@ readers or writers Which brings us to attempt \#3.
 ### Attempt \#3
 
 Remember that `pthread_cond_wait` performs *Three* actions. Firstly, it
-atomically unlocks the mutex and then sleeps (until it is woken by
-`pthread_cond_signal` or `pthread_cond_broadcast`). Thirdly, the awoken
-thread must re-acquire the mutex lock before returning. Thus only one
-thread can actually be running inside the critical section defined by
-the lock and unlock() methods.
+unlocks the mutex. Secondly, it sleeps (until it is woken by
+`pthread_cond_signal` or `pthread_cond_broadcast`); these first two
+actions happen atomically. Thirdly, the awoken thread must re-acquire
+the mutex lock before returning. Thus only one thread can actually be
+running inside the critical section defined by the lock and unlock()
+methods.
 
 Implementation \#3 below ensures that a reader will enter the
 `cond_wait` if any writers are writing.
@@ -2289,27 +2291,29 @@ So what should we do? We should use a shared mutex\! Consider the
 following code.
 
 ``` c
-pthread_mutex_t * mutex = NULL;
-pthread_mutexattr_t attr;
+pthread_mutex_t * pmutex = NULL;
+pthread_mutexattr_t attrmutex;
 
 void write_string(const char *data) {
-  pthread_mutex_lock(mutex);
+  pthread_mutex_lock(pmutex);
   int fd = open("my_file.txt", O_WRONLY);
   int bytes_to_write = strlen(data), written = 0;
   while(written < bytes_to_write) {
-    written += write(fd, data + written, bytes_to_write - written);
+    ssize_t result = write(fd, data + written, bytes_to_write - written);
+    if(result == -1) break; // give up on an error
+    written += result;
   }
   close(fd);
-  pthread_mutex_unlock(mutex);
+  pthread_mutex_unlock(pmutex);
 }
 
 int main() {
-  pthread_mutexattr_init(&attr);
-  pthread_mutexattr_setpshared(&attr, PTHREAD_PROCESS_SHARED);
+  pthread_mutexattr_init(&attrmutex);
+  pthread_mutexattr_setpshared(&attrmutex, PTHREAD_PROCESS_SHARED);
   pmutex = mmap (NULL, sizeof(pthread_mutex_t),
   PROT_READ|PROT_WRITE, MAP_SHARED|MAP_ANON, -1, 0);
   pthread_mutex_init(pmutex, &attrmutex);
-  if(!fork()) {
+  if(fork()) { // parent
     write_string("key1: value1");
     wait(NULL);
     pthread_mutex_destroy(pmutex);

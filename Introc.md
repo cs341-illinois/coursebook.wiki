@@ -1598,7 +1598,7 @@ person->length = length;
 ```
 
 ![Struct pointing to 11 boxes, 4 filled with 0006, 7
-junk](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/introc/drawings/memory_model_length.png)
+empty](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/introc/drawings/memory_model_length.png)
 
 Now, we can write a string to the end of our struct with the following
 call.

@@ -62,18 +62,18 @@ Allocation Graph and each resource in the cycle provides only one
 instance, then the processes will deadlock. For example, if process 1
 holds resource A, process 2 holds resource B and process 1 is waiting
 for B and process 2 is waiting for A, then processes 1 and 2 will be
-deadlocked (see Figure <a href="#ragfigure">#ragfigure</a>). We’ll make
-the distinction that the system is in deadlock by definition if all
-workers cannot perform an operation other than waiting. So, as long as
-every resource offers a single instance, detecting deadlock means
-searching the graph for a cycle. Both the processes and the resources
-are nodes, and every edge has a direction, so this is cycle detection in
-a *directed* graph. The usual tool is a depth-first search that records
-two different facts about each node: whether we have finished exploring
-it, and whether it sits on the path we are currently walking. The
-pseudocode below keeps each of those facts in a `set`, which you can
-picture as a hash set of node identifiers offering constant time
-insertion, removal and membership tests.
+deadlocked (see Figure <a href="#deadlockfigure">#deadlockfigure</a>).
+We’ll make the distinction that the system is in deadlock by definition
+if all workers cannot perform an operation other than waiting. So, as
+long as every resource offers a single instance, detecting deadlock
+means searching the graph for a cycle. Both the processes and the
+resources are nodes, and every edge has a direction, so this is cycle
+detection in a *directed* graph. The usual tool is a depth-first search
+that records two different facts about each node: whether we have
+finished exploring it, and whether it sits on the path we are currently
+walking. The pseudocode below keeps each of those facts in a `set`,
+which you can picture as a hash set of node identifiers offering
+constant time insertion, removal and membership tests.
 
 ``` c
 // Pseudocode. A node is either a process or a resource.
@@ -150,7 +150,12 @@ an instance and free somebody to continue, so a cycle remains necessary
 for deadlock but stops being sufficient.
 
 ![Graph based
-Deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/deadlock.png)
+Deadlock<span label="deadlockfigure"></span>](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/deadlock.png)
+
+In this graph, process 1 holds resource 1 and is requesting resource 2,
+while process 2 holds resource 2 and is requesting resource 1. The
+dashed edges mark that cycle, so processes 1 and 2 are deadlocked, and
+process 3, which is requesting both resources, is stuck behind them.
 
 ## Coffman Conditions
 
@@ -520,6 +525,11 @@ deadlock, but the approach resolves it.
 
 ![Stallings’ solution almost
 deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_stalling.png)
+
+Because one seat is empty, there are more forks than philosophers. Even
+if all five remaining philosophers hold their left fork, one fork is
+still free, so at least one philosopher can pick up a second fork and
+eat.
 
 ### Partial Ordering (Dijkstra’s Solution)
 

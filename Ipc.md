@@ -166,6 +166,10 @@ The way to read from a particular address above is visualized below.
 ![One level dereference
 example](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/level_split_filled.png)
 
+In this example, the top 20 bits 11110000111100001111 select the page
+table entry that holds frame 357. The offset 000010101010 then selects
+the byte inside frame 357.
+
 And if we were reading from it, ’return’ that value. This sounds like a
 perfect solution. Take each address and map it to a virtual address in
 sequential order. The process will believe that the address looks
@@ -218,6 +222,11 @@ Following our example, here is what the dereference would look like.
 
 ![Full page example
 dereference](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/multi_level_filled.png)
+
+Here the top 10 bits 1111000011 select directory entry 173, which points
+to sub-table 173. The middle 10 bits 1100001111 select the entry holding
+frame 241, and the offset 000010101010 selects the byte inside frame
+241.
 
 #### Calculating Size Concerns
 

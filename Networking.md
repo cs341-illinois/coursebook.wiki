@@ -156,6 +156,11 @@ aside follows.
 ![IPv6 Datagram
 divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/networking/drawings/ipv6_datagram.png)
 
+In the header above, the first 32 bits hold a 4-bit version, an 8-bit
+traffic class, and a 20-bit flow label. The next 32 bits hold the 16-bit
+payload length, the 8-bit next header field, and the 8-bit hop limit,
+followed by the 128-bit source and destination addresses.
+
 One of the big features of IPv6 is the address space. The world ran out
 of IPv4 addresses years ago (IANA handed out its last free blocks in
 2011) and has been using hacks to get around that. With IPv6 there are
@@ -310,6 +315,12 @@ non-preferred IP address. The page may load slower.
 
 ![Extra: TCP Header
 Specification](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/networking/drawings/tcp_header.png)
+
+In the header above, each row is 32 bits wide. The 16-bit source and
+destination ports come first, then the 32-bit sequence and
+acknowledgment numbers, then the data offset, reserved bits, flags, and
+a 16-bit window size, then the checksum and urgent pointer, and finally
+any options, padded to a multiple of 32 bits.
 
 Most services on the Internet today use TCP because it efficiently hides
 the complexity of the lower, packet-level nature of the Internet. TCP or

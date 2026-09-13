@@ -256,6 +256,9 @@ following table.
 ![Empty heap
 blocks](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_empty.png)
 
+From the lowest address, the blocks are 16KiB free, 10KiB allocated,
+1KiB free, 1KiB allocated, 30KiB free, 4KiB allocated, and 2KiB free.
+
 If a new malloc request for 2KiB is executed (`malloc(2048)`), where
 should `malloc` reserve the memory? It could use the last 2KiB hole,
 which happens to be the perfect size\! Or it could split one of the
@@ -274,6 +277,8 @@ so break the 30KiB hole into two:
 
 ![Worst fit finds the worst
 match](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_worst_fit.png)
+
+The request takes 2KiB of that hole and leaves a 28KiB hole behind it.
 
 A first-fit strategy finds the first available hole that is of
 sufficient size so break the 16KiB hole into two. We don’t even have to
@@ -530,6 +535,12 @@ let’s say 16 bytes. The split we’ll have to do is the following.
 ![Malloc
 split](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/malloc_split.png)
 
+The original block is 52 (0x34) bytes: 8 bytes of metadata, 40 bytes of
+space, and a 4-byte boundary tag. After the split, the first block keeps
+16 bytes of space and ends at 0x1C, and the remaining 24 bytes become a
+new block with 8 bytes of metadata, 12 bytes of space, and its own
+4-byte tag.
+
 This is before alignment concerns as well.
 
 ### Alignment and rounding up considerations
@@ -672,6 +683,12 @@ also double coalescing. We’ve included a figure with a common mistake.
 
 ![Free list good and bad
 coalesce](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/free_list_ptrs.png)
+
+In the incorrect version, the merged block still points to where the
+right-hand block used to start, which is now in the middle of the merged
+block. In the correct version, the merged block takes over the
+right-hand block’s link, so the list goes from the merged block straight
+to the next free block.
 
 We recommend when trying to implement malloc that you draw out all the
 cases conceptually and then write the code.

@@ -167,8 +167,10 @@ int main(void) {
     somewhere else on our machine - the location of the C standard
     library. Just remember to include the header and call the function
     with the appropriate parameters (a string literal `"Hello
-    World\n"`). If the newline isn’t included, the buffer will not be
-    flushed (i.e. the write will not complete immediately).
+    World\n"`). When standard output is a terminal it is usually line
+    buffered, so without the newline the text may sit in the buffer and
+    not appear immediately. The buffer is still flushed when the program
+    exits normally.
 
 4.  `return 0`. `main` has to return an integer. By convention,
     `return 0` means success and anything else means failure. Here are
@@ -260,8 +262,8 @@ What is wrong with the macro? Well, it works if a static array is passed
 in because `sizeof` a static array returns the number of bytes that
 array takes up and dividing it by the `sizeof(an_element)` would give
 the number of entries. But if passed a pointer to a piece of memory,
-taking the sizeof the pointer and dividing it by the size of the first
-entry won’t always give us the size of the array.
+taking the `sizeof` of the pointer and dividing it by the size of the
+first entry won’t always give us the size of the array.
 
 ## Language Facilities
 
@@ -688,11 +690,11 @@ should know briefly as of C99.
     ```
 
 16. `struct` is a keyword that allows you to pair multiple types
-    together into a new structure. C-structs are contiguous regions of
-    memory that one can access specific elements of each memory as if
-    they were separate variables. Note that there might be padding
-    between elements, such that each variable is memory-aligned (starts
-    at a memory address that is a multiple of its size).
+    together into a new structure. C structs are contiguous regions of
+    memory whose individual members you can access as if they were
+    separate variables. Note that there might be padding between
+    elements, such that each variable is memory-aligned (starts at a
+    memory address that is a multiple of its size).
     
     ``` c
     struct hostname {
@@ -837,11 +839,12 @@ should know briefly as of C99.
     void foo(void);
     ```
     
-    The other use of `void` is when you are defining an `lvalue`. A
-    `void *` pointer is just a memory address. It is specified as an
-    incomplete type meaning that you cannot dereference it but it can be
-    promoted to any time to any other type. Pointer arithmetic with this
-    pointer is undefined behavior.
+    The other use of `void` is the generic pointer type `void *`. A
+    `void *` pointer is just a memory address. `void` is an incomplete
+    type, meaning that you cannot dereference a `void *`, but it can be
+    converted to any other object pointer type without a cast. Standard
+    C does not allow pointer arithmetic on a `void *`, although gcc and
+    clang permit it as an extension (see the Pointers section).
     
     ``` c
     int *array = void_ptr; // No cast needed
@@ -1118,9 +1121,9 @@ shell, `man -S2 open` or `man -S3 printf`.
 ### Handling Errors
 
 Before we get into the nitty gritty of all the functions, know that most
-functions in C handle errors return oriented. This is at odds with
-programming languages like C++ or Java where the errors are handled with
-exceptions. There are a number of arguments against exceptions.
+functions in C report errors through their return value. This is at odds
+with programming languages like C++ or Java where the errors are handled
+with exceptions. There are a number of arguments against exceptions.
 
 1.  Exceptions make control flow harder to understand.
 
@@ -1487,8 +1490,9 @@ Any behavior missing from the documentation, such as the result of
     
     Be careful though\! Error handling is tricky because the function
     won’t return an error code. If passed an invalid number string, it
-    will return 0. The caller has to be careful from a valid 0 and an
-    error. This often involves an errno trampoline as shown below.
+    will return 0. The caller has to be careful to distinguish a valid 0
+    from an error. This often involves an errno trampoline as shown
+    below.
     
     ``` c
             int main(){
@@ -1514,8 +1518,8 @@ Any behavior missing from the documentation, such as the result of
 
   - `void *memmove(void *dest, const void *src, size_t n)` does the same
     thing as above, but if the memory regions overlap then it is
-    guaranteed that all the bytes will get copied over correctly.
-    `memcpy` and `memmove` both in `string.h`?
+    guaranteed that all the bytes will get copied over correctly. Both
+    `memcpy` and `memmove` are declared in `string.h`.
 
 ## C Memory Model
 
@@ -1857,11 +1861,11 @@ do before the standards committee went off the deep end.
 
 ### Pointer Arithmetic
 
-In addition to adding to an integer, pointers can be added to. However,
-the pointer type is used to determine how much to increment the pointer.
-A pointer is moved over by the value added times the size of the
-underlying type. For char pointers, this is trivial because characters
-are always one byte.
+Just as you can add an integer to an integer, you can add an integer to
+a pointer. However, the pointer type is used to determine how much to
+increment the pointer. A pointer is moved over by the value added times
+the size of the underlying type. For char pointers, this is trivial
+because characters are always one byte.
 
 ``` c
 char *ptr = "Hello"; // ptr holds the memory location of 'H'

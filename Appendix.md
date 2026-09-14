@@ -516,11 +516,12 @@ explained later.
 > function one that affects the file offset, the stream function shall
 > be considered to affect the file offset.)
 
-Summarizing as if two file descriptors are actively being used, the
-behavior is undefined. The other note is that after a fork, the library
-code must prepare the file descriptor as if the other process were to
-make the file active at any time. The last bullet point concerns itself
-with how a process prepares a file descriptor in our case.
+In summary, if both processes actively use handles to the same open file
+description, the result is undefined. The other note is that after a
+fork, the library code must prepare the file descriptor as if the other
+process were to make the file active at any time. The last bullet point
+concerns itself with how a process prepares a file descriptor in our
+case.
 
 > If the stream is open with a mode that allows reading and the
 > underlying open file description refers to a device that is capable of
@@ -848,10 +849,10 @@ aspects.
 
 ### Cutting Edge File systems
 
-There are a few filesystem hardware nowadays that are truly cutting
-edge. The one we’d briefly like to touch on is AMD’s StoreMI. We aren’t
-trying to sell AMD chipsets, but the featureset of StoreMI warrants a
-mention.
+There are a few filesystem hardware technologies nowadays that are truly
+cutting edge. The one we’d briefly like to touch on is AMD’s StoreMI. We
+aren’t trying to sell AMD chipsets, but the featureset of StoreMI
+warrants a mention.
 
 StoreMI is a hardware microcontroller that analyzes how the operating
 system accesses files and moves files/blocks around to speed up the load
@@ -1257,8 +1258,9 @@ These examples are adapted from those.
 ### Sequentially Consistent
 
 Sequentially consistent is the simplest, least error-prone and most
-expensive model. This model says that any change that happens, all
-changes before it will be synchronized between all threads.
+expensive model. This model says that there is a single total order of
+all operations, consistent with each thread’s program order, that all
+threads agree on.
 
 Suppose that `x` is atomic, `y` is an ordinary variable, and both start
 at 0.
@@ -1311,8 +1313,8 @@ Consume is similar to relaxed.
 There are a *lot* of other methods of concurrency than described in this
 book. Posix threads are the finest grained thread construct, allowing
 for tight control of the threads and the CPU. Other languages have their
-abstractions. We’ll talk about a language go that is similar to C in
-terms of simplicity and design, go or golang To get the 5 minute
+abstractions. We’ll talk about a language that is similar to C in terms
+of simplicity and design: Go (or golang). To get the 5 minute
 introduction, feel free to read
 <a href="https://learnxinyminutes.com/docs/go/">https://learnxinyminutes.com/docs/go/</a>
 for go. Here is how we create a "thread" in go.
@@ -1643,9 +1645,9 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
     
     Which says that the scheduler needs to wait for all jobs with a
     higher priority and the same to go before a process can go. Imagine
-    a series of FCFS queues that a process needs to wait your turn.
-    Using Little’s Law for different colored jobs and the formula above
-    we can simplify this
+    a series of FCFS queues that a process needs to wait through before
+    it gets its turn. Using Little’s Law for different colored jobs and
+    the formula above we can simplify this
     
     $$ E[R_i] = \sum\limits_{j=0}^i λ_j E[W_j] * E[S_j] $$
     
@@ -1754,9 +1756,9 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     happens? As always the proof is left to the reader.
 
 3.  Turnaround Time is the same formula $$ E[T] = E[S] + E[W] $$. This
-    means that given a distribution of jobs that has either low waiting
-    time as described above, we will get low turnaround time – we can’t
-    control the distribution of service times.
+    means that given a distribution of jobs that has low waiting time as
+    described above, we will get low turnaround time – we can’t control
+    the distribution of service times.
 
 ### Preemptive Shortest Job First
 
@@ -1892,10 +1894,9 @@ maximum size, it must chunk it up. TCP calculates how many datagrams
 that it needs to construct a packet and ensures that they are all
 transmitted and reconstructed at the end receiver. The reason that we
 barely use this feature is that if any fragment is lost, the entire
-packet is lost. Meaning that, assuming the probability of receiving a
-packet assuming each fragment is lost with an independent percentage,
-the probability of successfully sending a packet drops off exponentially
-as packet size increases.
+packet is lost. Assuming that each fragment is lost independently with
+the same probability, the probability of successfully sending a packet
+drops off exponentially as packet size increases.
 
 As such, TCP slices its packets so that it fits inside one IP datagram.
 The only time that this applies is when sending UDP packets that are too
@@ -1933,12 +1934,12 @@ single call under a unified interface. So what are the benefits?
     second. As such, having one system call to register and grab events
     saves the overhead of having a system call.
 
-3.  The unified system call for all types. kqueue is the truest sense of
-    underlying descriptor agnostic. One can add files, sockets, pipes to
-    it and get full or near full performance. You can add the same to
-    epoll, but Linux’s whole ecosystem with async file input-output has
-    been messed up with `aio`, meaning that since there is no unified
-    interface, you run into weird edge cases.
+3.  The unified system call for all types. kqueue is descriptor-agnostic
+    in the truest sense. One can add files, sockets, pipes to it and get
+    full or near full performance. You can add the same to epoll, but
+    Linux’s whole ecosystem with async file input-output has been messed
+    up with `aio`, meaning that since there is no unified interface, you
+    run into weird edge cases.
 
 ## Assorted Man Pages
 

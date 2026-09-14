@@ -122,7 +122,7 @@ faster to reach than the memory in terms of time (Levinthal
 architecture. Naturally, this leads to problems because there are two
 different copies of the same value, in the cited paper this refers to an
 unshared line. This isn’t a class about caching, but you should know how
-this could impact your code. A short but non-complete list could be
+this could impact your code. A short but non-complete list could be:
 
 1.  Race Conditions\! If a value is stored in two different processor
     caches, then that value should be accessed by a single thread.
@@ -209,7 +209,7 @@ and need to be familiar with.
 `ssh` is short for the Secure Shell (“Ssh(1),”
 <a href="#ref-openbsd_ssh">#ref-openbsd_ssh</a>). It is a network
 protocol that allows you to spawn a shell on a remote machine. Most of
-the time in this class you will need to ssh into your VM like this
+the time in this class you will need to ssh into your VM like this:
 
 ``` bash
 $ ssh netid@sem-cs341-VM.cs.illinois.edu
@@ -232,7 +232,7 @@ If you still think that that is too much typing, you can always alias
 hosts. You may need to restart your VM or reload sshd for this to take
 effect. The config file is available on Linux and Mac distros. For
 Windows, you’ll have to use the Windows Subsystem for Linux (WSL) or
-configure any aliases in PuTTY
+configure any aliases in PuTTY.
 
 ``` bash
 > cat ~/.ssh/config
@@ -280,7 +280,7 @@ branch which you can view on the Github website. The markdown file will
 have information on the test cases and results (like standard out).
 
 Every so often git can break. Here is a list of commands you probably
-won’t need to fix your repo
+won’t need to fix your repo:
 
 1.  git-cherry-pick
 
@@ -296,7 +296,8 @@ won’t need to fix your repo
 
 7.  git-branch
 
-If you are currently on a branch, and you don’t see either
+Normally, `git status` shows that you are on a branch, with output like
+either
 
 ``` bash
 $ git status
@@ -305,7 +306,7 @@ Your branch is up-to-date with 'origin/master'.
 nothing to commit, working directory clean
 ```
 
-or
+or:
 
 ``` bash
 $ git status
@@ -321,7 +322,7 @@ Changes not staged for commit:
 no changes added to commit (use "git add" and/or "git commit -a")
 ```
 
-And something like
+If instead you see something like the following, with no branch at all:
 
 ``` bash
 $ git status
@@ -331,15 +332,15 @@ nothing to commit, working directory clean
 
 Don’t panic, but your repository may be in an unworkable state. If you
 aren’t nearing a deadline, come to office hours or ask your question on
-Edstem, and we’d be happy to help. In an emergency scenario, delete your
-repository and re-clone. **This will lose any local uncommitted changes.
-Make sure to copy any files you were working on outside the directory,
-remove and copy them back in.**
+the class forum, and we’d be happy to help. In an emergency scenario,
+delete your repository and re-clone. **This will lose any local
+uncommitted changes. Make sure to copy any files you were working on
+outside the directory, remove and copy them back in.**
 
 If you want to learn more about git, there are all but an endless number
 of tutorials and resources online that can help you. Here are some links
 that can help you
-    out
+    out:
 
 1.  <a href="https://git-scm.com/docs/gittutorial">https://git-scm.com/docs/gittutorial</a>
 
@@ -432,7 +433,7 @@ task (getting the pointers to contiguous blocks in the malloc MP, for
 example), make them helper functions. And make sure each function does
 one thing well so that you don’t have to debug twice. Let’s say that we
 are doing selection sort by finding the minimum element each iteration
-like so,
+like so:
 
 ``` c
 void selection_sort(int *a, long len){
@@ -452,7 +453,7 @@ void selection_sort(int *a, long len){
 ```
 
 Many can see the bug in the code, but it can help to refactor the above
-method into
+method into these functions:
 
 ``` c
 long max_index(int *a, long start, long end);
@@ -671,7 +672,7 @@ $1 = 42
 ```
 
 You can also set breakpoints interactively from within gdb. Assume that
-we have no optimization and the line numbers are as follows
+we have no optimization and the line numbers are as follows:
 
 ``` bash
 1. int main() {
@@ -697,7 +698,7 @@ $1 = 42
 ##### Checking memory content
 
 We can also use gdb to check the content of different pieces of memory.
-For example,
+For example, consider this program:
 
 ``` c
 int main() {
@@ -706,7 +707,7 @@ int main() {
 }
 ```
 
-Compiled we get
+Compiling and running it, we get:
 
 ``` bash
 $ gcc main.c -g -o main && ./main
@@ -714,7 +715,7 @@ $ Cat ZVQ� $
 ```
 
 We can now use gdb to look at specific bytes of the string and reason
-about when the program should’ve stopped running
+about when the program should’ve stopped running:
 
 ``` bash
 (gdb) l
@@ -1080,8 +1081,9 @@ here:
 
 <a href="http://cs-education.github.io/sys/">http://cs-education.github.io/sys/</a>
 
-Questions? Comments? Use the current semester’s CS341 Edstem:
-<a href="https://edstem.org/">https://edstem.org/</a>
+Questions? Comments? Use the current semester’s CS 341 Ed Discussion
+board, linked from the
+<a href="https://cs341.cs.illinois.edu/">https://cs341.cs.illinois.edu/</a>.
 
 The in-browser virtual machine runs entirely in JavaScript and is
 fastest in Chrome. Note the VM and any code you write is reset when you
@@ -1096,7 +1098,7 @@ you’ll need to submit them later in the course.
 ### Chapter 1
 
 In which our intrepid hero battles standard out, standard error, file
-descriptors and writing to files
+descriptors and writing to files.
 
 1.  **Hello, World\! (system call style)** Write a program that uses
     `write()` to print out "Hi\! My name is \<Your Name\>".
@@ -1126,7 +1128,7 @@ descriptors and writing to files
 ### Chapter 2
 
 Sizing up C types and their limits, `int` and `char` arrays, and
-incrementing pointers
+incrementing pointers.
 
 1.  How many bits are there in a byte?
 
@@ -1170,7 +1172,7 @@ incrementing pointers
 ### Chapter 3
 
 Program arguments, environment variables, and working with character
-arrays (strings)
+arrays (strings).
 
 1.  What are at least two ways to find the length of `argv`?
 
@@ -1193,7 +1195,7 @@ arrays (strings)
 
 ### Chapter 4
 
-Heap and stack memory, and working with structs
+Heap and stack memory, and working with structs.
 
 1.  If I want to use data after the lifetime of the function it was
     created in ends, where should I put it? How do I put it there?
@@ -1265,7 +1267,7 @@ Text input and output and parsing using `getchar`, `gets`, and
 ### C Development
 
 These are general tips for compiling and developing using a compiler and
-git. Some web searches will be useful here
+git. Some web searches will be useful here.
 
 1.  What compiler flag is used to generate a debug build?
 
@@ -1343,12 +1345,14 @@ managers? Ask yourself...
 The biggest tip that we can give you when asking a question on the class
 forum if you want a swift answer is to **ask your question like you were
 trying to answer it**. Like before you ask a question, try to answer it
-yourself. If you are thinking about posting
+yourself. If you are thinking about posting:
 
-> Hi, My code got a 50
+> Hi, My code got a 50% on the autograder. I tried testing it a lot, but
+> couldn’t get it to fail. Can you give me some hints as to the test
+> cases
 
 Sounds good and courteous, but course staff would much much prefer a
-post resembling the following
+post resembling the following:
 
 > Hi, I recently failed test X, Y, Z which is about half the tests on
 > this current assignment. I noticed that they all have something to do

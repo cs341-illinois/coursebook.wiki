@@ -235,15 +235,14 @@ A non-comprehensive list of topics is below.
 7.  What are the benefits and drawbacks to first fit, worst fit, best
     fit?
 
-8.  When would a trivial malloc implementation
+8.  When would the following trivial malloc implementation be
+    acceptable?
     
     ``` c
     void *malloc(int size) {
       return (void *)sbrk(size);
     }
     ```
-    
-    be acceptable?
 
 ## Threading and Synchronization
 
@@ -622,13 +621,13 @@ A non-comprehensive list of topics is below.
 11. What is RAID?
 
 12. In an `ext2` filesystem how many inodes are read from disk to access
-    the first byte of the file `/dir1/subdirA/notes.txt` ? Assume the
+    the first byte of the file `/dir1/subdirA/notes.txt`? Assume the
     directory names and inode numbers in the root directory (but not the
     inodes themselves) are already in memory.
 
 13. In an `ext2` filesystem what is the minimum number of disk blocks
     that must be read from disk to access the first byte of the file
-    `/dir1/subdirA/notes.txt` ? Assume the directory names and inode
+    `/dir1/subdirA/notes.txt`? Assume the directory names and inode
     numbers in the root directory and all inodes are already in memory.
 
 14. In an `ext2` filesystem with 32 bit addresses and 4KiB disk blocks,
@@ -637,8 +636,8 @@ A non-comprehensive list of topics is below.
     double indirection table?
 
 15. Fix the shell command `chmod` below to set the permission of a file
-    `secret.txt` so that the owner can read, write, and execute
-    permissions the group can read and everyone else has no access.
+    `secret.txt` so that the owner can read, write, and execute it, the
+    group can only read it, and everyone else has no access.
     
     ``` bash
     $ chmod 000 secret.txt
@@ -719,7 +718,7 @@ A non-comprehensive list of topics is below.
 
 23. When would you call bind on a TCP client?
 
-24. What is the purpose of socket bind listen accept ?
+24. What is the purpose of `socket`, `bind`, `listen`, and `accept`?
 
 25. Which of the above calls can block, waiting for a new client to
     connect?

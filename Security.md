@@ -5,8 +5,7 @@
       - [Security in C Programs](#security-in-c-programs)
           - [Stack Smashing](#stack-smashing)
           - [Buffer Overflow](#buffer-overflow)
-          - [Out of order instructions &
-            Spectre](#out-of-order-instructions-spectre)
+          - [Out of order instructions & Spectre](#sec:spectre)
           - [Operating Systems Security](#operating-systems-security)
           - [Virtualization Security](#virtualization-security)
       - [Cyber Security](#cyber-security)
@@ -81,8 +80,8 @@ Needed**. If not possible, try to go through the engineering steps.
 2.  Determine whether you need to “hack” the system. A hack is defined
     generally as trying to use a system unintendedly. First, you should
     determine if your use is intended or unintended or somewhere in the
-    middle – get a decision from them. If you can’t get that, make a
-    reasonable judgement as to what the intended use is.
+    middle – get a decision from the system’s owners. If you can’t get
+    that, make a reasonable judgement as to what the intended use is.
 
 3.  Figure out a reasonable estimate of what the cost is to “hacking”
     the system. Get that reasonable estimate checked out with a few
@@ -98,7 +97,7 @@ like busy work and more on the “business side” than computer scientists
 are used to, but your career is at stake here. It is up to you as a
 computing professional to assess the risk and to decide whether to
 execute. Courts generally like sitting on precedent, but you can easily
-say that you aren’t a legal scholar. In lieu, you must be able to say
+say that you aren’t a legal scholar. Instead, you must be able to say
 that you reacted as a “reasonable” engineer would react.
 
 TODO: **Link to some case studies of real engineers having to decide**
@@ -306,10 +305,11 @@ passwords, payment information, etc.
     permissions work slightly differently on directories compared to
     files.
 
-2.  Capabilities. In addition to permissions on files, each user has a
-    certain set of permissions that they can do. For a full list, you
-    can check capabilities(7). In short, allowing a capability allows a
-    user to perform a set of actions. Some examples include controlling
+2.  Capabilities. In addition to permissions on files, a process can be
+    given a certain set of capabilities: specific privileged actions
+    that it is allowed to perform. For a full list, you can check
+    capabilities(7). In short, allowing a capability allows a user to
+    perform a set of actions. Some examples include controlling
     networking devices, creating special files, and peering into IPC or
     interprocess communication.
 
@@ -450,11 +450,11 @@ understand how we can protect against these attacks.
 
 2.  Identity Verification. In TCP, there is no way to verify the
     identity of who the program is connecting to. There are no checks or
-    federated databases in place. One just has to trust the DNS server
-    gave a reasonable response which is almost always the incorrect
-    answer. Apart from systems that have an approved white list or a
-    “secret” connection protocol, there is little at the TCP level
-    that one can do to stop this.
+    federated databases in place. One just has to trust that the DNS
+    server gave the correct address, and blindly trusting it is almost
+    always the wrong decision. Apart from systems that have an approved
+    white list or a “secret” connection protocol, there is little at the
+    TCP level that one can do to stop this.
 
 3.  Syn-Ack Sequence Number. This is a security improvement. TCP
     features what we call sequence numbers. That means that during the

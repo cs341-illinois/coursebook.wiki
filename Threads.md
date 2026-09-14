@@ -197,7 +197,7 @@ Here are some common pthread functions:
     thread is a common way for simple programs to ensure that all
     threads finish. For example, in the following program, the `myfunc`
     threads will probably not have time to get started. On the other
-    hand `exit()` exits the entire process and sets the process’ exit
+    hand `exit()` exits the entire process and sets the process’s exit
     value. This is equivalent to `return ();` in the main method. All
     threads inside the process are stopped. Note the `pthread_exit`
     version creates thread zombies; however, this is not a long-running
@@ -260,12 +260,12 @@ There are many ways to exit threads. Here is a non-complete list:
 
 ## Race Conditions
 
-Race conditions are whenever the outcome of a program is determined by
-its sequence of events determined by the processor. This means that the
-execution of the code is non-deterministic. Meaning that the same
-program can run multiple times and depending on how the kernel schedules
-the threads could produce inaccurate results. The following is the
-canonical race condition.
+A race condition is when the outcome of a program depends on the order
+in which its threads happen to run, which is decided by the scheduler.
+This means that the execution of the code is non-deterministic. The same
+program can run multiple times and, depending on how the kernel
+schedules the threads, produce different (and incorrect) results. The
+following is the canonical race condition.
 
 ``` c
 void *thread_main(void *p) {
@@ -289,12 +289,13 @@ int main() {
 ```
 
 Breaking down the assembly there are many different accesses of the
-code. We will assume that data is stored in the `eax` register. The code
-to increment is the following with no optimization (assume int\_ptr
-contains eax).
+code. For simplicity, assume the shared integer lives in memory at
+`[rbp-4]`. Without optimization, the update compiles to something like
+the following: load the value from memory into the `eax` register,
+double it, and store it back.
 
-    mov eax, DWORD PTR [rbp-4]    ;Loads int_ptr
-    add eax, eax                  ;Does the addition
+    mov eax, DWORD PTR [rbp-4]    ;Loads the value from memory
+    add eax, eax                  ;Doubles it
     mov DWORD PTR [rbp-4], eax    ;Stores it back
 
 Consider this access pattern.
@@ -356,12 +357,12 @@ changing. The new threads start later; in the example output, the last
 thread starts after the loop has finished. To overcome this
 race-condition, we will give each thread a pointer to its own data area.
 For example, for each thread we may want to store the id, a starting
-value and an output value. We will instead treat i as a pointer and cast
-it by value.
+value and an output value. Alternatively, for a single small integer, we
+can cast the value of `i` to a `void*` and pass that value directly.
 
 ``` c
 void* myfunc(void* ptr) {
-  int data = ((int) ptr);
+  int data = (int) (intptr_t) ptr;
   printf("%d ", data);
   return NULL;
 }
@@ -371,7 +372,7 @@ int main() {
   int i;
   pthread_t tid;
   for(i =0; i < 10; i++) {
-    pthread_create(&tid, NULL, myfunc, (void *)i);
+    pthread_create(&tid, NULL, myfunc, (void *) (intptr_t) i);
   }
   pthread_exit(NULL);
 }
@@ -643,7 +644,7 @@ Guiding questions:
   - Why might pthread create fail?
 
   - What are a few things that threads share in a process? What are a
-    few things that threads have different?
+    few things that differ between threads?
 
   - How can a thread uniquely identify itself?
 

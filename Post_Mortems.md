@@ -1,19 +1,19 @@
   - [Post Mortems](#post-mortems)
-      - [Shell Shock](#shell-shock)
-      - [Heartbleed](#heartbleed)
-      - [Dirty Cow](#dirty-cow)
-      - [Meltdown](#meltdown)
-      - [Spectre](#spectre)
-      - [Mars Pathfinder](#mars-pathfinder)
-      - [Mars Again](#mars-again)
-      - [Year 2038](#year-2038)
-      - [Northeast Blackout of 2003](#northeast-blackout-of-2003)
-      - [Apple IOS Unicode Handling](#apple-ios-unicode-handling)
-      - [Apple SSL Verification](#apple-ssl-verification)
-      - [Sony Rootkit Installation](#sony-rootkit-installation)
-      - [The Woes of Shell Scripting](#the-woes-of-shell-scripting)
-      - [Appnexus Double Free](#appnexus-double-free)
-      - [ATT Cascading Failures - 1990](#att-cascading-failures---1990)
+      - [Shell Shock](#pm:shellshock)
+      - [Heartbleed](#pm:heartbleed)
+      - [Dirty Cow](#pm:dirtycow)
+      - [Meltdown](#pm:meltdown)
+      - [Spectre](#pm:spectre)
+      - [Mars Pathfinder](#pm:pathfinder)
+      - [Mars Again](#pm:mars_memory)
+      - [Year 2038](#pm:y2038)
+      - [Northeast Blackout of 2003](#pm:blackout2003)
+      - [Apple IOS Unicode Handling](#pm:ios_unicode)
+      - [Apple SSL Verification](#pm:apple_ssl)
+      - [Sony Rootkit Installation](#pm:sony_rootkit)
+      - [The Woes of Shell Scripting](#pm:steam_rm)
+      - [Appnexus Double Free](#pm:appnexus)
+      - [ATT Cascading Failures - 1990](#pm:att1990)
 
 \[1\] <span> </span>
 
@@ -95,11 +95,15 @@ Lessons Learned: Spinlocks in the kernel are hard.
 
 ## Meltdown
 
-There is an example of this in the background section.
+Meltdown is a close cousin of Spectre: both abuse out-of-order execution
+to leak data the program shouldn’t be able to read. See
+Section <a href="#sec:spectre">#sec:spectre</a> in the security
+chapter.
 
 ## Spectre
 
-Check in the security section.
+See Section <a href="#sec:spectre">#sec:spectre</a> in the security
+chapter.
 
 ## Mars Pathfinder
 
@@ -108,24 +112,30 @@ Scheduling
 
 <a href="https://www.microsoft.com/en-us/research/people/mbj/#!just-for-fun">https://www.microsoft.com/en-us/research/people/mbj/#!just-for-fun</a>
 
-The Mars Pathfinder was a mission that tried to collect climate data on
-Mars. The finder uses a single bus to communicate with different parts.
-Since this was 1997, the hardware itself didn’t have advanced features
-like efficient locking so it was up to the operating system developers
-to regulate that with mutexes. The architecture was pretty simple. There
-was a thread that controlled data along the information bus,
-communications thread, and data collection thread with high, regular,
-and low priorities with respect to scheduling. The other caveat is that
-if an interrupt happened at some interval and a task is running and a
-task is to be scheduled, the task that has the higher priority wins.
+The Mars Pathfinder was a 1997 mission that, among other things,
+collected weather data on Mars. The lander used a single “information
+bus” to pass data between its different parts, and access to the bus was
+protected by a mutex. The architecture was pretty simple. There was a
+bus management thread with high priority, a communications thread with
+medium priority, and a meteorological data collection thread with low
+priority. The scheduler was preemptive: whenever a higher-priority task
+became ready to run, it took the CPU from any lower-priority task.
 
-The pattern that caused everything to start failing was the data
-collection thread starts writing to the bus, the information bus thread
-is waiting on the data. Then the communication thread comes in to
-preempt the other lower priority thread **while the lower priority
-thread still held the mutex**. This means when the regular priority
-thread tried to lock the bus, the rover would deadlock. After some time
-the system would reset, but that isn’t good to leave to chance.
+The pattern that caused everything to start failing went like this. The
+low-priority data collection thread locked the mutex to publish its data
+on the bus. The high-priority bus thread then tried to lock the same
+mutex and had to wait. Then the medium-priority communications thread
+became ready and preempted the low-priority thread **while the
+low-priority thread still held the mutex**. The communications thread
+ran for a long time, so the low-priority thread couldn’t finish and
+release the mutex, and the high-priority bus thread stayed blocked
+behind both of them. This is called `priority inversion`: a
+medium-priority task effectively kept a high-priority task from running.
+After a while, a watchdog timer noticed that the bus thread hadn’t run
+and reset the whole system, losing data each time. The fix, uploaded to
+the spacecraft, was to turn on `priority inheritance` for that mutex, so
+a low-priority thread holding the mutex temporarily runs at the priority
+of the highest-priority thread waiting for it.
 
 Moral of the lesson? Don’t have the applications themselves deal with
 the synchronization. Define a module that handles mutex locking and have
@@ -233,11 +243,12 @@ system, so Sony could monitor the device for unethical activities.
 Privacy concerns aside, and believe me there are a lot of them, the big
 problem was that this rootkit was a backdoor for everyone’s systems if
 programmed incorrectly. A rootkit is a piece of code usually installed
-kernel-side that keeps track of almost anything that a user does. What
-websites visited, what clicks or keys typed etc. If a hacker finds out
-about this and there is a way to access that API from the user space
-level, that means any program can find out important information about
-your device. Needless to say, people were angry.
+kernel-side that keeps track of almost anything that a user does. It can
+see which websites are visited, which buttons are clicked, which keys
+are typed, etc. If a hacker finds out about this and there is a way to
+access that API from the user space level, that means any program can
+find out important information about your device. Needless to say,
+people were angry.
 
 Lessons Learned: Get an antivirus and/or apparmor and make sure that an
 application is only requesting permissions that make sense. If you are
@@ -280,13 +291,15 @@ C/Malloc
 <a href="https://techblog.appnexus.com/2013-09-17-outage-postmortem-586b19ae4307">https://techblog.appnexus.com/2013-09-17-outage-postmortem-586b19ae4307</a>
 
 Appnexus uses an asynchronous garbage collector that reclaims different
-parts of the heap when it believes that objects are unused. The
-architecture is that an element is in the unavailable list and then it
-is taken out to a to-be-freed list. After a certain time if that element
-was unused, it is freed and added to the free list. This is fine until
-two threads try to delete the same object at once, adding to the list
-twice. After less time, one of the objects was deleted, the delete was
-announced to other computers.
+parts of the heap when it believes that objects are unused. To keep
+latency low, when an in-memory object is deleted, it is unlinked from
+other objects and its memory is scheduled to be freed at a safe time in
+the future, when no thread could still be using it. In 2013, a
+rarely-changed object was deleted by a data update, and a bug in the
+code deleted that object twice. The update passed validation because the
+actual free hadn’t happened yet, so it was distributed to all of the
+roughly 900 ad-serving servers. When the scheduled frees finally ran,
+the double free crashed all of them at nearly the same time.
 
 Lessons Learned: Avoid making hacky software if you need to. Modularize,
 and set memory limits, and monitor different parts of your code and
@@ -302,11 +315,15 @@ C
 <a href="http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html">http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html</a>
 
 The bug is explained well at the link above. We recommend reading to
-learn more. A series of network delays that caused some telephone
-switches across the country to think that other switches were operable
-when they weren’t. When the switches came back online, they realized
-they had a huge backlog of calls to route and began doing so. Other
-routing failures and restarts only compounded the problem.
+learn more. A switch in New York reset itself after a fault and told its
+neighbors that it was out of service. When it came back online, it began
+routing the backlog of calls that had built up and sent a burst of
+closely timed messages to other switches. Because of a misplaced `break`
+statement in the C code, a switch that received a second message while
+still processing the first overwrote its own data and reset itself. When
+each of those switches came back online, it sent its own burst of
+messages, so the resets cascaded across all 114 switches in the network
+for about nine hours.
 
 Lessons Learned: Not using C would’ve actually helped here because of
 more rigorous fuzzing (though C++ in this day and age would be worse

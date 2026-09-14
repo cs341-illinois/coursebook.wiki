@@ -287,15 +287,15 @@ that this is for a single-level page table.
 4.  Otherwise,
     
     1.  If the TLB contains the physical memory, get the physical frame
-        from the TLB and perform the read and write.
+        from the TLB and perform the read or write.
     
     2.  If the page exists in memory, check if the process has
         permissions to perform the operation on the page meaning the
         process has access to the page, and it is reading from the
         page/writing to a page that it has permission to do so.
         
-        1.  If so then do the dereference provide the address, cache the
-            results in the TLB
+        1.  If so, translate the address to the physical frame, perform
+            the read or write, and cache the translation in the TLB.
         
         2.  Otherwise, trigger a hardware interrupt. The kernel will
             most likely send a SIGSEGV or a Segmentation Violation.
@@ -323,8 +323,8 @@ between all processes that dynamically load the code into the process
 memory. Each process can only read that memory. Meaning that if a
 program tries to write to a read-only page in memory, it will
 `SEGFAULT`. That is why sometimes memory accesses SEGFAULT and sometimes
-they don’t, it all depends on if your hardware says that a program can
-access.
+they don’t, it all depends on whether the hardware says that the program
+can access that page in that way.
 
 Also, processes can share a page with a child process using the `mmap`
 system call. `mmap` is an interesting call because instead of tying each
@@ -801,8 +801,7 @@ left?
 
 Tip: Notice only the writer (not a reader) can use this signal. To
 inform the reader that a writer is closing their end of the pipe, a
-program could write your special byte (e.g. 0xff) or a message
-(`"Bye!"`).
+program could write a special byte (e.g. 0xff) or a message (`"Bye!"`).
 
 Here’s an example of catching this signal that fails\! Can you see why?
 
@@ -1133,7 +1132,7 @@ On Linux, there are two abstractions with files. The first is the Linux
     the file is not open in write mode, this will break. This may be
     buffered internally.
 
-  - `close` removes a file descriptor from a process’ file descriptors.
+  - `close` removes a file descriptor from a process’s file descriptors.
     This always succeeds for a valid file descriptor.
 
   - `lseek` takes a file descriptor and moves it to a certain position.

@@ -123,9 +123,10 @@ IPv4 addresses are written typically in a sequence of four octets
 delimited by periods "255.255.255.0" for example.
 
 Each IPv4 datagram includes a small header - typically 20 octets, that
-includes a source and destination address. Conceptually the source and
-destination addresses can be split into two: a network number the upper
-bits and lower bits represent a particular host number on that network.
+includes a source and destination address. Conceptually, each source and
+destination address can be split into two parts: the upper bits are a
+network number, and the lower bits represent a particular host number on
+that network.
 
 A newer packet protocol IPv6 solves many of the limitations of IPv4 like
 making routing tables simpler and 128-bit addresses. Adoption was slow
@@ -135,10 +136,13 @@ at first: in 2018, only a small fraction of web traffic used IPv6
 the mid-2020s, Google measured roughly half of its user traffic arriving
 over IPv6 (Google
 <a href="#ref-google_ipv6_stats">#ref-google_ipv6_stats</a>). We write
-IPv6 addresses in a sequence of eight, four hexadecimal delimiters like
-"1F45:0000:0000:0000:0000:0000:0000:0000". Since that can get unruly, we
-can omit the zeros "1F45::". A machine can have an IPv6 address and an
-IPv4 address.
+IPv6 addresses as eight groups of four hexadecimal digits separated by
+colons, like "1F45:0000:0000:0000:0000:0000:0000:0000". Since that can
+get unruly, we can replace one run of consecutive all-zero groups with
+"::", so the address above becomes "1F45::". The "::" may appear only
+once in an address; otherwise, you couldn’t tell how many zero groups
+each one stands for. A machine can have an IPv6 address and an IPv4
+address.
 
 There are special IP Addresses. One such in IPv4 is `127.0.0.1`, IPv6 as
 `0:0:0:0:0:0:0:1` or `::1` also known as localhost. Packets sent to
@@ -329,8 +333,8 @@ built on top of IPv4 and IPv6 and therefore can be described as “TCP/IP”
 or “TCP over IP”. TCP creates a *pipe* between two machines and
 abstracts away the low-level packet-nature of the Internet. Thus, under
 most conditions, bytes sent over a TCP connection are delivered and
-uncorrupted. High performance and error-prone code won’t even assume
-that\!
+uncorrupted. High-performance, error-tolerant code won’t even assume
+that bytes are delivered\!
 
 TCP has many features that set it apart from the other transport
 protocol UDP.
@@ -338,7 +342,7 @@ protocol UDP.
 1.  Ports With IP, you are only allowed to send packets to a machine. If
     you want one machine to handle multiple flows of data, you have to
     do it manually with IP. TCP gives the programmer a set of virtual
-    sockets. Clients specify the socket that you want the packet sent to
+    ports. Clients specify the port that they want the packet sent to
     and the TCP protocol makes sure that applications that are waiting
     for packets on that port receive that. A process can listen for
     incoming packets on a particular port. However, only processes with
@@ -626,7 +630,7 @@ means.
 
 1.  "GET %s HTTP/1.0" This is the request verb interpolated with the
     path. This means to perform the GET verb on the path using the
-    HTTP/1.0 method.
+    HTTP/1.0 protocol version.
 
 2.  "Connection: close" Means that as soon as the request is over,
     please close the connection. This line won’t be used for any other
@@ -697,9 +701,10 @@ HyperText Transfer Protocol. In general, there are six parts:
 
 5.  Any other knobs or switch parameters
 
-6.  The actual body of the request delimited by two new lines. The body
-    of the request is either if the size is specified or until the
-    receiver closes their connection.
+6.  The actual body of the request, which follows a blank line (two new
+    lines in a row). The receiver reads the body either for the number
+    of bytes given in the `Content-Length` header or, if no size is
+    specified, until the sender closes the connection.
 
 The server’s first response line describes the HTTP version used and
 whether the request is successful using a 3 digit response code.
@@ -1009,8 +1014,8 @@ send picture updates using UDP.
   - Manual Flow/Congestion Control You have to manually manage the flow
     and congestion control which is a double-edged sword. On one hand,
     you have full control over everything. On the other hand, TCP has
-    *decades* of optimization, meaning your protocol for its use cases
-    needs to be more efficient that to be more beneficial to use it.
+    *decades* of optimization, so a custom protocol over UDP is only
+    worth it if it beats TCP for your particular use case.
 
   - Multicast This is one thing that you can only do with UDP. This
     means that you can send a message to every peer connected to a
@@ -1093,11 +1098,12 @@ the packet arrives, is processed, etc.
 
 ### UDP Server
 
-There are a variety of function calls available to send UDP sockets. We
-will use the newer `getaddrinfo` to help set up a socket structure.
-Remember that UDP is a simple packet-based (‘datagram’) protocol. There
-is no connection to set up between the two hosts. First, initialize the
-hints addrinfo struct to request an IPv6, passive datagram socket.
+There are a variety of function calls available to send data over UDP
+sockets. We will use the newer `getaddrinfo` to help set up a socket
+structure. Remember that UDP is a simple packet-based (‘datagram’)
+protocol. There is no connection to set up between the two hosts. First,
+initialize the hints addrinfo struct to request an IPv6, passive
+datagram socket.
 
 ``` c
 memset(&hints, 0, sizeof(hints));
@@ -1639,9 +1645,9 @@ this marshaling is Golang’s gRPC or Google RPC. There is a version in C
 as well if you want to check that out.
 
 The server stub code will receive the request, unmarshal the request
-into a valid in-memory data call the underlying implementation and send
-the result back to the caller. Often the underlying library will do this
-for you.
+into a valid in-memory representation, call the underlying
+implementation, and send the result back to the caller. Often the
+underlying library will do this for you.
 
 To implement RPC you need to decide and document which conventions you
 will use to serialize the data into a byte sequence. Even a simple
@@ -1660,9 +1666,9 @@ be unnecessary to send all data items. For example, some items may be
 irrelevant to the specific RPC or can be re-computed by the server from
 the other data items present.
 
-To marshal a linked list, it is unnecessary to send the link pointers,
-stream the values. As part of unmarshaling, the server can recreate a
-linked list structure from the byte sequence.
+To marshal a linked list, it is unnecessary to send the link pointers;
+instead, stream the values. As part of unmarshaling, the server can
+recreate a linked list structure from the byte sequence.
 
 By starting at the head node/vertex, a simple tree can be recursively
 visited to create a serialized version of the data. A cyclic graph will
@@ -1671,12 +1677,12 @@ processed exactly once.
 
 ### Interface Description Language
 
-Writing stub code by hand is painful, tedious, error-prone, difficult to
-maintain and difficult to reverse engineer the wire protocol from the
-implemented code. A better approach is to specify the data objects,
-messages, and services to automatically generate the client and server
-code. A modern example of an Interface Description Language is Google’s
-Protocol Buffer .proto files.
+Writing stub code by hand is painful, tedious, error-prone, and
+difficult to maintain. It is also difficult to reverse engineer the wire
+protocol from the implemented code. A better approach is to specify the
+data objects, messages, and services to automatically generate the
+client and server code. A modern example of an Interface Description
+Language is Google’s Protocol Buffer .proto files.
 
 Even then, Remote Procedure Calls are significantly slower (10x to 100x)
 and more complex than local calls. An RPC must marshal data into a

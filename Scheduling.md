@@ -113,7 +113,7 @@ possible environments and goals. For example, Shortest Job First will
 minimize total wait time across all jobs but in interactive (UI)
 environments it would be preferable to minimize response time at the
 expense of some throughput, while FCFS seems intuitively fair and easy
-to implement but suffers from the Convoy Effect. Arrival time is the
+to implement but suffers from the convoy effect. Arrival time is the
 time at which a process first arrives at the ready queue, and is ready
 to start executing. If a CPU is idle, the arrival time would also be the
 starting time of execution.
@@ -126,7 +126,7 @@ process from the CPU and the CPU would be available to be scheduled for
 other processes. The process terminates due to a signal, is blocked
 waiting for a concurrency primitive, or exits normally. Thus once a
 process is scheduled it will continue even if another process with a
-high priority appears on the ready queue.
+higher priority appears on the ready queue.
 
 With preemption, the existing processes may be removed immediately if a
 more preferred process is added to the ready queue. For example, suppose
@@ -200,7 +200,7 @@ Here are measures of efficiency and their mathematical equations
 
 The convoy effect is when a process takes up a lot of the CPU time,
 leaving all other processes with potentially smaller resource needs
-following like a Convoy Behind them.
+following behind it like a convoy.
 
 Suppose the CPU is currently assigned to a CPU intensive task and there
 is a set of I/O intensive processes that are in the ready queue. These
@@ -217,12 +217,13 @@ system suffers through an indirect effect of starvation of CPU needs of
 all processes.
 
 This effect is usually discussed in the context of FCFS scheduler;
-however, a Round Robin scheduler can also exhibit the Convoy Effect for
+however, a Round Robin scheduler can also exhibit the convoy effect for
 long time-quanta.
 
 ## Scheduling Algorithms
 
-Unless otherwise stated
+Unless otherwise stated, the examples in this section use the following
+processes:
 
 1.  Process 1: Runtime 1000ms
 
@@ -338,7 +339,7 @@ scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/s
 
 Processes are scheduled in the order of arrival. One advantage of FCFS
 is that the scheduling algorithm is simple. The ready queue is a FIFO
-(first in first out) queue. FCFS suffers from the Convoy effect. Here P2
+(first in first out) queue. FCFS suffers from the convoy effect. Here P2
 arrives, then P1 arrives, then P5, then P4, then P3. You can see the
 convoy effect for P5.
 

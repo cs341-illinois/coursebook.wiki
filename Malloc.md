@@ -35,7 +35,7 @@ fragmented heap**
 Memory allocation is important\! Allocating and deallocating heap memory
 is one of the most common operations in any application. The heap at the
 system level is a contiguous series of addresses that the program can
-expand or contract and use as its accord (“Overview of Malloc”
+expand or contract and use as it sees fit (“Overview of Malloc”
 <a href="#ref-mallocinternals">#ref-mallocinternals</a>). In POSIX, this
 is called the system break. We use `sbrk` to move the system break. Most
 programs don’t interact directly with this call, they use a memory
@@ -266,8 +266,8 @@ other two free holes. These choices represent different placement
 strategies. Whichever hole is chosen, the allocator will need to split
 the hole into two. The first is the newly allocated space, which will be
 returned to the program, and the second is a smaller hole if there is
-spare space left over. A perfect-fit strategy finds the smallest hole
-that is of sufficient size (at least 2KiB):
+spare space left over. A best fit strategy finds the smallest hole that
+is of sufficient size (at least 2KiB):
 
 ![Best fit finds an exact
 match](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/malloc/drawings/heap_best_fit.png)
@@ -631,8 +631,8 @@ Its main advantage is simplicity - at least simple compared to other
 allocators\! Allocating memory is a worst-case linear time operation –
 search linked lists for a sufficiently large free block. De-allocation
 is constant time. No more than 3 blocks will need to coalesce into a
-single block, and using a most recently used block scheme only one
-linked list entry.
+single block, and using a most recently used block scheme, only one
+linked list entry needs to be updated.
 
 Using this allocator it is possible to experiment with different
 placement strategies. For example, the allocator could start searching

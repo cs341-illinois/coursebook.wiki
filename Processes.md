@@ -43,8 +43,9 @@ there are many different operating systems with their own quirks and
 standards. As a solution to that, there is another layer of abstraction:
 POSIX or portable operating systems interface. This is a standard (or
 many standards now) that an operating system must implement to be POSIX
-compatible – most systems that we’ll be studying are almost POSIX
-compatible due more to political reasons.
+compatible – most systems that we’ll be studying are “mostly
+POSIX-compliant” rather than officially certified, because formal
+certification is costly and many vendors don’t bother.
 
 Before we talk about POSIX systems, we should understand what the idea
 of a kernel is generally. In an operating system (OS), there are two
@@ -179,7 +180,7 @@ printf("%d\n", secrets);
 
 On two different terminals, they would both print out 1 not 2. Even if
 we changed the code to attempt to affect other process instances, there
-would be no way to change another process’ state unintentionally.
+would be no way to change another process’s state unintentionally.
 However, there are other intentional ways to change the program states
 of other processes.
 
@@ -234,10 +235,10 @@ the following.
       - **Initialized Data Segment** This contains all of a program’s
         globals and any other static variables.
         
-        This section starts at the end of the text segment and starts at
-        a constant size because the number of globals is known at
-        compile time. The end of the data segment is called the `program
-        break` and can be extended via the use of brk / sbrk.
+        This section starts at the end of the text segment and has a
+        constant size because the number of globals is known at compile
+        time. The end of the data segment is called the `program break`
+        and can be extended via the use of brk / sbrk.
         
         This section is writable (Van der Linden
         <a href="#ref-van1994expert">#ref-van1994expert</a> P. 124).
@@ -638,8 +639,8 @@ what is relevant:
 
 7.  Signal handlers are inherited but can be changed.
 
-8.  The process’ current working directory (often abbreviated to CWD) is
-    inherited but can be changed.
+8.  The process’s current working directory (often abbreviated to CWD)
+    is inherited but can be changed.
 
 9.  Environment variables are inherited but can be changed.
 
@@ -872,7 +873,7 @@ informational, and the information is extracted with bit shifting.
 However, the kernel has an internal way of keeping track of signaled,
 exited, or stopped processes. This API is abstracted so that the kernel
 developers are free to change it at will. Remember: these macros only
-make sense if the precondition is met. For example, a process’ exit
+make sense if the precondition is met. For example, a process’s exit
 status (`WEXITSTATUS`) is only defined if the process exited normally
 (`WIFEXITED`), and the signal that killed it (`WTERMSIG`) is only
 defined if the process was signaled (`WIFSIGNALED`). The macros will not
@@ -907,25 +908,24 @@ to follow this policy, for the sake of simplicity.
 
 ### Zombies and Orphans
 
-It is good practice to wait on your process’ children. If a parent
-doesn’t wait on your children they become what are called zombies.
+It is good practice for a process to wait on its children. If a parent
+doesn’t wait on its children, they become what are called zombies.
 Zombies are created when a child terminates and then takes up a spot in
 the kernel process table for your process. The process table keeps track
 of the following information about a process: PID, status, and how it
-was killed. The only way to get rid of a zombie is to wait on your
-children. If a long-running parent never waits for your children, it may
-lose the ability to fork.
+was killed. The only way to get rid of a zombie is for its parent to
+wait on it. If a long-running parent never waits for its children, it
+may lose the ability to fork.
 
-Having said that, a program doesn’t always need to wait for your
-children\! Your parent process can continue to execute code without
-having to wait for the child process. If a parent dies without waiting
-on its children, a process can orphan its children. Once a parent
-process completes, any of its children will be assigned to `init` - the
-first process, whose PID is 1. Therefore, these children would see
-`getppid()` return a value of 1. These orphans will eventually finish
-and for a brief moment become a zombie. The init process automatically
-waits for all of its children, thus removing these zombies from the
-system.
+Having said that, a program doesn’t always need to wait for its
+children\! A parent process can continue to execute code without having
+to wait for the child process. If a parent dies without waiting on its
+children, a process can orphan its children. Once a parent process
+completes, any of its children will be assigned to `init` - the first
+process, whose PID is 1. Therefore, these children would see `getppid()`
+return a value of 1. These orphans will eventually finish and for a
+brief moment become a zombie. The init process automatically waits for
+all of its children, thus removing these zombies from the system.
 
 ### Advanced: Asynchronously Waiting
 
@@ -1326,7 +1326,7 @@ questions. Note that we aren’t expecting you to memorize the man page.
     Write me the terminal command and the C code to send `SIGQUIT` to
     it.
 
-  - Can one process alter another process’ memory through normal means?
+  - Can one process alter another process’s memory through normal means?
     Why?
 
   - Where is the heap, stack, data, and text segment? Which segments can

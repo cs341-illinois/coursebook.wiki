@@ -628,17 +628,21 @@ freeaddrinfo(result);
 The next piece of code sends the request. Here is what each header
 means.
 
-1.  "GET %s HTTP/1.0" This is the request verb interpolated with the
-    path. This means to perform the GET verb on the path using the
-    HTTP/1.0 protocol version.
+1.  "GET %s HTTP/1.1" This is the request method interpolated with the
+    path. This means to perform the GET method on the path using the
+    HTTP/1.1 protocol version.
 
-2.  "Connection: close" Means that as soon as the request is over,
-    please close the connection. This line won’t be used for any other
-    connections. This is a little redundant given that HTTP 1.0 doesn’t
-    allow you to send multiple requests, but it is better to be explicit
-    given there are non-conformant technologies.
+2.  "Host: %s" The name of the server we want to talk to. HTTP/1.1
+    requires this header because one IP address often hosts many
+    different websites, and the server needs to know which one we meant.
 
-3.  "Accept: \*/\*" This means that the client is willing to accept
+3.  "Connection: close" Means that as soon as the response is over,
+    please close the connection. HTTP/1.1 keeps connections open by
+    default so that more requests can reuse them. Asking the server to
+    close keeps our client simple: the end of the response is just the
+    end of the file, so we don’t have to parse `Content-Length`.
+
+4.  "Accept: \*/\*" This means that the client is willing to accept
     anything.
 
 A more robust piece of code would also check if the write fails or if
@@ -647,10 +651,11 @@ the call was interrupted.
 ``` c
 char *buffer;
 asprintf(&buffer,
-  "GET %s HTTP/1.0\r\n"
+  "GET %s HTTP/1.1\r\n"
+  "Host: %s\r\n"
   "Connection: close\r\n"
   "Accept: */*\r\n\r\n",
-  info->resource);
+  info->resource, info->hostname);
 
 write(sock_fd, buffer, strlen(buffer));
 free(buffer);
@@ -695,11 +700,12 @@ HyperText Transfer Protocol. In general, there are six parts:
 
 2.  The resource. “/” “/index.html” “/image.png”
 
-3.  The protocol “HTTP/1.0”
+3.  The protocol “HTTP/1.1”
 
 4.  A new line (`\r\n`). Requests always have a carriage return.
 
-5.  Any other knobs or switch parameters
+5.  Any other knobs or switch parameters, called headers, one per line.
+    HTTP/1.1 requires at least the `Host` header.
 
 6.  The actual body of the request, which follows a blank line (two new
     lines in a row). The receiver reads the body either for the number
@@ -712,7 +718,7 @@ whether the request is successful using a 3 digit response code.
     HTTP/1.1 200 OK
 
 If the client had requested a non-existent path, e.g. `GET
-/nosuchfile.html HTTP/1.0` Then the first line includes the well-known
+/nosuchfile.html HTTP/1.1` Then the first line includes the well-known
 `404` response code.
 
     HTTP/1.1 404 Not Found
@@ -721,6 +727,19 @@ For more information, RFC 9110 (which replaced RFC 7231 in 2022) is the
 current specification of HTTP semantics, including the request methods
 and status codes (Fielding, Nottingham, and Reschke
 <a href="#ref-rfc9110">#ref-rfc9110</a>).
+
+HTTP/1.1 is not the end of the story. Without `Connection: close`, an
+HTTP/1.1 connection stays open after the response (a persistent
+connection), so a browser can send many requests without paying for a
+new TCP handshake each time. HTTP/2 keeps the same methods, headers, and
+status codes, but sends them as binary frames and multiplexes many
+requests at once over a single TCP connection (Thomson and Benfield
+<a href="#ref-rfc9113">#ref-rfc9113</a>). HTTP/3 goes further and runs
+over QUIC, which is built on UDP, so that one lost packet doesn’t stall
+every request behind it the way it does on a single TCP stream (TCP
+head-of-line blocking) (Bishop <a href="#ref-rfc9114">#ref-rfc9114</a>).
+Your browser speaks all of these, but the text protocol above is still
+what you’ll see when you talk to a server by hand.
 
 ## Layer 4: TCP Server
 
@@ -1787,6 +1806,14 @@ parsing XML, JSON or YAML, switch to protocol buffers\!
 
 <div id="refs" class="references">
 
+<div id="ref-rfc9114">
+
+Bishop, Mike. 2022. “HTTP/3.” Request for Comments. RFC 9114; RFC
+Editor.
+<a href="https://doi.org/10.17487/RFC9114">https://doi.org/10.17487/RFC9114</a>.
+
+</div>
+
 <div id="ref-cohen_1980">
 
 Cohen, Danny. 1980. “ON Holy Wars and a Plea for Peace.” *IETF*. IETF.
@@ -1821,6 +1848,14 @@ Editor; Internet Requests for Comments; RFC Editor.
 “State of Ipv6 Deployment 2018.” 2018. *Internet Society*. Internet
 Society.
 <a href="https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/">https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/</a>.
+
+</div>
+
+<div id="ref-rfc9113">
+
+Thomson, Martin, and Cory Benfield. 2022. “HTTP/2.” Request for
+Comments. RFC 9113; RFC Editor.
+<a href="https://doi.org/10.17487/RFC9113">https://doi.org/10.17487/RFC9113</a>.
 
 </div>
 

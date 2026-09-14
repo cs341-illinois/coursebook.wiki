@@ -154,10 +154,12 @@ A non-comprehensive list of topics is below.
     ```
 
 3.  How would you print the values of the variables `a`, `mesg`, `val`
-    and `ptr` to a string? Print a as an integer, mesg as C string, val
-    as a double val and ptr as a hexadecimal pointer. You may assume the
-    mesg points to a short C string(\<50 characters). Bonus: How would
-    you make this code more robust or able to cope with?
+    and `ptr` to a string? Print a as an integer, mesg as a C string,
+    val as a double and ptr as a hexadecimal pointer. You may assume the
+    mesg points to a short C string (\<50 characters). Bonus: How would
+    you make this code robust, so that it copes with any length of
+    `mesg` and with `malloc` returning `NULL`? Hint: printing a large
+    `val` with `%f` can take over 300 characters.
     
     ``` c
     char* toString(int a, char*mesg, double val, void* ptr) {
@@ -404,10 +406,9 @@ A non-comprehensive list of topics is below.
     ```
     
     For performance, multiple threads must be able to call `shortest` at
-    the same time but the graph can only be modified by one thread when
-    no other threads are executing inside `shortest` or `set_edge`.
-
-15. Use mutex lock and condition variables to implement a reader-writer
+    the same time, but the graph can only be modified by one thread when
+    no other threads are executing inside `shortest` or `set_edge`. Use
+    a mutex lock and condition variables to implement a reader-writer
     solution. An incomplete attempt is shown below. Though this attempt
     is thread safe (thus sufficient for demo day\!), it does not allow
     multiple threads to calculate `shortest` path at the same time and
@@ -427,7 +428,7 @@ A non-comprehensive list of topics is below.
     }
     ```
 
-16. How many of the following statements are true for the reader-writer
+15. How many of the following statements are true for the reader-writer
     problem?
     
       - There can be multiple active readers

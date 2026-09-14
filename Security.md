@@ -450,11 +450,12 @@ understand how we can protect against these attacks.
 
 2.  Identity Verification. In TCP, there is no way to verify the
     identity of who the program is connecting to. There are no checks or
-    federated databases in place. One just has to trust that the DNS
-    server gave the correct address, and blindly trusting it is almost
-    always the wrong decision. Apart from systems that have an approved
-    white list or a “secret” connection protocol, there is little at the
-    TCP level that one can do to stop this.
+    federated databases in place. DNS answers are usually correct, but
+    plain DNS gives the client no way to verify them. A spoofed answer
+    is accepted just as readily as a real one, and the program happily
+    connects to whatever address it was handed. Apart from systems that
+    have an approved white list or a “secret” connection protocol, there
+    is little at the TCP level that one can do to stop this.
 
 3.  Syn-Ack Sequence Number. This is a security improvement. TCP
     features what we call sequence numbers. That means that during the

@@ -118,15 +118,18 @@ allocation schemes and methods like `jemalloc`.
 
   - `calloc(size_t nmemb, size_t size)` initializes memory contents to
     zero and also takes two arguments: the number of items and the size
-    in bytes of each item. An advanced discussion of these limitations
-    is
-    <a href="http://locklessinc.com/articles/calloc/">http://locklessinc.com/articles/calloc/</a>.
-    Programmers often use `calloc` rather than explicitly calling
-    `memset` after `malloc`, to set the memory contents to zero because
-    certain performance considerations are taken into account. Note
-    `calloc(x,y)` is identical to `calloc(y,x)`, but you should follow
-    the conventions of the manual. A naive implementation of calloc is
-    below.
+    in bytes of each item. Programmers often use `calloc` rather than
+    explicitly calling `memset` after `malloc`, to set the memory
+    contents to zero because certain performance considerations are
+    taken into account. Doing that efficiently is harder than it looks:
+    an implementation should skip zeroing memory that the operating
+    system has already zeroed, and must catch the overflow when `nmemb`
+    times `size` doesn’t fit in a `size_t`. An advanced discussion of
+    both problems is
+    <a href="https://locklessinc.com/articles/calloc/">https://locklessinc.com/articles/calloc/</a>.
+    Note `calloc(x,y)` is identical to `calloc(y,x)`, but you should
+    follow the conventions of the manual. A naive implementation of
+    calloc is below.
     
     ``` c
     void *calloc(size_t n, size_t size) {
@@ -384,8 +387,12 @@ Some additional notes we make
 2.  Worst fit follows this as well. Your heap could be represented with
     the max-heap data structure and each allocation call could simply
     pop the top off, re-heapify, and possibly insert a split memory
-    block. Using Fibonacci heaps, however, could be extremely
-    inefficient.
+    block. Fancier heaps don’t buy much here: a Fibonacci heap has
+    better amortized bounds on paper, but each node carries parent,
+    child, two sibling pointers, degree and mark fields. In an allocator
+    every free block would have to hold all of that overhead, which
+    raises the minimum block size, and in practice its pointer chasing
+    makes it slower than a simple binary heap anyway.
 
 3.  First-Fit needs to have a block order. Most of the time programmers
     will default to linked lists which is a fine choice. There aren’t
@@ -560,15 +567,16 @@ As `malloc` does not know how the user will use the allocated memory,
 the pointer returned to the program needs to be aligned for the worst
 case, which is architecture-dependent.
 
-From glibc documentation, the glibc `malloc` uses the following
-heuristic (“Virtual Memory Allocation and Paging”
-<a href="#ref-vma_paging">#ref-vma_paging</a>)
+The glibc manual states the alignment guarantee (“Virtual Memory
+Allocation and Paging” <a href="#ref-vma_paging">#ref-vma_paging</a>):
 
-> The block that malloc gives you is guaranteed to be aligned so that it
-> can hold any type of data. On GNU systems, the address is always a
-> multiple of eight on most systems and a multiple of 16 on 64-bit
-> systems." For example, if you need to calculate how many 16 byte units
-> are required, don’t forget to round up.
+> The block that `malloc` gives you is guaranteed to be aligned so that
+> it can hold any type of data. In the GNU system, the address is always
+> a multiple of eight on most systems, and a multiple of 16 on 64-bit
+> systems.
+
+So if your allocator hands out memory in 16-byte units, remember to
+round up when you work out how many units a request needs.
 
 This is what the math would look like in C.
 

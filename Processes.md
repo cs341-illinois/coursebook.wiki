@@ -216,9 +216,9 @@ the following.
     controlled or whose size cannot be determined at compile-time, it
     would want to create a heap variable.
     
-    The heap starts at the top of the text segment and grows upward,
-    meaning `malloc` may push the heap boundary – called the program
-    break – upward.
+    The heap starts just above the data segments described below and
+    grows upward. Its upper end is called the `program break`, and
+    `malloc` may push it upward using `brk` or `sbrk`.
     
     We will explore this in more depth in our chapter on memory
     allocation. This area is also writable but not executable. One can
@@ -235,10 +235,9 @@ the following.
       - **Initialized Data Segment** This contains all of a program’s
         globals and any other static variables.
         
-        This section starts at the end of the text segment and has a
+        This section starts just after the text segment and has a
         constant size because the number of globals is known at compile
-        time. The end of the data segment is called the `program break`
-        and can be extended via the use of brk / sbrk.
+        time.
         
         This section is writable (Van der Linden
         <a href="#ref-van1994expert">#ref-van1994expert</a> P. 124).
@@ -1304,8 +1303,9 @@ questions. Note that we aren’t expecting you to memorize the man page.
 
 ## Questions/Exercises
 
-  - What is the difference between execs with a p and without a p? What
-    does the operating system
+  - What is the difference between the `exec` functions with a p and
+    without a p? When a program calls `execvp("ls", ...)`, who searches
+    the `PATH` for `ls` – the operating system or the C library?
 
   - How does a program pass in command line arguments to `execl*`? How
     about `execv*`? What should be the first command line argument by

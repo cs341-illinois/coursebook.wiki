@@ -988,6 +988,15 @@ void push(double v) {
 }
 ```
 
+Sketch \#1 is only half of the story. With `sitems` starting at 0 and
+`sremain` starting at 10, `pop` blocks while the stack is empty and
+`push` blocks once 10 items are on it, which is what we want. But nobody
+ever calls `sem_post`: `sitems` never goes up, so every `pop` blocks
+forever, and `sremain` never comes back up, so after 10 pushes every
+`push` blocks forever too. Each successful `push` creates an item, so it
+must post `sitems`; each successful `pop` frees a space, so it must post
+`sremain`. The question is *where* to put those posts.
+
 Sketch \#2 has implemented the `post` too early. Another thread waiting
 in push can erroneously attempt to write into a full stack. Similarly, a
 thread waiting in the pop() is allowed to continue too early.
@@ -1008,7 +1017,7 @@ void push(double v) {
 }
 ```
 
-Sketch 3 implements the correct semaphore logic, but can you spot the
+Sketch \#3 implements the correct semaphore logic, but can you spot the
 error?
 
 ``` c
@@ -1029,7 +1038,7 @@ void push(double v) {
 }
 ```
 
-Sketch 3 correctly enforces buffer full and buffer empty conditions
+Sketch \#3 correctly enforces buffer full and buffer empty conditions
 using semaphores. However, there is no *mutual exclusion*. Two threads
 can be in the *critical section* at the same time, which would corrupt
 the data structure or at least lead to data loss. The fix is to wrap a

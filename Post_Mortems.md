@@ -137,9 +137,11 @@ the spacecraft, was to turn on `priority inheritance` for that mutex, so
 a low-priority thread holding the mutex temporarily runs at the priority
 of the highest-priority thread waiting for it.
 
-Moral of the lesson? Don’t have the applications themselves deal with
-the synchronization. Define a module that handles mutex locking and have
-the module communicate through files, IPC, etc.
+Lessons Learned: Understand priority inversion before you mix locks and
+priorities. If a lock is shared by tasks with different priorities, turn
+on priority inheritance (or use a priority ceiling) for it. Keep your
+debugging and tracing hooks in the deployed system, because that’s how
+the engineers diagnosed and patched this one from Earth.
 
 ## Mars Again
 
@@ -288,7 +290,8 @@ also alias rm to mv and then delete the trash later.
 Required Sections: Intro to
 C/Malloc
 
-<a href="https://techblog.appnexus.com/2013-09-17-outage-postmortem-586b19ae4307">https://techblog.appnexus.com/2013-09-17-outage-postmortem-586b19ae4307</a>
+<a href="https://medium.com/xandr-tech/2013-09-17-outage-postmortem-586b19ae4307">https://medium.com/xandr-tech/2013-09-17-outage-postmortem-586b19ae4307</a>
+(<a href="https://web.archive.org/web/20230303210004/https://medium.com/xandr-tech/2013-09-17-outage-postmortem-586b19ae4307">https://web.archive.org/web/20230303210004/https://medium.com/xandr-tech/2013-09-17-outage-postmortem-586b19ae4307</a>)
 
 Appnexus uses an asynchronous garbage collector that reclaims different
 parts of the heap when it believes that objects are unused. To keep
@@ -312,7 +315,8 @@ you want to get performance out of them.
 Required Sections: Intro to
 C
 
-<a href="http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html">http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html</a>
+<a href="https://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html">https://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html</a>
+(<a href="https://web.archive.org/web/20260610030535/http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html">https://web.archive.org/web/20260610030535/http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html</a>)
 
 The bug is explained well at the link above. We recommend reading to
 learn more. A switch in New York reset itself after a fault and told its
@@ -325,9 +329,10 @@ each of those switches came back online, it sent its own burst of
 messages, so the resets cascaded across all 114 switches in the network
 for about nine hours.
 
-Lessons Learned: Not using C would’ve actually helped here because of
-more rigorous fuzzing (though C++ in this day and age would be worse
-with its language constructs). The real moral of the story is networks
-are random and expect any jump at any point in your code. That means
-writing simulations and running them with random delays to figure out
-bugs before they happen.
+Lessons Learned: A single misplaced `break` took down a national phone
+network. Know exactly what `break` exits in C: the innermost `switch` or
+loop, never an `if`. Test your failure and recovery paths, not just the
+happy path, for example with simulations or fuzzing that deliver
+messages with random timing. Recovery code runs rarely, so it is the
+least tested code you have, and when it misbehaves on many machines at
+once it can turn one failure into a cascade.

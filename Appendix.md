@@ -33,7 +33,7 @@
           - [Acquire/Release](#acquirerelease)
           - [Consume](#consume)
       - [Actor Model and Goroutines](#actor-model-and-goroutines)
-      - [Scheduling Conceptually](#scheduling-conceptually)
+      - [Scheduling Conceptually](#sec:scheduling_conceptually)
           - [First Come First Served](#first-come-first-served)
           - [Round Robin or Processor
             Sharing](#round-robin-or-processor-sharing)
@@ -611,8 +611,8 @@ too bad. There are some notable downsides.
 ## Clean/Dirty Forks (Chandy/Misra Solution)
 
 There are many more advanced solutions. One such solution is by Chandy
-and Misra
-(<span class="citeproc-not-found" data-reference-id="Chandy:1984:DPP:1780.1804">**???**</span>).
+and Misra (Chandy and Misra
+<a href="#ref-Chandy:1984:DPP:1780.1804">#ref-Chandy:1984:DPP:1780.1804</a>).
 This is not a true solution to the dining philosophers problem because
 it has the requirement that philosophers can speak to each other. It is
 a solution that ensures fairness for some notion of fairness. In
@@ -642,11 +642,12 @@ first is the actual library of communication needs to be synchronized.
 If you don’t have a framework that does this already – like the Message
 Passing Interface or MPI for High-Performance Computing – then the
 framework will have to be built and would most likely be as much work to
-build efficiently compared to direct synchronization. Also, the messages
-now encounter additional overhead for serializing and deserializing or
-at the least. And a final drawback is that an actor could take an
-arbitrarily long time to respond to a message, spurring the need for
-shadow actors who service the same job.
+build efficiently compared to direct synchronization. Also, every
+message has to be serialized by the sender and deserialized by the
+receiver – or, at the least, copied into and out of a mailbox. And a
+final drawback is that an actor could take an arbitrarily long time to
+respond to a message, spurring the need for shadow actors who service
+the same job.
 
 As mentioned, there are frameworks like
 <a href="https://en.wikipedia.org/wiki/Message_Passing_Interface">https://en.wikipedia.org/wiki/Message_Passing_Interface</a>
@@ -717,8 +718,8 @@ int main() {
 ### Thread Scheduling
 
 There are a few ways to split up the work. These are common to the
-OpenMP framework
-(<span class="citeproc-not-found" data-reference-id="silberschatz2005operating">**???**</span>).
+OpenMP framework (Silberschatz, Galvin, and Gagne
+<a href="#ref-silberschatz2005operating">#ref-silberschatz2005operating</a>).
 
   - `static scheduling` breaks up the problems into fixed-size chunks
     (predetermined) and have each thread work on each of the chunks.
@@ -918,10 +919,12 @@ problems.
 
 ### Implementing Software Mutex
 
-Yes With a bit of searching, it is possible to find it in production for
-specific simple mobile processors today. Peterson’s algorithm is used to
-implement low-level Linux Kernel locks for the Tegra mobile processor (a
-system-on-chip ARM processor and GPU core by Nvidia)
+Is a pure-software mutex such as Peterson’s algorithm ever used in real
+systems? Yes\! With a bit of searching, it is possible to find
+Peterson’s algorithm in production on specific simple mobile
+processors today. Peterson’s algorithm is used to implement low-level
+Linux Kernel locks for the Tegra mobile processor (a system-on-chip ARM
+processor and GPU core by Nvidia)
 <a href="https://android.googlesource.com/kernel/tegra.git/+/android-tegra-3.10/arch/arm/mach-tegra/sleep.S#58">https://android.googlesource.com/kernel/tegra.git/+/android-tegra-3.10/arch/arm/mach-tegra/sleep.S#58</a>
 
 In general now, CPUs and C compilers can re-order CPU instructions or
@@ -1447,20 +1450,21 @@ And here are the measures we are trying to optimize.
 
 Scheduling Measures of Efficiency
 
-Different use cases will be discussed after. Let the maximum amount of
-time that a process runs be equal to $$ S $$. We will also assume that
-there are a finite number of processes running at any given time
-$$ c $$. Here are some concepts from queueing theory that you’ll need to
-know that will help simplify the theories.
+Different use cases will be discussed after. Let $$ T $$ be the maximum
+amount of time that a process runs; every process finishes in a finite
+amount of time. We will also assume that there are a finite number of
+processes running at any given time $$ c $$. Here are some concepts from
+queueing theory that you’ll need to know that will help simplify the
+theories.
 
 1.  Queueing theory involves a random variable controlling the
     interarrival time – or the time between two different processes
     arriving. We won’t name this random variable, but we will assume
-    that (1) it has a mean of $$ λ $$ and (2) it is distributed as a
-    Poisson random variable. This means the probability of getting a
-    process $$ t $$ units after getting another process is
-    $$ λ^t * \frac{\exp(-λ)}{t!} $$ where $$ t! $$ can be approximated
-    by the gamma function when dealing with real values.
+    that processes arrive as a Poisson process with rate $$ λ $$,
+    meaning $$ λ $$ processes arrive per unit of time on average. This
+    means the interarrival time is exponentially distributed with mean
+    $$ \frac{1}{λ} $$: the probability density of the next process
+    arriving $$ t $$ units after the previous one is $$ λe^{-λt} $$.
 
 2.  We will be denoting the service time $$ S $$, and deriving the
     waiting time $$ W $$, and the response time $$ R $$; more
@@ -1475,13 +1479,13 @@ know that will help simplify the theories.
 3.  We won’t make many assumptions about how much time it takes to run
     each process except that it will take a finite amount of time –
     otherwise this gets almost impossible to evaluate. We will denote
-    two variables that $$ \frac{1}{μ} $$ is the mean of the waiting time
-    and that the coefficient of variation $$ C $$ is defined as
-    $$ C^2 = \frac{var(S)}{E[S]^2} $$ to help us control for processes
-    that take a while to finish. An important note is that when
-    $$ C > 1 $$ we say that the running times of the process are highly
-    variable. We will note below that this rockets up the wait and
-    response times for FCFS quadratically.
+    two variables that $$ \frac{1}{μ} $$ is the mean of the service time
+    (so $$ μ $$ is the service rate) and that the coefficient of
+    variation $$ C $$ is defined as $$ C^2 = \frac{var(S)}{E[S]^2} $$ to
+    help us control for processes that take a while to finish. An
+    important note is that when $$ C > 1 $$ we say that the running
+    times of the process are highly variable. We will note below that
+    this rockets up the wait and response times for FCFS quadratically.
 
 4.  $$ ρ= \frac{λ}{μ} < 1 $$ Otherwise, our queue would become
     infinitely long
@@ -1496,8 +1500,8 @@ know that will help simplify the theories.
 
 ### First Come First Served
 
-All results are from Jorma Virtamo’s lectures on the matter
-(<span class="citeproc-not-found" data-reference-id="virtamo">**???**</span>).
+All results are from Jorma Virtamo’s lectures on the matter (Virtamo,
+<a href="#ref-virtamo">#ref-virtamo</a>).
 
 1.  The first is expected waiting time.
     $$ E[W] = \frac{(1 + C^2)}{2}\frac{ρ}{(1 - ρ)} * E[S] $$
@@ -1517,12 +1521,12 @@ All results are from Jorma Virtamo’s lectures on the matter
     reason about the response time as well.
 
 3.  A discussion of the results shows something cool discovered by
-    Conway et al.
-    (<span class="citeproc-not-found" data-reference-id="conway1967theory">**???**</span>).
-    Any scheduling discipline that isn’t preemptive and doesn’t take
-    into account the run time of the process or a priority will have the
-    same wait, response, and turnaround time. We will often use this as
-    a baseline.
+    Conway et al. (Conway, Maxwell, and Miller
+    <a href="#ref-conway1967theory">#ref-conway1967theory</a>). Any
+    scheduling discipline that isn’t preemptive and doesn’t take into
+    account the run time of the process or a priority will have the same
+    wait, response, and turnaround time. We will often use this as a
+    baseline.
 
 ### Round Robin or Processor Sharing
 
@@ -1533,7 +1537,8 @@ assumption that the time quanta is roughly zero – ignoring context
 switching and the like. This leads way into processor sharing. Many
 different tasks can get worked on at the same time but experience a
 slowdown. All of these proofs will be adapted from Harchol-Balter’s book
-(<span class="citeproc-not-found" data-reference-id="harchol2013performance">**???**</span>).
+(Harchol-Balter
+<a href="#ref-harchol2013performance">#ref-harchol2013performance</a>).
 We highly recommend checking out the books if you are interested. The
 proofs are intuitive for people who don’t have a background in queueing
 theory.
@@ -1682,9 +1687,10 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
 
 This is a wonderful reduction to priority. Instead of having discrete
 priorities, we’ll introduce a process that takes $$ S_t $$ time to get
-serviced. $$ T $$ is the maximum amount of time a process can run for,
-our processes cannot run infinitely long. That means the following
-definitions hold, overriding the previous definitions in priority
+serviced. As before, $$ T $$ is the maximum amount of time a process can
+run for, since our processes cannot run infinitely long. That means the
+following definitions hold, overriding the previous definitions in
+priority
 
 1.  Let $$ ρ(x) = \int_0^x ρ_u du $$ Be the average load contribution up
     to this point.
@@ -1850,7 +1856,9 @@ level there are two types of routing
 1.  Internal Routing Protocols. Internal protocols are routing designed
     for within an ISP’s network. These protocols are meant to be fast
     and more trusting because all computers, switches, and routers are
-    part of an ISP. communication between two routers.
+    part of an ISP. Common examples are OSPF and IS-IS, which are
+    link-state protocols: every router learns the whole map of the ISP’s
+    network and calculates the shortest path to each destination.
 
 2.  External Routing Protocols. These typically happen to be ISP to ISP
     protocol. Certain routers are designated as border routers. These
@@ -1858,11 +1866,12 @@ level there are two types of routing
     accepting or receiving packets. If an evil ISP is trying to dump all
     network traffic onto your ISP, these routers would deal with that.
     These protocols also deal with gathering information about the
-    outside world to each router. In most routing protocols using link
-    state or OSPF, a router must necessarily calculate the shortest path
-    to the destination. This means it needs information about the
-    "foreign" routers which is disseminated according to these
-    protocols.
+    outside world to each router. The external routing protocol of
+    today’s Internet is BGP, the Border Gateway Protocol. Instead of
+    computing shortest paths, BGP routers advertise which networks they
+    can reach, and this is how information about the "foreign" networks
+    is disseminated to each ISP. Each ISP then picks among the
+    advertised routes according to its own policies.
 
 These two protocols have to interplay with each other nicely to make
 sure that packets are mostly delivered. Also, ISPs need to be nice to
@@ -2181,3 +2190,48 @@ Evolves until it can send email.
 Evolves until it has the potential to create, connect and kill other
 programs and consume all possible CPU, memory, network, … resources on
 all possible devices but chooses not to. Today.
+
+<div id="refs" class="references">
+
+<div id="ref-Chandy:1984:DPP:1780.1804">
+
+Chandy, K. M., and J. Misra. 1984. “The Drinking Philosophers Problem.”
+*ACM Trans. Program. Lang. Syst.* 6 (4): 632–46.
+<a href="https://doi.org/10.1145/1780.1804">https://doi.org/10.1145/1780.1804</a>.
+
+</div>
+
+<div id="ref-conway1967theory">
+
+Conway, R.W., W.L. Maxwell, and L.W. Miller. 1967. *Theory of
+Scheduling*. Addison-Wesley Pub. Co.
+<a href="https://books.google.com/books?id=CSozAAAAMAAJ">https://books.google.com/books?id=CSozAAAAMAAJ</a>.
+
+</div>
+
+<div id="ref-harchol2013performance">
+
+Harchol-Balter, M. 2013. *Performance Modeling and Design of Computer
+Systems: Queueing Theory in Action*. Performance Modeling and Design of
+Computer Systems: Queueing Theory in Action. Cambridge University Press.
+<a href="https://books.google.com/books?id=75SbigDGK0kC">https://books.google.com/books?id=75SbigDGK0kC</a>.
+
+</div>
+
+<div id="ref-silberschatz2005operating">
+
+Silberschatz, A., P.B. Galvin, and G. Gagne. 2005. *Operating System
+Concepts*. Wiley.
+<a href="https://books.google.com/books?id=FH8fAQAAIAAJ">https://books.google.com/books?id=FH8fAQAAIAAJ</a>.
+
+</div>
+
+<div id="ref-virtamo">
+
+Virtamo, Jorma. n.d. “38.3143 Queueing Theory / Them/G/1/Queue.”
+*38.3143 Queueing Theory / TheM/G/1/Queue*. Aalto University.
+<a href="https://www.netlab.tkk.fi/opetus/s383143/kalvot/E_mg1jono.pdf">https://www.netlab.tkk.fi/opetus/s383143/kalvot/E_mg1jono.pdf</a>.
+
+</div>
+
+</div>

@@ -405,8 +405,10 @@ Processes are scheduled in the order of priority value. For example, a
 navigation process might be more important to execute than a logging
 process.
 
-**If you need a math-y way of comparing scheduling algorithms, please
-check out the appendix and the section conceptually scheduling**
+**If you want a more mathematical way of comparing scheduling
+algorithms, see
+Section <a href="#sec:scheduling_conceptually">#sec:scheduling_conceptually</a>
+in the appendix.**
 
 ## Topics
 

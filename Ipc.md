@@ -230,22 +230,22 @@ frame 241, and the offset 000010101010 selects the byte inside frame
 
 #### Calculating Size Concerns
 
-Now some calculations on size. Each `page_table_num` index is 10 bits
-wide because there are only $$ 2^{10} $$ possible `sub-tables`, so we
-need 10 bits to store each directory index. We’ll round up to 2 bytes
-for the sake of reasoning. If 2 bytes are used for each entry in the
-top-level table and there are only $$ 2^{10} $$ entries, we only need
-2KiB to store this entire first level page table. Each subtable will
-point to physical frames, and each of their entries needs to be the
-required 4 bytes to be able to address all the frames as mentioned
-earlier. However, for processes with only tiny memory needs, we only
-need to specify entries for low memory addresses for the heap and
-program code and high memory addresses for the stack.
+Now some calculations on size. The top 10 bits of the address are an
+index *into* the directory, but each directory entry has to say where
+its sub-table lives in physical memory, which takes a frame number. So,
+like the sub-table entries, each directory entry is 4 bytes. With
+$$ 2^{10} $$ entries of 4 bytes each, the whole top-level directory is
+4KiB – exactly one frame. Each subtable will point to physical frames,
+and each of their entries needs to be the required 4 bytes to be able to
+address all the frames as mentioned earlier. However, for processes with
+only tiny memory needs, we only need to specify entries for low memory
+addresses for the heap and program code and high memory addresses for
+the stack.
 
 Thus, the total memory overhead for our multi-level page table has
-shrunk from 4MiB for the single-level implementation to three page
-tables of memory or 2KiB for the top-level and 4KiB for the two
-intermediate levels of size 10KiB. Here’s why. We need at least one
+shrunk from 4MiB for the single-level implementation to just three
+tables: the 4KiB top-level directory plus two 4KiB sub-tables,
+$$ 3 ×4\text{KiB} = 12 $$KiB in total. Here’s why. We need at least one
 frame for the high-level directory and two frames for two sub-tables.
 One sub-table is necessary for the low addresses – program code,
 constants and possibly a tiny heap. The other sub-table is for higher
@@ -1183,9 +1183,10 @@ backing after the call returns. You can change that with C options.
 
 ### Determining File Length
 
-For files less than the size of a long, using fseek and ftell is a
-simple way to accomplish this. Move to the end of the file and find out
-the current position.
+Sometimes a program needs to know how big a file is, for example to
+allocate a buffer big enough to hold all of it. For files whose size
+fits in a `long` (see below), `fseek` and `ftell` are a simple way to
+find out. Move to the end of the file and find out the current position.
 
 ``` c
     fseek(f, 0, SEEK_END);
@@ -1202,20 +1203,20 @@ length of the file\!
     fseek(f, posn, SEEK_SET); // Move to 'posn' in the file.
 ```
 
-All future reads and writes in the parent or child processes will honor
-this position. Note writing or reading from the file will change the
-current position. See the man pages for fseek and ftell for more
-information.
+All future reads and writes on this stream will honor this position.
+Note writing or reading from the file will change the current position.
+See the man pages for fseek and ftell for more information.
 
 ### Use stat instead
 
-This only works on some architectures and compilers. That quirk is that
-longs only need to be **4 Bytes big** meaning that the maximum size that
-`ftell` can return is a little under 2 Gibibytes. Nowadays, our files
-could be hundreds of gibibytes or even terabytes on a distributed file
-system. What should we do instead? Use `stat`\! We will cover stat in a
-later part but here is some code that will tell a program the size of
-the file.
+The `fseek`/`ftell` trick has a catch: `ftell` returns a `long`, and C
+only requires a `long` to be **4 bytes big**. Where that is the case –
+32-bit Linux, and even 64-bit Windows – the largest position `ftell` can
+report is $$ 2^{31}-1 $$ bytes, a little under 2 gibibytes. Nowadays,
+our files could be hundreds of gibibytes or even terabytes on a
+distributed file system. What should we do instead? Use `stat`\! We will
+cover stat in a later part but here is some code that will tell a
+program the size of the file.
 
 ``` c
     struct stat buf;

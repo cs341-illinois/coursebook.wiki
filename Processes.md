@@ -25,7 +25,6 @@
     - [Topics](#topics)
   - [Questions/Exercises](#questionsexercises)
 
-
 # Processes
 
 **Who needs process isolation?** - **Intel Marketing on Meltdown and

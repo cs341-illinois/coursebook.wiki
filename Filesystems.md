@@ -38,7 +38,6 @@
   - [Topics](#topics)
   - [Questions](#questions)
 
-
 # Filesystems
 
 **`/home` is where the heart is** -
@@ -85,8 +84,6 @@ we will refer to sizes of files in the ISO-compliant KiB or Kibibyte.
 The \*iB family is short for power of two storage. That means the
 following:
 
-<div class="center">
-
 | Prefix |   Byte Value   |
 |:------:|:--------------:|
 |  KiB   |     1024B      |
@@ -95,11 +92,7 @@ following:
 
 Kibibyte Values
 
-</div>
-
 The standard notational prefixes mean the following:
-
-<div class="center">
 
 | Prefix |   Byte Value   |
 |:------:|:--------------:|
@@ -108,8 +101,6 @@ The standard notational prefixes mean the following:
 |   GB   |    1000 3̂ B    |
 
 Kilobyte Values
-
-</div>
 
 We will do this in the book and in the Networking chapter for the sake
 of consistency and to not confuse anyone. **Confusingly in the real
@@ -794,16 +785,12 @@ privileges. They are always presented as *User*, *Group*, *Other*
 
 3.  `x` means that the set of people can execute
 
-<div class="center">
-
 | Octal Code | User  | Group | Others |
 |:----------:|:-----:|:-----:|:------:|
 |    755     | `rwx` | `r-x` | `r-x`  |
 |    644     | `rw-` | `r--` | `r--`  |
 
 Permissions Table
-
-</div>
 
 It is worth noting that the `rwx` bits have a slightly different meaning
 for directories. Write access to a directory will allow a program to
@@ -1016,8 +1003,6 @@ of the file-system. Files inside these virtual filesystems may be
 generated dynamically or stored in ram. Linux provides 3 main virtual
 filesystems.
 
-<div class="center">
-
 | Device | Use Case |
 |:--:|:--:|
 | `/dev` | A list of physical and virtual devices (for example network card, cdrom, random number generator) |
@@ -1025,8 +1010,6 @@ filesystems.
 | `/sys` | An organized list of internal kernel entities |
 
 Virtual Filesystem list
-
-</div>
 
 If we want a continuous stream of 0s, we can run `cat /dev/zero`.
 

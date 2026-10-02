@@ -13,7 +13,6 @@
   - [Topics](#topics)
   - [Review](#review)
 
-
 # Security
 
 **Hackers Are Like Artists, Who Wake Up In A Good Mood & Start

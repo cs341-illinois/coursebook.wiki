@@ -22,7 +22,6 @@
   - [Topics](#topics)
   - [Questions/Exercises](#questionsexercises)
 
-
 # Memory Allocators
 
 **Memory memory everywhere but not an allocation to be made** - **A

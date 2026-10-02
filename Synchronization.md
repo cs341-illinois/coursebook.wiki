@@ -39,7 +39,6 @@
   - [Topics](#topics)
   - [Questions](#questions)
 
-
 # Synchronization
 
 **When multithreading gets interesting** -
@@ -103,8 +102,6 @@ have been 125. A few of the possible different orderings are below.
 
 Permissible Pattern
 
-<div class="center">
-
 | Thread 1                       |                       Thread 2 |
 |:-------------------------------|-------------------------------:|
 | Load Addr, Add 1 (i=1 locally) |                            ... |
@@ -114,11 +111,7 @@ Permissible Pattern
 
 Good Thread Access Pattern
 
-</div>
-
 Partial Overlap
-
-<div class="center">
 
 | Thread 1                       |                       Thread 2 |
 |:-------------------------------|-------------------------------:|
@@ -128,11 +121,7 @@ Partial Overlap
 
 Bad Thread Access Pattern
 
-</div>
-
 Full Overlap
-
-<div class="center">
 
 | Thread 1                       |                       Thread 2 |
 |:-------------------------------|-------------------------------:|
@@ -140,8 +129,6 @@ Full Overlap
 | Store (i=1 globally)           |           Store (i=1 globally) |
 
 Horrible Thread Access Pattern
-
-</div>
 
 We would like the first pattern of the code being mutually exclusive.
 Which leads us to our first synchronization primitive, a Mutex.
@@ -1210,8 +1197,6 @@ threads to be inside the critical section at the same time. However,
 this code suffers from deadlock! Suppose two threads wish to enter the
 critical section at the same time.
 
-<div class="center">
-
 | Time |  Thread 1  |  Thread 2  |
 |:-----|:----------:|:----------:|
 | 1    | Raise Flag |            |
@@ -1219,8 +1204,6 @@ critical section at the same time.
 | 3    |    Wait    |    Wait    |
 
 Candidate Solution \#2 Analysis
-
-</div>
 
 Both processes are now waiting for the other one to lower their flags.
 Neither one will enter the critical section as both are now stuck
@@ -1278,8 +1261,6 @@ to the second thread. While the first thread is still inside the
 Critical Section, the second thread arrives. The second thread can
 immediately continue into the Critical Section!
 
-<div class="center">
-
 | Time | Turn | Thread \# 1 | Thread \# 2 |
 |:---|:---|:---|:---|
 | 1 | 2 | Raise my flag |  |
@@ -1288,8 +1269,6 @@ immediately continue into the Critical Section!
 | 4 | 2 | // Do Critical Section Stuff | Do Critical Section Stuff - OOPS |
 
 Candidate Solution \#4
-
-</div>
 
 ## Working Solutions
 

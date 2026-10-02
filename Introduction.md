@@ -1,7 +1,6 @@
 - [Introduction](#introduction)
   - [Authors](#authors)
 
-
 # Introduction
 
 **To thy happy children of the future, those of the past send

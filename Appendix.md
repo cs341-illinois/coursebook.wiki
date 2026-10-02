@@ -51,7 +51,6 @@
     - [Groaners](#groaners)
     - [System Programmer (Definition)](#system-programmer-definition)
 
-
 # Appendix
 
 ## Shell
@@ -988,8 +987,6 @@ answer = 42
 pthread_cond_signal(cv);
 ```
 
-<div class="center">
-
 |       Thread 1        |        Thread 2         |
 |:---------------------:|:-----------------------:|
 |  while(answer \< 42)  |                         |
@@ -998,8 +995,6 @@ pthread_cond_signal(cv);
 | pthread_cond_wait(cv) |                         |
 
 Signaling without Mutex
-
-</div>
 
 The problem here is that a programmer expects the signal to wake up the
 waiting thread. Since instructions are allowed to be interleaved without
@@ -1432,8 +1427,6 @@ time to finish.
 
 Just a refresher, here are the terms.
 
-<div class="center">
-
 | Concept | Meaning |
 |:--:|:--:|
 | Start time | The time the scheduler first started work |
@@ -1443,11 +1436,7 @@ Just a refresher, here are the terms.
 
 Scheduling Variables
 
-</div>
-
 And here are the measures we are trying to optimize.
-
-<div class="center">
 
 |     Measure     |                  Formula                   |
 |:---------------:|:------------------------------------------:|
@@ -1456,8 +1445,6 @@ And here are the measures we are trying to optimize.
 |    Wait time    | End time minus Arrival time minus Run time |
 
 Scheduling Measures of Efficiency
-
-</div>
 
 Different use cases will be discussed after. Let $$ T $$ be the maximum
 amount of time that a process runs; every process finishes in a finite

@@ -29,7 +29,6 @@
   - [Topics](#topics)
   - [Questions](#questions)
 
-
 # Virtual Memory and Interprocess Communication
 
 **Abbott: Now you’ve got it.\
@@ -1123,8 +1122,6 @@ wait for a reader because the program told the operating system that it
 is a reader! Sometimes it looks like it works because the execution of
 the code looks something like this.
 
-<div class="center">
-
 |        |       Process 1        |        Process 2        |
 |:------:|:----------------------:|:-----------------------:|
 | Time 1 | open(O_RDWR) & write() |                         |
@@ -1134,11 +1131,7 @@ the code looks something like this.
 
 Fine Pipe Access Pattern
 
-</div>
-
 But here is an invalid series of operations that cause a race condition.
-
-<div class="center">
 
 |        |       Process 1        |              Process 2               |
 |:------:|:----------------------:|:------------------------------------:|
@@ -1147,8 +1140,6 @@ But here is an invalid series of operations that cause a race condition.
 | Time 3 |                        | open(O_RDONLY) (Blocks Indefinitely) |
 
 Pipe Race Condition
-
-</div>
 
 ## Files
 

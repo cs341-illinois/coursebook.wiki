@@ -37,7 +37,6 @@
     Guidelines](#university-of-illinois-specific-guidelines)
     - [The class forum](#the-class-forum)
 
-
 # Background
 
 **Sometimes the journey of a thousand steps begins by learning to

@@ -13,7 +13,6 @@
   - [Topics](#topics)
   - [Questions](#questions)
 
-
 # Deadlock
 
 **No, you can’t always get what you want\

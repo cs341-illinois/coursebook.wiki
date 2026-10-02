@@ -10,7 +10,6 @@
   - [Topics](#topics)
   - [Questions](#questions)
 
-
 # Signals
 
 **That’s a signal, Jerry, that’s a signal! \[snaps his fingers again\]
@@ -108,8 +107,6 @@ delivered.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/s
 
 Here are some common signals that you will see thrown around.
 
-<div class="center">
-
 | Name | Portable Number | Default Action | Usual Use |
 |:--:|:--:|:--:|:--:|
 | SIGINT | 2 | Terminate (Can be caught) | Stop a process nicely |
@@ -120,8 +117,6 @@ Here are some common signals that you will see thrown around.
 | SIGKILL | 9 | Terminate Process (Cannot be caught) | You want the process gone |
 
 POSIX Signals
-
-</div>
 
 One of our favorite anecdotes is to never use `kill -9` for a host of
 reasons. The following is an excerpt from <u>Useless Use of Kill -9</u>

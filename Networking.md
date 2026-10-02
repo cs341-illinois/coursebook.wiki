@@ -28,7 +28,6 @@
   - [Topics](#topics)
   - [Questions](#questions)
 
-
 # Networking
 
 **The Web as I envisaged it, we have not seen it yet. The future is

@@ -13,7 +13,6 @@
   - [Security](#security)
   - [Signals](#signals)
 
-
 # Review
 
 A non-comprehensive list of topics is below.

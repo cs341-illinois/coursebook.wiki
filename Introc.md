@@ -46,7 +46,6 @@
   - [Rapid Fire: Pointer Arithmetic](#rapid-fire-pointer-arithmetic)
     - [Rapid Fire Solutions](#rapid-fire-solutions)
 
-
 # The C Programming Language
 
 **If you want to teach systems, don’t drum up the programmers, sort the
@@ -1608,8 +1607,8 @@ strcpy(person->c_str, to_convert);
 
 ![The 11 byte boxes of \*person after the strcpy: the first 4 hold 0, 0,
 0 and 6, and the last 7 hold the characters ’p’, ’e’, ’r’, ’s’, ’o’, ’n’
-and the terminating
-’\0’.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/introc/drawings/memory_model_full.png)
+and the terminating null
+byte.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/introc/drawings/memory_model_full.png)
 
 *Struct pointing to 11 boxes, 4 filled with 0006, 7 the string “person”*
 

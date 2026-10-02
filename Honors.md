@@ -6,7 +6,6 @@
   - [Containerization](#containerization)
     - [What is a container?](#what-is-a-container)
 
-
 # Honors topics
 
 **If I have seen further it is by standing on the sholders \[sic\] of

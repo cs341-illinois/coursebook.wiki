@@ -1,12 +1,11 @@
-  - [Honors topics](#honors-topics)
-      - [The Linux Kernel](#the-linux-kernel)
-          - [What kinds of kernels are
-            there?](#what-kinds-of-kernels-are-there)
-          - [System Calls Demystified](#system-calls-demystified)
-      - [Containerization](#containerization)
-          - [What is a container?](#what-is-a-container)
+- [Honors topics](#honors-topics)
+  - [The Linux Kernel](#the-linux-kernel)
+    - [What kinds of kernels are
+      there?](#what-kinds-of-kernels-are-there)
+    - [System Calls Demystified](#system-calls-demystified)
+  - [Containerization](#containerization)
+    - [What is a container?](#what-is-a-container)
 
-\[1\] <span> </span>
 
 # Honors topics
 
@@ -63,37 +62,37 @@ includes actions such as writing data to disk, interacting directly with
 hardware in general or operations related to gaining or relinquishing
 privileges (e.g. becoming the root user and gaining all capabilities).
 
-In order to fulfill a user’s request, the kernel will rely on `kernel
-calls`. Kernel calls are essentially the "public" functions of the
-kernel - functions implemented by other developers for use in other
+In order to fulfill a user’s request, the kernel will rely on
+`kernel calls`. Kernel calls are essentially the "public" functions of
+the kernel - functions implemented by other developers for use in other
 parts of the kernel. Here is a snippet for a kernel call man page:
 
     Name
-    
+
     kmalloc — allocate memory
     Synopsis
     void * kmalloc (	size_t size,
      	gfp_t flags);
-    
+
     Arguments
-    
+
     size_t size
-    
+
         how many bytes of memory are required.
     gfp_t flags
-    
+
         the type of memory to allocate.
-    
+
     Description
-    
+
     kmalloc is the normal method of allocating memory for objects smaller than page size in the kernel.
-    
+
     The flags argument may be one of:
-    
+
     GFP_USER - Allocate memory on behalf of user. May sleep.
-    
+
     GFP_KERNEL - Allocate normal kernel ram. May sleep.
-    
+
     GFP_ATOMIC - Allocation will not sleep. May use emergency pools. For example, use this inside interrupt handlers.
 
 You’ll note that some flags are marked as potentially causing sleeps.

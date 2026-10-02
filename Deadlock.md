@@ -1,26 +1,25 @@
-  - [Deadlock](#deadlock)
-      - [Resource Allocation Graphs](#resource-allocation-graphs)
-      - [Coffman Conditions](#coffman-conditions)
-      - [Approaches to Solving Livelock and
-        Deadlock](#approaches-to-solving-livelock-and-deadlock)
-      - [Dining Philosophers](#dining-philosophers)
-          - [Failed Solutions](#failed-solutions)
-      - [Viable Solutions](#viable-solutions)
-          - [Leaving the Table (Stallings’
-            Solution)](#leaving-the-table-stallings-solution)
-          - [Partial Ordering (Dijkstra’s
-            Solution)](#partial-ordering-dijkstras-solution)
-      - [Topics](#topics)
-      - [Questions](#questions)
+- [Deadlock](#deadlock)
+  - [Resource Allocation Graphs](#resource-allocation-graphs)
+  - [Coffman Conditions](#coffman-conditions)
+  - [Approaches to Solving Livelock and
+    Deadlock](#approaches-to-solving-livelock-and-deadlock)
+  - [Dining Philosophers](#dining-philosophers)
+    - [Failed Solutions](#failed-solutions)
+  - [Viable Solutions](#viable-solutions)
+    - [Leaving the Table (Stallings’
+      Solution)](#leaving-the-table-stallings-solution)
+    - [Partial Ordering (Dijkstra’s
+      Solution)](#partial-ordering-dijkstras-solution)
+  - [Topics](#topics)
+  - [Questions](#questions)
 
-\[1\] <span> </span>
 
 # Deadlock
 
-**No, you can’t always get what you want  
-You can’t always get what you want  
-You can’t always get what you want  
-But if you try sometimes you find  
+**No, you can’t always get what you want\
+You can’t always get what you want\
+You can’t always get what you want\
+But if you try sometimes you find\
 You get what you need** - **The philosophers Jagger & Richards**
 
 Deadlock is defined as when a system cannot make any forward progress.
@@ -30,14 +29,13 @@ state is either working or waiting for a particular resource. Forward
 progress is defined as if there is at least one process working or we
 can award a process waiting for a resource that resource. In a lot of
 systems, deadlock is avoided by ignoring the entire concept
-(Silberschatz, Galvin, and Gagne
-<a href="#ref-silberschatz2006operating">#ref-silberschatz2006operating</a>,
-P.237). Have you heard about turn it on and off again? For products
-where the stakes are low (User Operating Systems, Phones), it may be
-more efficient to allow deadlock. But in the cases where “failure is not
-an option” - Apollo 13, you need a system that tracks, breaks, or
-prevents deadlocks. Apollo 13 didn’t fail because of deadlock, but it
-wouldn’t be good to restart the system on liftoff.
+(<a href="#ref-silberschatz2006operating">Silberschatz et al. 2006, 237</a>).
+Have you heard about turn it on and off again? For products where the
+stakes are low (User Operating Systems, Phones), it may be more
+efficient to allow deadlock. But in the cases where “failure is not an
+option” - Apollo 13, you need a system that tracks, breaks, or prevents
+deadlocks. Apollo 13 didn’t fail because of deadlock, but it wouldn’t be
+good to restart the system on liftoff.
 
 Mission-critical operating systems need this guarantee formally because
 playing the odds with people’s lives isn’t a good idea. Okay so how do
@@ -47,8 +45,13 @@ system the higher the chance the method will work.
 
 ## Resource Allocation Graphs
 
-![Resource allocation
-graph<span label="ragfigure"></span>](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/rag.png)
+![Resource allocation graph with three processes and two resources.
+Resource 1 is held by process 1 and requested by processes 2 and 3;
+resource 2 is held by process 2 and requested by process 3. The graph
+has no
+cycle.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/deadlock/drawings/rag.png)
+
+*Resource allocation graph*
 
 One such way is modeling the system with a resource allocation graph
 (RAG). A resource allocation graph tracks which resource is held by
@@ -132,8 +135,8 @@ fires on the very first edge you walk, because the node you just came
 from has already been seen. On a directed graph it survives that test
 and fails in a quieter way. Suppose processes 1 and 2 are both waiting
 for resource A, which process 3 currently holds. The edges are
-$$ P_1 →A $$, $$ P_2 →A $$ and $$ A →P_3 $$. Nothing is deadlocked
-here – process 3 will finish and release A – but a search that starts at
+$$ P_1 →A $$, $$ P_2 →A $$ and $$ A →P_3 $$. Nothing is deadlocked here
+– process 3 will finish and release A – but a search that starts at
 process 1 explores A and process 3, and when the outer loop restarts at
 process 2 it reaches A a second time. Under the shortcut that second
 sighting is a deadlock report for a system that is running perfectly
@@ -149,8 +152,12 @@ interchangeable instances, a process outside the cycle may still return
 an instance and free somebody to continue, so a cycle remains necessary
 for deadlock but stops being sufficient.
 
-![Graph based
-Deadlock<span label="deadlockfigure"></span>](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/deadlock.png)
+![The resource allocation graph with one more edge: process 1 now also
+requests resource 2. Dashed edges mark the resulting cycle between
+processes 1 and 2 and the two
+resources.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/deadlock/drawings/deadlock.png)
+
+*Graph based Deadlock*
 
 In this graph, process 1 holds resource 1 and is requesting resource 2,
 while process 2 holds resource 2 and is requesting resource 1. The
@@ -171,24 +178,24 @@ hold and the system can still make progress, for example when a resource
 has several interchangeable instances and a process outside the cycle
 returns one. If every resource has a single instance, the conditions are
 sufficient as well, so a circular wait is a deadlock. These are known as
-the Coffman Conditions (Coffman, Elphick, and Shoshani
-<a href="#ref-coffman1971system">#ref-coffman1971system</a>).
+the Coffman Conditions
+(<a href="#ref-coffman1971system">Coffman et al. 1971</a>).
 
-  - Mutual Exclusion: No two processes can obtain a resource at the same
-    time.
+- Mutual Exclusion: No two processes can obtain a resource at the same
+  time.
 
-  - Circular Wait: There exists a cycle in the Resource Allocation
-    Graph, or there exists a set of processes {P1, P2,…} such that P1 is
-    waiting for resources held by P2, which is waiting for P3,…, which
-    is waiting for P1.
+- Circular Wait: There exists a cycle in the Resource Allocation Graph,
+  or there exists a set of processes {P1, P2,…} such that P1 is waiting
+  for resources held by P2, which is waiting for P3,…, which is waiting
+  for P1.
 
-  - Hold and Wait: Once a resource is obtained, a process keeps the
-    resource locked.
+- Hold and Wait: Once a resource is obtained, a process keeps the
+  resource locked.
 
-  - No pre-emption: Nothing can force the process to give up a resource.
+- No pre-emption: Nothing can force the process to give up a resource.
 
-  
-**(Optional) Proof:**  
+\
+**(Optional) Proof:**\
 Suppose every resource has a single instance and a process waits for at
 most one resource at a time. Call a set of processes $$ D $$
 *deadlocked* if every process in $$ D $$ is waiting for a resource held
@@ -201,31 +208,30 @@ deadlock.
 
 $$ → $$ Suppose $$ D $$ is deadlocked.
 
-  - Mutual exclusion: a process in $$ D $$ is waiting for a resource
-    that someone else holds. If that resource could be shared, it would
-    simply be given to the waiting process, which would then not be
-    waiting.
+- Mutual exclusion: a process in $$ D $$ is waiting for a resource that
+  someone else holds. If that resource could be shared, it would simply
+  be given to the waiting process, which would then not be waiting.
 
-  - Hold and wait: take any $$ p ∈D $$ waiting for resource $$ r $$. The
-    holder $$ q $$ of $$ r $$ is also in $$ D $$, so $$ q $$ is itself
-    waiting – while holding $$ r $$.
+- Hold and wait: take any $$ p ∈D $$ waiting for resource $$ r $$. The
+  holder $$ q $$ of $$ r $$ is also in $$ D $$, so $$ q $$ is itself
+  waiting – while holding $$ r $$.
 
-  - No pre-emption: if the system could take $$ r $$ away from $$ q $$,
-    it could give $$ r $$ to $$ p $$, and $$ p $$ would not be stuck.
+- No pre-emption: if the system could take $$ r $$ away from $$ q $$, it
+  could give $$ r $$ to $$ p $$, and $$ p $$ would not be stuck.
 
-  - Circular wait: start at any $$ p_0 ∈D $$. Let $$ p_1 $$ be the
-    holder of the resource $$ p_0 $$ waits for, $$ p_2 $$ the holder of
-    the resource $$ p_1 $$ waits for, and so on. Every $$ p_i $$ is in
-    $$ D $$, so this chain never stops. But $$ D $$ is finite, so some
-    process eventually repeats: $$ p_i = p_j $$ for some $$ i < j $$.
-    Then $$ p_i →p_{i+1} →⋯→p_{j-1} →p_i $$ is a cycle in the resource
-    allocation graph.
+- Circular wait: start at any $$ p_0 ∈D $$. Let $$ p_1 $$ be the holder
+  of the resource $$ p_0 $$ waits for, $$ p_2 $$ the holder of the
+  resource $$ p_1 $$ waits for, and so on. Every $$ p_i $$ is in
+  $$ D $$, so this chain never stops. But $$ D $$ is finite, so some
+  process eventually repeats: $$ p_i = p_j $$ for some $$ i < j $$. Then
+  $$ p_i →p_{i+1} →⋯→p_{j-1} →p_i $$ is a cycle in the resource
+  allocation graph.
 
 $$ ← $$ Suppose the system has mutual exclusion, hold and wait, and no
 pre-emption, and the resource allocation graph contains a cycle
-$$ p_1 →r_1 →p_2 →r_2 →⋯→p_k →r_k →p_1 $$. That is, $$ p_i $$ is
-waiting for $$ r_i $$, which is held by $$ p_{i+1} $$, and $$ p_{k+1} $$
-means $$ p_1 $$. For contradiction, suppose some process on the cycle
+$$ p_1 →r_1 →p_2 →r_2 →⋯→p_k →r_k →p_1 $$. That is, $$ p_i $$ is waiting
+for $$ r_i $$, which is held by $$ p_{i+1} $$, and $$ p_{k+1} $$ means
+$$ p_1 $$. For contradiction, suppose some process on the cycle
 eventually gets the resource it is waiting for, and let $$ p_i $$ be the
 *first* one to do so, at time $$ t $$. Resource $$ r_i $$ has a single
 instance and cannot be shared, so $$ p_{i+1} $$ must have given it up
@@ -235,15 +241,16 @@ hold and wait, $$ p_{i+1} $$ does not release anything while it is still
 waiting, so $$ p_{i+1} $$ must have been granted $$ r_{i+1} $$ before
 time $$ t $$. That contradicts $$ p_i $$ being the first. So no process
 on the cycle ever gets its resource: the processes on the cycle are
-deadlocked.  
-**(Optional) ■**  
+deadlocked.\
+**(Optional) ■**\
+
 The only place the proof used single instances is the $$ ← $$ direction:
 if $$ r_i $$ had a second copy, a process outside the cycle could
 release that copy and let $$ p_i $$ continue. That is why, with
 multi-instance resources, a cycle is necessary for deadlock but not
 sufficient.
 
-If a system breaks any of them, it cannot have deadlock\! Consider the
+If a system breaks any of them, it cannot have deadlock! Consider the
 scenario where two students need to write both pen and paper and there
 is only one of each. Breaking mutual exclusion means that the students
 share the pen and paper. Breaking circular wait could be that the
@@ -308,19 +315,18 @@ file descriptor table it may break one process’ hold through scheduling
 for example and let the system proceed. Why this is a popular choice in
 this realm is that there is no way of knowing which resources a program
 will select without running the program. This is an extension of Rice’s
-theorem (Rice <a href="#ref-rice">#ref-rice</a>) that says that we
-cannot know any semantic feature without running the program (semantic
-meaning like what files it tries to open). So theoretically, it is
-sound. The problem then gets introduced that we could reach a livelock
-scenario if we preempt a set of resources again and again. The way
-around this is mostly probabilistic. The operating system chooses a
-random resource to break `hold-and-wait`. Now even though a user can
-craft a program where breaking hold and wait on each resource will
-result in a livelock, this doesn’t happen as often on machines that run
-programs in practice or the livelock that does happen happens for a
-couple of cycles. These systems are good for products that need to
-maintain a non-deadlocked state but can tolerate a small chance of
-livelock for a short time.
+theorem (<a href="#ref-rice">Rice 1953</a>) that says that we cannot
+know any semantic feature without running the program (semantic meaning
+like what files it tries to open). So theoretically, it is sound. The
+problem then gets introduced that we could reach a livelock scenario if
+we preempt a set of resources again and again. The way around this is
+mostly probabilistic. The operating system chooses a random resource to
+break `hold-and-wait`. Now even though a user can craft a program where
+breaking hold and wait on each resource will result in a livelock, this
+doesn’t happen as often on machines that run programs in practice or the
+livelock that does happen happens for a couple of cycles. These systems
+are good for products that need to maintain a non-deadlocked state but
+can tolerate a small chance of livelock for a short time.
 
 In addition, we have the *Banker’s Algorithm*, whose basic premise is
 that the bank never runs dry, which prevents livelock. Feel free to
@@ -340,15 +346,19 @@ nobody eats with one chopstick. The code and figures in this chapter
 still say fork; the two words mean the same thing. Each chopstick is
 shared with a neighbor.
 
-![Dining
-Philosophers](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining.png)
+![Six philosophers, drawn as plates, sit around a round table with one
+fork between each neighbouring pair. The philosophers are the processes
+and the forks are the
+resources.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/deadlock/drawings/dining.png)
+
+*Dining Philosophers*
 
 Is it possible to design an efficient solution such that all
 philosophers get to eat? Or, will some philosophers starve, never
 obtaining a second chopstick? Or will all of them deadlock? For example,
 imagine each guest picks up the chopstick on their left and then waits
 for the chopstick on their right to be free. Oops - our philosophers
-have deadlocked\! Each philosopher is essentially the same, meaning that
+have deadlocked! Each philosopher is essentially the same, meaning that
 each philosopher has the same instruction set based on the other
 philosopher i.e. you can’t tell every even philosopher to do one thing
 and every odd philosopher to do another thing.
@@ -379,11 +389,15 @@ solution will deadlock, letting threads starve which is bad. Here is a
 simple resource allocation graph that shows how the system could be
 deadlocked.
 
-![Left right dining philosopher
-cycle](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_naive.png)
+![Three stages at the table: first idle, then every philosopher picks up
+their left fork, then every philosopher waits for the right fork that a
+neighbour already holds. The waits form a cycle, marked as
+deadlock.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/deadlock/drawings/dining_naive.png)
+
+*Left right dining philosopher cycle*
 
 So now you are thinking about breaking one of the Coffman Conditions.
-Let’s break Hold and Wait\!
+Let’s break Hold and Wait!
 
 ``` c
 void* philosopher(void* forks){
@@ -411,16 +425,20 @@ void* philosopher(void* forks){
 
 Now our philosopher picks up the left fork and tries to grab the right.
 If it’s available, they eat. If it’s not available, they put the left
-fork down and try again. No deadlock\! But, there is a problem. What if
+fork down and try again. No deadlock! But, there is a problem. What if
 all the philosophers pick up their left at the same time, try to grab
 their right, put their left down, pick up their left, try to grab their
 right and so on. Here is what a time evolution of the system would look
 like.
 
-![Livelock
-Failure](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_livelock.png)
+![A time sequence in which every philosopher repeatedly picks up their
+left fork, fails to get the right one, puts the left fork down, and
+tries again. The pattern repeats forever and nobody
+eats.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/deadlock/drawings/dining_livelock.png)
 
-We have now livelocked our solution\! Our poor philosophers are still
+*Livelock Failure*
+
+We have now livelocked our solution! Our poor philosophers are still
 starving, so let’s give them some proper solutions.
 
 ## Viable Solutions
@@ -430,9 +448,9 @@ Have each of the philosophers ask the arbitrator for permission to eat
 or trylock an arbitrator mutex. This solution allows one philosopher to
 eat at a time. When they are done, another philosopher can ask for
 permission to eat. This prevents deadlock because there is no circular
-wait\! No philosopher has to wait for any other philosopher. The
-advanced arbitrator solution is to implement a class that determines if
-the philosopher’s forks are in the arbitrator’s possession. If they are,
+wait! No philosopher has to wait for any other philosopher. The advanced
+arbitrator solution is to implement a class that determines if the
+philosopher’s forks are in the arbitrator’s possession. If they are,
 they give them to the philosopher, let him eat, and take the forks back.
 This has the bonus of being able to have multiple philosophers eat at
 the same time.
@@ -452,8 +470,8 @@ each process makes forward progress without assuming something about the
 processes or having true preemption – meaning that a higher authority
 (let’s say Steve Jobs) tells them to stop eating forcibly.
 
-  
-**(Optional) Proof:**  
+\
+**(Optional) Proof:**\
 The arbitrator solution doesn’t deadlock
 
 The proof is about as simple as it gets. A philosopher only picks up
@@ -465,19 +483,23 @@ in the resource allocation graph needs every philosopher on it to be
 waiting, so no cycle can form, and without circular wait there is no
 deadlock, which is what we needed to show.
 
-  
-**(Optional) ■**  
+\
+**(Optional) ■**\
 
-![Arbitrator
-Diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_arbitrator.png)
+![Every philosopher asks a single central lock, the arbitrator, for
+permission. Only the philosopher holding the lock picks up both forks,
+so no cycle of waiting can
+form.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/deadlock/drawings/dining_arbitrator.png)
+
+*Arbitrator Diagram*
 
 ### Leaving the Table (Stallings’ Solution)
 
 Why does the first solution deadlock? Well, there are $$ n $$
 philosophers and $$ n $$ chopsticks. What if there is only 1 philosopher
 at the table? Can we deadlock? No. How about 2 philosophers? 3? You can
-see where this is going. Stallings’ (Stallings
-<a href="#ref-stalling">#ref-stalling</a> P. 280) solution removes
+see where this is going. Stallings’
+(<a href="#ref-stalling">Stallings 2011, 280</a>) solution removes
 philosophers from the table until deadlock is not possible – think about
 what the magic number of philosophers at the table is. The way to do
 this in the actual system is through semaphores and letting a certain
@@ -498,8 +520,8 @@ want and the system will continue to function but that means the
 fairness of this solution can be low in the worst case. This works best
 with timeouts or forced context switches to ensure bounded wait times.
 
-  
-**(Optional) Proof:**  
+\
+**(Optional) Proof:**\
 Stallings’ Solution Doesn’t Deadlock. Let’s number the philosophers
 $$ \{p_0, p_1, .., p_{n-1}\} $$ and the resources
 $$ \{r_0, r_1, .., r_{n-1}\} $$. A philosopher $$ p_i $$ needs resources
@@ -512,13 +534,18 @@ present, the resources can never enter a state where one philosopher
 requests them and they are held by another philosopher because only one
 philosopher can request them. Since there is no way to generate a cycle
 otherwise, circular wait cannot hold. Since circular wait cannot hold,
-deadlock cannot happen.  
-**(Optional) ■**  
+deadlock cannot happen.\
+**(Optional) ■**\
+
 Here is a visualization of the worst-case. The system is about to
 deadlock, but the approach resolves it.
 
-![Stallings’ solution almost
-deadlock](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_stalling.png)
+![The table with one seat crossed out, leaving five philosophers and six
+forks. As the philosophers pick up forks and reach for their neighbours,
+the extra fork lets at least one of them eat, so the system avoids
+deadlock.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/deadlock/drawings/dining_stalling.png)
+
+*Stallings’ solution almost deadlock*
 
 Because one seat is empty, there are more forks than philosophers. Even
 if all five remaining philosophers hold their left fork, one fork is
@@ -527,8 +554,8 @@ eat.
 
 ### Partial Ordering (Dijkstra’s Solution)
 
-This is Dijkstra’s solution (Dijkstra
-<a href="#ref-EWD:EWD310">#ref-EWD:EWD310</a> P. 20). He was the one to
+This is Dijkstra’s solution
+(<a href="#ref-EWD:EWD310">Dijkstra 1971, 20</a>). He was the one to
 propose this problem on an exam. Why does the first solution deadlock?
 Dijkstra thought that the last philosopher who picks up his left fork
 (causing the solution to deadlock) should pick up his right. He
@@ -539,7 +566,7 @@ fork first. Philosopher $$ 1 $$ gets fork $$ 1 $$, Philosopher $$ 2 $$
 gets fork $$ 2 $$, and so on until we get to Philosopher $$ n $$. They
 have to choose between fork $$ 1 $$ and $$ n $$. Fork $$ 1 $$ is already
 held up by philosopher $$ 1 $$, so they can’t pick up that fork, meaning
-he won’t pick up fork $$ n $$. We have broken `circular wait`\! Meaning
+he won’t pick up fork $$ n $$. We have broken `circular wait`! Meaning
 deadlock isn’t possible.
 
 Some problems are that an entity either needs to know the finite set of
@@ -552,8 +579,8 @@ solutions, this relies on context switching. This prioritizes
 philosophers that have already eaten but can be made fairer by
 introducing random sleeps and waits.
 
-  
-**(Optional) Proof:**  
+\
+**(Optional) Proof:**\
 Dijkstra’s Solution Doesn’t Deadlock
 
 The proof is similar to the previous proof. Let’s number the
@@ -582,98 +609,104 @@ forks, which is exactly the situation in Stallings’ proof above, so
 circular wait cannot happen. Since we can’t reach deadlock in either
 case, this solution cannot deadlock, which is what we needed to show.
 
-  
-**(Optional) ■**  
+\
+**(Optional) ■**\
 
-![Dijkstra’s partial ordering
-solution](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/deadlock/drawings/dining_partial.png)
+![The same stages under Dijkstra ordering: every philosopher reaches for
+their lower-numbered fork first, so one philosopher reaches the opposite
+way from the rest. That breaks the circular wait, and the system does
+not
+deadlock.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/deadlock/drawings/dining_partial.png)
+
+*Dijkstra’s partial ordering solution*
 
 There are a few other solutions (clean/dirty forks and the actor model)
 in the appendix.
 
 ## Topics
 
-  - Coffman Conditions
+- Coffman Conditions
 
-  - Resource Allocation Graphs
+- Resource Allocation Graphs
 
-  - Dining Philosophers
+- Dining Philosophers
 
-  - Failed DP Solutions
+- Failed DP Solutions
 
-  - Livelocking DP Solutions
+- Livelocking DP Solutions
 
-  - Working DP Solutions:
-    Benefits/Drawbacks
+- Working DP Solutions: Benefits/Drawbacks
 
-  - <a href="http://adit.io/posts/2013-05-11-The-Dining-Philosophers-Problem-With-Ron-Swanson.html">http://adit.io/posts/2013-05-11-The-Dining-Philosophers-Problem-With-Ron-Swanson.html</a>
+- <a href="http://adit.io/posts/2013-05-11-The-Dining-Philosophers-Problem-With-Ron-Swanson.html">http://adit.io/posts/2013-05-11-The-Dining-Philosophers-Problem-With-Ron-Swanson.html</a>
 
 ## Questions
 
-  - What are the Coffman conditions?
+- What are the Coffman conditions?
 
-  - What does each of the Coffman conditions mean? Define each one.
+- What does each of the Coffman conditions mean? Define each one.
 
-  - Give a real-life example of breaking each Coffman condition in turn.
-    A situation to consider: Painters, Paint, Paint Brushes etc. How
-    would you assure that work would get done?
+- Give a real-life example of breaking each Coffman condition in turn. A
+  situation to consider: Painters, Paint, Paint Brushes etc. How would
+  you assure that work would get done?
 
-  - Which Coffman condition is unsatisfied in the following snippet?
-    
-    ``` c
-    // Get both locks or none
-    pthread_mutex_lock(a);
-    if(pthread_mutex_trylock( b )) { /* failure */
-      pthread_mutex_unlock( a );
-    }
-    ```
+- Which Coffman condition is unsatisfied in the following snippet?
 
-  - The following calls are made
-    
-        // Thread 1
-        pthread_mutex_lock(m1) // success
-        pthread_mutex_lock(m2) // blocks
-        
-        // Thread 2
-        pthread_mutex_lock(m2) // success
-        pthread_mutex_lock(m1) // blocks
-    
-    What happens and why? What happens if a third thread calls
-    `pthread_mutex_lock(m1)` ?
+  ``` c
+  // Get both locks or none
+  pthread_mutex_lock(a);
+  if(pthread_mutex_trylock( b )) { /* failure */
+    pthread_mutex_unlock( a );
+  }
+  ```
 
-  - How many processes are blocked? As usual, assume that a process can
-    complete if it can acquire all of the resources listed below.
-    
-      - P1 acquires R1
-    
-      - P2 acquires R2
-    
-      - P1 acquires R3
-    
-      - P2 waits for R3
-    
-      - P3 acquires R5
-    
-      - P1 waits for R4
-    
-      - P3 waits for R1
-    
-      - P4 waits for R5
-    
-      - P5 waits for R1
+- The following calls are made
 
-Draw out the resource graph\!
+  ``` c
+  // Thread 1
+  pthread_mutex_lock(m1) // success
+  pthread_mutex_lock(m2) // blocks
 
-<div id="refs" class="references">
+  // Thread 2
+  pthread_mutex_lock(m2) // success
+  pthread_mutex_lock(m1) // blocks
+  ```
 
-<div id="ref-coffman1971system">
+  What happens and why? What happens if a third thread calls
+  `pthread_mutex_lock(m1)` ?
+
+- How many processes are blocked? As usual, assume that a process can
+  complete if it can acquire all of the resources listed below.
+
+  - P1 acquires R1
+
+  - P2 acquires R2
+
+  - P1 acquires R3
+
+  - P2 waits for R3
+
+  - P3 acquires R5
+
+  - P1 waits for R4
+
+  - P3 waits for R1
+
+  - P4 waits for R5
+
+  - P5 waits for R1
+
+Draw out the resource graph!
+
+<div id="refs" class="references csl-bib-body hanging-indent">
+
+<div id="ref-coffman1971system" class="csl-entry">
 
 Coffman, Edward G, Melanie Elphick, and Arie Shoshani. 1971. “System
 Deadlocks.” *ACM Computing Surveys (CSUR)* 3 (2): 67–78.
 
 </div>
 
-<div id="ref-EWD:EWD310">
+<div id="ref-EWD:EWD310" class="csl-entry">
 
 Dijkstra, Edsger W. 1971. “Hierarchical Ordering of Sequential
 Processes.”
@@ -681,7 +714,7 @@ Processes.”
 
 </div>
 
-<div id="ref-rice">
+<div id="ref-rice" class="csl-entry">
 
 Rice, H. G. 1953. “Classes of Recursively Enumerable Sets and Their
 Decision Problems.” *Transactions of the American Mathematical Society*
@@ -690,15 +723,15 @@ Decision Problems.” *Transactions of the American Mathematical Society*
 
 </div>
 
-<div id="ref-silberschatz2006operating">
+<div id="ref-silberschatz2006operating" class="csl-entry">
 
-Silberschatz, A., P.B. Galvin, and G. Gagne. 2006. *OPERATING System
-Principles, 7TH Ed*. Wiley Student Ed. Wiley India Pvt. Limited.
+Silberschatz, A., P. B. Galvin, and G. Gagne. 2006. *OPERATING SYSTEM
+PRINCIPLES, 7TH ED*. Wiley Student Edition. Wiley India Pvt. Limited.
 <a href="https://books.google.com/books?id=WjvX0HmVTlMC">https://books.google.com/books?id=WjvX0HmVTlMC</a>.
 
 </div>
 
-<div id="ref-stalling">
+<div id="ref-stalling" class="csl-entry">
 
 Stallings, William. 2011. *Operating Systems: Internals and Design
 Principles 7th Ed. By Stallings (International Economy Edition)*. PE.

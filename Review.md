@@ -1,19 +1,18 @@
-  - [Review](#review)
-      - [C](#c)
-          - [Memory and Strings](#memory-and-strings)
-          - [Printing](#printing)
-          - [Input parsing](#input-parsing)
-      - [Processes](#processes)
-      - [Memory](#memory)
-      - [Threading and Synchronization](#threading-and-synchronization)
-      - [Deadlock](#deadlock)
-      - [IPC](#ipc)
-      - [Filesystems](#filesystems)
-      - [Networking](#networking)
-      - [Security](#security)
-      - [Signals](#signals)
+- [Review](#review)
+  - [C](#c)
+    - [Memory and Strings](#memory-and-strings)
+    - [Printing](#printing)
+    - [Input parsing](#input-parsing)
+  - [Processes](#processes)
+  - [Memory](#memory)
+  - [Threading and Synchronization](#threading-and-synchronization)
+  - [Deadlock](#deadlock)
+  - [IPC](#ipc)
+  - [Filesystems](#filesystems)
+  - [Networking](#networking)
+  - [Security](#security)
+  - [Signals](#signals)
 
-\[1\] <span> </span>
 
 # Review
 
@@ -25,11 +24,11 @@ A non-comprehensive list of topics is below.
 
 1.  In the example below, which variables are guaranteed to print the
     value of zero?
-    
+
     ``` c
     int a;
     static int b;
-    
+
     void func() {
       static int c;
       int d;
@@ -39,20 +38,20 @@ A non-comprehensive list of topics is below.
 
 2.  In the example below, which variables are guaranteed to print the
     value of zero?
-    
+
     ``` c
     void func() {
       int* ptr1 = malloc(sizeof(int));
       int* ptr2 = realloc(NULL, sizeof(int));
       int* ptr3 = calloc(1, sizeof(int));
       int* ptr4 = calloc(sizeof(int), 1);
-    
+
       printf("%d %d %d %d\n",*ptr1,*ptr2,*ptr3,*ptr4);
     }
     ```
 
 3.  Explain the error in the following attempt to copy a string.
-    
+
     ``` c
     char* copy(char*src) {
       char*result = malloc( strlen(src) );
@@ -63,7 +62,7 @@ A non-comprehensive list of topics is below.
 
 4.  Why does the following attempt to copy a string sometimes work and
     sometimes fail?
-    
+
     ``` c
     char* copy(char*src) {
       char*result = malloc( strlen(src) +1 );
@@ -74,7 +73,7 @@ A non-comprehensive list of topics is below.
 
 5.  Explain the two errors in the following code that attempts to copy a
     string.
-    
+
     ``` c
     char* copy(char*src) {
       char result[sizeof(src)];
@@ -84,7 +83,7 @@ A non-comprehensive list of topics is below.
     ```
 
 6.  Which of the following is legal?
-    
+
     ``` c
     char a[] = "Hello"; strcpy(a, "World");
     char b[] = "Hello"; strcpy(b, "World12345", b);
@@ -93,8 +92,8 @@ A non-comprehensive list of topics is below.
 
 7.  Complete the function pointer typedef to declare a pointer to a
     function that takes a void\* argument and returns a void\*. Name
-    your type ‘pthread\_callback’
-    
+    your type ‘pthread_callback’
+
     ``` c
     typedef ______________________;
     ```
@@ -104,27 +103,27 @@ A non-comprehensive list of topics is below.
 
 9.  Implement a version of `char* strcat(char*dest, const char*src)`
     using only `strcpy` `strlen` and pointer arithmetic
-    
+
     ``` c
     char* mystrcat(char*dest, const char*src) {
-    
+
       ? Use strcpy strlen here
-    
+
       return dest;
     }
     ```
 
-10. Implement a version of size\_t strlen(const char\*) using a loop and
+10. Implement a version of size_t strlen(const char\*) using a loop and
     no function calls.
-    
+
     ``` c
     size_t mystrlen(const char*s) {
-    
+
     }
     ```
 
 11. Identify the three bugs in the following implementation of `strcpy`.
-    
+
     ``` c
     char* strcpy(const char* dest, const char* src) {
       while(*src) { *dest++ = *src++; }
@@ -134,15 +133,15 @@ A non-comprehensive list of topics is below.
 
 ### Printing
 
-1.  Spot the two errors\!
-    
+1.  Spot the two errors!
+
     ``` c
     fprintf("You scored 100%");
     ```
 
 2.  Complete the following code to print to a file. Print the name, a
     comma and the score to the file ‘result.txt’
-    
+
     ``` c
     char* name = .....;
     int score = ......
@@ -160,7 +159,7 @@ A non-comprehensive list of topics is below.
     you make this code robust, so that it copes with any length of
     `mesg` and with `malloc` returning `NULL`? Hint: printing a large
     `val` with `%f` can take over 300 characters.
-    
+
     ``` c
     char* toString(int a, char*mesg, double val, void* ptr) {
       char* result = malloc( strlen(mesg) + 50);
@@ -183,16 +182,14 @@ A non-comprehensive list of topics is below.
 
 5.  What mistake did the programmer make in the following code? Is it
     possible to fix it?
-    
+
     1.  using heap memory?
-    
+
     2.  using global (static) memory?
-    
-    <!-- end list -->
-    
+
     ``` c
     static int id;
-    
+
     char* next_ticket() {
       id ++;
       char result[20];
@@ -239,7 +236,7 @@ A non-comprehensive list of topics is below.
 
 8.  When would the following trivial malloc implementation be
     acceptable?
-    
+
     ``` c
     void *malloc(int size) {
       return (void *)sbrk(size);
@@ -259,7 +256,7 @@ A non-comprehensive list of topics is below.
 5.  What is a condition variable? What problem does it solve?
 
 6.  Write a thread safe linked list that supports insert front, back,
-    pop front, and pop back. Make sure it doesn’t busy wait\!
+    pop front, and pop back. Make sure it doesn’t busy wait!
 
 7.  What is Peterson’s Solution to the critical section problem? How
     about Dekker’s?
@@ -267,11 +264,11 @@ A non-comprehensive list of topics is below.
 8.  Is the following code thread-safe? Redesign the following code to be
     thread-safe. Hint: A mutex is unnecessary if the message memory is
     unique to each call.
-    
+
     ``` c
     static char message[20];
     pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
-    
+
     void *format(int v) {
       pthread_mutex_lock(&mutex);
       sprintf(message, ":%d:" ,v);
@@ -281,16 +278,16 @@ A non-comprehensive list of topics is below.
     ```
 
 9.  Which one of the following may leave a process running?
-    
+
     1.  Returning from the pthread’s starting function in the last
         running thread.
-    
+
     2.  The original thread returning from main.
-    
+
     3.  Any thread causing a segmentation fault.
-    
+
     4.  Any thread calling `exit`.
-    
+
     5.  Calling `pthread_exit` in the main thread with other threads
         still running.
 
@@ -298,10 +295,10 @@ A non-comprehensive list of topics is below.
     that will be printed by the following program. Assume a,b,c,d are
     small positive integers. Your answer may use a ‘min’ function that
     returns its lowest valued argument.
-    
+
     ``` c
     unsigned int a=...,b=...,c=...,d=...;
-    
+
     void* func(void* ptr) {
       char m = * (char*)ptr;
       if(m == 'P') sem_post(s);
@@ -309,7 +306,7 @@ A non-comprehensive list of topics is below.
       putchar(m);
       return NULL;
     }
-    
+
     int main(int argv, char** argc) {
       sem_init(s,0, a);
       while(b--) pthread_create(&tid, NULL, func, "W");
@@ -324,31 +321,31 @@ A non-comprehensive list of topics is below.
     alternating `A` and `B`. It represents two threads that take turns
     to execute. Add condition variable calls to `func` so that the
     waiting thread need not continually check the `turn` variable. Q: Is
-    pthread\_cond\_broadcast necessary or is pthread\_cond\_signal
+    pthread_cond_broadcast necessary or is pthread_cond_signal
     sufficient?
-    
+
     ``` c
     pthread_cond_t cv = PTHREAD_COND_INITIALIZER;
     pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
-    
+
     void* turn;
-    
+
     void* func(void* mesg) {
       while(1) {
         // Add mutex lock and condition variable calls ...
-    
+
         while(turn == mesg) {
           /* poll again ... Change me - This busy loop burns CPU time! */
         }
-    
+
         /* Do stuff on this thread */
         puts( (char*) mesg);
         turn = mesg;
-    
+
       }
       return 0;
     }
-    
+
     int main(int argc, char** argv){
       pthread_t tid1;
       pthread_create(&tid1, NULL, func, "A");
@@ -362,7 +359,7 @@ A non-comprehensive list of topics is below.
     `total` never becomes negative or above 1000. Instead the call
     should block until it is safe to proceed. Explain why
     `pthread_cond_broadcast` is necessary.
-    
+
     ``` c
     int total;
     void add(int value) {
@@ -378,7 +375,7 @@ A non-comprehensive list of topics is below.
 13. A thread unsafe data structure has `size()` `enq` and `deq` methods.
     Use condition variable and mutex lock to complete the thread-safe,
     blocking versions.
-    
+
     ``` c
     void enqueue(void* data) {
       // should block if the size() would become greater than 256
@@ -394,26 +391,26 @@ A non-comprehensive list of topics is below.
     information. Your overpaid intern has created a thread unsafe data
     structure with two functions: `shortest` (which uses but does not
     modify the graph) and `set_edge` (which modifies the graph).
-    
+
     ``` c
     graph_t* create_graph(char* filename); // called once
-    
+
     // returns a new heap object that is the shortest path from vertex i to j
     path_t* shortest(graph_t* graph, int i, int j);
-    
+
     // updates edge from vertex i to j
     void set_edge(graph_t* graph, int i, int j, double time);
     ```
-    
+
     For performance, multiple threads must be able to call `shortest` at
     the same time, but the graph can only be modified by one thread when
     no other threads are executing inside `shortest` or `set_edge`. Use
     a mutex lock and condition variables to implement a reader-writer
     solution. An incomplete attempt is shown below. Though this attempt
-    is thread safe (thus sufficient for demo day\!), it does not allow
+    is thread safe (thus sufficient for demo day!), it does not allow
     multiple threads to calculate `shortest` path at the same time and
     will not have sufficient throughput.
-    
+
     ``` c
     path_t* shortest_safe(graph_t* graph, int i, int j) {
       pthread_mutex_lock(&m);
@@ -430,19 +427,18 @@ A non-comprehensive list of topics is below.
 
 15. How many of the following statements are true for the reader-writer
     problem?
-    
-      - There can be multiple active readers
-    
-      - There can be multiple active writers
-    
-      - When there is an active writer the number of active readers must
-        be zero
-    
-      - If there is an active reader the number of active writers must
-        be zero
-    
-      - A writer must wait until the current active readers have
-        finished
+
+    - There can be multiple active readers
+
+    - There can be multiple active writers
+
+    - When there is an active writer the number of active readers must
+      be zero
+
+    - If there is an active reader the number of active writers must be
+      zero
+
+    - A writer must wait until the current active readers have finished
 
 ## Deadlock
 
@@ -452,19 +448,19 @@ A non-comprehensive list of topics is below.
 
 2.  Give a real life example of breaking each Coffman condition in turn.
     A situation to consider: Painters, paint and paint brushes.
-    
+
     1.  Hold and wait
-    
+
     2.  Circular wait
-    
+
     3.  No preemption
-    
+
     4.  Mutual exclusion
 
 3.  Identify when Dining Philosophers code causes a deadlock (or not).
     For example, if you saw the following code snippet which Coffman
     condition is not satisfied?
-    
+
     ``` c
     // Get both locks or none.
     pthread_mutex_lock( a );
@@ -475,46 +471,46 @@ A non-comprehensive list of topics is below.
     ```
 
 4.  How many processes are blocked?
-    
-      - P1 acquires R1
-    
-      - P2 acquires R2
-    
-      - P1 acquires R3
-    
-      - P2 waits for R3
-    
-      - P3 acquires R5
-    
-      - P1 acquires R4
-    
-      - P3 waits for R1
-    
-      - P4 waits for R5
-    
-      - P5 waits for R1
+
+    - P1 acquires R1
+
+    - P2 acquires R2
+
+    - P1 acquires R3
+
+    - P2 waits for R3
+
+    - P3 acquires R5
+
+    - P1 acquires R4
+
+    - P3 waits for R1
+
+    - P4 waits for R5
+
+    - P5 waits for R1
 
 5.  What are the pros and cons for the following solutions to dining
     philosophers
-    
+
     1.  Arbitrator
-    
+
     2.  Dijkstra
-    
+
     3.  Stalling’s
-    
+
     4.  Trylock
 
 ## IPC
 
 1.  What are the following and what is their purpose?
-    
+
     1.  Translation Lookaside Buffer
-    
+
     2.  Physical Address
-    
+
     3.  Memory Management Unit
-    
+
     4.  The dirty bit
 
 2.  How do you determine how many bits are used in the page offset?
@@ -530,7 +526,7 @@ A non-comprehensive list of topics is below.
 5.  Fill in the blanks to make the following program print 123456789. If
     `cat` is given no arguments it simply prints its input until EOF.
     Bonus: Explain why the `close` call below is necessary.
-    
+
     ``` c
     int main() {
       int i = 0;
@@ -558,9 +554,9 @@ A non-comprehensive list of topics is below.
     into a pipe. The child process should `exec` the program `./test`
     with no additional arguments (other than the process name). In the
     parent process read from the pipe: Exit the parent process as soon
-    as the captured output contains the \! character. Before exiting the
+    as the captured output contains the ! character. Before exiting the
     parent process send SIGKILL to the child process. Exit 0 if the
-    output contained a \!. Otherwise if the child process exits causing
+    output contained a !. Otherwise if the child process exits causing
     the pipe write end to be closed, then exit with a value of 1. Be
     sure to close the unused ends of the pipe in the parent and child
     process
@@ -580,11 +576,11 @@ A non-comprehensive list of topics is below.
 
 8.  Write a function that uses fseek and ftell to replace the middle
     character of a file with an ‘X’
-    
+
     ``` c
     void xout(char* filename) {
       FILE *f = fopen(filename, ____ );
-    
+
       // Your code here ...
     }
     ```
@@ -639,7 +635,7 @@ A non-comprehensive list of topics is below.
 15. Fix the shell command `chmod` below to set the permission of a file
     `secret.txt` so that the owner can read, write, and execute it, the
     group can only read it, and everyone else has no access.
-    
+
     ``` bash
     $ chmod 000 secret.txt
     ```
@@ -672,14 +668,14 @@ A non-comprehensive list of topics is below.
 11. What is an RPC?
 
 12. What is special about listening on port 1000 vs port 2000?
-    
-      - Port 2000 is twice as slow as port 1000
-    
-      - Port 2000 is twice as fast as port 1000
-    
-      - Port 1000 requires root privileges
-    
-      - Nothing
+
+    - Port 2000 is twice as slow as port 1000
+
+    - Port 2000 is twice as fast as port 1000
+
+    - Port 1000 requires root privileges
+
+    - Nothing
 
 13. Describe one significant difference between IPv4 and IPv6?
 
@@ -697,15 +693,15 @@ A non-comprehensive list of topics is below.
 18. What is the SYN, SYN-ACK, ACK handshake?
 
 19. Which one of the following is NOT a feature of TCP?
-    
+
     1.  Packet reordering
-    
+
     2.  Flow control
-    
+
     3.  Packet retransmission
-    
+
     4.  Simple error detection
-    
+
     5.  Encryption
 
 20. What protocol uses sequence numbers? What is their initial value?
@@ -749,13 +745,13 @@ A non-comprehensive list of topics is below.
     and Server, how much time does the TCP three-way handshake (SYN,
     SYN-ACK, ACK) take to complete, measured from when the client sends
     the SYN until the server receives the final ACK?
-    
+
     1.  20ms
-    
+
     2.  40ms
-    
+
     3.  100ms
-    
+
     4.  60ms
 
 36. What are some of the differences between HTTP 1.0 and HTTP 1.1? How
@@ -768,9 +764,8 @@ A non-comprehensive list of topics is below.
     implement `write_all` that will repeatedly call `write` with any
     remaining data. If `write` returns -1 then immediately return -1
     unless the `errno` is `EINTR` - in which case repeat the last
-    `write` attempt. You will need to use pointer
-    arithmetic.
-    
+    `write` attempt. You will need to use pointer arithmetic.
+
     ``` c
     // Returns -1 if write fails (unless EINTR in which case it recalls write
     // Repeated calls write until all of the buffer is written.

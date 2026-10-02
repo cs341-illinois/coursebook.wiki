@@ -1,62 +1,56 @@
-  - [Appendix](#appendix)
-      - [Shell](#shell)
-          - [Shell tricks and tips](#shell-tricks-and-tips)
-          - [What’s a terminal?](#whats-a-terminal)
-          - [Common Utilities](#common-utilities)
-          - [Syntactic](#syntactic)
-          - [What are environment
-            variables?](#what-are-environment-variables)
-      - [Stack Smashing](#stack-smashing)
-      - [Compiling and Linking](#compiling-and-linking)
-          - [Explanation of the Fork-FILE
-            Problem](#explanation-of-the-fork-file-problem)
-      - [Banker’s Algorithm](#bankers-algorithm)
-      - [Clean/Dirty Forks (Chandy/Misra
-        Solution)](#cleandirty-forks-chandymisra-solution)
-      - [Actor Model](#actor-model)
-      - [Includes and conditionals](#includes-and-conditionals)
-          - [Thread Scheduling](#thread-scheduling)
-      - [threads.h](#threads.h)
-      - [Modern Filesystems](#modern-filesystems)
-          - [Cutting Edge File systems](#cutting-edge-file-systems)
-      - [Linux Scheduling](#linux-scheduling)
-          - [Implementing Software Mutex](#implementing-software-mutex)
-      - [The Curious Case of Spurious
-        Wakeups](#the-curious-case-of-spurious-wakeups)
-      - [Condition Wait Example](#condition-wait-example)
-      - [Implementing CVs with Mutexes
-        Alone](#implementing-cvs-with-mutexes-alone)
-      - [Higher Order Models of
-        Synchronization](#higher-order-models-of-synchronization)
-          - [Sequentially Consistent](#sequentially-consistent)
-          - [Relaxed](#relaxed)
-          - [Acquire/Release](#acquirerelease)
-          - [Consume](#consume)
-      - [Actor Model and Goroutines](#actor-model-and-goroutines)
-      - [Scheduling Conceptually](#sec:scheduling_conceptually)
-          - [First Come First Served](#first-come-first-served)
-          - [Round Robin or Processor
-            Sharing](#round-robin-or-processor-sharing)
-          - [Non Preemptive Priority](#non-preemptive-priority)
-          - [Shortest Job First](#shortest-job-first)
-          - [Preemptive Priority](#preemptive-priority)
-          - [Preemptive Shortest Job
-            First](#preemptive-shortest-job-first)
-      - [Networking Extra](#networking-extra)
-          - [In-depth IPv4 Specification](#in-depth-ipv4-specification)
-          - [Routing](#routing)
-          - [Fragmentation/Reassembly](#fragmentationreassembly)
-          - [IP Multicast](#ip-multicast)
-          - [kqueue](#kqueue)
-      - [Assorted Man Pages](#assorted-man-pages)
-          - [Malloc](#man_malloc)
-      - [System Programming Jokes](#system-programming-jokes)
-          - [Light bulb jokes](#light-bulb-jokes)
-          - [Groaners](#groaners)
-          - [System Programmer
-            (Definition)](#system-programmer-definition)
+- [Appendix](#appendix)
+  - [Shell](#shell)
+    - [Shell tricks and tips](#shell-tricks-and-tips)
+    - [What’s a terminal?](#whats-a-terminal)
+    - [Common Utilities](#common-utilities)
+    - [Syntactic](#syntactic)
+    - [What are environment variables?](#what-are-environment-variables)
+  - [Stack Smashing](#stack-smashing)
+  - [Compiling and Linking](#compiling-and-linking)
+  - [Banker’s Algorithm](#bankers-algorithm)
+  - [Clean/Dirty Forks (Chandy/Misra
+    Solution)](#cleandirty-forks-chandymisra-solution)
+  - [Actor Model](#actor-model)
+  - [Includes and conditionals](#includes-and-conditionals)
+    - [Thread Scheduling](#thread-scheduling)
+  - [threads.h](#threads.h)
+  - [Modern Filesystems](#modern-filesystems)
+    - [Cutting Edge File systems](#cutting-edge-file-systems)
+  - [Linux Scheduling](#linux-scheduling)
+    - [Implementing Software Mutex](#implementing-software-mutex)
+  - [The Curious Case of Spurious
+    Wakeups](#the-curious-case-of-spurious-wakeups)
+  - [Condition Wait Example](#condition-wait-example)
+  - [Implementing CVs with Mutexes
+    Alone](#implementing-cvs-with-mutexes-alone)
+  - [Higher Order Models of
+    Synchronization](#higher-order-models-of-synchronization)
+    - [Sequentially Consistent](#sequentially-consistent)
+    - [Relaxed](#relaxed)
+    - [Acquire/Release](#acquirerelease)
+    - [Consume](#consume)
+  - [Actor Model and Goroutines](#actor-model-and-goroutines)
+  - [Scheduling Conceptually](#sec:scheduling_conceptually)
+    - [First Come First Served](#first-come-first-served)
+    - [Round Robin or Processor
+      Sharing](#round-robin-or-processor-sharing)
+    - [Non Preemptive Priority](#non-preemptive-priority)
+    - [Shortest Job First](#shortest-job-first)
+    - [Preemptive Priority](#preemptive-priority)
+    - [Preemptive Shortest Job First](#preemptive-shortest-job-first)
+  - [Networking Extra](#networking-extra)
+    - [In-depth IPv4 Specification](#in-depth-ipv4-specification)
+    - [Routing](#routing)
+    - [Fragmentation/Reassembly](#fragmentationreassembly)
+    - [IP Multicast](#ip-multicast)
+    - [kqueue](#kqueue)
+  - [Assorted Man Pages](#assorted-man-pages)
+    - [Malloc](#man_malloc)
+  - [System Programming Jokes](#system-programming-jokes)
+    - [Light bulb jokes](#light-bulb-jokes)
+    - [Groaners](#groaners)
+    - [System Programmer (Definition)](#system-programmer-definition)
 
-\[1\] <span> </span>
 
 # Appendix
 
@@ -72,7 +66,7 @@ desktop mode, but one can still access a shell using a terminal.
 (Stuff) $
 ```
 
-It is ready for your next command\! You can type in a lot of Unix
+It is ready for your next command! You can type in a lot of Unix
 utilities like `ls`, `echo Hello` and the shell will execute them and
 give you the result. Some of these are what are known as
 `shell-builtins` meaning that the code is in the shell program itself.
@@ -104,43 +98,43 @@ your shell executes `<current_dir>/exe` which is a valid command.
 
 ### Shell tricks and tips
 
-  - The up arrow will get you your most recent command
+- The up arrow will get you your most recent command
 
-  - `ctrl-r` will search commands that you previously ran
+- `ctrl-r` will search commands that you previously ran
 
-  - `ctrl-c` will interrupt your shell’s process
+- `ctrl-c` will interrupt your shell’s process
 
-  - `!!` will execute the last command
+- `!!` will execute the last command
 
-  - `!<num>` goes back that many commands and runs that
+- `!<num>` goes back that many commands and runs that
 
-  - `!<prefix>` runs the last command that has that prefix
+- `!<prefix>` runs the last command that has that prefix
 
-  - `!$` is the last arg of the previous command
+- `!$` is the last arg of the previous command
 
-  - `!*` is all args of the previous command
+- `!*` is all args of the previous command
 
-  - `p̂atŝub` takes the last command and substitutes the pattern pat for
-    the substitution sub
+- `p̂atŝub` takes the last command and substitutes the pattern pat for
+  the substitution sub
 
-  - `cd -` goes to the previous directory
+- `cd -` goes to the previous directory
 
-  - `pushd <dir>` pushes the current directory on a stack and cds
+- `pushd <dir>` pushes the current directory on a stack and cds
 
-  - `popd` cds to the directory at the top of the stack
+- `popd` cds to the directory at the top of the stack
 
 ### What’s a terminal?
 
 A terminal is an application that displays the output from the shell.
 You can have your default terminal, a quake based terminal, terminator,
-the options are endless\!
+the options are endless!
 
 ### Common Utilities
 
 1.  `cat` concatenate multiple files. It is regularly used to print out
     the contents of a file to the terminal but the original use was
     concatenation.
-    
+
     ``` bash
     $ cat file.txt
     ...
@@ -151,7 +145,7 @@ the options are endless\!
     printed, then zero is returned meaning the files are the same byte
     for byte. Otherwise, the longest common subsequence difference is
     printed
-    
+
     ``` bash
     $ cat prog.txt
     hello
@@ -169,7 +163,7 @@ the options are endless\!
 
 3.  `grep` tells you which lines in a file or standard input match a
     POSIX pattern.
-    
+
     ``` bash
     $ grep it adele.txt
     it's me
@@ -179,7 +173,7 @@ the options are endless\!
 
 5.  `cd` this is a shell builtin but it changes to a relative or
     absolute directory
-    
+
     ``` bash
     $ cd /usr
     $ cd lib/
@@ -189,7 +183,7 @@ the options are endless\!
     ```
 
 6.  `man` every system programmer’s favorite command tells you more
-    about all your favorite functions\!
+    about all your favorite functions!
 
 7.  `make` executes programs according to a makefile.
 
@@ -277,10 +271,12 @@ struct picture{
 
 You think the picture looks like this. One box is four bytes.
 
-![Six box
-struct](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/appendix/drawings/struct_clean.png)
+![Six 4-byte boxes in a row: one box for height, two for the data
+pointer, one for width, and two for the encoding pointer, with no gaps
+between the
+fields.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/appendix/drawings/struct_clean.png)
 
-<span id="fig:clean_struct" label="fig:clean_struct">\[fig:clean\_struct\]</span>
+*Six box struct*
 
 However, with struct packing, it would conceptually look like this:
 
@@ -297,10 +293,13 @@ struct picture{
 
 Visually, we’d add two extra boxes to our diagram
 
-![Eight box struct, two boxes of
-slop](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/appendix/drawings/struct_slop.png)
+![The same struct drawn as eight 4-byte boxes: height, a padding box
+marked with a question mark, two boxes for data, width, a second padding
+box, then two boxes for encoding. The padding after each int keeps the
+following 8-byte pointer
+aligned.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/appendix/drawings/struct_slop.png)
 
-<span id="fig:sloppy_struct" label="fig:sloppy_struct">\[fig:sloppy\_struct\]</span>
+*Eight box struct, two boxes of slop*
 
 This padding is common on a 64-bit system. Other times, a processor
 supports unaligned access, leaving the compiler able to pack structs.
@@ -454,29 +453,28 @@ installed user-wide or system-wide and are accessible by most programs.
 Dynamic libraries’ functions are filled in right before they are run.
 There are a number of benefits to this.
 
-  - Lower code footprint for common libraries like the C standard
-    library
+- Lower code footprint for common libraries like the C standard library
 
-  - Late binding means more generalized code and less reliance on
-    specific behavior.
+- Late binding means more generalized code and less reliance on specific
+  behavior.
 
-  - Differentiation means that the shared library can be updated while
-    keeping the executable the same.
+- Differentiation means that the shared library can be updated while
+  keeping the executable the same.
 
 There are a number of drawbacks as well.
 
-  - All the code is no longer bundled into your program. This means that
-    users have to install something else.
+- All the code is no longer bundled into your program. This means that
+  users have to install something else.
 
-  - There could be security flaws in the other code leading to security
-    exploits in your program.
+- There could be security flaws in the other code leading to security
+  exploits in your program.
 
-  - Standard Linux allows you to "replace" dynamic libraries, leading to
-    possible social engineering attacks.
+- Standard Linux allows you to "replace" dynamic libraries, leading to
+  possible social engineering attacks.
 
-  - This adds additional complexity to your application. Two identical
-    binaries with different shared libraries could lead to different
-    results.
+- This adds additional complexity to your application. Two identical
+  binaries with different shared libraries could lead to different
+  results.
 
 #### Explanation of the Fork-FILE Problem
 
@@ -564,20 +562,20 @@ $$ t $$. A precondition is that we have $$ p ≥min(A) $$, or we have
 enough money to suit at least one person. Also, each person will work
 for a finite period and give back our money.
 
-  - A person $$ j $$ requests $$ m $$ from me
-    
-      - if $$ m ≥p $$, they are denied.
-    
-      - if $$ m + l_j > a_i $$ they are denied
-    
-      - Pretend we are in a new state
-        $$ (A, L_{t+1}=\{.., l_{t+1, j} = l_{t, j} + m, ...\}, p - m) $$
-        where the process is granted the resource.
+- A person $$ j $$ requests $$ m $$ from me
 
-  - if now person $$ j $$ is either satisfied ($$ l_{t+1,j} == a_j $$)
-    or $$ min(a_i - l_{t+1, i}) ≤p $$. In other words, we have enough
-    money to suit one other person. If either, consider the transaction
-    safe and give them the money.
+  - if $$ m ≥p $$, they are denied.
+
+  - if $$ m + l_j > a_i $$ they are denied
+
+  - Pretend we are in a new state
+    $$ (A, L_{t+1}=\{.., l_{t+1, j} = l_{t, j} + m, ...\}, p - m) $$
+    where the process is granted the resource.
+
+- if now person $$ j $$ is either satisfied ($$ l_{t+1,j} == a_j $$) or
+  $$ min(a_i - l_{t+1, i}) ≤p $$. In other words, we have enough money
+  to suit one other person. If either, consider the transaction safe and
+  give them the money.
 
 Why does this work? Well at the start we are in a safe state – defined
 by we have enough money to suit at least one person. Each of these
@@ -593,26 +591,26 @@ a process whose combination of resources can be satisfied, which makes
 the algorithm a little more tricky (an additional for loop) but nothing
 too bad. There are some notable downsides.
 
-  - The program first needs to know how much of each resource a process
-    needs. A lot of times that is impossible or the process requests the
-    wrong amount because the programmer didn’t foresee it.
+- The program first needs to know how much of each resource a process
+  needs. A lot of times that is impossible or the process requests the
+  wrong amount because the programmer didn’t foresee it.
 
-  - The system could livelock.
+- The system could livelock.
 
-  - We know in most systems that resources vary, pipes and sockets for
-    example. This could mean that the runtime of the algorithm could be
-    slow for systems with millions of resources.
+- We know in most systems that resources vary, pipes and sockets for
+  example. This could mean that the runtime of the algorithm could be
+  slow for systems with millions of resources.
 
-  - Also, this can’t keep track of the resources that come and go. A
-    process may delete a resource as a side effect or create a resource.
-    The algorithm assumes a static allocation and that each process
-    performs a non-destructive operation.
+- Also, this can’t keep track of the resources that come and go. A
+  process may delete a resource as a side effect or create a resource.
+  The algorithm assumes a static allocation and that each process
+  performs a non-destructive operation.
 
 ## Clean/Dirty Forks (Chandy/Misra Solution)
 
 There are many more advanced solutions. One such solution is by Chandy
-and Misra (Chandy and Misra
-<a href="#ref-Chandy:1984:DPP:1780.1804">#ref-Chandy:1984:DPP:1780.1804</a>).
+and Misra
+(<a href="#ref-Chandy:1984:DPP:1780.1804">Chandy and Misra 1984</a>).
 This is not a true solution to the dining philosophers problem because
 it has the requirement that philosophers can speak to each other. It is
 a solution that ensures fairness for some notion of fairness. In
@@ -718,26 +716,26 @@ int main() {
 ### Thread Scheduling
 
 There are a few ways to split up the work. These are common to the
-OpenMP framework (Silberschatz, Galvin, and Gagne
-<a href="#ref-silberschatz2005operating">#ref-silberschatz2005operating</a>).
+OpenMP framework
+(<a href="#ref-silberschatz2005operating">Silberschatz et al. 2005</a>).
 
-  - `static scheduling` breaks up the problems into fixed-size chunks
-    (predetermined) and have each thread work on each of the chunks.
-    This works well when each of the subproblems takes roughly the same
-    time because there is no additional overhead. All you need to do is
-    write a loop and give the map function to each sub-array.
+- `static scheduling` breaks up the problems into fixed-size chunks
+  (predetermined) and have each thread work on each of the chunks. This
+  works well when each of the subproblems takes roughly the same time
+  because there is no additional overhead. All you need to do is write a
+  loop and give the map function to each sub-array.
 
-  - `dynamic scheduling` as a new problem becomes available to have a
-    thread serve it. This is useful when you don’t know how long the
-    scheduling will take.
+- `dynamic scheduling` as a new problem becomes available to have a
+  thread serve it. This is useful when you don’t know how long the
+  scheduling will take.
 
-  - `guided scheduling` This is a mix of the above with a mix of the
-    benefits and tradeoffs. You start with static scheduling and move
-    slowly to dynamic if needed.
+- `guided scheduling` This is a mix of the above with a mix of the
+  benefits and tradeoffs. You start with static scheduling and move
+  slowly to dynamic if needed.
 
-  - `runtime scheduling` You have absolutely no idea how long the
-    problems are going to take. Instead of deciding it yourself, let the
-    program decide what to do\!
+- `runtime scheduling` You have absolutely no idea how long the problems
+  are going to take. Instead of deciding it yourself, let the program
+  decide what to do!
 
 No need to memorize any of the scheduling routines though. OpenMP is a
 standard that is an alternative to pthreads. For example, here is how to
@@ -794,59 +792,58 @@ While the API for most filesystems has stayed the same on POSIX over the
 years, the actual filesystems themselves provide lots of important
 aspects.
 
-  - Data Integrity. File systems use journaling and sometimes checksums
-    to ensure that the data written to is valid. Journalling is a simple
-    invention where the file system writes an operation in a journal. If
-    the filesystem crashes before the operation is complete, it can
-    resume the operation when booted up again using the partial journal.
+- Data Integrity. File systems use journaling and sometimes checksums to
+  ensure that the data written to is valid. Journalling is a simple
+  invention where the file system writes an operation in a journal. If
+  the filesystem crashes before the operation is complete, it can resume
+  the operation when booted up again using the partial journal.
 
-  - Caching. Linux does a good job of caching file system operations
-    like finding inodes. This makes disk operations seem nearly instant.
-    If you want to see a slow system, look at Windows with FAT/NTFS.
-    Disk operations need to be cached by the application, or it will
-    burn through the CPU.
+- Caching. Linux does a good job of caching file system operations like
+  finding inodes. This makes disk operations seem nearly instant. If you
+  want to see a slow system, look at Windows with FAT/NTFS. Disk
+  operations need to be cached by the application, or it will burn
+  through the CPU.
 
-  - Speed. On spinning disk machines, data that is toward the end of a
-    metallic platter will spin faster (angular velocity is farther from
-    the center). Programs used this to reduce time loading large files
-    like movies in a video editing piece of software. SSDs don’t have
-    this problem because there is no spinning disk, but they will
-    portion off a section of their space to be used as "swap space" for
-    files.
+- Speed. On spinning disk machines, data that is toward the end of a
+  metallic platter will spin faster (angular velocity is farther from
+  the center). Programs used this to reduce time loading large files
+  like movies in a video editing piece of software. SSDs don’t have this
+  problem because there is no spinning disk, but they will portion off a
+  section of their space to be used as "swap space" for files.
 
-  - Parallelism. Filesystems with multiple heads (for physical hard
-    disks) or multiple controllers (for SSDs) can utilize parallelism by
-    multiplexing the PCIe slot with data, always serving some data to
-    the application whenever possible.
+- Parallelism. Filesystems with multiple heads (for physical hard disks)
+  or multiple controllers (for SSDs) can utilize parallelism by
+  multiplexing the PCIe slot with data, always serving some data to the
+  application whenever possible.
 
-  - Encryption. Data can be encrypted with one or more keys. A good
-    example of this is Apple’s APFS file systems.
+- Encryption. Data can be encrypted with one or more keys. A good
+  example of this is Apple’s APFS file systems.
 
-  - Redundancy. Sometimes data can be replicated to blocks to ensure
-    that the data is always available.
+- Redundancy. Sometimes data can be replicated to blocks to ensure that
+  the data is always available.
 
-  - Efficient Backups. Many of us have data that we can’t store on the
-    cloud for one reason or another. It is useful that when a filesystem
-    is either being used as a backup medium or is the source to the
-    backup that it is able to calculate what has changed efficiently,
-    compress files, and sync between the external drive.
+- Efficient Backups. Many of us have data that we can’t store on the
+  cloud for one reason or another. It is useful that when a filesystem
+  is either being used as a backup medium or is the source to the backup
+  that it is able to calculate what has changed efficiently, compress
+  files, and sync between the external drive.
 
-  - Integrity and Bootability. File systems need to be resilient to bit
-    flipping. Most readers have their operating system installed on the
-    same partition as the file system that they used to do different
-    operations. The file system needs to make sure a stray read or write
-    doesn’t destroy the boot sector – meaning your computer can’t start
-    up again.
+- Integrity and Bootability. File systems need to be resilient to bit
+  flipping. Most readers have their operating system installed on the
+  same partition as the file system that they used to do different
+  operations. The file system needs to make sure a stray read or write
+  doesn’t destroy the boot sector – meaning your computer can’t start up
+  again.
 
-  - Fragmentation. Just like a memory allocator, allocating space for a
-    file leads to both internal and external fragmentation. The same
-    caching benefit occurs when disk blocks for a single file are
-    located next to each other. File systems need to perform well under
-    low, high, and possible fragmentation usage.
+- Fragmentation. Just like a memory allocator, allocating space for a
+  file leads to both internal and external fragmentation. The same
+  caching benefit occurs when disk blocks for a single file are located
+  next to each other. File systems need to perform well under low, high,
+  and possible fragmentation usage.
 
-  - Distributed. Sometimes, the filesystem should be single machine
-    fault tolerant. Hadoop and other distributed file systems allow you
-    to do that.
+- Distributed. Sometimes, the filesystem should be single machine fault
+  tolerant. Hadoop and other distributed file systems allow you to do
+  that.
 
 ### Cutting Edge File systems
 
@@ -882,56 +879,56 @@ for more information.
 
 Here is how the CFS schedules
 
-  - The CPU creates a Red-Black tree with the processes’ virtual runtime
-    (runtime / nice\_value) and sleeper fairness flag – if the process
-    is waiting on something, give it the CPU when it is done waiting.
+- The CPU creates a Red-Black tree with the processes’ virtual runtime
+  (runtime / nice_value) and sleeper fairness flag – if the process is
+  waiting on something, give it the CPU when it is done waiting.
 
-  - Nice values are the kernel’s way of giving priority to certain
-    processes, the lower nice value the higher priority.
+- Nice values are the kernel’s way of giving priority to certain
+  processes, the lower nice value the higher priority.
 
-  - The kernel chooses the lowest one based on this metric and schedules
-    that process to run next, taking it off the queue. Since the
-    red-black tree is self-balancing this operation is guaranteed
-    $$ O(log(n)) $$ (selecting the min process is the same runtime)
+- The kernel chooses the lowest one based on this metric and schedules
+  that process to run next, taking it off the queue. Since the red-black
+  tree is self-balancing this operation is guaranteed $$ O(log(n)) $$
+  (selecting the min process is the same runtime)
 
 Although it is called the Fair Scheduler there are a fair number of
 problems.
 
-  - Groups of processes that are scheduled may have imbalanced loads so
-    the scheduler roughly distributes the load. When another CPU gets
-    free it can only look at the average load of a group schedule, not
-    the individual cores. So the free CPU may not take the work from a
-    CPU that is burning so long as the average is fine.
+- Groups of processes that are scheduled may have imbalanced loads so
+  the scheduler roughly distributes the load. When another CPU gets free
+  it can only look at the average load of a group schedule, not the
+  individual cores. So the free CPU may not take the work from a CPU
+  that is burning so long as the average is fine.
 
-  - If a group of processes is running on non-adjacent cores then there
-    is a bug. If the two cores are more than a hop away, the load
-    balancing algorithm won’t even consider that core. Meaning if a CPU
-    is free and a CPU that is doing more work is more than a hop away,
-    it won’t take the work (may have been patched).
+- If a group of processes is running on non-adjacent cores then there is
+  a bug. If the two cores are more than a hop away, the load balancing
+  algorithm won’t even consider that core. Meaning if a CPU is free and
+  a CPU that is doing more work is more than a hop away, it won’t take
+  the work (may have been patched).
 
-  - After a thread goes to sleep on a subset of cores, when it wakes up
-    it can only be scheduled on the cores that it was sleeping on. If
-    those cores are now busy, the thread will have to wait on them,
-    wasting opportunities to use other idle cores.
+- After a thread goes to sleep on a subset of cores, when it wakes up it
+  can only be scheduled on the cores that it was sleeping on. If those
+  cores are now busy, the thread will have to wait on them, wasting
+  opportunities to use other idle cores.
 
-  - To read more on the problems of the Fair Scheduler, read
-    <a href="https://blog.acolyer.org/2016/04/26/the-linux-scheduler-a-decade-of-wasted-cores">https://blog.acolyer.org/2016/04/26/the-linux-scheduler-a-decade-of-wasted-cores</a>.
+- To read more on the problems of the Fair Scheduler, read
+  <a href="https://blog.acolyer.org/2016/04/26/the-linux-scheduler-a-decade-of-wasted-cores">https://blog.acolyer.org/2016/04/26/the-linux-scheduler-a-decade-of-wasted-cores</a>.
 
 ### Implementing Software Mutex
 
 Is a pure-software mutex such as Peterson’s algorithm ever used in real
-systems? Yes\! With a bit of searching, it is possible to find
-Peterson’s algorithm in production on specific simple mobile
-processors today. Peterson’s algorithm is used to implement low-level
-Linux Kernel locks for the Tegra mobile processor (a system-on-chip ARM
-processor and GPU core by Nvidia)
+systems? Yes! With a bit of searching, it is possible to find Peterson’s
+algorithm in production on specific simple mobile processors today.
+Peterson’s algorithm is used to implement low-level Linux Kernel locks
+for the Tegra mobile processor (a system-on-chip ARM processor and GPU
+core by Nvidia)
 <a href="https://android.googlesource.com/kernel/tegra.git/+/android-tegra-3.10/arch/arm/mach-tegra/sleep.S#58">https://android.googlesource.com/kernel/tegra.git/+/android-tegra-3.10/arch/arm/mach-tegra/sleep.S#58</a>
 
 In general now, CPUs and C compilers can re-order CPU instructions or
 use CPU-core-specific local cache values that are stale if another core
 updates the shared variables. Thus a simple pseudo-code to C
 implementation is too naive for most platforms. Warning, here be
-dragons\! Consider this advanced and gnarly topic but (spoiler alert) a
+dragons! Consider this advanced and gnarly topic but (spoiler alert) a
 happy ending. Consider the following code,
 
 ``` c
@@ -955,7 +952,7 @@ example, may not be shared between two CPU cores.
 But there is a happy ending. Modern hardware addresses these issues
 using ‘memory fences’ also known as a memory barrier. This prevents
 instructions from getting ordered before or after the barrier. There is
-a performance loss, but it is needed for correct programs\!
+a performance loss, but it is needed for correct programs!
 
 Also, there are CPU instructions to ensure that main memory and the
 CPU’s cache are in a reasonable and coherent state. Higher-level
@@ -966,8 +963,7 @@ sufficient to ignore these lower-level problems.
 
 For further reading, we suggest the following web post that discusses
 implementing Peterson’s algorithm on an x86 processor and the Linux
-documentation on memory
-    barriers.
+documentation on memory barriers.
 
 1.  <a href="http://bartoszmilewski.com/2008/11/05/who-ordered-memory-fences-on-an-x86/">http://bartoszmilewski.com/2008/11/05/who-ordered-memory-fences-on-an-x86/</a>
 
@@ -992,14 +988,18 @@ answer = 42
 pthread_cond_signal(cv);
 ```
 
-|        Thread 1         |         Thread 2          |
-| :---------------------: | :-----------------------: |
-|   while(answer \< 42)   |                           |
-|                         |         answer++          |
-|                         | pthread\_cond\_signal(cv) |
-| pthread\_cond\_wait(cv) |                           |
+<div class="center">
+
+|       Thread 1        |        Thread 2         |
+|:---------------------:|:-----------------------:|
+|  while(answer \< 42)  |                         |
+|                       |        answer++         |
+|                       | pthread_cond_signal(cv) |
+| pthread_cond_wait(cv) |                         |
 
 Signaling without Mutex
+
+</div>
 
 The problem here is that a programmer expects the signal to wake up the
 waiting thread. Since instructions are allowed to be interleaved without
@@ -1230,7 +1230,7 @@ argument is put forward for signal too.
 
 Did you also notice something else? **This is why we ask you to signal
 or broadcast before you unlock**. If you broadcast after you unlock, the
-time that broadcast takes could be infinite\!
+time that broadcast takes could be infinite!
 
 1.  Broadcast is called on a waiting queue of threads
 
@@ -1268,11 +1268,9 @@ threads agree on.
 Suppose that `x` is atomic, `y` is an ordinary variable, and both start
 at 0.
 
-``` 
-    Thread 1                    Thread 2
-    1.1 y = 1;                  2.1 if (atomic_load(x) == 2)
-    1.2 atomic_store(x, 2);     2.2    assert(y == 1);
-```
+        Thread 1                    Thread 2
+        1.1 y = 1;                  2.1 if (atomic_load(x) == 2)
+        1.2 atomic_store(x, 2);     2.2    assert(y == 1);
 
 The assert will never abort. This is because either the store happens
 before the if statement in thread 2 and y == 1 or the store happens
@@ -1285,12 +1283,10 @@ means that only a particular operation needs to be atomic. One can have
 stale reads and writes, but after reading the new value, it won’t become
 old.
 
-``` 
-    -Thread 1-              -Thread 2-
-    atomic_store(x, 1);     printf("%d\n", x) // 1
-    atomic_store(x, 0);     printf("%d\n", x) // could be 1 or 0
-                            printf("%d\n", x) // could be 1 or 0
-```
+        -Thread 1-              -Thread 2-
+        atomic_store(x, 1);     printf("%d\n", x) // 1
+        atomic_store(x, 0);     printf("%d\n", x) // could be 1 or 0
+                                printf("%d\n", x) // could be 1 or 0
 
 But that means that previous loads and stores don’t need to affect other
 threads. If the sequentially consistent example above used relaxed
@@ -1322,14 +1318,16 @@ introduction, feel free to read
 <a href="https://learnxinyminutes.com/docs/go/">https://learnxinyminutes.com/docs/go/</a>
 for go. Here is how we create a "thread" in go.
 
-    func hello(out) {
-        fmt.Println(out);
-    }
-    
-    func main() {
-        to_print := "Hello World!"
-        go hello(to_print)
-    }
+``` go
+func hello(out) {
+    fmt.Println(out);
+}
+
+func main() {
+    to_print := "Hello World!"
+    go hello(to_print)
+}
+```
 
 This actually creates what is known as a goroutine. A goroutine can be
 thought of as a lightweight thread. Internally, it is a worker pool of
@@ -1345,29 +1343,31 @@ boilerplate code, or joining, or odd casting `void *`.
 We can still use mutexes in go to perform our end result. Consider the
 counting example as before.
 
-    var counter = 0;
-    var mut sync.Mutex;
-    var wg sync.WaitGroup;
-     
-    func plus() {
-      mut.Lock()
-      counter += 1
-      mut.Unlock()
-      wg.Done()
-    }
-    
-    func main() {
-      num := 10
-      wg.Add(num);
-      for i := 0; i < num; i++ {
-        go plus()
-      }
-    
-      wg.Wait()
-    
-      fmt.Printf("%d\n", counter);
-    
-    }
+``` go
+var counter = 0;
+var mut sync.Mutex;
+var wg sync.WaitGroup;
+ 
+func plus() {
+  mut.Lock()
+  counter += 1
+  mut.Unlock()
+  wg.Done()
+}
+
+func main() {
+  num := 10
+  wg.Add(num);
+  for i := 0; i < num; i++ {
+    go plus()
+  }
+
+  wg.Wait()
+
+  fmt.Printf("%d\n", counter);
+
+}
+```
 
 But that’s boring and error prone. Instead, let’s use the actor model.
 Let’s designate two actors. One is the main actor that will be
@@ -1376,41 +1376,43 @@ counter. The counter is responsible for adding numbers to an internal
 variable. We’ll send messages between the threads when we want to add
 and see the value.
 
-    const (
-      addRequest = iota;
-      outputRequest = iota;
-    )
-    
-    func counterActor(requestChannel chan int, outputChannel chan int) {
-      counter := 0
-    
-      for {
-        req := <- requestChannel;
-        if req == addRequest {
-          counter += 1
-        } else if req == outputRequest {
-          outputChannel <- counter
-        }
-      }
+``` go
+const (
+  addRequest = iota;
+  outputRequest = iota;
+)
+
+func counterActor(requestChannel chan int, outputChannel chan int) {
+  counter := 0
+
+  for {
+    req := <- requestChannel;
+    if req == addRequest {
+      counter += 1
+    } else if req == outputRequest {
+      outputChannel <- counter
     }
-    
-    func main() {
-      // Set up the actor
-      requestChannel := make(chan int)
-      outputChannel := make(chan int)
-      go counterActor(requestChannel, outputChannel)
-    
-      num := 10
-      for i := 0; i < num; i++ {
-        requestChannel <- addRequest
-      }
-      requestChannel <- outputRequest
-      new_count := <- outputChannel
-      fmt.Printf("%d\n", new_count);
-    }
+  }
+}
+
+func main() {
+  // Set up the actor
+  requestChannel := make(chan int)
+  outputChannel := make(chan int)
+  go counterActor(requestChannel, outputChannel)
+
+  num := 10
+  for i := 0; i < num; i++ {
+    requestChannel <- addRequest
+  }
+  requestChannel <- outputRequest
+  new_count := <- outputChannel
+  fmt.Printf("%d\n", new_count);
+}
+```
 
 Although there is a bit more boilerplate code, we don’t have mutexes
-anymore\! If we wanted to scale this operation and do other things like
+anymore! If we wanted to scale this operation and do other things like
 increment by a number, or write to a file, we can have that particular
 actor take care of it. This differentiation of responsibilities is
 important to make sure your design scales well. There are even libraries
@@ -1428,27 +1430,34 @@ times. We will be evaluating this in the context of a random process
 timing, meaning that each process takes a random but finite amount of
 time to finish.
 
-Just a refresher, here are the
-terms.
+Just a refresher, here are the terms.
 
-|   Concept    |                             Meaning                             |
-| :----------: | :-------------------------------------------------------------: |
-|  Start time  |            The time the scheduler first started work            |
-|   End time   |             When the scheduler finished the process             |
-| Arrival time |           When the job first arrived at the scheduler           |
-|   Run time   | How long does the process take to run if there is no preemption |
+<div class="center">
+
+| Concept | Meaning |
+|:--:|:--:|
+| Start time | The time the scheduler first started work |
+| End time | When the scheduler finished the process |
+| Arrival time | When the job first arrived at the scheduler |
+| Run time | How long does the process take to run if there is no preemption |
 
 Scheduling Variables
 
+</div>
+
 And here are the measures we are trying to optimize.
 
+<div class="center">
+
 |     Measure     |                  Formula                   |
-| :-------------: | :----------------------------------------: |
+|:---------------:|:------------------------------------------:|
 |  Response Time  |       Start time minus Arrival time        |
 | Turnaround time |        End time minus Arrival time         |
 |    Wait time    | End time minus Arrival time minus Run time |
 
 Scheduling Measures of Efficiency
+
+</div>
 
 Different use cases will be discussed after. Let $$ T $$ be the maximum
 amount of time that a process runs; every process finishes in a finite
@@ -1500,19 +1509,19 @@ theories.
 
 ### First Come First Served
 
-All results are from Jorma Virtamo’s lectures on the matter (Virtamo,
-<a href="#ref-virtamo">#ref-virtamo</a>).
+All results are from Jorma Virtamo’s lectures on the matter
+(<a href="#ref-virtamo">Virtamo, n.d.</a>).
 
 1.  The first is expected waiting time.
     $$ E[W] = \frac{(1 + C^2)}{2}\frac{ρ}{(1 - ρ)} * E[S] $$
-    
+
     What does this say? When given as $$ ρ→1 $$ or the mean job arrival
     rate equals the mean job processing rate, then the wait times get
     long. Also, as the variance of the job increases, the wait times go
     up.
 
 2.  Next is the expected response time
-    
+
     $$ E[R] = E[N] * E[S] = λ* E[W] * E[S] $$ The response time is
     simple to calculate, it is the expected number of people ahead of
     the process in the queue times the expected time to service each of
@@ -1521,8 +1530,8 @@ All results are from Jorma Virtamo’s lectures on the matter (Virtamo,
     reason about the response time as well.
 
 3.  A discussion of the results shows something cool discovered by
-    Conway et al. (Conway, Maxwell, and Miller
-    <a href="#ref-conway1967theory">#ref-conway1967theory</a>). Any
+    Conway et al.
+    (<a href="#ref-conway1967theory">Conway et al. 1967</a>). Any
     scheduling discipline that isn’t preemptive and doesn’t take into
     account the run time of the process or a priority will have the same
     wait, response, and turnaround time. We will often use this as a
@@ -1537,9 +1546,8 @@ assumption that the time quanta is roughly zero – ignoring context
 switching and the like. This leads way into processor sharing. Many
 different tasks can get worked on at the same time but experience a
 slowdown. All of these proofs will be adapted from Harchol-Balter’s book
-(Harchol-Balter
-<a href="#ref-harchol2013performance">#ref-harchol2013performance</a>).
-We highly recommend checking out the books if you are interested. The
+(<a href="#ref-harchol2013performance">Harchol-Balter 2013</a>). We
+highly recommend checking out the books if you are interested. The
 proofs are intuitive for people who don’t have a background in queueing
 theory.
 
@@ -1547,16 +1555,16 @@ theory.
     new-found abstraction, we essentially have an FCFS queue where we
     are going to be working on each job a little slower than before.
     Since we are always working on a job
-    
+
     $$ E[W] = 0 $$
-    
+
     Under a non-strict analysis of processor sharing though, the number
     of times that the scheduler waits is best approximated by the number
     of times the scheduler needs to wait. You’ll need
     $$ \frac{E[S]}{Q} $$ service periods where $$ Q $$ is the quanta,
     and you’ll need about $$ E[N] * Q $$ time in between those periods.
     Leading to an average time of $$ E[W] = E[S] * E[N] $$
-    
+
     The reason this proof is non-rigorous is that we can’t assume that
     there will always be $$ E[N] * Q $$ time on average in between
     cycles because it depends on the state of the system. This means we
@@ -1564,7 +1572,7 @@ theory.
     can’t use Little’s Law in this case because there is no real steady
     state of the system. Otherwise, we’d be able to prove some weird
     things.
-    
+
     Interestingly, we don’t have to worry about the convoy effect or any
     new processes coming in. The total wait time remains bounded by the
     number of people in the queue. For those of you familiar with tail
@@ -1576,10 +1584,10 @@ theory.
     reasonable on average, the wait time will be too.
 
 2.  The expected response time is $$ E[R] = 0 $$
-    
+
     Under strict processor sharing, it is 0 because all jobs are worked
     on. In practice, the response time is. $$ E[R] = E[N] * Q $$
-    
+
     Where $$ Q $$ is the quanta. Using Little’s Law again, we can find
     out that $$ E[R] = λE[W] * Q $$
 
@@ -1589,8 +1597,8 @@ theory.
     arrival rate equals the mean processing time, then the jobs will
     take asymptotically as long to finish. In the non-strict analysis of
     processor sharing, we assume that
-    $$ E[S_{RR}] = E[S] + Q * ϵ, ϵ> 0 $$ $$ ϵ $$ is the amount of time
-    a context switch takes.
+    $$ E[S_{RR}] = E[S] + Q * ϵ, ϵ> 0 $$ $$ ϵ $$ is the amount of time a
+    context switch takes.
 
 4.  That naturally leads to the comparison, what is better? The response
     time is roughly the same comparing the non-strict versions, the wait
@@ -1617,7 +1625,7 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
     $$ E[W_x] = \frac{(1 + C)}{2}\frac{ρ}{(1 - ρ(x))*( 1 - ρ(x-1))} * E[S_i] $$
     The full derivation is as always in the book. A more useful
     inequality is that.
-    
+
     $$ E[W_x] ≤\frac{1 + C}{2}* \frac{ρ}{(1 - ρ(x))^2} * E[S_i] $$
     because the addition of $$ ρ_x $$ can only increase the sum,
     decrease the denominator or increase the overall function. This
@@ -1625,43 +1633,42 @@ $$ \sum\limits_{j=0}^k p_j = 1 $$
     for the other P0 processes which there should be $$ ρC/ (1 - ρ_0) $$
     P0 processes arrived before to process in FCFS order. Then the next
     priority has to wait for all the others and so on and so forth.
-    
+
     The expected overall wait time is now
-    
+
     $$ E[W] = \sum\limits_{i=0}^k E[W_i] * p_i $$
-    
+
     Now that we have notational soup, let’s factor out the important
     terms.
-    
+
     $$ \sum\limits_{i=0}^k \frac{p_i}{(1-ρ(i))^2} $$
-    
+
     Which we compare with FCFS’ model of
-    
+
     $$ \frac{1}{1-ρ} $$
-    
+
     In words – you can work this out with experimenting distributions –
     if the system has a lot of low priority processes who don’t
     contribute a lot to the average load, your average wait time becomes
     much lower.
 
 2.  The average per process response time is
-    
+
     $$ E[R_i] = \sum\limits_{j = 0}^i E[N_j] * E[S_j] $$
-    
+
     Which says that the scheduler needs to wait for all jobs with a
     higher priority and the same to go before a process can go. Imagine
     a series of FCFS queues that a process needs to wait through before
     it gets its turn. Using Little’s Law for different colored jobs and
     the formula above we can simplify this
-    
+
     $$ E[R_i] = \sum\limits_{j=0}^i λ_j E[W_j] * E[S_j] $$
-    
+
     And we can find the average response time by looking at the
-    distribution of
-    jobs
-    
+    distribution of jobs
+
     $$ E[R] = \sum\limits_{i=0}^k p_i [\sum\limits_{j=0}^k λ_j E[W_j] * E[S_j] ] $$
-    
+
     Meaning that we are tied to wait times and service times of all
     other processes. If we break down this equation, we see again if we
     have a lot of high priority jobs that don’t contribute a lot to the
@@ -1717,14 +1724,14 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
 
 1.  Response Time. Just a heads up, this isn’t going to be pretty.
     $$ E[R_i] = \frac{\sum\limits_{j=0}^i\frac{(1 + C_j)}{2}}{(1 - ρ(x))*( 1 - ρ(x-1))} * E[S_i] $$
-    
+
     If this looks familiar it should. This is the average wait time in
     the nonpreemptive case with a small change. Instead of using the
     variance of the entire distribution, we are looking at the variance
     of each job coming in. The whole response times are
-    
+
     $$ E[R] = \sum\limits_{i = 0}^k p_i * E[R_i] $$
-    
+
     If lower priority jobs come in at a higher service time variance,
     that means our average response times could go down, unless they
     make up most of the jobs that come in. Think of the extreme cases.
@@ -1740,16 +1747,15 @@ $$ C_i = \frac{var(S_i)}{E[S_i]} $$
     response times as well as wait times.
 
 2.  Waiting Time $$ E[W_i] = E[R_i] + \frac{E[S_i]}{1 - ρ(i)} $$
-    
-    Taking the expectation among all processes we
-    get
-    
+
+    Taking the expectation among all processes we get
+
     $$ E[W] = \sum\limits_{i = 0}^k p_i (E[R_i] + \frac{E[S_i]}{1 - ρ(i)}) $$
-    
+
     We can simplify to
-    
+
     $$ E[W] = E[R] + \sum\limits_{i=0}^k \frac{E[S_i]p_i}{(1 - ρ(i))} $$
-    
+
     We incur the same cost on response time and then we have to suffer
     an additional cost based on what the probabilities are of lower
     priority jobs coming in and taking this job out. That is what we
@@ -1779,8 +1785,14 @@ comparisons though as the same as the previous section.
 The Internet Protocol deals with routing, fragmentation, and reassembly
 of fragments. Datagrams are formatted as such
 
-![IP Datagram
-divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/appendix/drawings/ip_datagram.png)
+![The IPv4 header drawn as 32-bit rows. Row one holds the version,
+header length, service type and total length; row two the
+identification, flags and fragment offset; row three the TTL, protocol
+and header checksum. Then come full-width rows for the source and
+destination addresses and a final row of variable-length options plus
+padding.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/appendix/drawings/ip_datagram.png)
+
+*IP Datagram divisibility*
 
 1.  The first four bits are the version number, which is 4 for IPv4.
 
@@ -1816,7 +1828,7 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
     different layers of the OSI model are supposed to be black boxes,
     this is included, so that hardware can peer into the underlying
     protocol efficiently. Take for example IP over IP (yes you can do
-    that\!). Your ISP wraps IPv4 packets sent from your computer to the
+    that!). Your ISP wraps IPv4 packets sent from your computer to the
     ISP in another IP layer and sends the packet off to be delivered to
     the website. On the reverse trip, the packet is "unwrapped" and the
     original IP datagram is sent to your computer. This was done because
@@ -1840,7 +1852,7 @@ divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master
 13. Footer: A bit of padding to make sure your data is a multiple of 4
     octets.
 
-14. After: Your data\! All data of higher-order protocols are put
+14. After: Your data! All data of higher-order protocols are put
     following the header.
 
 ### Routing
@@ -1954,17 +1966,19 @@ single call under a unified interface. So what are the benefits?
 
 ### Malloc
 
+<div class="center">
+
     Copyright (c) 1993 by Thomas Koenig (ig25@rz.uni-karlsruhe.de)
     %%%LICENSE_START(VERBATIM)
     Permission is granted to make and distribute verbatim copies of this
     manual provided the copyright notice and this permission notice are
     preserved on all copies.
-    
+
     Permission is granted to copy and distribute modified versions of this
     manual under the conditions for verbatim copying, provided that the
     entire resulting derived work is distributed under the terms of a.
     permission notice identical to this one.
-    
+
     Since the Linux kernel and libraries are constantly changing, this
     manual page may be incorrect or out-of-date.  The author(s) assume no
     responsibility for errors or omissions, or for damages resulting from
@@ -1972,49 +1986,49 @@ single call under a unified interface. So what are the benefits?
     have taken the same level of care in the production of this manual,
     which is licensed free of charge, as they might when working
     professionally.
-    
+
     Formatted or processed versions of this manual, if unaccompanied by
     the source, must acknowledge the copyright and authors of this work.
     %%%LICENSE_END
-    
+
     MALLOC(3)            Linux Programmer's Manual                MALLOC(3) 
-    
+
     NAME
            malloc, free, calloc, realloc - allocate and free dynamic memory
-    
+
     SYNOPSIS
            #include <stdlib.h>
-    
+
            void *malloc(size_t size);
            void free(void *ptr);
            void *calloc(size_t nmemb, size_t size);
            void *realloc(void *ptr, size_t size);
            void *reallocarray(void *ptr, size_t nmemb, size_t size);
-    
+
        Feature Test Macro Requirements for glibc (see feature_test_macros(7)):
-    
+
            reallocarray():
                _GNU_SOURCE
-    
+
     DESCRIPTION
            The malloc() function allocates size bytes and returns a
            pointer to the allocated memory. The memory is not initialized.
            If size is 0, then malloc() returns either NULL, or     
            a unique pointer value that can later be successfully passed
            to free().
-    
+
            The free() function frees the memory space pointed to by ptr,
            which must have been returned by a previous call to malloc(),
            calloc(), or realloc().  Otherwise, or if free(ptr)     
            has already been called before, undefined behavior occurs.
            If ptr is NULL, no operation is performed.
-    
+
            The calloc() function allocates memory for an array of nmemb
            elements of size bytes each and returns a pointer to the
            allocated memory. The memory is set to zero. If nmemb or size
            is 0, then calloc() returns either NULL, or a unique pointer
            value that can later be successfully passed to free().
-    
+
            The realloc() function changes the size of the memory block
            pointed to by ptr to size bytes. The contents will be unchanged
            in the range from the start of the region up to the minimum of
@@ -2025,20 +2039,20 @@ single call under a unified interface. So what are the benefits?
            call is equivalent to free(ptr). Unless ptr is NULL, it must
            have been returned by an earlier call to malloc(), calloc(), or
            realloc(). If the area pointed to was moved, a free(ptr) is done.
-    
+
            The reallocarray() function changes the size of the memory block
            pointed to by ptr to be large enough for an array of nmemb
            elements, each of which is size bytes. It is equivalent to
            the call
-    
+
                    realloc(ptr, nmemb * size);
-    
+
            However, unlike that realloc() call, reallocarray() fails
            safely in the case where the multiplication would overflow.
            If such an overflow occurs, reallocarray() returns NULL,
            sets errno to ENOMEM, and leaves the original block of memory
            unchanged.
-    
+
     RETURN VALUE
            The  malloc()  and  calloc() functions return a pointer to the
            allocated memory, which is suitably aligned for any built-in
@@ -2046,45 +2060,45 @@ single call under a unified interface. So what are the benefits?
            returned by a successful call to malloc() with a size of zero,
            or by a successful call to calloc() with nmemb or size equal
            to zero.
-    
+
            The free() function returns no value.
-    
+
            The realloc() function returns a pointer to the newly allocated
            memory, which is suitably aligned for any built-in type and may
            be different from ptr, or NULL if the request fails. If size
            was equal to 0, either NULL or a pointer suitable to be passed
            to free() is returned. If realloc() fails, the original block is
            left untouched; it is not freed or moved.
-    
+
            On success, the reallocarray() function returns a pointer to the
            newly allocated memory. On failure, it returns NULL and the
            original block of memory is left untouched.
-    
+
     ERRORS
            calloc(), malloc(), realloc(), and reallocarray() can fail with
            the following error:
-    
+
            ENOMEM Out of memory. Possibly, the application hit the
            RLIMIT_AS or RLIMIT_DATA limit described in getrlimit(2).
-    
+
     ATTRIBUTES
            For an explanation of the terms used in this section, see
            attributes(7).
-    
+
            +---------------------+---------------+---------+
            |Interface            | Attribute     | Value   |
            |-----------------------------------------------|
            |malloc(), free(),    | Thread safety | MT-Safe |
            |calloc(), realloc()  |               |         |
            +---------------------+---------------+---------+
-    
+
     CONFORMING TO
            malloc(), free(), calloc(), realloc(): POSIX.1-2001,
            POSIX.1-2008, C89, C99.
-    
+
            reallocarray() is a nonstandard extension that first appeared in
            OpenBSD 5.6 and FreeBSD 11.0.
-    
+
     NOTES
            By default, Linux follows an optimistic memory allocation
            strategy. This means that when malloc() returns non-NULL there
@@ -2094,7 +2108,7 @@ single call under a unified interface. So what are the benefits?
            information, see the description of /proc/sys/vm/over-    
            commit_memory and /proc/sys/vm/oom_adj in proc(5), and the
            Linux kernel source file Documentation/vm/overcommit-accounting.
-    
+
            Normally, malloc() allocates memory from the heap, and adjusts
            the size of the heap as required, using sbrk(2). When
            allocating blocks of memory larger than MMAP_THRESHOLD bytes,
@@ -2104,7 +2118,7 @@ single call under a unified interface. So what are the benefits?
            Linux 4.7 allocations performed using mmap(2) were unaffected
            by the RLIMIT_DATA resource limit; since Linux 4.7, this limit
            is also enforced for allocations performed using mmap(2). 
-    
+
            To avoid corruption in multithreaded applications, mutexes are
            used internally to protect the memory-management data structures
            employed by these functions. In a multithreaded application in
@@ -2115,24 +2129,26 @@ single call under a unified interface. So what are the benefits?
            detected. Each arena is a large region of memory that is
            internally allocated by the system (using brk(2) or mmap(2)),
            and managed with its own mutexes. 
-    
+
            SUSv2 requires malloc(), calloc(), and realloc() to set errno to
            ENOMEM upon failure. Glibc assumes that this is done (and the
            glibc versions of these routines do  this); if you use a private
            malloc implementation that does not set errno, then certain
            library routines may fail without having a reason in errno.
-    
+
            Crashes in malloc(), calloc(), realloc(), or free() are almost
            always related to heap corruption, such as overflowing an
            allocated chunk or freeing the same pointer twice. 
-    
+
            The malloc() implementation is tunable via environment
            variables; see mallopt(3) for details. 
-    
+
     SEE ALSO
            valgrind(1), brk(2), mmap(2), alloca(3), malloc_get_state(3),
            malloc_info(3), malloc_trim(3), malloc_usable_size(3),
            mallopt(3), mcheck(3), mtrace(3), posix_memalign(3)
+
+</div>
 
 ## System Programming Jokes
 
@@ -2191,25 +2207,25 @@ Evolves until it has the potential to create, connect and kill other
 programs and consume all possible CPU, memory, network, … resources on
 all possible devices but chooses not to. Today.
 
-<div id="refs" class="references">
+<div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-Chandy:1984:DPP:1780.1804">
+<div id="ref-Chandy:1984:DPP:1780.1804" class="csl-entry">
 
 Chandy, K. M., and J. Misra. 1984. “The Drinking Philosophers Problem.”
-*ACM Trans. Program. Lang. Syst.* 6 (4): 632–46.
+*ACM Trans. Program. Lang. Syst.* (New York, NY, USA) 6 (4): 632–46.
 <a href="https://doi.org/10.1145/1780.1804">https://doi.org/10.1145/1780.1804</a>.
 
 </div>
 
-<div id="ref-conway1967theory">
+<div id="ref-conway1967theory" class="csl-entry">
 
-Conway, R.W., W.L. Maxwell, and L.W. Miller. 1967. *Theory of
+Conway, R. W., W. L. Maxwell, and L. W. Miller. 1967. *Theory of
 Scheduling*. Addison-Wesley Pub. Co.
 <a href="https://books.google.com/books?id=CSozAAAAMAAJ">https://books.google.com/books?id=CSozAAAAMAAJ</a>.
 
 </div>
 
-<div id="ref-harchol2013performance">
+<div id="ref-harchol2013performance" class="csl-entry">
 
 Harchol-Balter, M. 2013. *Performance Modeling and Design of Computer
 Systems: Queueing Theory in Action*. Performance Modeling and Design of
@@ -2218,17 +2234,17 @@ Computer Systems: Queueing Theory in Action. Cambridge University Press.
 
 </div>
 
-<div id="ref-silberschatz2005operating">
+<div id="ref-silberschatz2005operating" class="csl-entry">
 
-Silberschatz, A., P.B. Galvin, and G. Gagne. 2005. *Operating System
+Silberschatz, A., P. B. Galvin, and G. Gagne. 2005. *Operating System
 Concepts*. Wiley.
 <a href="https://books.google.com/books?id=FH8fAQAAIAAJ">https://books.google.com/books?id=FH8fAQAAIAAJ</a>.
 
 </div>
 
-<div id="ref-virtamo">
+<div id="ref-virtamo" class="csl-entry">
 
-Virtamo, Jorma. n.d. “38.3143 Queueing Theory / Them/G/1/Queue.”
+Virtamo, Jorma. n.d. “38.3143 Queueing Theory / TheM/g/1/Queue.” In
 *38.3143 Queueing Theory / TheM/G/1/Queue*. Aalto University.
 <a href="https://www.netlab.tkk.fi/opetus/s383143/kalvot/E_mg1jono.pdf">https://www.netlab.tkk.fi/opetus/s383143/kalvot/E_mg1jono.pdf</a>.
 

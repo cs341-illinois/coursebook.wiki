@@ -1,21 +1,20 @@
-  - [Signals](#signals)
-      - [The Deep Dive of Signals](#the-deep-dive-of-signals)
-      - [Sending Signals](#sending-signals)
-      - [Handling Signals](#handling-signals)
-          - [Sigaction](#sigaction)
-      - [Blocking Signals](#blocking-signals)
-          - [Sigwait](#sigwait)
-      - [Signals in Child Processes and
-        Threads](#signals-in-child-processes-and-threads)
-      - [Topics](#topics)
-      - [Questions](#questions)
+- [Signals](#signals)
+  - [The Deep Dive of Signals](#the-deep-dive-of-signals)
+  - [Sending Signals](#sending-signals)
+  - [Handling Signals](#handling-signals)
+    - [Sigaction](#sigaction)
+  - [Blocking Signals](#blocking-signals)
+    - [Sigwait](#sigwait)
+  - [Signals in Child Processes and
+    Threads](#signals-in-child-processes-and-threads)
+  - [Topics](#topics)
+  - [Questions](#questions)
 
-\[1\] <span> </span>
 
 # Signals
 
-**That’s a signal, Jerry, that’s a signal\! \[snaps his fingers again\]
-Signal\!** - **George Costanza (Seinfeld)**
+**That’s a signal, Jerry, that’s a signal! \[snaps his fingers again\]
+Signal!** - **George Costanza (Seinfeld)**
 
 Signals are a convenient way to deliver low-priority information and for
 users to interact with their programs when other ways don’t work (for
@@ -99,45 +98,53 @@ not. The overall process for how a kernel sends a signal is below.
 
 As a flowchart
 
-![Signal lifecycle
-diagram](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/signals/drawings/signal_lifecycle.png)
+![Flowchart of a signal moving from generated to pending to delivered,
+after which the process either catches it and continues or is killed. A
+pending signal that is blocked waits in a blocked state until it is
+unblocked and can be
+delivered.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/signals/drawings/signal_lifecycle.png)
 
-Here are some common signals that you will see thrown
-around.
+*Signal lifecycle diagram*
 
-|  Name   | Portable Number |            Default Action            |            Usual Use             |
-| :-----: | :-------------: | :----------------------------------: | :------------------------------: |
-| SIGINT  |        2        |      Terminate (Can be caught)       |      Stop a process nicely       |
-| SIGQUIT |        3        |      Terminate (Can be caught)       |      Stop a process harshly      |
-| SIGTERM |       15        |          Terminate Process           | Stop a process even more harshly |
-| SIGSTOP |       N/A       |   Stop Process (Cannot be caught)    |        Suspends a process        |
-| SIGCONT |       N/A       |         Continues a process          |       Starts after a stop        |
-| SIGKILL |        9        | Terminate Process (Cannot be caught) |    You want the process gone     |
+Here are some common signals that you will see thrown around.
+
+<div class="center">
+
+| Name | Portable Number | Default Action | Usual Use |
+|:--:|:--:|:--:|:--:|
+| SIGINT | 2 | Terminate (Can be caught) | Stop a process nicely |
+| SIGQUIT | 3 | Terminate (Can be caught) | Stop a process harshly |
+| SIGTERM | 15 | Terminate Process | Stop a process even more harshly |
+| SIGSTOP | N/A | Stop Process (Cannot be caught) | Suspends a process |
+| SIGCONT | N/A | Continues a process | Starts after a stop |
+| SIGKILL | 9 | Terminate Process (Cannot be caught) | You want the process gone |
 
 POSIX Signals
 
+</div>
+
 One of our favorite anecdotes is to never use `kill -9` for a host of
-reasons. The following is an excerpt from
+reasons. The following is an excerpt from <u>Useless Use of Kill -9</u>
 <a href="http://porkmail.org/era/unix/award.html">http://porkmail.org/era/unix/award.html</a>.
 
 > No no no. Don’t use kill -9.
-> 
+>
 > It doesn’t give the process a chance to cleanly:
-> 
+>
 > 1\) shut down socket connections
-> 
+>
 > 2\) clean up temp files
-> 
+>
 > 3\) inform its children that it is going away
-> 
+>
 > 4\) reset its terminal characteristics
-> 
+>
 > and so on and so on and so on.
-> 
+>
 > Generally, send 15, and wait a second or two, and if that doesn’t
 > work, send 2, and if that doesn’t work, send 1. If that doesn’t,
-> REMOVE THE BINARY because the program is badly behaved\!
-> 
+> REMOVE THE BINARY because the program is badly behaved!
+>
 > Don’t use kill -9. Don’t bring out the combine harvester just to tidy
 > up the flower pot.
 
@@ -214,8 +221,7 @@ kill(child, SIGINT); // The equivalent to CTRL-C (by default closes the process)
 As we saw above there is also a `kill` command available in the shell.
 Another command `killall` works the exact same way but instead of
 looking up by PID, it tries to match the name of the process. `ps` is an
-important utility that can help you find the pid of a
-process.
+important utility that can help you find the pid of a process.
 
 ``` bash
 # First let's use ps and grep to find the process we want to send a signal to
@@ -241,7 +247,7 @@ kill(getpid(), sig); // Same as above
 ```
 
 For non-root processes, signals can only be sent to processes of the
-same user. You can’t SIGKILL just any process\! `man 2 kill` for more
+same user. You can’t SIGKILL just any process! `man 2 kill` for more
 details.
 
 ## Handling Signals
@@ -334,11 +340,10 @@ volatile sig_atomic_t pleaseStop;
 ```
 
 Two examples of this pattern can be found in `COMP`, a terminal based
-1Hz 4bit computer (Šorn <a href="#ref-Sorn_2015">#ref-Sorn_2015</a>).
-Two boolean flags are used. One to mark the delivery of `SIGINT`
-(CTRL-C), and gracefully shutdown the program, and the other to mark the
-`SIGWINCH` signal to detect terminal resize and redraw the entire
-display.
+1Hz 4bit computer (<a href="#ref-Sorn_2015">Šorn 2015</a>). Two boolean
+flags are used. One to mark the delivery of `SIGINT` (CTRL-C), and
+gracefully shutdown the program, and the other to mark the `SIGWINCH`
+signal to detect terminal resize and redraw the entire display.
 
 You can also choose to handle pending signals asynchronously or
 synchronously. To install a signal handler to asynchronously handle
@@ -354,8 +359,7 @@ defined semantics. `signal` on different operating systems does
 different things which is **bad**. `sigaction` is more portable and is
 better defined for threads. You can use system call `sigaction` to set
 the current handler and disposition for a signal or read the current
-signal handler for a particular
-signal.
+signal handler for a particular signal.
 
 ``` c
 int sigaction(int signum, const struct sigaction *act, struct sigaction *oldact);
@@ -408,8 +412,8 @@ itself due to the selective nature of the flag.
 
 ## Blocking Signals
 
-To block signals use `sigprocmask`\! With sigprocmask you can set the
-new mask, add new signals to be blocked to the process mask, and unblock
+To block signals use `sigprocmask`! With sigprocmask you can set the new
+mask, add new signals to be blocked to the process mask, and unblock
 currently blocked signals. You can also determine the existing mask (and
 use it for later) by passing in a non-null value for oldset.
 
@@ -420,15 +424,14 @@ int sigprocmask(int how, const sigset_t *set, sigset_t *oldset);
 From the Linux man page of sigprocmask, here are the possible values for
 `how` TODO: **cite**.
 
-  - `SIG_BLOCK`. The set of blocked signals is the union of the current
-    set and the set argument.
+- `SIG_BLOCK`. The set of blocked signals is the union of the current
+  set and the set argument.
 
-  - `SIG_UNBLOCK`. The signals in set are removed from the current set
-    of blocked signals. It is permissible to attempt to unblock a signal
-    which is not blocked.
+- `SIG_UNBLOCK`. The signals in set are removed from the current set of
+  blocked signals. It is permissible to attempt to unblock a signal
+  which is not blocked.
 
-  - `SIG_SETMASK`. The set of blocked signals is set to the argument
-    set.
+- `SIG_SETMASK`. The set of blocked signals is set to the argument set.
 
 The sigset type behaves as a set. It is a common error to forget to
 initialize the signal set before adding to the set.
@@ -461,16 +464,16 @@ callback. A typical use of sigwait in a multi-threaded program is shown
 below. Notice that the thread signal mask is set first (and will be
 inherited by new threads). The mask prevents signals from being
 *delivered* so they will remain in a pending state until sigwait is
-called. Also notice the same set `sigset_t` variable is used by sigwait
-- except rather than setting the set of blocked signals it is used as
-the set of signals that sigwait can catch and return.
+called. Also notice the same set `sigset_t` variable is used by
+sigwait - except rather than setting the set of blocked signals it is
+used as the set of signals that sigwait can catch and return.
 
 One advantage of writing a custom signal handling thread (such as the
 example below) rather than a callback function is that you can now use
 many more C library and system functions safely.
 
-Based on sigmask code (“Pthread\_sigmask,”
-<a href="#ref-pthread_sigmask">#ref-pthread_sigmask</a>)
+Based on sigmask code
+(<a href="#ref-pthread_sigmask">“Pthread_sigmask,” n.d.</a>)
 
 ``` c
 static sigset_t signal_mask; /* signals to block */
@@ -517,10 +520,10 @@ before forking, then the child process will also call the handler if a
 SIGINT is delivered to the child. If `SIGINT` is blocked in the parent,
 it will be blocked in the child as well. Note that pending signals for
 the child are *not* inherited during forking. After `exec` though, only
-the signal mask and pending signals are carried over (“Executing a
-File,” <a href="#ref-execute">#ref-execute</a>). Signal handlers are
-reset to their original action, because the original handler code may
-have disappeared along with the old process.
+the signal mask and pending signals are carried over
+(<a href="#ref-execute">“Executing a File,” n.d.</a>). Signal handlers
+are reset to their original action, because the original handler code
+may have disappeared along with the old process.
 
 Each thread has its own mask. A new thread inherits a copy of the
 calling thread’s mask. On initialization, the calling thread’s mask is
@@ -556,8 +559,7 @@ pthread_create(&thread_id, NULL, myfunc, funcparam);
 ```
 
 Just as we saw with `sigprocmask`, `pthread_sigmask` includes a ‘how’
-parameter that defines how the signal set is to be
-used:
+parameter that defines how the signal set is to be used:
 
 ``` c
 pthread_sigmask(SIG_SETMASK, &set, NULL) - replace the thread's mask with given signal set
@@ -567,13 +569,13 @@ pthread_sigmask(SIG_UNBLOCK, &set, NULL) - remove the signal set from the thread
 
 A signal then can be delivered to any thread that is willing to accept
 that signal. If two or more threads can receive the signal then which
-thread will be interrupted is arbitrary\! A common practice is to have
+thread will be interrupted is arbitrary! A common practice is to have
 one thread that can receive all signals or if there is a certain signal
 that requires special logic, have multiple threads for multiple signals.
 Even though programs from the outside can’t send signals to specific
-threads, you can do that internally with `pthread_kill(pthread_t thread,
-int sig)`. In the example below, the newly created thread executing
-`func` will be interrupted by `SIGINT`.
+threads, you can do that internally with
+`pthread_kill(pthread_t thread, int sig)`. In the example below, the
+newly created thread executing `func` will be interrupted by `SIGINT`.
 
 ``` c
 pthread_create(&tid, NULL, func, args);
@@ -596,68 +598,67 @@ man -s7 signal
 
 ## Topics
 
-  - Signals
+- Signals
 
-  - Signal Handler Safety
+- Signal Handler Safety
 
-  - Signal Disposition
+- Signal Disposition
 
-  - Signal States
+- Signal States
 
-  - Pending Signals when Forking/Exec
+- Pending Signals when Forking/Exec
 
-  - Signal Disposition when Forking/Exec
+- Signal Disposition when Forking/Exec
 
-  - Raising Signals in C
+- Raising Signals in C
 
-  - Raising Signals in a multithreaded program
+- Raising Signals in a multithreaded program
 
 ## Questions
 
-  - What is a signal?
+- What is a signal?
 
-  - How are signals served under UNIX? (Bonus: How about Windows?)
+- How are signals served under UNIX? (Bonus: How about Windows?)
 
-  - What does it mean that a function is signal handler safe? How about
-    reentrant?
+- What does it mean that a function is signal handler safe? How about
+  reentrant?
 
-  - What is a process signal disposition? How does it differ from a
-    mask?
+- What is a process signal disposition? How does it differ from a mask?
 
-  - What function changes the signal disposition in a single threaded
-    program? How about a multithreaded program?
+- What function changes the signal disposition in a single threaded
+  program? How about a multithreaded program?
 
-  - What are some drawbacks to using signals?
+- What are some drawbacks to using signals?
 
-  - What are the ways of asynchronously and synchronously catching a
-    signal?
+- What are the ways of asynchronously and synchronously catching a
+  signal?
 
-  - What happens to pending signals after a fork? exec? How about my
-    signal mask? How about signal disposition?
+- What happens to pending signals after a fork? exec? How about my
+  signal mask? How about signal disposition?
 
-  - What is the process the kernel goes through from creation to
-    delivery/block?
+- What is the process the kernel goes through from creation to
+  delivery/block?
 
-<div id="refs" class="references">
+<div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-execute">
+<div id="ref-execute" class="csl-entry">
 
-“Executing a File.” n.d. *Executing a File (the GNU C Library)*. GNU
+“Executing a File.” n.d. In *Executing a File (The GNU C Library)*. GNU
 Project.
 <a href="https://www.gnu.org/software/libc/manual/html_node/Executing-a-File.html#Executing-a-File">https://www.gnu.org/software/libc/manual/html_node/Executing-a-File.html#Executing-a-File</a>.
 
 </div>
 
-<div id="ref-pthread_sigmask">
+<div id="ref-pthread_sigmask" class="csl-entry">
 
-“Pthread\_sigmask.” n.d. *Pthread\_sigmask*. IEEE.
+“Pthread_sigmask.” n.d. In *Pthread_sigmask*. IEEE.
 <a href="http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread_sigmask.html">http://pubs.opengroup.org/onlinepubs/009695399/functions/pthread_sigmask.html</a>.
 
 </div>
 
-<div id="ref-Sorn_2015">
+<div id="ref-Sorn_2015" class="csl-entry">
 
-Šorn, Jure. 2015. “Gto76/Comp-Cpp.” *GitHub*.
+Šorn, Jure. 2015. “Gto76/Comp-Cpp.” In *GitHub*.
 <a href="https://github.com/gto76/comp-cpp/blob/1bf9a77eaf8f57f7358a316e5bbada97f2dc8987/src/output.c">https://github.com/gto76/comp-cpp/blob/1bf9a77eaf8f57f7358a316e5bbada97f2dc8987/src/output.c</a>.
 
 </div>

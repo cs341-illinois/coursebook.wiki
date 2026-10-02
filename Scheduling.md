@@ -1,33 +1,31 @@
-  - [Scheduling](#scheduling)
-      - [High Level Scheduler Overview](#high-level-scheduler-overview)
-      - [Measurements](#measurements)
-          - [What is preemption?](#what-is-preemption)
-          - [Why might a process (or thread) be placed on the ready
-            queue?](#why-might-a-process-or-thread-be-placed-on-the-ready-queue)
-      - [Measures of Efficiency](#measures-of-efficiency)
-          - [Convoy Effect](#convoy-effect)
-      - [Scheduling Algorithms](#scheduling-algorithms)
-          - [Shortest Job First (SJF)](#shortest-job-first-sjf)
-          - [Preemptive Shortest Job First
-            (PSJF)](#preemptive-shortest-job-first-psjf)
-          - [First Come First Served
-            (FCFS)](#first-come-first-served-fcfs)
-          - [Round Robin (RR)](#round-robin-rr)
-          - [Priority](#priority)
-      - [Topics](#topics)
-      - [Questions](#questions)
+- [Scheduling](#scheduling)
+  - [High Level Scheduler Overview](#high-level-scheduler-overview)
+  - [Measurements](#measurements)
+    - [What is preemption?](#what-is-preemption)
+    - [Why might a process (or thread) be placed on the ready
+      queue?](#why-might-a-process-or-thread-be-placed-on-the-ready-queue)
+  - [Measures of Efficiency](#measures-of-efficiency)
+    - [Convoy Effect](#convoy-effect)
+  - [Scheduling Algorithms](#scheduling-algorithms)
+    - [Shortest Job First (SJF)](#shortest-job-first-sjf)
+    - [Preemptive Shortest Job First
+      (PSJF)](#preemptive-shortest-job-first-psjf)
+    - [First Come First Served (FCFS)](#first-come-first-served-fcfs)
+    - [Round Robin (RR)](#round-robin-rr)
+    - [Priority](#priority)
+  - [Topics](#topics)
+  - [Questions](#questions)
 
-\[1\] <span> </span>
 
 # Scheduling
 
-**I wish that I could fly  
-There’s danger if I dare to stop and here’s the reason why  
-You see I’m overdue  
-I’m in a rabbit stew  
-Can’t even say "Good-bye", hello  
-I’m late, I’m late, I’m late  
-No, no, no, no, no, no, no\!** - **Alice in Wonderland**
+**I wish that I could fly\
+There’s danger if I dare to stop and here’s the reason why\
+You see I’m overdue\
+I’m in a rabbit stew\
+Can’t even say "Good-bye", hello\
+I’m late, I’m late, I’m late\
+No, no, no, no, no, no, no!** - **Alice in Wonderland**
 
 CPU Scheduling is the problem of efficiently selecting which process to
 run on a system’s CPU cores. In a busy system, there will be more
@@ -62,7 +60,7 @@ checks something once an hour.
 ## High Level Scheduler Overview
 
 Schedulers are pieces of software programs. In fact, you can implement
-schedulers yourself\! If you are given a list of commands to exec, a
+schedulers yourself! If you are given a list of commands to exec, a
 program can schedule them with SIGSTOP and SIGCONT. These are called
 user space schedulers. Hadoop and python’s celery may do some sort of
 user space scheduling or deal with the operating system.
@@ -150,17 +148,16 @@ It all depends on the
 A process is placed on the ready queue when it can use a CPU. Some
 examples include:
 
-  - A process was blocked waiting for a `read` from storage or socket to
-    complete and data is now available.
+- A process was blocked waiting for a `read` from storage or socket to
+  complete and data is now available.
 
-  - A new process has been created and is ready to start.
+- A new process has been created and is ready to start.
 
-  - A process thread was blocked on a synchronization primitive
-    (condition variable, semaphore, mutex lock) but is now able to
-    continue.
+- A process thread was blocked on a synchronization primitive (condition
+  variable, semaphore, mutex lock) but is now able to continue.
 
-  - A process is blocked waiting for a system call to complete but a
-    signal has been delivered and the signal handler needs to run.
+- A process is blocked waiting for a system call to complete but a
+  signal has been delivered and the signal handler needs to run.
 
 ## Measures of Efficiency
 
@@ -237,18 +234,23 @@ processes:
 
 ### Shortest Job First (SJF)
 
-![Shortest job first
-scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/drawings/sjf.png)
+![Gantt chart of shortest job first with all five processes arriving at
+time 0. They run back to back from shortest to longest: P1 from 0 to 1
+second, P2 from 1 to 3, P3 from 3 to 6, P4 from 6 to 10, and P5 from 10
+to
+15.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/scheduling/drawings/sjf.png)
 
-  - P1 Arrival: 0ms
+*Shortest job first scheduling*
 
-  - P2 Arrival: 0ms
+- P1 Arrival: 0ms
 
-  - P3 Arrival: 0ms
+- P2 Arrival: 0ms
 
-  - P4 Arrival: 0ms
+- P3 Arrival: 0ms
 
-  - P5 Arrival: 0ms
+- P4 Arrival: 0ms
+
+- P5 Arrival: 0ms
 
 The processes all arrive at the start and the scheduler schedules the
 job with the shortest total CPU time. The glaring problem is that this
@@ -259,10 +261,10 @@ Technical Note: A realistic SJF implementation would not use the total
 execution time of the process but the burst time or the number of CPU
 cycles needed to finish a program. The expected burst time can be
 estimated by using an exponentially decaying weighted rolling average
-based on the previous burst time (Silberschatz, Galvin, and Gagne
-<a href="#ref-silberschatz2005operating">#ref-silberschatz2005operating</a>
-Chapter 6). For this exposition, we will simplify this discussion to use
-the total running time of the process as a proxy for the burst time.
+based on the previous burst time
+(<a href="#ref-silberschatz2005operating">Silberschatz et al. 2005, chap. 6</a>).
+For this exposition, we will simplify this discussion to use the total
+running time of the process as a proxy for the burst time.
 
 **Advantages**
 
@@ -287,18 +289,23 @@ process. If the scheduler wants to compare the shortest *remaining* time
 left, that is a variant of PSJF called Shortest Remaining Time First
 (SRTF).
 
-![Preemptive Shortest Job First
-scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/drawings/psjf.png)
+![Gantt chart of preemptive shortest job first with staggered arrivals.
+P2 runs from 0 to 1 second, P1 from 1 to 2, P2 again from 2 to 3, P5
+from 3 to 4, P4 from 4 to 5, P3 from 5 to 8, P4 again from 8 to 11, and
+P5 again from 11 to
+15.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/scheduling/drawings/psjf.png)
 
-  - P2 at 0ms
+*Preemptive Shortest Job First scheduling*
 
-  - P1 at 1000ms
+- P2 at 0ms
 
-  - P5 at 3000ms
+- P1 at 1000ms
 
-  - P4 at 4000ms
+- P5 at 3000ms
 
-  - P3 at 5000ms
+- P4 at 4000ms
+
+- P3 at 5000ms
 
 Here’s what our algorithm does. It runs P2 because it is the only thing
 to run. Then P1 comes in at 1000ms, P2 runs for 2000ms, so our scheduler
@@ -324,18 +331,23 @@ compares remaining rather than total time, each of these preemptions
 
 ### First Come First Served (FCFS)
 
-![First come first serve
-scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/drawings/fcfs.png)
+![Gantt chart of first come first served: each process runs to
+completion in arrival order, P2 from 0 to 2 seconds, P1 from 2 to 3, P5
+from 3 to 8, P4 from 8 to 12, and P3 from 12 to 15. The long P5 makes
+the shorter jobs behind it
+wait.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/scheduling/drawings/fcfs.png)
 
-  - P2 at 0ms
+*First come first serve scheduling*
 
-  - P1 at 1000ms
+- P2 at 0ms
 
-  - P5 at 3000ms
+- P1 at 1000ms
 
-  - P4 at 4000ms
+- P5 at 3000ms
 
-  - P3 at 5000ms
+- P4 at 4000ms
+
+- P3 at 5000ms
 
 Processes are scheduled in the order of arrival. One advantage of FCFS
 is that the scheduling algorithm is simple. The ready queue is a FIFO
@@ -345,20 +357,20 @@ convoy effect for P5.
 
 **Advantages**
 
-  - Simple algorithm and implementation
+- Simple algorithm and implementation
 
-  - Context switches infrequent when there are long-running processes
+- Context switches infrequent when there are long-running processes
 
-  - No starvation if all processes are guaranteed to terminate
+- No starvation if all processes are guaranteed to terminate
 
 **Disadvantages**
 
-  - Convoy effect: short processes that arrive behind a long-running
-    process must wait for it to finish
+- Convoy effect: short processes that arrive behind a long-running
+  process must wait for it to finish
 
-  - Poor average waiting and response times when job lengths vary
+- Poor average waiting and response times when job lengths vary
 
-  - No preemption, so it is unsuitable for interactive systems
+- No preemption, so it is unsuitable for interactive systems
 
 ### Round Robin (RR)
 
@@ -371,18 +383,23 @@ before being returned to the ready queue is called the time quantum. As
 the time quantum approaches infinity, Round Robin will be equivalent to
 FCFS.
 
-![Round Robin
-Scheduling](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/scheduling/drawings/rr.png)
+![Gantt chart of round robin with a 1-second quantum and all five
+processes arriving at time 0. The processes take turns one quantum at a
+time; P1 finishes after its first turn, P2 at 6 seconds, P3 at 10 and P4
+at 13, and P5 runs alone at the end until 15
+seconds.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/scheduling/drawings/rr.png)
 
-  - P1 Arrival: 0ms
+*Round Robin Scheduling*
 
-  - P2 Arrival: 0ms
+- P1 Arrival: 0ms
 
-  - P3 Arrival: 0ms
+- P2 Arrival: 0ms
 
-  - P4 Arrival: 0ms
+- P3 Arrival: 0ms
 
-  - P5 Arrival: 0ms
+- P4 Arrival: 0ms
+
+- P5 Arrival: 0ms
 
 Quantum = 1000ms
 
@@ -412,31 +429,31 @@ in the appendix.**
 
 ## Topics
 
-  - Scheduling Algorithms
+- Scheduling Algorithms
 
-  - Measures of Efficiency
+- Measures of Efficiency
 
 ## Questions
 
-  - What is scheduling?
+- What is scheduling?
 
-  - What is queueing? What are some different queueing methods?
+- What is queueing? What are some different queueing methods?
 
-  - What is Turnaround Time? Response Time? Wait Time?
+- What is Turnaround Time? Response Time? Wait Time?
 
-  - What is the convoy effect?
+- What is the convoy effect?
 
-  - Which algorithms have the best turnaround/response/wait time on
-    average?
+- Which algorithms have the best turnaround/response/wait time on
+  average?
 
-  - Do preemptive algorithms do better on average response time compared
-    to non preemptive? How about turnaround/wait time?
+- Do preemptive algorithms do better on average response time compared
+  to non preemptive? How about turnaround/wait time?
 
-<div id="refs" class="references">
+<div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-silberschatz2005operating">
+<div id="ref-silberschatz2005operating" class="csl-entry">
 
-Silberschatz, A., P.B. Galvin, and G. Gagne. 2005. *Operating System
+Silberschatz, A., P. B. Galvin, and G. Gagne. 2005. *Operating System
 Concepts*. Wiley.
 <a href="https://books.google.com/books?id=FH8fAQAAIAAJ">https://books.google.com/books?id=FH8fAQAAIAAJ</a>.
 

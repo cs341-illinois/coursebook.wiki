@@ -1,56 +1,56 @@
-  - [Virtual Memory and Interprocess
-    Communication](#virtual-memory-and-interprocess-communication)
-      - [Translating Addresses](#translating-addresses)
-          - [Terminology](#terminology)
-          - [Multi-level page tables](#multi-level-page-tables)
-          - [Page Table Disadvantages](#page-table-disadvantages)
-          - [MMU Algorithm](#mmu-algorithm)
-          - [Frames and Page Protections](#frames-and-page-protections)
-          - [Page Faults](#page-faults)
-          - [Link Back to IPC](#link-back-to-ipc)
-      - [mmap](#mmap)
-          - [mmap Definitions](#mmap-definitions)
-          - [Annotated mmap Walkthrough](#annotated-mmap-walkthrough)
-          - [MMAP Communication](#mmap-communication)
-      - [Pipes](#pipes)
-          - [Pipe Gotchas](#pipe-gotchas)
-          - [Other pipe facts](#other-pipe-facts)
-          - [Pipes and Dup](#pipes-and-dup)
-          - [Pipe Conveniences](#pipe-conveniences)
-      - [Named Pipes](#named-pipes)
-          - [Hanging Named Pipes](#hanging-named-pipes)
-          - [Race condition with named
-            pipes](#race-condition-with-named-pipes)
-      - [Files](#files)
-          - [Determining File Length](#determining-file-length)
-          - [Use stat instead](#use-stat-instead)
-          - [Gotchas with files](#gotchas-with-files)
-      - [IPC Alternatives](#ipc-alternatives)
-      - [Topics](#topics)
-      - [Questions](#questions)
+- [Virtual Memory and Interprocess
+  Communication](#virtual-memory-and-interprocess-communication)
+  - [Translating Addresses](#translating-addresses)
+    - [Terminology](#terminology)
+    - [Multi-level page tables](#multi-level-page-tables)
+    - [Page Table Disadvantages](#page-table-disadvantages)
+    - [MMU Algorithm](#mmu-algorithm)
+    - [Frames and Page Protections](#frames-and-page-protections)
+    - [Page Faults](#page-faults)
+    - [Link Back to IPC](#link-back-to-ipc)
+  - [mmap](#mmap)
+    - [mmap Definitions](#mmap-definitions)
+    - [Annotated mmap Walkthrough](#annotated-mmap-walkthrough)
+    - [MMAP Communication](#mmap-communication)
+  - [Pipes](#pipes)
+    - [Pipe Gotchas](#pipe-gotchas)
+    - [Other pipe facts](#other-pipe-facts)
+    - [Pipes and Dup](#pipes-and-dup)
+    - [Pipe Conveniences](#pipe-conveniences)
+  - [Named Pipes](#named-pipes)
+    - [Hanging Named Pipes](#hanging-named-pipes)
+    - [Race condition with named
+      pipes](#race-condition-with-named-pipes)
+  - [Files](#files)
+    - [Determining File Length](#determining-file-length)
+    - [Use stat instead](#use-stat-instead)
+    - [Gotchas with files](#gotchas-with-files)
+  - [IPC Alternatives](#ipc-alternatives)
+  - [Topics](#topics)
+  - [Questions](#questions)
 
-\[1\] <span> </span>
 
 # Virtual Memory and Interprocess Communication
 
-**Abbott: Now you’ve got it.  
-Costello: I throw the ball to Naturally.  
-Abbott: You don’t\! You throw it to Who\!  
-Costello: Naturally.  
-Abbott: Well, that’s it - say it that way.  
+**Abbott: Now you’ve got it.\
+Costello: I throw the ball to Naturally.\
+Abbott: You don’t! You throw it to Who!\
+Costello: Naturally.\
+Abbott: Well, that’s it - say it that way.\
 Costello: That’s what I said.** - **Abbott and Costello on Effective
 Communication**
 
 In simple embedded systems and early computers, processes directly
 access memory – “Address 1234” corresponds to a particular byte stored
 in a particular part of physical memory. For example, the IBM 709 had to
-read and write directly to tape with no level of abstraction ((IBM),
-August 1958 P. 65). Even in systems after that, it was hard to adopt
-virtual memory because virtual memory required the whole fetch cycle to
-be altered through hardware – a change many manufacturers still thought
-was expensive. In the PDP-10, a workaround was used by using different
-registers for each process and then virtual memory was added later (“DEC
-Pdp-10 Ka10 Control Panel,” <a href="#ref-ricm">#ref-ricm</a>). In
+read and write directly to tape with no level of abstraction
+(<a href="#ref-ibm709">(IBM), august 1958, 65</a>). Even in systems
+after that, it was hard to adopt virtual memory because virtual memory
+required the whole fetch cycle to be altered through hardware – a change
+many manufacturers still thought was expensive. In the PDP-10, a
+workaround was used by using different registers for each process and
+then virtual memory was added later
+(<a href="#ref-ricm">“DEC PDP-10 KA10 Control Panel,” n.d.</a>). In
 modern systems, this is no longer the case. Instead, each process is
 isolated, and there is a translation process between the address of a
 particular CPU instruction or piece of data of a process and the actual
@@ -104,13 +104,11 @@ talk about blocks of 4KiBs, each block is called a page. We can also
 number our pages (“Page 0” “Page 1” etc). Let’s do a sample calculation
 of how many pages there are. Assume a page size of 4KiB.
 
-For a 32-bit
-machine,
+For a 32-bit machine,
 
 $$ 2^{32} \text{address} / 2^{12} \text{(address/page)} = 2^{20} \text{pages}. $$
 
-For a 64-bit
-machine,
+For a 64-bit machine,
 
 $$ 2^{64} \text{address} / 2^{12} \text{(address/page)} = 2^{52} \text{pages} ≈10^{15} \text{pages}. $$
 
@@ -126,8 +124,13 @@ Other frames might be currently unused or assigned to other running
 processes or used internally by the operating system. Implied from the
 name, imagine a page table as a table.
 
-![Explicit Frame
-Table](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/frame_table.png)
+![A two-column page table with columns Page Number and Frame Number:
+page 0 maps to frame 42, page 1 to frame 45, page 2 to frame 30, and the
+table continues. Consecutive pages can map to frames anywhere in
+physical
+memory.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/ipc/drawings/frame_table.png)
+
+*Explicit Frame Table*
 
 In practice, we will omit the first column because it will always be
 sequentially 0, 1, 2, etc and instead we’ll use the offset from the
@@ -146,25 +149,36 @@ Remember our page table maps pages to frames, but each frame is a block
 of contiguous addresses. How do we calculate which particular byte to
 use inside a particular frame? The solution is to re-use the lowest bits
 of the virtual memory address directly. For example, suppose our process
-is reading the following address- `VirtualAddress
-= 11110000111100001111000010101010 (binary)`
+is reading the following address-
+`VirtualAddress = 11110000111100001111000010101010 (binary)`
 
 So to give an example say we have the virtual address above. How would
 we split it up using a one-page table to frame scheme?
 
-![Splitting
-Address](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/address_split.png)
+![The 32-bit virtual address 11110000111100001111000010101010 split into
+a 20-bit page number, 11110000111100001111, and a 12-bit offset,
+000010101010.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/ipc/drawings/address_split.png)
+
+*Splitting Address*
 
 We can imagine the steps to dereference as one process. In general, it
 looks like the following.
 
-![One level
-dereference](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/level_split.png)
+![Single-level translation: the top 20 bits of the address index the
+page table to find a frame number, and the low 12 bits are the offset of
+the byte within that physical
+frame.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/ipc/drawings/level_split.png)
+
+*One level dereference*
 
 The way to read from a particular address above is visualized below.
 
-![One level dereference
-example](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/level_split_filled.png)
+![The example address translated: its page number selects the page table
+entry holding frame 357, and its offset selects the byte inside physical
+frame
+357.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/ipc/drawings/level_split_filled.png)
+
+*One level dereference example*
 
 In this example, the top 20 bits 11110000111100001111 select the page
 table entry that holds frame 357. The offset 000010101010 then selects
@@ -200,8 +214,14 @@ two-level page table. Each table is a list of pointers that point to the
 next level of tables, some sub-tables may be omitted. As an example, a
 two-level page table for a 32-bit architecture is shown below.
 
-![Three Way Address
-Split](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/three_address_split.png)
+![The same 32-bit address 11110000111100001111000010101010 split into
+three fields: Index 1, the top 10 bits 1111000011, which index the
+top-level table; Index 2, the next 10 bits 1100001111, which index a
+second-level table; and Offset, the low 12 bits 000010101010, which
+locate the byte within the
+frame.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/ipc/drawings/three_address_split.png)
+
+*Three Way Address Split*
 
 So what is the intuition for dereferencing an address? First, the MMU
 takes the top-level page table and finds the `Index1`’th entry. That
@@ -215,13 +235,21 @@ read or write.
 
 In one diagram, the dereference looks like the following image.
 
-![Full page table
-dereference](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/multi_level_split.png)
+![Two-level translation: the top 10 bits index the base directory to
+find a sub-table, the next 10 bits index that sub-table to find a frame
+number, and the last 12 bits locate the byte within the physical
+frame.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/ipc/drawings/multi_level_split.png)
+
+*Full page table dereference*
 
 Following our example, here is what the dereference would look like.
 
-![Full page example
-dereference](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/multi_level_filled.png)
+![The example address translated through two levels: directory entry 173
+leads to sub-table 173, whose entry gives frame 241, and the offset
+selects the byte inside frame
+241.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/ipc/drawings/multi_level_filled.png)
+
+*Full page example dereference*
 
 Here the top 10 bits 1111000011 select directory entry 173, which points
 to sub-table 173. The middle 10 bits 1100001111 select the entry holding
@@ -259,7 +287,7 @@ perform page table lookups.
 
 There are lots of problems with page tables – one of the big problems is
 that they are slow. For a single page table, our machine is now twice as
-slow\! Two memory accesses are required. For a two-level page table,
+slow! Two memory accesses are required. For a two-level page table,
 memory access is now three times as slow – three memory accesses are
 required.
 
@@ -285,27 +313,27 @@ that this is for a single-level page table.
 3.  If the translation fails, report an invalid address
 
 4.  Otherwise,
-    
+
     1.  If the TLB contains the physical memory, get the physical frame
         from the TLB and perform the read or write.
-    
+
     2.  If the page exists in memory, check if the process has
         permissions to perform the operation on the page meaning the
         process has access to the page, and it is reading from the
         page/writing to a page that it has permission to do so.
-        
+
         1.  If so, translate the address to the physical frame, perform
             the read or write, and cache the translation in the TLB.
-        
+
         2.  Otherwise, trigger a hardware interrupt. The kernel will
             most likely send a SIGSEGV or a Segmentation Violation.
-    
+
     3.  If the page doesn’t exist in memory, generate an Interrupt.
-        
+
         1.  The kernel could realize that this page could either be not
             allocated or on disk. If it fits the mapping, allocate the
             page and try the operation again.
-        
+
         2.  Otherwise, this is an invalid access and the kernel will
             most likely send a SIGSEGV to the process.
 
@@ -368,7 +396,7 @@ that have historically been popular in chipsets.
     store.
 
 4.  There are plenty of other bits. Take a look at your favorite
-    architecture and see what other bits are associated\!
+    architecture and see what other bits are associated!
 
 ### Page Faults
 
@@ -413,7 +441,7 @@ a file may be lazily allocated to memory. Take the following code for
 example.
 
 ``` c
-    int fd = open(...); //File is 2 Pages
+int fd = open(...); //File is 2 Pages
     char* addr = mmap(..fd..);
     addr[0] = 'l';
 ```
@@ -431,18 +459,18 @@ operating system take control of when a file is used.
 
 `mmap` does more than take a file and map it to memory. It is the
 general interface for creating shared memory among processes. POSIX
-requires it to support regular files and POSIX `shmem` objects (“Mmap”
-<a href="#ref-mmap_2018">#ref-mmap_2018</a>); Linux also supports
+requires it to support regular files and POSIX `shmem` objects
+(<a href="#ref-mmap_2018">“Mmap” 2018</a>); Linux also supports
 anonymous mappings that are not backed by any file, which we use later
 in this chapter. Naturally, you can read all about it in the reference
 above, which references the current working group POSIX standard. Some
 other options to note in the page will follow.
 
 The `prot` and `flags` arguments of mmap can take many options: the
-`PROT_` values go in `prot` and the `MAP_` values go in `flags`.
+`PROT_*` values go in `prot` and the `MAP_*` values go in `flags`.
 
 1.  `PROT_READ` This means the process can read the memory. This isn’t
-    the only flag that gives the process read permission, however\! The
+    the only flag that gives the process read permission, however! The
     underlying file descriptor, in this case, must be opened with read
     privileges.
 
@@ -458,10 +486,10 @@ The `prot` and `flags` arguments of mmap can take many options: the
 
 4.  `PROT_NONE` This means the process can’t do anything with the
     mapping. Its value is zero, so it can’t be combined with the other
-    `PROT_` values to take permissions away. This could be useful if you
-    implement guard pages in terms of security. If you surround critical
-    data with many more pages that can’t be accessed, that decreases the
-    chance of various attacks.
+    `PROT_*` values to take permissions away. This could be useful if
+    you implement guard pages in terms of security. If you surround
+    critical data with many more pages that can’t be accessed, that
+    decreases the chance of various attacks.
 
 5.  `MAP_SHARED` This mapping will be synchronized to the underlying
     file object. If the mapping is also writable (`PROT_WRITE`), the
@@ -486,7 +514,7 @@ We can assume that these are initialized correctly and the offset +
 length is less than the length of the file.
 
 ``` c
-    off_t offset;
+off_t offset;
     size_t length;
 ```
 
@@ -494,7 +522,7 @@ We’ll assume that all system calls succeed. First, we have to open the
 file and get the size.
 
 ``` c
-    struct stat sb;
+struct stat sb;
     int fd = open(argv[1], O_RDONLY);
     fstat(fd, &sb);
 ```
@@ -504,7 +532,7 @@ doesn’t let the program pass in any value as an offset, it needs to be a
 multiple of the page size. In our case, we will round down.
 
 ``` c
-    off_t page_offset = offset & ~(sysconf(_SC_PAGE_SIZE) - 1);
+off_t page_offset = offset & ~(sysconf(_SC_PAGE_SIZE) - 1);
 ```
 
 Then, we make the call to mmap, here is the order of arguments.
@@ -512,21 +540,19 @@ Then, we make the call to mmap, here is the order of arguments.
 1.  NULL, this tells mmap we don’t need any particular address to start
     from
 
-2.  length + offset - page\_offset, mmaps the “rest” of the file into
+2.  length + offset - page_offset, mmaps the “rest” of the file into
     memory (starting from offset)
 
-3.  PROT\_READ, we want to read the file
+3.  PROT_READ, we want to read the file
 
-4.  MAP\_PRIVATE, tell the OS, we don’t want to share our mapping
+4.  MAP_PRIVATE, tell the OS, we don’t want to share our mapping
 
 5.  fd, object descriptor that we refer to
 
-6.  page\_offset, the page aligned offset to start from
-
-<!-- end list -->
+6.  page_offset, the page aligned offset to start from
 
 ``` c
-    char * addr = mmap(NULL, length + offset - page_offset, PROT_READ,
+char * addr = mmap(NULL, length + offset - page_offset, PROT_READ,
      MAP_PRIVATE, fd, page_offset);
 ```
 
@@ -535,7 +561,7 @@ After, we have to unmap the file and close the file descriptor to make
 sure other system resources are freed.
 
 ``` c
-    write(1, addr + offset - page_offset, length);
+write(1, addr + offset - page_offset, length);
     munmap(addr, length + offset - page_offset);
     close(fd);
 ```
@@ -550,7 +576,7 @@ example. First, we need to allocate some space. We can do that with the
 `mmap` call. We’ll also allocate space for 100 integers.
 
 ``` c
-    int size = 100 * sizeof(int);
+int size = 100 * sizeof(int);
     void *addr = mmap(0, size, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
     int *shared = addr;
 ```
@@ -559,7 +585,7 @@ Then, we need to fork and perform some communication. Our parent will
 store some values, and our child will read those values.
 
 ``` c
-    pid_t mychild = fork();
+pid_t mychild = fork();
     if (mychild > 0) {
      shared[0] = 10;
      shared[1] = 20;
@@ -573,7 +599,7 @@ Now, there is no assurance that the values will be communicated because
 the process used `sleep`, not a mutex. Most of the time this will work.
 
 ``` c
-    #include <stdio.h>
+#include <stdio.h>
     #include <stdlib.h>
     #include <sys/types.h>
     #include <sys/stat.h>
@@ -640,7 +666,7 @@ you can read more
 Consider if you type the following into your terminal.
 
 ``` bash
-    $ ls -1 | cut -d'.' -f1 | sort | uniq | tee dirents
+$ ls -1 | cut -d'.' -f1 | sort | uniq | tee dirents
 ```
 
 What does the following code do? First, it lists the current directory.
@@ -652,8 +678,12 @@ perusal. The important part is that bash creates **5 separate
 processes** and connects their standard outs/stdins with pipes. The
 trail looks something like this.
 
-![Pipe Process Filedescriptor
-redirection](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/ipc/drawings/pipe_process.png)
+![Five processes in a pipeline: ls -1, cut, sort, uniq, and tee dirents.
+Arrows connect each process standard output, file descriptor 1, to the
+next process standard input, file descriptor
+0.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/ipc/drawings/pipe_process.png)
+
+*Pipe Process Filedescriptor redirection*
 
 The numbers in the pipes are the file descriptors for each process and
 the arrow represents the redirect or where the output of the pipe is
@@ -667,7 +697,7 @@ using pipes is to create the pipe before forking to communicate with a
 child process.
 
 ``` c
-    int filedes[2];
+int filedes[2];
     pipe (filedes);
     pid_t child = fork();
     if (child > 0) { /* I must be the parent */
@@ -689,7 +719,7 @@ One can use pipes inside of the same process, but there tends to be no
 added benefit. Here’s an example program that sends a message to itself.
 
 ``` c
-    #include <unistd.h>
+#include <unistd.h>
     #include <stdlib.h>
     #include <stdio.h>
      
@@ -718,7 +748,7 @@ maximum size of the buffer is system-dependent; typical values from 4KiB
 up to 128KiB though they can be changed.
 
 ``` c
-    int main() {
+int main() {
      int fh[2];
      pipe(fh);
      int b = 0;
@@ -734,12 +764,12 @@ up to 128KiB though they can be changed.
 
 ### Pipe Gotchas
 
-Here’s a complete example that doesn’t work\! The child reads one byte
-at a time from the pipe and prints it out - but we never see the
-message\! Can you see why?
+Here’s a complete example that doesn’t work! The child reads one byte at
+a time from the pipe and prints it out - but we never see the message!
+Can you see why?
 
 ``` c
-    #include <stdio.h>
+#include <stdio.h>
     #include <stdlib.h>
     #include <unistd.h>
     #include <signal.h>
@@ -772,13 +802,13 @@ message\! Can you see why?
 The parent sends the bytes `H,i,(space),C...!` into the pipe. The child
 starts reading the pipe one byte at a time. In the above case, the child
 process will read and print each character. However, it never leaves the
-while loop\! When there are no characters left to read it simply blocks
+while loop! When there are no characters left to read it simply blocks
 and waits for more unless **All the writers close their ends**. Another
 solution could also exit the loop by checking for an end-of-message
 marker.
 
 ``` c
-    while ((bytesread = read(fd[0], &buf, 1)) > 0) {
+while ((bytesread = read(fd[0], &buf, 1)) > 0) {
      putchar(buf);
      if (buf == '!') break; /* End of message */
     }
@@ -791,22 +821,19 @@ write succeeds as long as the pipe’s buffer has room. If the pipe is
 full, the write blocks until a reader makes room; on a non-blocking pipe
 it instead writes what fits and returns early, or fails with `EAGAIN` if
 nothing fits. What happens when a process tries to write when there are
-no readers
-left?
+no readers left?
 
-``` 
-    If all file descriptors referring to the read end of a pipe have been closed,
-    then a write(2) will cause a SIGPIPE signal to be generated for the calling process.
-```
+        If all file descriptors referring to the read end of a pipe have been closed,
+        then a write(2) will cause a SIGPIPE signal to be generated for the calling process.
 
 Tip: Notice only the writer (not a reader) can use this signal. To
 inform the reader that a writer is closing their end of the pipe, a
 program could write a special byte (e.g. 0xff) or a message (`"Bye!"`).
 
-Here’s an example of catching this signal that fails\! Can you see why?
+Here’s an example of catching this signal that fails! Can you see why?
 
 ``` c
-    #include <stdio.h>
+#include <stdio.h>
     #include <stdio.h>
     #include <unistd.h>
     #include <signal.h>
@@ -837,7 +864,7 @@ Here’s an example of catching this signal that fails\! Can you see why?
 ```
 
 The mistake in the above code is that there is still a reader for the
-pipe\! The child still has the pipe’s first file descriptor open and
+pipe! The child still has the pipe’s first file descriptor open and
 remember the specification? All readers must be closed.
 
 When forking, *It is common practice* to close the unnecessary (unused)
@@ -852,7 +879,7 @@ behavior is it makes the pipe example above work. Consider this useless
 use of cat.
 
 ``` bash
-    $ cat /dev/urandom | head -n 20
+$ cat /dev/urandom | head -n 20
 ```
 
 Which grabs 20 lines of input from urandom. `head` will terminate after
@@ -875,7 +902,7 @@ Meaning that if two processes try to write to the same pipe, the kernel
 has internal mutexes with the pipe that it will lock, do the write, and
 return. The only gotcha is when the pipe is about to become full. If two
 processes are trying to write and the pipe can only satisfy a partial
-write, that pipe write is not atomic – be careful about that\!
+write, that pipe write is not atomic – be careful about that!
 
 Unnamed pipes live in memory and are a simple and efficient form of
 inter-process communication (IPC) that is useful for streaming data and
@@ -885,7 +912,7 @@ freed.
 It is also common design for a pipe to be one way – meaning one process
 should do the writing and one process do the reading. Otherwise, the
 child would attempt to read its data intended for the parent (and vice
-versa)\!
+versa)!
 
 ### Pipes and Dup
 
@@ -893,7 +920,7 @@ Often, you’ll want to use `pipe2` in combination with dup. Take for
 example the simple program in the command line.
 
 ``` bash
-    $ ls -1 | cut -f1 -d.
+$ ls -1 | cut -f1 -d.
 ```
 
 This command takes the output of `ls -1` which lists the content of the
@@ -905,7 +932,7 @@ grabs the file names without the extension of our current directory.
 Underneath the hood, this is how bash does it internally.
 
 ``` c
-    #define _GNU_SOURCE
+#define _GNU_SOURCE
      
     #include <stdio.h>
     #include <fcntl.h>
@@ -953,7 +980,7 @@ If the program already has a file descriptor, it can ‘wrap’ it into a
 FILE pointer using `fdopen`.
 
 ``` c
-    #include <sys/types.h>
+#include <sys/types.h>
     #include <sys/stat.h>
     #include <fcntl.h>
     #include <stdio.h>
@@ -974,11 +1001,11 @@ For writing to files, this is unnecessary. Use `fopen` which does the
 same as `open` and `fdopen`. However for pipes, we already have a file
 descriptor, so this is a great time to use `fdopen`.
 
-Here’s a complete example using pipes that almost works\! Can you spot
-the error? Hint: The parent never prints anything\!
+Here’s a complete example using pipes that almost works! Can you spot
+the error? Hint: The parent never prints anything!
 
 ``` c
-    #include <unistd.h>
+#include <unistd.h>
     #include <stdlib.h>
     #include <stdio.h>
      
@@ -1005,16 +1032,16 @@ parent have exited. In the above example, the child will send the bytes
 and the parent will receive the bytes from the pipe. However, no
 end-of-line character is ever sent, so `fscanf` will continue to ask for
 bytes because it is waiting for the end of the line i.e. it will wait
-forever\! The fix is to ensure we send a newline character so that
+forever! The fix is to ensure we send a newline character so that
 `fscanf` will return.
 
 ``` c
-    change: fprintf(writer, "Score %d", 10 + 10);
+change: fprintf(writer, "Score %d", 10 + 10);
     to: fprintf(writer, "Score %d\n", 10 + 10);
 ```
 
 If you want your bytes to be sent to the pipe immediately, you’ll need
-to fflush\! Remember back to the introduction section that shows the
+to fflush! Remember back to the introduction section that shows the
 difference between terminal vs non-terminal outputs of stdout.
 
 **Even though we have a section on it, it is highly not recommended to
@@ -1030,14 +1057,14 @@ sockets, epoll objects, etc, don’t do it.
 
 An alternative to *unnamed* pipes is *named* pipes created using
 `mkfifo`. From the command line: `mkfifo` From C:
-`int mkfifo(const char pathname, mode_t mode);`
+`int mkfifo(const char *pathname, mode_t mode);`
 
-You give it the pathname and the operation mode, it will be ready to
-go\! Named pipes take up virtually no space on a file system. This means
-the actual contents of the pipe aren’t printed to the file and read from
+You give it the pathname and the operation mode, it will be ready to go!
+Named pipes take up virtually no space on a file system. This means the
+actual contents of the pipe aren’t printed to the file and read from
 that same file. What the operating system tells you when you have a
 named pipe is that it will create an unnamed pipe that refers to the
-named pipe, and that’s it\! There is no additional magic. This is for
+named pipe, and that’s it! There is no additional magic. This is for
 programming convenience if processes are started without forking meaning
 that there would be no way to get the file descriptor to the child
 process for an unnamed pipe.
@@ -1053,7 +1080,7 @@ writes hang on Named Pipes until there is at least one reader and one
 writer, take this.
 
 ``` bash
-    1$ mkfifo fifo
+1$ mkfifo fifo
     1$ echo Hello > fifo
     # This will hang until the following command is run on another terminal or another process
     2$ cat fifo
@@ -1070,7 +1097,7 @@ another process calls the opposite open. Meaning, echo calls
 What is wrong with the following program?
 
 ``` c
-    //Program 1
+//Program 1
      
     int main(){
      int fd = open("fifo", O_RDWR | O_TRUNC);
@@ -1093,53 +1120,60 @@ What is wrong with the following program?
 This may never print hello because of a race condition. Since a program
 opened the pipe in the first process under both permissions, open won’t
 wait for a reader because the program told the operating system that it
-is a reader\! Sometimes it looks like it works because the execution of
+is a reader! Sometimes it looks like it works because the execution of
 the code looks something like this.
 
-|        |        Process 1        |        Process 2         |
-| :----: | :---------------------: | :----------------------: |
-| Time 1 | open(O\_RDWR) & write() |                          |
-| Time 2 |                         | open(O\_RDONLY) & read() |
-| Time 3 |    close() & exit()     |                          |
-| Time 4 |                         |     print() & exit()     |
+<div class="center">
+
+|        |       Process 1        |        Process 2        |
+|:------:|:----------------------:|:-----------------------:|
+| Time 1 | open(O_RDWR) & write() |                         |
+| Time 2 |                        | open(O_RDONLY) & read() |
+| Time 3 |    close() & exit()    |                         |
+| Time 4 |                        |    print() & exit()     |
 
 Fine Pipe Access Pattern
 
-But here is an invalid series of operations that cause a race
-condition.
+</div>
 
-|        |        Process 1        |               Process 2               |
-| :----: | :---------------------: | :-----------------------------------: |
-| Time 1 | open(O\_RDWR) & write() |                                       |
-| Time 2 |    close() & exit()     |                                       |
-| Time 3 |                         | open(O\_RDONLY) (Blocks Indefinitely) |
+But here is an invalid series of operations that cause a race condition.
+
+<div class="center">
+
+|        |       Process 1        |              Process 2               |
+|:------:|:----------------------:|:------------------------------------:|
+| Time 1 | open(O_RDWR) & write() |                                      |
+| Time 2 |    close() & exit()    |                                      |
+| Time 3 |                        | open(O_RDONLY) (Blocks Indefinitely) |
 
 Pipe Race Condition
+
+</div>
 
 ## Files
 
 On Linux, there are two abstractions with files. The first is the Linux
 `fd` level abstraction.
 
-  - `open` takes a path to a file and creates a file descriptor entry in
-    the process table. If the file is inaccessible, it errors out.
+- `open` takes a path to a file and creates a file descriptor entry in
+  the process table. If the file is inaccessible, it errors out.
 
-  - `read` takes a certain number of bytes that the kernel has received
-    and reads them into a user-space buffer. If the file is not open in
-    read mode, this will break.
+- `read` takes a certain number of bytes that the kernel has received
+  and reads them into a user-space buffer. If the file is not open in
+  read mode, this will break.
 
-  - `write` outputs a certain number of bytes to a file descriptor. If
-    the file is not open in write mode, this will break. This may be
-    buffered internally.
+- `write` outputs a certain number of bytes to a file descriptor. If the
+  file is not open in write mode, this will break. This may be buffered
+  internally.
 
-  - `close` removes a file descriptor from a process’s file descriptors.
-    This always succeeds for a valid file descriptor.
+- `close` removes a file descriptor from a process’s file descriptors.
+  This always succeeds for a valid file descriptor.
 
-  - `lseek` takes a file descriptor and moves it to a certain position.
-    It can fail if the seek is out of bounds.
+- `lseek` takes a file descriptor and moves it to a certain position. It
+  can fail if the seek is out of bounds.
 
-  - `fcntl` is the catch-all function for file descriptors. Set file
-    locks, read, write, edit permissions, etc.
+- `fcntl` is the catch-all function for file descriptors. Set file
+  locks, read, write, edit permissions, etc.
 
 The Linux interface is powerful and expressive, but sometimes we need
 portability for example if we are writing for a Macintosh or Windows.
@@ -1147,33 +1181,33 @@ This is where C’s abstraction comes into play. On different operating
 systems, C uses the low-level functions to create a wrapper around files
 used everywhere, meaning that C on Linux uses the above calls.
 
-  - `fopen` opens a file and returns an object. `null` is returned if
-    the program doesn’t have permission for the file.
+- `fopen` opens a file and returns an object. `null` is returned if the
+  program doesn’t have permission for the file.
 
-  - `fread` reads a certain number of bytes from a file. An error is
-    returned if already at the end of the file, at which point the
-    program must call `feof()` to check if the program attempted to read
-    *past* the end of the file.
+- `fread` reads a certain number of bytes from a file. An error is
+  returned if already at the end of the file, at which point the program
+  must call `feof()` to check if the program attempted to read *past*
+  the end of the file.
 
-  - `fgetc/fgets` Get a char or a string from a file
+- `fgetc/fgets` Get a char or a string from a file
 
-  - `fscanf` Read a format string from the file
+- `fscanf` Read a format string from the file
 
-  - `fwrite` Write some objects to a file
+- `fwrite` Write some objects to a file
 
-  - `fprintf` Write a formatted string to a file
+- `fprintf` Write a formatted string to a file
 
-  - `fclose` Close a file handle
+- `fclose` Close a file handle
 
-  - `fflush` Take any buffered changes and flush them to a file
+- `fflush` Take any buffered changes and flush them to a file
 
-  - `feof` Returns true if you are at the end of a file
+- `feof` Returns true if you are at the end of a file
 
-  - `ferror` Returns true if an error occurred reading, writing or
-    seeking.
+- `ferror` Returns true if an error occurred reading, writing or
+  seeking.
 
-  - `setvbuf` Sets the buffering (None,Line or Full) and the memory used
-    for buffering
+- `setvbuf` Sets the buffering (None,Line or Full) and the memory used
+  for buffering
 
 But programs don’t get the expressiveness that Linux gives with system
 calls. A program can convert back and forth between them with
@@ -1189,17 +1223,17 @@ fits in a `long` (see below), `fseek` and `ftell` are a simple way to
 find out. Move to the end of the file and find out the current position.
 
 ``` c
-    fseek(f, 0, SEEK_END);
+fseek(f, 0, SEEK_END);
     long pos = ftell(f);
 ```
 
 This tells us the current position in the file in bytes - i.e. the
-length of the file\!
+length of the file!
 
 `fseek` can also be used to set the absolute position.
 
 ``` c
-    fseek(f, 0, SEEK_SET); // Move to the start of the file
+fseek(f, 0, SEEK_SET); // Move to the start of the file
     fseek(f, posn, SEEK_SET); // Move to 'posn' in the file.
 ```
 
@@ -1214,12 +1248,12 @@ only requires a `long` to be **4 bytes big**. Where that is the case –
 32-bit Linux, and even 64-bit Windows – the largest position `ftell` can
 report is $$ 2^{31}-1 $$ bytes, a little under 2 gibibytes. Nowadays,
 our files could be hundreds of gibibytes or even terabytes on a
-distributed file system. What should we do instead? Use `stat`\! We will
+distributed file system. What should we do instead? Use `stat`! We will
 cover stat in a later part but here is some code that will tell a
 program the size of the file.
 
 ``` c
-    struct stat buf;
+struct stat buf;
     if(stat(filename, &buf) == -1){
      return -1;
     }
@@ -1309,16 +1343,16 @@ use this mapping all the time to utilize copy on write semantics.
 1.  What is virtual memory?
 
 2.  What are the following and what is their purpose?
-    
+
     1.  Translation Lookaside Buffer
-    
+
     2.  Physical Address
-    
+
     3.  Memory Management Unit. Multilevel page table. Frame number.
         Page number and page offset.
-    
+
     4.  The dirty bit
-    
+
     5.  The NX Bit
 
 3.  What is a page table? How about a physical frame? Does a page always
@@ -1360,16 +1394,16 @@ use this mapping all the time to utilize copy on write semantics.
 17. Why is getting the file size with ftell not recommended? How should
     you do it instead?
 
-<div id="refs" class="references">
+<div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-ricm">
+<div id="ref-ricm" class="csl-entry">
 
-“DEC Pdp-10 Ka10 Control Panel.” n.d. *RICM*. RICM.
+“DEC PDP-10 KA10 Control Panel.” n.d. In *RICM*. RICM.
 <a href="http://www.ricomputermuseum.org/Home/interesting_computer_items/dec-pdp-ka10">http://www.ricomputermuseum.org/Home/interesting_computer_items/dec-pdp-ka10</a>.
 
 </div>
 
-<div id="ref-ibm709">
+<div id="ref-ibm709" class="csl-entry">
 
 (IBM), International Business Machines Corporation. August 1958. *IBM
 709 Data Processing System Reference Manual*. International Business
@@ -1378,9 +1412,9 @@ Machines Corporation (IBM).
 
 </div>
 
-<div id="ref-mmap_2018">
+<div id="ref-mmap_2018" class="csl-entry">
 
-“Mmap.” 2018. *Mmap*. The Open Group.
+“Mmap.” 2018. In *Mmap*. The Open Group.
 <a href="http://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html">http://pubs.opengroup.org/onlinepubs/9699919799/functions/mmap.html</a>.
 
 </div>

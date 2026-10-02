@@ -1,52 +1,47 @@
-  - [Background](#background)
-      - [Systems Architecture](#systems-architecture)
-          - [Assembly](#assembly)
-          - [Atomic Operations](#atomic-operations)
-          - [Caching](#caching)
-          - [Interrupts](#interrupts)
-          - [Optional: Hyperthreading](#optional-hyperthreading)
-      - [Debugging and Environments](#debugging-and-environments)
-          - [ssh](#ssh)
-          - [git](#git)
-          - [Editors](#editors)
-          - [Clean Code](#clean-code)
-          - [Asserts](#asserts)
-      - [Valgrind](#valgrind)
-          - [TSAN](#tsan)
-      - [GDB](#gdb)
-          - [Setting breakpoints
-            programmatically](#setting-breakpoints-programmatically)
-          - [Checking memory content](#checking-memory-content)
-          - [Involved gdb example](#involved-gdb-example)
-          - [Shell](#shell)
-          - [Undefined Behavior
-            Sanitizer](#undefined-behavior-sanitizer)
-          - [Clang Static Build Tools](#clang-static-build-tools)
-          - [strace and ltrace](#strace-and-ltrace)
-          - [printfs](#printfs)
-      - [Homework 0](#homework-0)
-          - [So you want to master System Programming? And get a better
-            grade than
-            B?](#so-you-want-to-master-system-programming-and-get-a-better-grade-than-b)
-          - [Watch the videos and write up your answers to the following
-            questions](#watch-the-videos-and-write-up-your-answers-to-the-following-questions)
-          - [Chapter 1](#chapter-1)
-          - [Chapter 2](#chapter-2)
-          - [Chapter 3](#chapter-3)
-          - [Chapter 4](#chapter-4)
-          - [Chapter 5](#chapter-5)
-          - [C Development](#c-development)
-          - [Optional: Just for fun](#optional-just-for-fun)
-      - [University of Illinois Specific
-        Guidelines](#university-of-illinois-specific-guidelines)
-          - [The class forum](#the-class-forum)
+- [Background](#background)
+  - [Systems Architecture](#systems-architecture)
+    - [Assembly](#assembly)
+    - [Atomic Operations](#atomic-operations)
+    - [Caching](#caching)
+    - [Interrupts](#interrupts)
+    - [Optional: Hyperthreading](#optional-hyperthreading)
+  - [Debugging and Environments](#debugging-and-environments)
+    - [ssh](#ssh)
+    - [git](#git)
+    - [Editors](#editors)
+    - [Clean Code](#clean-code)
+    - [Asserts](#asserts)
+  - [Valgrind](#valgrind)
+    - [TSAN](#tsan)
+  - [GDB](#gdb)
+    - [Involved gdb example](#involved-gdb-example)
+    - [Shell](#shell)
+    - [Undefined Behavior Sanitizer](#undefined-behavior-sanitizer)
+    - [Clang Static Build Tools](#clang-static-build-tools)
+    - [strace and ltrace](#strace-and-ltrace)
+    - [printfs](#printfs)
+  - [Homework 0](#homework-0)
+    - [So you want to master System Programming? And get a better grade
+      than
+      B?](#so-you-want-to-master-system-programming-and-get-a-better-grade-than-b)
+    - [Watch the videos and write up your answers to the following
+      questions](#watch-the-videos-and-write-up-your-answers-to-the-following-questions)
+    - [Chapter 1](#chapter-1)
+    - [Chapter 2](#chapter-2)
+    - [Chapter 3](#chapter-3)
+    - [Chapter 4](#chapter-4)
+    - [Chapter 5](#chapter-5)
+    - [C Development](#c-development)
+    - [Optional: Just for fun](#optional-just-for-fun)
+  - [University of Illinois Specific
+    Guidelines](#university-of-illinois-specific-guidelines)
+    - [The class forum](#the-class-forum)
 
-\[1\] <span> </span>
 
 # Background
 
-**Sometimes the journey of a thousand steps begins by learning to walk**
-- ****
+**Sometimes the journey of a thousand steps begins by learning to
+walk** -
 
 ## Systems Architecture
 
@@ -61,11 +56,13 @@ and that architecture has an associated assembly language. Each assembly
 command has a 1:1 mapping to a set of 1’s and 0’s that tell the computer
 exactly what to do. For example, the following in the widely used x86
 Assembly language adds one to the byte at memory address `0x20`
-(Wikibooks <a href="#ref-wiki:xxx">#ref-wiki:xxx</a>) – you can also
-look in (Guide <a href="#ref-guide2011intel">#ref-guide2011intel</a>)
-Section 2A under the add instruction though it is more verbose.
+(<a href="#ref-wiki:xxx">Wikibooks 2018</a>) – you can also look in
+(<a href="#ref-guide2011intel">Guide 2011</a>) Section 2A under the add
+instruction though it is more verbose.
 
-    add BYTE PTR [0x20], 1
+```
+add BYTE PTR [0x20], 1
+```
 
 Why do we mention this? Because it is important that although you are
 going to be doing most of this class in C, that this is what the code is
@@ -79,25 +76,24 @@ for example the above assembly code to add one to a memory address. In
 the architecture, it may actually have a few different steps on the
 circuit. The operation may start by fetching the value of the memory
 from the stick of ram, then storing it in the cache or a register, and
-then finally writing back (Schweizer, Besta, and Hoefler
-<a href="#ref-schweizer2015evaluating">#ref-schweizer2015evaluating</a>)
-– under the description for *fetch-and-add* though your
-micro-architecture may vary. Or depending on performance operations, it
-may keep that value in cache or in a register which is local to that
-process – try dumping the `-O2` optimized assembly of incrementing a
-variable. The problem comes in if two processors try to do it at the
-same time. The two processors could at the same time copy the value of
-the memory address, add one, and store the same result back, resulting
-in the value only being incremented once. That is why we have a special
-set of instructions on modern systems called atomic operations. If an
+then finally writing back
+(<a href="#ref-schweizer2015evaluating">Schweizer et al. 2015</a>) –
+under the description for *fetch-and-add* though your micro-architecture
+may vary. Or depending on performance operations, it may keep that value
+in cache or in a register which is local to that process – try dumping
+the `-O2` optimized assembly of incrementing a variable. The problem
+comes in if two processors try to do it at the same time. The two
+processors could at the same time copy the value of the memory address,
+add one, and store the same result back, resulting in the value only
+being incremented once. That is why we have a special set of
+instructions on modern systems called atomic operations. If an
 instruction is atomic, it makes sure that only one processor or thread
 performs any intermediate step at a time. With x86 this is done by the
-`lock` prefix (Guide
-<a href="#ref-guide2011intel">#ref-guide2011intel</a>, 1120).
+`lock` prefix (<a href="#ref-guide2011intel">Guide 2011, 1120</a>).
 
     lock add BYTE PTR [0x20], 1
 
-Why don’t we do this for everything? It makes commands slower\! If every
+Why don’t we do this for everything? It makes commands slower! If every
 time a computer does something it has to make sure that the other cores
 or processors aren’t doing anything, it’ll be much slower. Most of the
 time we differentiate these with special consideration. Meaning, we will
@@ -110,21 +106,21 @@ Ah yes, Caching. One of computer science’s greatest problems. The
 caching that we are referring to is processor caching. If a particular
 address is already in the cache when reading or writing, the processor
 will perform the operation on the cache, such as adding, and update the
-actual memory later, because updating memory is slow (Intel
-<a href="#ref-intel2015improving">#ref-intel2015improving</a> Section
-3.4). If it isn’t, the processor requests a chunk of memory from the
-memory chip and stores it in the cache, kicking out the least recently
-used page – this depends on caching policy, but Intel’s does use this.
-This is done because the l3 processor cache is roughly three times
-faster to reach than the memory in terms of time (Levinthal
-<a href="#ref-levinthal2009performance">#ref-levinthal2009performance</a>,
-22) though exact speeds will vary based on the clock speed and
-architecture. Naturally, this leads to problems because there are two
-different copies of the same value, in the cited paper this refers to an
-unshared line. This isn’t a class about caching, but you should know how
-this could impact your code. A short but non-complete list could be:
+actual memory later, because updating memory is slow
+(<a href="#ref-intel2015improving">Intel 2015, sec. 3.4</a>). If it
+isn’t, the processor requests a chunk of memory from the memory chip and
+stores it in the cache, kicking out the least recently used page – this
+depends on caching policy, but Intel’s does use this. This is done
+because the l3 processor cache is roughly three times faster to reach
+than the memory in terms of time
+(<a href="#ref-levinthal2009performance">Levinthal 2009, 22</a>) though
+exact speeds will vary based on the clock speed and architecture.
+Naturally, this leads to problems because there are two different copies
+of the same value, in the cited paper this refers to an unshared line.
+This isn’t a class about caching, but you should know how this could
+impact your code. A short but non-complete list could be:
 
-1.  Race Conditions\! If a value is stored in two different processor
+1.  Race Conditions! If a value is stored in two different processor
     caches, then that value should be accessed by a single thread.
 
 2.  Speed. With a cache, your program may look faster mysteriously. Just
@@ -140,29 +136,29 @@ this could impact your code. A short but non-complete list could be:
 
 Interrupts are an important part of system programming. An interrupt is
 internally an electrical signal that is delivered to the processor when
-something happens – this is a hardware interrupt (“Chapter 3. Hardware
-Interrupts,”
-<a href="#ref-redhat_hardware_int">#ref-redhat_hardware_int</a>). Then
-the hardware decides if this is something that it should handle (e.g.,
-handling keyboard or mouse input for older keyboards and mice) or it
-should pass to the operating system. The operating system then decides
-if this is something that it should handle (e.g., paging a memory table
-from disk) or something the application should handle (e.g., a
-SEGFAULT). If the operating system decides that this is something that
-the process or program should take care of, it sends a **software
-fault** and that software fault is then propagated. The application then
-decides if it is an error (SEGFAULT) or not (SIGPIPE for example) and
-reports to the user. Applications can also send signals to the kernel
-and to the hardware as well. This is an oversimplification because there
-are certain hardware faults that can’t be ignored or masked away, but
-this class isn’t about teaching you to build an operating system.
+something happens – this is a hardware interrupt
+(<a href="#ref-redhat_hardware_int">“Chapter 3. Hardware Interrupts,” n.d.</a>).
+Then the hardware decides if this is something that it should handle
+(e.g., handling keyboard or mouse input for older keyboards and mice) or
+it should pass to the operating system. The operating system then
+decides if this is something that it should handle (e.g., paging a
+memory table from disk) or something the application should handle
+(e.g., a SEGFAULT). If the operating system decides that this is
+something that the process or program should take care of, it sends a
+**software fault** and that software fault is then propagated. The
+application then decides if it is an error (SEGFAULT) or not (SIGPIPE
+for example) and reports to the user. Applications can also send signals
+to the kernel and to the hardware as well. This is an oversimplification
+because there are certain hardware faults that can’t be ignored or
+masked away, but this class isn’t about teaching you to build an
+operating system.
 
-An important application of this is how system calls are served\! There
+An important application of this is how system calls are served! There
 is a well-established set of registers that the arguments go in
 according to the kernel as well as a system call “number” again defined
 by the kernel. Then the operating system triggers an interrupt which the
-kernel catches and serves the system call (Garg
-<a href="#ref-garg_2006">#ref-garg_2006</a>).
+kernel catches and serves the system call
+(<a href="#ref-garg_2006">Garg 2006</a>).
 
 Operating system developers and instruction set developers alike didn’t
 like the overhead of causing an interrupt on a system call. Now, systems
@@ -177,8 +173,7 @@ hardware technology that Intel first shipped in 2002. Despite the name,
 it is not the same thing as software multithreading: one physical core
 presents two logical CPUs that share its execution units. Hyperthreading
 allows one physical core to appear as many virtual cores to the
-operating system (Guide
-<a href="#ref-guide2011intel">#ref-guide2011intel</a>, P.51). The
+operating system (<a href="#ref-guide2011intel">Guide 2011, 51</a>). The
 operating system can then schedule processes on these virtual cores and
 one core will execute them. Each core interleaves processes or threads.
 While the core is waiting for one memory access to complete, it may
@@ -192,8 +187,8 @@ optimizations. A famous hyperthreading bug caused programs to crash if
 at least two processes were scheduled on a physical core, using specific
 registers, in a tight loop. The actual problem is better explained
 through an architecture lens. But, the actual application was found
-through systems programmers working on OCaml’s mainline (Leroy
-<a href="#ref-leroy_2017">#ref-leroy_2017</a>).
+through systems programmers working on OCaml’s mainline
+(<a href="#ref-leroy_2017">Leroy 2017</a>).
 
 ## Debugging and Environments
 
@@ -201,13 +196,13 @@ I’m going to tell you a secret about this course: it is about working
 smarter *not* harder. The course can be time-consuming but the reason
 that so many people see it as such (and why so many students don’t see
 it as such) is the relative familiarity of people with their tools.
-Let’s go through some of the common tools that you’ll be working on
-and need to be familiar with.
+Let’s go through some of the common tools that you’ll be working on and
+need to be familiar with.
 
 ### ssh
 
-`ssh` is short for the Secure Shell (“Ssh(1),”
-<a href="#ref-openbsd_ssh">#ref-openbsd_ssh</a>). It is a network
+`ssh` is short for the Secure Shell
+(<a href="#ref-openbsd_ssh">“Ssh(1),” n.d.</a>). It is a network
 protocol that allows you to spawn a shell on a remote machine. Most of
 the time in this class you will need to ssh into your VM like this:
 
@@ -254,8 +249,7 @@ Git is a decentralized version control system, meaning that you’ll need
 to get a repository onto your VM. We can do this with a clone. Whatever
 you do, **do not go through the README.md tutorial**. Replace
 `<semester>` with the current semester code (for example, `fa26`) and
-`<netid>` with your
-NetID.
+`<netid>` with your NetID.
 
 ``` bash
 $ git clone https://github.com/illinois-cs-coursework/<semester>_cs341_<netid>
@@ -339,8 +333,7 @@ outside the directory, remove and copy them back in.**
 
 If you want to learn more about git, there are all but an endless number
 of tutorials and resources online that can help you. Here are some links
-that can help you
-    out:
+that can help you out:
 
 1.  <a href="https://git-scm.com/docs/gittutorial">https://git-scm.com/docs/gittutorial</a>
 
@@ -370,7 +363,7 @@ are the basics when it comes to vim. In addition to the countless great
 resources out there on the internet, vim also has its own built-in
 tutorials set up for beginners. To access the interactive tutorial,
 enter `vimtutor` in the command line (not inside of vim), and you are
-all set\!
+all set!
 
 Emacs is more of a way of life, and I don’t mean that figuratively. A
 lot of people say that emacs is a powerful operating system lacking a
@@ -478,15 +471,13 @@ pointer to the current node. You can also check the pointer is pointing
 to an expected range of memory addresses, non-null, -\>size is
 reasonable, etc. Defining the `NDEBUG` macro (for example, compiling
 with `-DNDEBUG`) will disable all assertions, so you can set it once you
-finish debugging (“Assert,”
-<a href="#ref-cplusplus_assert">#ref-cplusplus_assert</a>).
+finish debugging (<a href="#ref-cplusplus_assert">“Assert,” n.d.</a>).
 
 Here is a quick example with an assert. Let’s say that we are writing
 code using memcpy. We would want to put an assert before that checks
 whether the two memory regions overlap. If they do overlap, memcpy runs
 into undefined behavior, so we want to discover that problem sooner
-rather than
-later.
+rather than later.
 
 ``` c
 assert( src+n < dest || src >= dest + n); // source should finish before the destination or the source starts after the end of destination
@@ -494,18 +485,17 @@ memcpy(dest, src, n);
 ```
 
 This check can be turned off at compile-time, but will save you **tons**
-of trouble debugging\!
+of trouble debugging!
 
 ## Valgrind
 
 Valgrind is a suite of tools designed to provide debugging and profiling
 tools to make your programs more correct and detect some runtime issues
-(“4. Memcheck: A Memory Error Detector,”
-<a href="#ref-valgrind">#ref-valgrind</a>). The most used of these tools
-is Memcheck, which can detect many memory-related errors that are common
-in C and C++ programs and that can lead to crashes and unpredictable
-behavior (for example, unfreed memory buffers). To run Valgrind on your
-program:
+(<a href="#ref-valgrind">“4. Memcheck,” n.d.</a>). The most used of
+these tools is Memcheck, which can detect many memory-related errors
+that are common in C and C++ programs and that can lead to crashes and
+unpredictable behavior (for example, unfreed memory buffers). To run
+Valgrind on your program:
 
 ``` c
 valgrind --leak-check=full --show-leak-kinds=all myprogram arg1 arg2
@@ -578,14 +568,14 @@ special when it comes to such behavior, so after compiling your program
 you can use Valgrind to fix errors that your compiler may miss and that
 usually happens when your program is running.
 
-For more information, you can refer to the manual (“4. Memcheck: A
-Memory Error Detector,” <a href="#ref-valgrind">#ref-valgrind</a>).
+For more information, you can refer to the manual
+(<a href="#ref-valgrind">“4. Memcheck,” n.d.</a>).
 
 ### TSAN
 
 ThreadSanitizer is a tool from Google, built into clang and gcc, to help
-you detect race conditions in your code (“ThreadSanitizerCppManual”
-<a href="#ref-threadsanitizercppmanual_2018">#ref-threadsanitizercppmanual_2018</a>).
+you detect race conditions in your code
+(<a href="#ref-threadsanitizercppmanual_2018">“ThreadSanitizerCppManual” 2018</a>).
 Note that running with tsan will slow your code down a bit. Consider the
 following code.
 
@@ -639,10 +629,10 @@ name as well.
 ## GDB
 
 GDB is short for the GNU Debugger. GDB is a program that helps you track
-down errors by interactively debugging them (“GDB: The Gnu Project
-Debugger” <a href="#ref-gdb">#ref-gdb</a>). It can start and stop your
-program, look around, and put in ad hoc constraints and checks. Here are
-a few examples.
+down errors by interactively debugging them
+(<a href="#ref-gdb">“GDB” 2019</a>). It can start and stop your program,
+look around, and put in ad hoc constraints and checks. Here are a few
+examples.
 
 ##### Setting breakpoints programmatically
 
@@ -794,7 +784,7 @@ Want to take a look at the source?
 ```
 
 From running the code, the breakpoint didn’t even trigger, meaning the
-code never got to that point. That’s because of the comparison\! Okay,
+code never got to that point. That’s because of the comparison! Okay,
 flip the sign it should work now right?
 
 ``` bash
@@ -827,8 +817,7 @@ $4 = 3.1415000000000002
 
 That was only the bare minimum, though most of you will get by with
 that. There are a whole load more resources on the web, here are a few
-specific ones that can help you get
-    started.
+specific ones that can help you get started.
 
 1.  <a href="http://www.cs.cmu.edu/~gilpin/tutorial/">http://www.cs.cmu.edu/~gilpin/tutorial/</a>
 
@@ -838,7 +827,7 @@ specific ones that can help you get
 
 ### Shell
 
-What do you actually use to run your program? A shell\! A shell is a
+What do you actually use to run your program? A shell! A shell is a
 programming language that is running inside your terminal. A terminal is
 merely a window to input commands. Now, on POSIX we usually have one
 shell called `sh` that is linked to a POSIX compliant shell called
@@ -951,16 +940,16 @@ read(3, "# C Datastructures\n\n[![Build Sta"..., 8192) = 1250
 ```
 
 Newer versions of strace can actually inject faults into your program
-with the `-e inject=` option. For example, `strace -e
-inject=read:error=EIO head README.md` makes every `read` call fail with
-`EIO`. This is useful when you want to occasionally make reads and
-writes fail for example in a networking application, which your program
-should handle. The strace in current Ubuntu releases supports fault
-injection, so the package installed above is all you need.
+with the `-e inject=` option. For example,
+`strace -e inject=read:error=EIO head README.md` makes every `read` call
+fail with `EIO`. This is useful when you want to occasionally make reads
+and writes fail for example in a networking application, which your
+program should handle. The strace in current Ubuntu releases supports
+fault injection, so the package installed above is all you need.
 
 ### printfs
 
-When all else fails, print\! Each of your functions should have an idea
+When all else fails, print! Each of your functions should have an idea
 of what it is going to do. You want to test that each of your functions
 is doing what it set out to do and see exactly where your code breaks.
 In the case of race conditions, tsan may be able to help, but having
@@ -974,7 +963,7 @@ test and figure out something that is going wrong, then log the state of
 your variables.
 
 ``` c
-  #include <execinfo.h>
+#include <execinfo.h>
   #include <stdio.h>
   #include <stdlib.h>
   #include <stdarg.h>
@@ -1020,8 +1009,7 @@ your variables.
 
 And then use as appropriate. Check out the compiling and linking section
 in the appendix if you have any questions on how a C program gets
-translated to machine
-code.
+translated to machine code.
 
 ## Homework 0
 
@@ -1074,7 +1062,7 @@ int main(int argc, char** argv) {
 
 ### Watch the videos and write up your answers to the following questions
 
-**Important\!**
+**Important!**
 
 The virtual machine-in-your-browser and the videos you need for HW0 are
 here:
@@ -1100,28 +1088,28 @@ you’ll need to submit them later in the course.
 In which our intrepid hero battles standard out, standard error, file
 descriptors and writing to files.
 
-1.  **Hello, World\! (system call style)** Write a program that uses
-    `write()` to print out "Hi\! My name is \<Your Name\>".
+1.  **Hello, World! (system call style)** Write a program that uses
+    `write()` to print out "Hi! My name is \<Your Name\>".
 
-2.  **Hello, Standard Error Stream\!** Write a function to print out a
+2.  **Hello, Standard Error Stream!** Write a function to print out a
     triangle of height `n` to standard error. Your function should have
     the signature `void write_triangle(int n)` and should use `write()`.
     The triangle should look like this, for n = 3:
-    
+
     ``` c
     *
     **
     ***
     ```
 
-3.  **Writing to files** Take your program from "Hello, World\!" and
+3.  **Writing to files** Take your program from "Hello, World!" and
     modify it to write to a file called `hello_world.txt`. Make sure to
     use correct flags and a correct mode for `open()` (`man 2 open` is
     your friend).
 
 4.  **Not everything is a system call** Take your program from "Writing
     to files" and replace `write()` with `printf()`. *Make sure to print
-    to the file instead of standard out\!*
+    to the file instead of standard out!*
 
 5.  What are some differences between `write()` and `printf()`?
 
@@ -1146,20 +1134,20 @@ incrementing pointers.
     a string constant `"abc"` is an array.
 
 6.  Why does this SEGFAULT?
-    
+
     ``` c
     char *ptr = "hello";
     *ptr = 'J';
     ```
 
 7.  What is the value of the variable `str_size`?
-    
+
     ``` c
     ssize_t str_size = sizeof("Hello\0World");
     ```
 
 8.  What is the value of the variable `str_len`
-    
+
     ``` c
     ssize_t str_len = strlen("Hello\0World");
     ```
@@ -1183,12 +1171,12 @@ arrays (strings).
 
 4.  On a machine where pointers are 8 bytes, and with the following
     code:
-    
+
     ``` c
     char *ptr = "Hello";
     char array[] = "Hello";
     ```
-    
+
     What are the values of `sizeof(ptr)` and `sizeof(array)`? Why?
 
 5.  What data structure manages the lifetime of automatic variables?
@@ -1212,14 +1200,14 @@ Heap and stack memory, and working with structs.
 6.  What are some differences between `time()` and `ctime()`?
 
 7.  What is wrong with this code snippet?
-    
+
     ``` c
     free(ptr);
     free(ptr);
     ```
 
 8.  What is wrong with this code snippet?
-    
+
     ``` c
     free(ptr);
     printf("%s\n", ptr);
@@ -1284,26 +1272,26 @@ git. Some web searches will be useful here.
 6.  What does `git status` tell you and how would the contents of
     `.gitignore` change its output?
 
-7.  What does `git push` do? Why is it insufficient to commit with ` git
-    commit -m ’fixed all bugs’  `?
+7.  What does `git push` do? Why is it insufficient to commit with
+    `git commit -m ’fixed all bugs’ `?
 
 8.  What does a non-fast-forward error `git push` reject mean? What is
     the most common way of dealing with this?
 
 ### Optional: Just for fun
 
-  - Convert song lyrics into System Programming and C code covered in
-    this wiki book and share on the class forum.
+- Convert song lyrics into System Programming and C code covered in this
+  wiki book and share on the class forum.
 
-  - Find, in your opinion, the best and worst C code on the web and post
-    the link to the class forum.
+- Find, in your opinion, the best and worst C code on the web and post
+  the link to the class forum.
 
-  - Write a short C program with a deliberate subtle C bug and post it
-    on the class forum to see if others can spot your bug.
+- Write a short C program with a deliberate subtle C bug and post it on
+  the class forum to see if others can spot your bug.
 
-  - Do you have any cool/disastrous system programming bugs you’ve heard
-    about? Feel free to share with your peers and the course staff on
-    the class forum.
+- Do you have any cool/disastrous system programming bugs you’ve heard
+  about? Feel free to share with your peers and the course staff on the
+  class forum.
 
 ## University of Illinois Specific Guidelines
 
@@ -1370,69 +1358,69 @@ You don’t need to be as courteous, though we’d appreciate it, this will
 get a faster response time hand over foot. If you were trying to answer
 this question, you’d have everything you need in the question body.
 
-<div id="refs" class="references">
+<div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-valgrind">
+<div id="ref-valgrind" class="csl-entry">
 
-“4. Memcheck: A Memory Error Detector.” n.d. *Valgrind*.
+“4. Memcheck: A Memory Error Detector.” n.d. In *Valgrind*.
 <a href="http://valgrind.org/docs/manual/mc-manual.html">http://valgrind.org/docs/manual/mc-manual.html</a>.
 
 </div>
 
-<div id="ref-cplusplus_assert">
+<div id="ref-cplusplus_assert" class="csl-entry">
 
-“Assert.” n.d. *Cplusplus.com*. cplusplus.com.
+“Assert.” n.d. In *Cplusplus.com*. Cplusplus.com.
 <a href="http://www.cplusplus.com/reference/cassert/assert/">http://www.cplusplus.com/reference/cassert/assert/</a>.
 
 </div>
 
-<div id="ref-redhat_hardware_int">
+<div id="ref-redhat_hardware_int" class="csl-entry">
 
-“Chapter 3. Hardware Interrupts.” n.d. *Chapter 3. Hardware Interrupts*.
-Red Hat.
+“Chapter 3. Hardware Interrupts.” n.d. In *Chapter 3. Hardware
+Interrupts*. Red Hat.
 <a href="https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_MRG/1.3/html/Realtime_Reference_Guide/chap-Realtime_Reference_Guide-Hardware_interrupts.html">https://access.redhat.com/documentation/en-US/Red_Hat_Enterprise_MRG/1.3/html/Realtime_Reference_Guide/chap-Realtime_Reference_Guide-Hardware_interrupts.html</a>.
 
 </div>
 
-<div id="ref-garg_2006">
+<div id="ref-garg_2006" class="csl-entry">
 
 Garg, Manu. 2006. “Sysenter Based System Call Mechanism in Linux 2.6.”
-*Manu’s Public Articles and Projects*.
+In *Manu’s Public Articles and Projects*.
 <a href="http://articles.manugarg.com/systemcallinlinux2_6.html">http://articles.manugarg.com/systemcallinlinux2_6.html</a>.
 
 </div>
 
-<div id="ref-gdb">
+<div id="ref-gdb" class="csl-entry">
 
-“GDB: The Gnu Project Debugger.” 2019. *GDB: The GNU Project Debugger*.
-Free Software Foundation.
+“GDB: The GNU Project Debugger.” 2019. In *GDB: The GNU Project
+Debugger*. Free Software Foundation.
 <a href="https://www.gnu.org/software/gdb/">https://www.gnu.org/software/gdb/</a>.
 
 </div>
 
-<div id="ref-guide2011intel">
+<div id="ref-guide2011intel" class="csl-entry">
 
-Guide, Part. 2011. “Intel 64 and Ia-32 Architectures Software
+Guide, Part. 2011. “Intel® 64 and Ia-32 Architectures Software
 Developer’s Manual.” *Volume 3B: System Programming Guide, Part* 2.
 
 </div>
 
-<div id="ref-intel2015improving">
+<div id="ref-intel2015improving" class="csl-entry">
 
 Intel, CAT. 2015. “Improving Real-Time Performance by Utilizing Cache
 Allocation Technology.” *Intel Corporation, April*.
 
 </div>
 
-<div id="ref-leroy_2017">
+<div id="ref-leroy_2017" class="csl-entry">
 
-Leroy, Xavier. 2017. “How I Found a Bug in Intel Skylake Processors.”
+Leroy, Xavier. 2017. “How i Found a Bug in Intel Skylake Processors.” In
 *How I Found a Bug in Intel Skylake Processors*.
 <a href="http://gallium.inria.fr/blog/intel-skylake-bug/">http://gallium.inria.fr/blog/intel-skylake-bug/</a>.
 
 </div>
 
-<div id="ref-levinthal2009performance">
+<div id="ref-levinthal2009performance" class="csl-entry">
 
 Levinthal, David. 2009. “Performance Analysis Guide for Intel Core I7
 Processor and Intel Xeon 5500 Processors.” *Intel Performance Analysis
@@ -1440,32 +1428,32 @@ Guide* 30: 18.
 
 </div>
 
-<div id="ref-schweizer2015evaluating">
+<div id="ref-schweizer2015evaluating" class="csl-entry">
 
 Schweizer, Hermann, Maciej Besta, and Torsten Hoefler. 2015. “Evaluating
-the Cost of Atomic Operations on Modern Architectures.” In *2015
+the Cost of Atomic Operations on Modern Architectures.” *2015
 International Conference on Parallel Architecture and Compilation
-(Pact)*, 445–56. IEEE.
+(PACT)*, 445–56.
 
 </div>
 
-<div id="ref-openbsd_ssh">
+<div id="ref-openbsd_ssh" class="csl-entry">
 
-“Ssh(1).” n.d. *OpenBSD Manual Pages*. OpenBSD.
+“Ssh(1).” n.d. In *OpenBSD Manual Pages*. OpenBSD.
 <a href="https://man.openbsd.org/ssh.1">https://man.openbsd.org/ssh.1</a>.
 
 </div>
 
-<div id="ref-threadsanitizercppmanual_2018">
+<div id="ref-threadsanitizercppmanual_2018" class="csl-entry">
 
-“ThreadSanitizerCppManual.” 2018. *ThreadSanitizerCppManual*. Google.
+“ThreadSanitizerCppManual.” 2018. In *ThreadSanitizerCppManual*. Google.
 <a href="https://github.com/google/sanitizers/wiki/ThreadSanitizerCppManual">https://github.com/google/sanitizers/wiki/ThreadSanitizerCppManual</a>.
 
 </div>
 
-<div id="ref-wiki:xxx">
+<div id="ref-wiki:xxx" class="csl-entry">
 
-Wikibooks. 2018. “X86 Assembly — Wikibooks, the Free Textbook Project.”
+Wikibooks. 2018. *X86 Assembly — Wikibooks, the Free Textbook Project*.
 <a href="https://en.wikibooks.org/w/index.php?title=X86_Assembly&oldid=3477563">https://en.wikibooks.org/w/index.php?title=X86_Assembly&oldid=3477563</a>.
 
 </div>

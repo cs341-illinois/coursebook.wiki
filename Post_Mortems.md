@@ -1,21 +1,20 @@
-  - [Post Mortems](#post-mortems)
-      - [Shell Shock](#pm:shellshock)
-      - [Heartbleed](#pm:heartbleed)
-      - [Dirty Cow](#pm:dirtycow)
-      - [Meltdown](#pm:meltdown)
-      - [Spectre](#pm:spectre)
-      - [Mars Pathfinder](#pm:pathfinder)
-      - [Mars Again](#pm:mars_memory)
-      - [Year 2038](#pm:y2038)
-      - [Northeast Blackout of 2003](#pm:blackout2003)
-      - [Apple IOS Unicode Handling](#pm:ios_unicode)
-      - [Apple SSL Verification](#pm:apple_ssl)
-      - [Sony Rootkit Installation](#pm:sony_rootkit)
-      - [The Woes of Shell Scripting](#pm:steam_rm)
-      - [Appnexus Double Free](#pm:appnexus)
-      - [ATT Cascading Failures - 1990](#pm:att1990)
+- [Post Mortems](#post-mortems)
+  - [Shell Shock](#pm:shellshock)
+  - [Heartbleed](#pm:heartbleed)
+  - [Dirty Cow](#pm:dirtycow)
+  - [Meltdown](#pm:meltdown)
+  - [Spectre](#pm:spectre)
+  - [Mars Pathfinder](#pm:pathfinder)
+  - [Mars Again](#pm:mars_memory)
+  - [Year 2038](#pm:y2038)
+  - [Northeast Blackout of 2003](#pm:blackout2003)
+  - [Apple IOS Unicode Handling](#pm:ios_unicode)
+  - [Apple SSL Verification](#pm:apple_ssl)
+  - [Sony Rootkit Installation](#pm:sony_rootkit)
+  - [The Woes of Shell Scripting](#pm:steam_rm)
+  - [Appnexus Double Free](#pm:appnexus)
+  - [ATT Cascading Failures - 1990](#pm:att1990)
 
-\[1\] <span> </span>
 
 # Post Mortems
 
@@ -43,9 +42,9 @@ vulnerable...
 ```
 
 This meant that in any system that uses environment variables and
-doesn’t sanitize their input (hint no one sanitized environment
-variable input because they saw it as safe) you can execute whatever
-code you want on other’s machines including setting up a web server.
+doesn’t sanitize their input (hint no one sanitized environment variable
+input because they saw it as safe) you can execute whatever code you
+want on other’s machines including setting up a web server.
 
 Lessons Learned: On production machines make sure that there is a
 minimal operating system (something like BusyBox with DietLibc) so that
@@ -72,13 +71,12 @@ request to larger than what they sent (i.e. send “cat” but request 500
 bytes) and get crucial information like passwords from the server. There
 is a <a href="https://xkcd.com/1354/">https://xkcd.com/1354/</a> on it.
 
-Lessons Learned: Check your buffers\! Know the difference between a
+Lessons Learned: Check your buffers! Know the difference between a
 buffer and a string.
 
 ## Dirty Cow
 
-Required: Processes/Virtual
-Memory
+Required: Processes/Virtual Memory
 
 <a href="https://en.wikipedia.org/wiki/Dirty_COW">https://en.wikipedia.org/wiki/Dirty_COW</a>
 
@@ -97,8 +95,7 @@ Lessons Learned: Spinlocks in the kernel are hard.
 
 Meltdown is a close cousin of Spectre: both abuse out-of-order execution
 to leak data the program shouldn’t be able to read. See
-Section <a href="#sec:spectre">#sec:spectre</a> in the security
-chapter.
+Section <a href="#sec:spectre">#sec:spectre</a> in the security chapter.
 
 ## Spectre
 
@@ -107,8 +104,7 @@ chapter.
 
 ## Mars Pathfinder
 
-Required sections: Synchronization and a bit of
-Scheduling
+Required sections: Synchronization and a bit of Scheduling
 
 <a href="https://www.microsoft.com/en-us/research/people/mbj/#!just-for-fun">https://www.microsoft.com/en-us/research/people/mbj/#!just-for-fun</a>
 
@@ -145,8 +141,7 @@ the engineers diagnosed and patched this one from Earth.
 
 ## Mars Again
 
-Required Sections:
-Malloc
+Required Sections: Malloc
 
 <a href="https://www.computerworld.com/article/2574759/data-storage-solutions/out-of-memory-problem-caused-mars-rover-s-glitch.html">https://www.computerworld.com/article/2574759/data-storage-solutions/out-of-memory-problem-caused-mars-rover-s-glitch.html</a>
 
@@ -160,8 +155,7 @@ total size and use that.
 
 ## Year 2038
 
-Required sections: Intro to
-C
+Required sections: Intro to C
 
 <a href="https://en.wikipedia.org/wiki/Year_2038_problem">https://en.wikipedia.org/wiki/Year_2038_problem</a>
 
@@ -177,8 +171,7 @@ Lessons learned: Plan like your application will be huge one day.
 
 ## Northeast Blackout of 2003
 
-Required Sections:
-Synchronization
+Required Sections: Synchronization
 
 <a href="https://en.wikipedia.org/wiki/Northeast_blackout_of_2003">https://en.wikipedia.org/wiki/Northeast_blackout_of_2003</a>
 
@@ -196,8 +189,7 @@ interlaced with your system.
 
 ## Apple IOS Unicode Handling
 
-Required Sections: Intro to
-C
+Required Sections: Intro to C
 
 <a href="http://appleinsider.com/articles/15/05/26/bug-in-ios-notifications-handling-crashes-iphones-with-a-simple-text">http://appleinsider.com/articles/15/05/26/bug-in-ios-notifications-handling-crashes-iphones-with-a-simple-text</a>
 
@@ -214,8 +206,7 @@ Lessons Learned: Fuzz your kernel.
 
 ## Apple SSL Verification
 
-Required Sections: Intro to
-C
+Required Sections: Intro to C
 
 <a href="https://en.wikipedia.org/wiki/Unreachable_code#Examples">https://en.wikipedia.org/wiki/Unreachable_code#Examples</a>
 
@@ -229,8 +220,7 @@ switch statement with fall throughs (still bad).
 
 ## Sony Rootkit Installation
 
-Required Sections: Intro to
-C/Processes
+Required Sections: Intro to C/Processes
 
 <a href="https://en.wikipedia.org/wiki/Sony_BMG_copy_protection_rootkit_scandal">https://en.wikipedia.org/wiki/Sony_BMG_copy_protection_rootkit_scandal</a>
 
@@ -260,8 +250,7 @@ certificates, trust code.
 
 ## The Woes of Shell Scripting
 
-Required Sections:
-Appendix/Shell
+Required Sections: Appendix/Shell
 
 <a href="https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html">https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html</a>
 
@@ -287,8 +276,7 @@ also alias rm to mv and then delete the trash later.
 
 ## Appnexus Double Free
 
-Required Sections: Intro to
-C/Malloc
+Required Sections: Intro to C/Malloc
 
 <a href="https://medium.com/xandr-tech/2013-09-17-outage-postmortem-586b19ae4307">https://medium.com/xandr-tech/2013-09-17-outage-postmortem-586b19ae4307</a>
 (<a href="https://web.archive.org/web/20230303210004/https://medium.com/xandr-tech/2013-09-17-outage-postmortem-586b19ae4307">https://web.archive.org/web/20230303210004/https://medium.com/xandr-tech/2013-09-17-outage-postmortem-586b19ae4307</a>)
@@ -312,8 +300,7 @@ you want to get performance out of them.
 
 ## ATT Cascading Failures - 1990
 
-Required Sections: Intro to
-C
+Required Sections: Intro to C
 
 <a href="https://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html">https://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html</a>
 (<a href="https://web.archive.org/web/20260610030535/http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html">https://web.archive.org/web/20260610030535/http://users.csc.calpoly.edu/~jdalbey/SWE/Papers/att_collapse.html</a>)

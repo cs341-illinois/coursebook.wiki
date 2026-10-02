@@ -1,7 +1,6 @@
-  - [Introduction](#introduction)
-      - [Authors](#authors)
+- [Introduction](#introduction)
+  - [Authors](#authors)
 
-\[1\] <span> </span>
 
 # Introduction
 
@@ -35,7 +34,7 @@ All these people’s hard work is included in the section below.
 
 Oh and the duck? Keep reading until synchronization :).
 
-Thanks again and happy reading\!
+Thanks again and happy reading!
 
 – Bhuvy
 

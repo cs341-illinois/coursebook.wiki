@@ -1,58 +1,56 @@
-  - [Filesystems](#filesystems)
-      - [What is a filesystem?](#what-is-a-filesystem)
-          - [The File API](#the-file-api)
-      - [Storing data on disk](#storing-data-on-disk)
-          - [File Contents](#file-contents)
-          - [Directory Implementation](#directory-implementation)
-          - [UNIX Directory Conventions](#unix-directory-conventions)
-          - [Directory API](#directory-api)
-          - [Linking](#linking)
-          - [Pathing](#pathing)
-          - [Metadata](#metadata)
-      - [Permissions and bits](#permissions-and-bits)
-          - [User ID / Group ID](#user-id-group-id)
-          - [Reading / Changing file
-            permissions](#reading-changing-file-permissions)
-          - [Understanding the ‘umask’](#understanding-the-umask)
-          - [The ‘setuid’ bit](#the-setuid-bit)
-          - [The ‘sticky’ bit](#the-sticky-bit)
-      - [Virtual filesystems and other
-        filesystems](#virtual-filesystems-and-other-filesystems)
-          - [Managing files and
-            filesystems](#managing-files-and-filesystems)
-          - [Obtaining Random Data](#obtaining-random-data)
-          - [Copying Files](#copying-files)
-          - [Updating Modification Time](#updating-modification-time)
-          - [Managing Filesystems](#managing-filesystems)
-      - [Memory Mapped IO](#memory-mapped-io)
-      - [Reliable Single Disk
-        Filesystems](#reliable-single-disk-filesystems)
-          - [RAID - Redundant Array of Inexpensive
-            Disks](#raid---redundant-array-of-inexpensive-disks)
-          - [Higher Levels of RAID](#higher-levels-of-raid)
-          - [Solutions](#solutions)
-      - [Simple Filesystem Model](#simple-filesystem-model)
-          - [File Size vs Space on Disk](#file-size-vs-space-on-disk)
-          - [Performing Reads](#performing-reads)
-          - [Performing Writes](#performing-writes)
-          - [Adding Deletes](#adding-deletes)
-      - [Topics](#topics)
-      - [Questions](#questions)
+- [Filesystems](#filesystems)
+  - [What is a filesystem?](#what-is-a-filesystem)
+    - [The File API](#the-file-api)
+  - [Storing data on disk](#storing-data-on-disk)
+    - [File Contents](#file-contents)
+    - [Directory Implementation](#directory-implementation)
+    - [UNIX Directory Conventions](#unix-directory-conventions)
+    - [Directory API](#directory-api)
+    - [Linking](#linking)
+    - [Pathing](#pathing)
+    - [Metadata](#metadata)
+  - [Permissions and bits](#permissions-and-bits)
+    - [User ID / Group ID](#user-id-group-id)
+    - [Reading / Changing file
+      permissions](#reading-changing-file-permissions)
+    - [Understanding the ‘umask’](#understanding-the-umask)
+    - [The ‘setuid’ bit](#the-setuid-bit)
+    - [The ‘sticky’ bit](#the-sticky-bit)
+  - [Virtual filesystems and other
+    filesystems](#virtual-filesystems-and-other-filesystems)
+    - [Managing files and filesystems](#managing-files-and-filesystems)
+    - [Obtaining Random Data](#obtaining-random-data)
+    - [Copying Files](#copying-files)
+    - [Updating Modification Time](#updating-modification-time)
+    - [Managing Filesystems](#managing-filesystems)
+  - [Memory Mapped IO](#memory-mapped-io)
+  - [Reliable Single Disk
+    Filesystems](#reliable-single-disk-filesystems)
+    - [RAID - Redundant Array of Inexpensive
+      Disks](#raid---redundant-array-of-inexpensive-disks)
+    - [Higher Levels of RAID](#higher-levels-of-raid)
+    - [Solutions](#solutions)
+  - [Simple Filesystem Model](#simple-filesystem-model)
+    - [File Size vs Space on Disk](#file-size-vs-space-on-disk)
+    - [Performing Reads](#performing-reads)
+    - [Performing Writes](#performing-writes)
+    - [Adding Deletes](#adding-deletes)
+  - [Topics](#topics)
+  - [Questions](#questions)
 
-\[1\] <span> </span>
 
 # Filesystems
 
-**`/home` is where the heart is** - ****
+**`/home` is where the heart is** -
 
 Filesystems are important because they allow you to persist data after a
 computer is shut down, crashes, or has memory corruption. Back in the
 day, filesystems were expensive to use. Writing to the filesystem (FS)
 involved writing to magnetic tape and reading from that tape
-(“International,” <a href="#ref-iec">#ref-iec</a>). It was slow,
-heavy, and prone to errors.
+(<a href="#ref-iec">“International,” n.d.</a>). It was slow, heavy, and
+prone to errors.
 
-Nowadays most of our files are stored on disk – though not all of them\!
+Nowadays most of our files are stored on disk – though not all of them!
 The disk is still slower than memory by an order of magnitude at the
 least.
 
@@ -61,20 +59,20 @@ we’ll define more concretely later, is anything that satisfies the API
 of a filesystem. A filesystem is backed by a storage medium, such as a
 hard disk drive, solid state drive, RAM, etc. A disk is either a **hard
 disk drive (HDD)** which includes a spinning metallic platter and a head
-which can zap the platter to encode a 1 or a 0, or a `solid-state drive
-(SSD)` that can flip certain NAND gates on a chip or standalone drive to
-store a 1 or a 0. As of 2019, SSDs are an order of magnitude faster than
-the standard HDD. These are typical backings for a filesystem. A
-filesystem is implemented on top of this backing, meaning that we can
-either implement something like EXT, MinixFS, NTFS, FAT32, etc. on a
-commercially available hard disk. This filesystem tells the operating
-system how to organize the 1s and 0s to store file information as well
-as directory information, but more on that later. To avoid being
+which can zap the platter to encode a 1 or a 0, or a
+`solid-state drive (SSD)` that can flip certain NAND gates on a chip or
+standalone drive to store a 1 or a 0. As of 2019, SSDs are an order of
+magnitude faster than the standard HDD. These are typical backings for a
+filesystem. A filesystem is implemented on top of this backing, meaning
+that we can either implement something like EXT, MinixFS, NTFS, FAT32,
+etc. on a commercially available hard disk. This filesystem tells the
+operating system how to organize the 1s and 0s to store file information
+as well as directory information, but more on that later. To avoid being
 pedantic, we’ll say that a filesystem like EXT or NTFS implements the
 filesystem API directly (open, close, etc). Often, operating systems
 will add a layer of abstraction and require that the operating system
-satisfy its API instead (think imaginary functions linux\_open,
-linux\_close etc). The two benefits are that one filesystem can be
+satisfy its API instead (think imaginary functions linux_open,
+linux_close etc). The two benefits are that one filesystem can be
 implemented for multiple operating system APIs and adding a new OS
 filesystem call doesn’t require all of the underlying file systems to
 change their API. For example, in the next iteration of linux if there
@@ -87,23 +85,31 @@ we will refer to sizes of files in the ISO-compliant KiB or Kibibyte.
 The \*iB family is short for power of two storage. That means the
 following:
 
+<div class="center">
+
 | Prefix |   Byte Value   |
-| :----: | :------------: |
+|:------:|:--------------:|
 |  KiB   |     1024B      |
 |  MiB   | 1024 \* 1024 B |
-|  GiB   |   1024 3̂ B    |
+|  GiB   |    1024 3̂ B    |
 
 Kibibyte Values
 
+</div>
+
 The standard notational prefixes mean the following:
 
+<div class="center">
+
 | Prefix |   Byte Value   |
-| :----: | :------------: |
+|:------:|:--------------:|
 |   KB   |     1000B      |
 |   MB   | 1000 \* 1000 B |
-|   GB   |   1000 3̂ B    |
+|   GB   |    1000 3̂ B    |
 
 Kilobyte Values
+
+</div>
 
 We will do this in the book and in the Networking chapter for the sake
 of consistency and to not confuse anyone. **Confusingly in the real
@@ -117,13 +123,13 @@ developers found that if a bit could take one of two states, it would be
 natural to call a Kilo- prefix 1024 because it was about 1000. Network
 developers had to deal with bits, real-time signal processing, and
 various other factors, so they went with the already accepted convention
-that Kilo- means 1000 of something (“International,”
-<a href="#ref-iec">#ref-iec</a>). What you need to know is if you see KB
-in the wild, that it may be 1024 based on the context. If any time in
-this class you see KB or any of the family refer to a filesystems
-question, you can safely infer that they are referring to 1024 as the
-base unit. Though when you are pushing production code, make sure to ask
-about the difference\!
+that Kilo- means 1000 of something
+(<a href="#ref-iec">“International,” n.d.</a>). What you need to know is
+if you see KB in the wild, that it may be 1024 based on the context. If
+any time in this class you see KB or any of the family refer to a
+filesystems question, you can safely infer that they are referring to
+1024 as the base unit. Though when you are pushing production code, make
+sure to ask about the difference!
 
 ## What is a filesystem?
 
@@ -193,18 +199,18 @@ don’t store anything on a hard disk.
 A filesystem must provide callback functions to a variety of actions.
 Some of them are listed below:
 
-  - `open` Opens a file for IO
+- `open` Opens a file for IO
 
-  - `read` Read contents of a file
+- `read` Read contents of a file
 
-  - `write` Write to a file
+- `write` Write to a file
 
-  - `close` Close a file and free associated resources
+- `close` Close a file and free associated resources
 
-  - `chmod` Modify permissions of a file
+- `chmod` Modify permissions of a file
 
-  - `ioctl` Interact with device parameters of character devices such as
-    terminals
+- `ioctl` Interact with device parameters of character devices such as
+  terminals
 
 Not every filesystem supports all the possible callback functions. For
 example, many filesystems omit `ioctl` or `link`. Many filesystems
@@ -250,28 +256,28 @@ A filesystem has a special block denoted as a *superblock* that stores
 metadata about the filesystem such as a journal (which logs changes to
 the filesystem), a table of inodes, the location of the first inode on
 disk, etc. The important thing about a superblock is that it is in a
-known location on disk. If not, your computer may fail to boot\!
-Consider a simple ROM programmed into your motherboard. If your
-processor can’t tell the motherboard to start reading and decipher a
-disk block to start the boot sequence, you are out of luck.
+known location on disk. If not, your computer may fail to boot! Consider
+a simple ROM programmed into your motherboard. If your processor can’t
+tell the motherboard to start reading and decipher a disk block to start
+the boot sequence, you are out of luck.
 
 The inode is the most important structure for our filesystem as it
 represents a file. Before we explore it in-depth, let’s list out the key
 information we need to have a usable file.
 
-  - Name
+- Name
 
-  - File size
+- File size
 
-  - Time created, last modified, last accessed
+- Time created, last modified, last accessed
 
-  - Permissions
+- Permissions
 
-  - Filepath
+- Filepath
 
-  - Checksum
+- Checksum
 
-  - File data
+- File data
 
 ### File Contents
 
@@ -301,7 +307,7 @@ number of inodes is usually sufficiently high.
 
 Big idea: Forget names of files. The ‘inode’ is the file.
 
-It is common to think of the file name as the ‘actual’ file. It’s not\!
+It is common to think of the file name as the ‘actual’ file. It’s not!
 Instead, consider the inode as the file. The inode holds the
 meta-information (last accessed, ownership, size) and points to the disk
 blocks used to hold the file contents. However, the inode does not
@@ -431,7 +437,7 @@ program would use something like `open` or `mkdir`.
 
 To explore these functions, let’s write a program to search the contents
 of a directory for a particular file. The code below has a bug, try to
-spot it\!
+spot it!
 
 ``` c
 int exists(char *directory, char *name)  {
@@ -448,7 +454,7 @@ int exists(char *directory, char *name)  {
 }
 ```
 
-Did you find the bug? It leaks resources\! If a matching filename is
+Did you find the bug? It leaks resources! If a matching filename is
 found then ‘closedir’ is never called as part of the early return. Any
 file descriptors opened and any memory allocated by opendir are never
 released. This means eventually the process will run out of resources
@@ -497,8 +503,7 @@ int main(int argc, char **argv) {
 }
 ```
 
-Did you find all 5
-bugs?
+Did you find all 5 bugs?
 
 ``` c
 // Check opendir result (perhaps user gave us a path that can not be opened as a directory
@@ -544,28 +549,28 @@ links:
     mapping in either the same directory or a different one. If we
     already have a file on a file system we can create another link to
     the same inode using the `‘ln’` command:
-    
+
     ``` bash
     $ ln file1.txt blip.txt
     ```
-    
+
     However, blip.txt *is* the same file. If we edit blip, I’m editing
-    the same file as ‘file1.txt\!’. We can prove this by showing that
+    the same file as ‘file1.txt!’. We can prove this by showing that
     both file names refer to the same inode.
-    
+
         $ ls -i file1.txt blip.txt
         134235 file1.txt
         134235 blip.txt
-    
+
     The equivalent C call is `link`
-    
+
     ``` c
     // Function Prototype
     int link(const char *path1, const char *path2);
-    
+
     link("file1.txt", "blip.txt");
     ```
-    
+
     For simplicity, the above examples made hard links inside the same
     directory. Hard links can be created anywhere inside the same
     filesystem.
@@ -577,11 +582,11 @@ links:
     with a file path inside. Note when people generally talk about a
     link without specifying hard or soft, they are referring to a hard
     link.
-    
+
     To create a symbolic link in the shell, use `ln -s`. To read the
     contents of the link as a file, use `readlink`. These are both
     demonstrated below.
-    
+
         $ ln -s file1.txt file2.txt
         $ ls -i file1.txt file2.txt blip.txt
         134235 file1.txt
@@ -605,27 +610,27 @@ links:
         edited file2
         $ readlink file2.txt
         file1.txt
-    
+
     Note that `file2.txt` and `file1.txt` have different inode numbers,
     unlike the hard link, `blip.txt`.
-    
+
     There is a C library call to create symlinks which is similar to
     link.
-    
+
     ``` c
     symlink(const char *target, const char *symlink);
     ```
-    
+
     Some advantages of symbolic links are
-    
-      - Can refer to files that don’t exist yet
-    
-      - Unlike hard links, can refer to directories as well as regular
-        files
-    
-      - Can refer to files (and directories) that exist outside of the
-        current file system
-    
+
+    - Can refer to files that don’t exist yet
+
+    - Unlike hard links, can refer to directories as well as regular
+      files
+
+    - Can refer to files (and directories) that exist outside of the
+      current file system
+
     However, symlinks have a key disadvantage, they are slower than
     regular files and directories. When the link’s contents are read,
     they must be interpreted as a new path to the target file, resulting
@@ -634,7 +639,7 @@ links:
     linking directories whereas soft links are allowed. The `ln` command
     will only allow root to do this and only if you provide the `-d`
     option. However, even root may not be able to perform this because
-    most filesystems prevent it\!
+    most filesystems prevent it!
 
 The integrity of the file system assumes the directory structure is an
 acyclic tree that is reachable from the root directory. It becomes
@@ -768,20 +773,20 @@ if (0 == stat(name, &s)) {
 ## Permissions and bits
 
 Permissions are a key part of the way UNIX systems provide security in a
-filesystem. You may have noticed that the `st_mode` field in `struct
-stat` contains more than the file type. It also contains the mode, a
-description detailing what a user can and can’t do with a given file.
-There are usually three sets of permissions for any file. Permissions
-for the *user*, the *group* and *other* (every user falling outside the
-first two categories). For each of the three categories, we need to keep
-track of whether the user is allowed to read the file, write to the
-file, and execute the file. Since there are three categories and three
-permissions, permissions are usually represented as a 3-digit octal
-number. Each octal digit is three bits: the most significant bit (4)
-corresponds to read privileges, the middle bit (2) to write privileges
-and the least significant bit (1) to execute privileges. They are always
-presented as *User*, *Group*, *Other* (*UGO*). Below are some common
-examples. Here are the bit conventions:
+filesystem. You may have noticed that the `st_mode` field in
+`struct stat` contains more than the file type. It also contains the
+mode, a description detailing what a user can and can’t do with a given
+file. There are usually three sets of permissions for any file.
+Permissions for the *user*, the *group* and *other* (every user falling
+outside the first two categories). For each of the three categories, we
+need to keep track of whether the user is allowed to read the file,
+write to the file, and execute the file. Since there are three
+categories and three permissions, permissions are usually represented as
+a 3-digit octal number. Each octal digit is three bits: the most
+significant bit (4) corresponds to read privileges, the middle bit (2)
+to write privileges and the least significant bit (1) to execute
+privileges. They are always presented as *User*, *Group*, *Other*
+(*UGO*). Below are some common examples. Here are the bit conventions:
 
 1.  `r` means that the set of people can read
 
@@ -789,12 +794,16 @@ examples. Here are the bit conventions:
 
 3.  `x` means that the set of people can execute
 
+<div class="center">
+
 | Octal Code | User  | Group | Others |
-| :--------: | :---: | :---: | :----: |
+|:----------:|:-----:|:-----:|:------:|
 |    755     | `rwx` | `r-x` | `r-x`  |
-|    644     | `rw-` | `r–`  |  `r–`  |
+|    644     | `rw-` | `r--` | `r--`  |
 
 Permissions Table
+
+</div>
 
 It is worth noting that the `rwx` bits have a slightly different meaning
 for directories. Write access to a directory will allow a program to
@@ -848,26 +857,26 @@ but aren’t limited to:
 
 1.  (-) regular file
 
-2.  (d) directory
+2.  \(d\) directory
 
-3.  (c) character device file
+3.  \(c\) character device file
 
-4.  (l) symbolic link
+4.  \(l\) symbolic link
 
-5.  (p) named pipe (also called FIFO)
+5.  \(p\) named pipe (also called FIFO)
 
-6.  (b) block device
+6.  \(b\) block device
 
-7.  (s) socket
+7.  \(s\) socket
 
 Alternatively, use the program `stat` which presents all the information
 that one could retrieve from the `stat` library call.
 
-To change the permission bits, there is a system call, `int chmod(const
-char *path, mode_t mode);`. To simplify our examples, we will be using
-the command line utility of the same name `chmod`, short for “change
-mode”. There are two common ways to use `chmod`, with either an octal
-value or with a symbolic string.
+To change the permission bits, there is a system call,
+`int chmod(const char *path, mode_t mode);`. To simplify our examples,
+we will be using the command line utility of the same name `chmod`,
+short for “change mode”. There are two common ways to use `chmod`, with
+either an octal value or with a symbolic string.
 
 ``` bash
 $ chmod 644 file1
@@ -909,15 +918,14 @@ $ mkdir secretdir
 ```
 
 As a code example, suppose a new file is created with `open()` and mode
-bits `666` (write and read bits for user, group and
-other):
+bits `666` (write and read bits for user, group and other):
 
 ``` c
 open("myfile", O_CREAT, S_IRUSR | S_IWUSR | S_IRGRP | S_IWGRP | S_IROTH | S_IWOTH);
 ```
 
 If umask is octal `022`, then the permissions of the created file will
-be `0666` & \~`022` for example.
+be `0666` & ~`022` for example.
 
 ``` c
 S_IRUSR | S_IWUSR | S_IRGRP | S_IROTH
@@ -953,10 +961,10 @@ determine a user’s original uid with `getuid`. The real action of the
 determined with `geteuid`. The actions of `getuid` and `geteuid` are
 described below.
 
-  - `getuid` returns the real user id (zero if logged in as root)
+- `getuid` returns the real user id (zero if logged in as root)
 
-  - `geteuid` returns the effective user id (zero if acting as root,
-    e.g. due to the setuid flag set on a program)
+- `geteuid` returns the effective user id (zero if acting as root,
+  e.g. due to the setuid flag set on a program)
 
 These functions can allow one to write a program that can only be run by
 a privileged user by checking `geteuid` or go a step further and ensure
@@ -1008,13 +1016,17 @@ of the file-system. Files inside these virtual filesystems may be
 generated dynamically or stored in ram. Linux provides 3 main virtual
 filesystems.
 
-| Device  |                                             Use Case                                              |
-| :-----: | :-----------------------------------------------------------------------------------------------: |
-| `/dev`  | A list of physical and virtual devices (for example network card, cdrom, random number generator) |
-| `/proc` |       A list of resources used by each process and (by tradition) set of system information       |
-| `/sys`  |                           An organized list of internal kernel entities                           |
+<div class="center">
+
+| Device | Use Case |
+|:--:|:--:|
+| `/dev` | A list of physical and virtual devices (for example network card, cdrom, random number generator) |
+| `/proc` | A list of resources used by each process and (by tradition) set of system information |
+| `/sys` | An organized list of internal kernel entities |
 
 Virtual Filesystem list
+
+</div>
 
 If we want a continuous stream of 0s, we can run `cat /dev/zero`.
 
@@ -1049,13 +1061,13 @@ vulnerabilities that are based on a race condition.
 If another user replaces `mystuff` with a hard link to an existing file
 or directory owned by the second user, then they would be able to read
 and control the contents of the `mystuff` directory. Oh no - our secrets
-are no longer secret\!
+are no longer secret!
 
 However in this specific example, the `/tmp` directory has the sticky
 bit set, so only the owner may delete the `mystuff` directory, and the
 simple attack scenario described above is impossible. This does not mean
 that creating the directory and then later making the directory private
-is secure\! A better version is to atomically create the directory with
+is secure! A better version is to atomically create the directory with
 the correct permissions from its inception.
 
 ``` bash
@@ -1119,11 +1131,10 @@ or to distribute data to other users.
 
 The `touch` executable creates a file if it is non-existent and also
 updates the file’s last modified time to be the current time. For
-example, we can make a new private file with the current
-time:
+example, we can make a new private file with the current time:
 
 ``` bash
-        $ umask 077       # all future new files will mask out all r,w,x bits for group and other access
+$ umask 077       # all future new files will mask out all r,w,x bits for group and other access
         $ touch file123   # create a file if it non-existant, and update its modified time
         $ stat file123
           File: `file123'
@@ -1142,7 +1153,7 @@ source file with the corresponding output file to see if the file needs
 to be recompiled.
 
 ``` bash
-        $ touch myprogram.c   # force my source file to be recompiled
+$ touch myprogram.c   # force my source file to be recompiled
         $ make
 ```
 
@@ -1154,7 +1165,7 @@ filesystems including networked, virtual and local (spinning disk /
 SSD-based) filesystems. Here is a typical output of mount
 
 ``` bash
-        $ mount
+$ mount
         /dev/mapper/cs341--server_sys-root on / type ext4 (rw)
         proc on /proc type proc (rw)
         sysfs on /sys type sysfs (rw)
@@ -1173,7 +1184,7 @@ filesystem, and mount point. To reduce this output, we can pipe it into
 `grep` and only see lines that match a regular expression.
 
 ``` bash
-        >mount | grep proc  # only see lines that contain 'proc'
+>mount | grep proc  # only see lines that contain 'proc'
         proc on /proc type proc (rw)
         none on /proc/sys/fs/binfmt_misc type binfmt_misc (rw)
 ```
@@ -1184,7 +1195,7 @@ Suppose you had downloaded a bootable Linux disk image from the
 <a href="https://www.archlinux.org/download/">https://www.archlinux.org/download/</a>.
 
 ``` bash
-        $ wget $URL
+$ wget $URL
 ```
 
 Before putting the filesystem on a CD, we can mount the file as a
@@ -1192,7 +1203,7 @@ filesystem and explore its contents. Note: mount requires root access,
 so let’s run it using sudo.
 
 ``` bash
-        $ mkdir arch
+$ mkdir arch
         $ sudo mount -o loop archlinux-2014.11.01-dual.iso ./arch
         $ cd arch
 ```
@@ -1309,7 +1320,7 @@ int main() {
 The careful reader may notice that our integers were written in
 least-significant-byte format because that is the endianness of the CPU
 that we ran this example on. We also allocated a file that is one byte
-too many\! The `PROT_READ | PROT_WRITE` options specify the virtual
+too many! The `PROT_READ | PROT_WRITE` options specify the virtual
 memory protection. The option `PROT_EXEC` (not used here) can be set to
 allow CPU execution of instructions in memory.
 
@@ -1349,9 +1360,9 @@ disk. However, operating systems may ignore this request. Even if the
 data is evicted from the kernel buffers, the disk firmware may use an
 internal on-disk cache or may not yet have finished changing the
 physical media. Note, you can also request that all changes associated
-with a particular file descriptor are flushed to disk using `fsync(int
-fd)`. There is a fiery debate about this call being useless, initiated
-by PostgresQL’s team
+with a particular file descriptor are flushed to disk using
+`fsync(int fd)`. There is a fiery debate about this call being useless,
+initiated by PostgresQL’s team
 <a href="https://lwn.net/Articles/752063/">https://lwn.net/Articles/752063/</a>.
 
 If your operating system fails in the middle of an operation, most
@@ -1368,12 +1379,12 @@ centers means that disks fail every few seconds. Disk failures are
 measured using “Mean-Time-To-Failure (MTTF)”. For large arrays, the mean
 failure time can be surprisingly short. If the MTTF(single disk) =
 30,000 hours, then the MTTF(1000 disks)= 30000/1000=30 hours or about a
-day and a half\! That’s also assuming that the failures between the
-disks are independent, which they often aren’t.
+day and a half! That’s also assuming that the failures between the disks
+are independent, which they often aren’t.
 
 ### RAID - Redundant Array of Inexpensive Disks
 
-One way to protect against this is to store the data twice\! This is the
+One way to protect against this is to store the data twice! This is the
 main principle of a “RAID-1” disk array. By duplicating the writes to a
 disk with writes to another backup disk, there are exactly two copies of
 the data. If one disk fails, the other disk serves as the only copy
@@ -1429,7 +1440,7 @@ array.
     MTTF = mean time to failure
     MTTR = mean time to repair
     N = number of original disks
-    
+
     p = MTTR / (MTTF-one-disk / (N-1))
 
 Using typical numbers (MTTR=1day, MTTF=1000days, N-1 = 9, p=0.009)
@@ -1460,8 +1471,8 @@ failures.
 Simple redundancy (2 or 3 copies of each file) e.g., Google GFS (2001).
 More efficient redundancy (analogous to RAID 3++) e.g.,
 <a href="https://web.archive.org/web/20160910131226/http://static.googleusercontent.com/media/research.google.com/en/us/university/relations/facultysummit2010/storage_architecture_and_challenges.pdf">https://web.archive.org/web/20160910131226/http://static.googleusercontent.com/media/research.google.com/en/us/university/relations/facultysummit2010/storage_architecture_and_challenges.pdf</a>
-(\~2010): customizable replication including Reed-Solomon codes with
-1.5x redundancy
+(~2010): customizable replication including Reed-Solomon codes with 1.5x
+redundancy
 
 ## Simple Filesystem Model
 
@@ -1497,8 +1508,12 @@ look. Note that for the sake of simplicity, we have drawn arrows mapping
 data block numbers in the inode to their locations on disk. These aren’t
 pointers so much as indices into an array.
 
-![Sample file filling
-up](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/filesystems/images/sample_file.png)
+![An inode whose two direct entries point to data blocks 7 and 3 and
+whose indirect entry points to block 2, which in turn lists blocks 5 and
+4. Blocks 7, 3 and 5 are full and block 4 is partly
+filled.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/filesystems/images/sample_file.png)
+
+*Sample file filling up*
 
 We will assume that a data block is 4 KiB.
 
@@ -1555,7 +1570,7 @@ block will be allocated. Since each data block is $$ 4KiB $$, we find
 that $$ 4KiB $$ is the minimum disk usage for a non-empty file. Here, we
 observe that the file size will only be $$ 1B $$, despite that
 $$ 4KiB $$ of the disk is used – there is a distinction between file
-size and disk usage because of overhead\!
+size and disk usage because of overhead!
 
 Finding the maximum is slightly more involved. As we saw earlier in this
 chapter, a filesystem with this structure can have $$ 1024 $$ data block
@@ -1567,7 +1582,7 @@ be used to account for the indirect block, so the total disk usage will
 be $$ 4MiB + 12KiB $$.
 
 Note that when only using direct blocks, completely filling up a direct
-block implies that our filesize and our disk usage are the same thing\!
+block implies that our filesize and our disk usage are the same thing!
 While it would seem like we always want this ideal scenario, it puts a
 restrictive limit on the maximum filesize. Attempting to remedy this by
 increasing the number of direct blocks seems promising, but note that
@@ -1616,14 +1631,14 @@ block 7, which we skipped. We perform our write and go on our merry way.
 
 Some questions to consider.
 
-  - How would a program perform a write that goes across data block
-    boundaries?
+- How would a program perform a write that goes across data block
+  boundaries?
 
-  - How would a program perform a write that starts inside the file but,
-    once the offset is added, extends past the end of the file?
+- How would a program perform a write that starts inside the file but,
+  once the offset is added, extends past the end of the file?
 
-  - How would a program perform a write where the offset is greater than
-    the length of the original file?
+- How would a program perform a write where the offset is greater than
+  the length of the original file?
 
 #### Writing to directories
 
@@ -1635,17 +1650,17 @@ our data blocks. Luckily the last data block that we have has enough
 free space. This means we need to find the number of the last data block
 as we did above, go to where the data ends, and write one directory
 entry. Don’t forget to update the size of the directory so that the next
-creation doesn’t overwrite your file\!
+creation doesn’t overwrite your file!
 
 Some more questions:
 
-  - How would a program perform a write when the last data block is
-    already full?
+- How would a program perform a write when the last data block is
+  already full?
 
-  - How about when all the direct blocks have been filled up and the
-    inode doesn’t have an indirect block?
+- How about when all the direct blocks have been filled up and the inode
+  doesn’t have an indirect block?
 
-  - What about when the first indirect entry (\#4) is full?
+- What about when the first indirect entry (#4) is full?
 
 ### Adding Deletes
 
@@ -1665,63 +1680,63 @@ filesystems.
 
 ## Topics
 
-  - Superblock
+- Superblock
 
-  - Data Block
+- Data Block
 
-  - Inode
+- Inode
 
-  - Relative Path
+- Relative Path
 
-  - File Metadata
+- File Metadata
 
-  - Hard and Soft Links
+- Hard and Soft Links
 
-  - Permission Bits
+- Permission Bits
 
-  - Mode bits
+- Mode bits
 
-  - Working with Directories
+- Working with Directories
 
-  - Virtual File System
+- Virtual File System
 
-  - Reliable File Systems
+- Reliable File Systems
 
-  - RAID
+- RAID
 
 ## Questions
 
-  - How big can files be on a file system with 15 Direct blocks, 2
-    double, 3 triple indirect, 4kb blocks and 4byte entries? (Assume
-    enough infinite blocks)
+- How big can files be on a file system with 15 Direct blocks, 2 double,
+  3 triple indirect, 4kb blocks and 4byte entries? (Assume enough
+  infinite blocks)
 
-  - What is a superblock? Inode? Data block?
+- What is a superblock? Inode? Data block?
 
-  - How do we simplify `/./proc/../dev/./random`?
+- How do we simplify `/./proc/../dev/./random`?
 
-  - In ext2, what is stored in an inode, and what is stored in a
-    directory entry?
+- In ext2, what is stored in an inode, and what is stored in a directory
+  entry?
 
-  - What are /sys, /proc, /dev/random, and /dev/urandom?
+- What are /sys, /proc, /dev/random, and /dev/urandom?
 
-  - What are the permission bits?
+- What are the permission bits?
 
-  - How does one use chmod to set user/group/owner read/write/execute
-    permissions?
+- How does one use chmod to set user/group/owner read/write/execute
+  permissions?
 
-  - What does the “dd” command do?
+- What does the “dd” command do?
 
-  - What is the difference between a hard link and a symbolic link? Does
-    the file need to exist?
+- What is the difference between a hard link and a symbolic link? Does
+  the file need to exist?
 
-  - “ls -l” shows the size of each file in a directory. Is the size
-    stored in the directory or in the file’s inode?
+- “ls -l” shows the size of each file in a directory. Is the size stored
+  in the directory or in the file’s inode?
 
-<div id="refs" class="references">
+<div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-iec">
+<div id="ref-iec" class="csl-entry">
 
-“International.” n.d. *IEC*. IEC.
+“International.” n.d. In *IEC*. IEC.
 <a href="https://www.iec.ch/si/binary.htm">https://www.iec.ch/si/binary.htm</a>.
 
 </div>

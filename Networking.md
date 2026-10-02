@@ -1,36 +1,33 @@
-  - [Networking](#networking)
-      - [The OSI Model](#the-osi-model)
-      - [Layer 3: The Internet Protocol](#layer-3-the-internet-protocol)
-          - [What’s the deal with IPv6?](#whats-the-deal-with-ipv6)
-          - [What’s My Address?](#whats-my-address)
-      - [Layer 4: TCP and Client](#layer-4-tcp-and-client)
-          - [Note on network orders](#note-on-network-orders)
-          - [TCP Client](#tcp-client)
-          - [Sending some data](#sending-some-data)
-      - [Layer 4: TCP Server](#layer-4-tcp-server)
-          - [Example Server](#example-server)
-          - [Sorry To Interrupt](#sorry-to-interrupt)
-      - [Layer 4: UDP](#layer-4-udp)
-          - [UDP Attributes](#udp-attributes)
-          - [UDP Client](#udp-client)
-          - [UDP Server](#udp-server)
-      - [Layer 7: HTTP](#layer-7-http)
-          - [What’s my name?](#whats-my-name)
-      - [Non-Blocking IO](#non-blocking-io)
-          - [epoll](#epoll)
-          - [Epoll Example](#epoll-example)
-          - [Assorted Epoll Gotchas](#assorted-epoll-gotchas)
-      - [Remote Procedure Calls](#remote-procedure-calls)
-          - [Privilege Separation](#privilege-separation)
-          - [Stub Code and Marshaling](#stub-code-and-marshaling)
-          - [Interface Description
-            Language](#interface-description-language)
-          - [Transferring Structured
-            Data](#transferring-structured-data)
-      - [Topics](#topics)
-      - [Questions](#questions)
+- [Networking](#networking)
+  - [The OSI Model](#the-osi-model)
+  - [Layer 3: The Internet Protocol](#layer-3-the-internet-protocol)
+    - [What’s the deal with IPv6?](#whats-the-deal-with-ipv6)
+    - [What’s My Address?](#whats-my-address)
+  - [Layer 4: TCP and Client](#layer-4-tcp-and-client)
+    - [Note on network orders](#note-on-network-orders)
+    - [TCP Client](#tcp-client)
+    - [Sending some data](#sending-some-data)
+  - [Layer 4: TCP Server](#layer-4-tcp-server)
+    - [Example Server](#example-server)
+    - [Sorry To Interrupt](#sorry-to-interrupt)
+  - [Layer 4: UDP](#layer-4-udp)
+    - [UDP Attributes](#udp-attributes)
+    - [UDP Client](#udp-client)
+    - [UDP Server](#udp-server)
+  - [Layer 7: HTTP](#layer-7-http)
+    - [What’s my name?](#whats-my-name)
+  - [Non-Blocking IO](#non-blocking-io)
+    - [epoll](#epoll)
+    - [Epoll Example](#epoll-example)
+    - [Assorted Epoll Gotchas](#assorted-epoll-gotchas)
+  - [Remote Procedure Calls](#remote-procedure-calls)
+    - [Privilege Separation](#privilege-separation)
+    - [Stub Code and Marshaling](#stub-code-and-marshaling)
+    - [Interface Description Language](#interface-description-language)
+    - [Transferring Structured Data](#transferring-structured-data)
+  - [Topics](#topics)
+  - [Questions](#questions)
 
-\[1\] <span> </span>
 
 # Networking
 
@@ -131,18 +128,16 @@ that network.
 A newer packet protocol IPv6 solves many of the limitations of IPv4 like
 making routing tables simpler and 128-bit addresses. Adoption was slow
 at first: in 2018, only a small fraction of web traffic used IPv6
-(“State of Ipv6 Deployment 2018”
-<a href="#ref-internet_society_2018">#ref-internet_society_2018</a>). By
-the mid-2020s, Google measured roughly half of its user traffic arriving
-over IPv6 (Google
-<a href="#ref-google_ipv6_stats">#ref-google_ipv6_stats</a>). We write
-IPv6 addresses as eight groups of four hexadecimal digits separated by
-colons, like "1F45:0000:0000:0000:0000:0000:0000:0000". Since that can
-get unruly, we can replace one run of consecutive all-zero groups with
-"::", so the address above becomes "1F45::". The "::" may appear only
-once in an address; otherwise, you couldn’t tell how many zero groups
-each one stands for. A machine can have an IPv6 address and an IPv4
-address.
+(<a href="#ref-internet_society_2018">“State of IPv6 Deployment 2018” 2018</a>).
+By the mid-2020s, Google measured roughly half of its user traffic
+arriving over IPv6 (<a href="#ref-google_ipv6_stats">Google 2026</a>).
+We write IPv6 addresses as eight groups of four hexadecimal digits
+separated by colons, like "1F45:0000:0000:0000:0000:0000:0000:0000".
+Since that can get unruly, we can replace one run of consecutive
+all-zero groups with "::", so the address above becomes "1F45::". The
+"::" may appear only once in an address; otherwise, you couldn’t tell
+how many zero groups each one stands for. A machine can have an IPv6
+address and an IPv4 address.
 
 There are special IP Addresses. One such in IPv4 is `127.0.0.1`, IPv6 as
 `0:0:0:0:0:0:0:1` or `::1` also known as localhost. Packets sent to
@@ -157,8 +152,12 @@ aside follows.
 
 ### What’s the deal with IPv6?
 
-![IPv6 Datagram
-divisibility](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/networking/drawings/ipv6_datagram.png)
+![The IPv6 header drawn as 32-bit rows: version, traffic class and flow
+label; then payload length, next header and hop limit; then large blocks
+for the source and destination
+addresses.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/networking/drawings/ipv6_datagram.png)
+
+*IPv6 Datagram divisibility*
 
 In the header above, the first 32 bits hold a 4-bit version, an 8-bit
 traffic class, and a 20-bit flow label. The next 32 bits hold the 16-bit
@@ -229,7 +228,7 @@ However, this command generates a lot of output for each interface, so
 we can filter the output using grep.
 
     ifconfig | grep inet
-    
+
     Example output:
         inet6 fe80::1%lo0 prefixlen 64 scopeid 0x1
         inet 127.0.0.1 netmask 0xff000000
@@ -300,7 +299,7 @@ Possible output.
     212.58.244.71
 
 Passing `AF_UNSPEC` (unspecified) accepts either IPv4 or IPv6. Just
-replace the ai\_family attribute in the above code with the following.
+replace the ai_family attribute in the above code with the following.
 
     hints.ai_family = AF_UNSPEC
 
@@ -317,8 +316,13 @@ non-preferred IP address. The page may load slower.
 
 ## Layer 4: TCP and Client
 
-![Extra: TCP Header
-Specification](https://raw.githubusercontent.com/illinois-cs241/coursebook/master/networking/drawings/tcp_header.png)
+![The TCP header drawn as 32-bit rows: source and destination ports;
+sequence number; acknowledgment number; data offset, reserved bits,
+flags and window; checksum and urgent pointer; then variable-length
+options and
+padding.](https://raw.githubusercontent.com/cs341-illinois/coursebook/master/networking/drawings/tcp_header.png)
+
+*Extra: TCP Header Specification*
 
 In the header above, each row is 32 bits wide. The 16-bit source and
 destination ports come first, then the 32-bit sequence and
@@ -334,7 +338,7 @@ or “TCP over IP”. TCP creates a *pipe* between two machines and
 abstracts away the low-level packet-nature of the Internet. Thus, under
 most conditions, bytes sent over a TCP connection are delivered and
 uncorrupted. High-performance, error-tolerant code won’t even assume
-that bytes are delivered\!
+that bytes are delivered!
 
 TCP has many features that set it apart from the other transport
 protocol UDP.
@@ -433,13 +437,13 @@ need to standardize on the agreed format.
 
 `htons(xyz)` returns the 16-bit unsigned integer ‘short’ value xyz in
 network byte order. `htonl(xyz)` returns the 32-bit unsigned integer
-‘long’ value xyz in network byte order. Any longer integers need to
-have the computers specify the order.
+‘long’ value xyz in network byte order. Any longer integers need to have
+the computers specify the order.
 
 These functions are read as ‘host to network’. The inverse functions
 (`ntohs`, `ntohl`) convert network ordered byte values to host byte
 ordering. So, is host-ordering little-endian or big-endian? The answer
-is - it depends on your machine\! It depends on the actual architecture
+is - it depends on your machine! It depends on the actual architecture
 of the host running the code. If the architecture happens to be the same
 as network ordering then the functions return identical integers. For
 x86 machines, the host and network order are different.
@@ -456,50 +460,49 @@ systems – it may be worth it to negotiate if they are on similar
 endianness to send in little-endian order.
 
 Why is network order defined to be big-endian? The simple answer is that
-RFC1700 says so (Reynolds and Postel
-<a href="#ref-RFC1700">#ref-RFC1700</a>). If you want more information,
-we’ll cite the famous article that argued for a particular version
-(Cohen <a href="#ref-cohen_1980">#ref-cohen_1980</a>). The most
-important part is that it is standard. What happens when we don’t have
-one standard? We have 4 different USB plug types (Regular, Micro, Mini,
-and USB-C) that don’t interact well with each other. Include relevant
-XKCD here <a href="https://xkcd.com/927/">https://xkcd.com/927/</a>.
+RFC1700 says so (<a href="#ref-RFC1700">Reynolds and Postel 1994</a>).
+If you want more information, we’ll cite the famous article that argued
+for a particular version (<a href="#ref-cohen_1980">Cohen 1980</a>). The
+most important part is that it is standard. What happens when we don’t
+have one standard? We have 4 different USB plug types (Regular, Micro,
+Mini, and USB-C) that don’t interact well with each other. Include
+relevant XKCD here
+<a href="https://xkcd.com/927/">https://xkcd.com/927/</a>.
 
 ### TCP Client
 
 There are three basic system calls to connect to a remote machine.
 
-1.  `int getaddrinfo(const char *node, const char *service, const struct
-    addrinfo *hints, struct addrinfo **res);`
-    
+1.  `int getaddrinfo(const char *node, const char *service, const struct addrinfo *hints, struct addrinfo **res);`
+
     The `getaddrinfo` call if successful, creates a linked-list of
     `addrinfo` structs and sets the given pointer to point to the first
     one.
-    
+
     Also, you can use the hints struct to only grab certain entries like
     certain IP protocols, etc. The addrinfo structure is passed into
     `getaddrinfo` to define the kind of connection you’d like. For
     example, to specify stream-based protocols over IPv6, you can use
     the following snippet.
-    
+
     ``` c
     struct addrinfo hints;
     memset(&hints, 0, sizeof(hints));
-    
+
     hints.ai_family = AF_INET6; // Only want IPv6 (use AF_INET for IPv4)
     hints.ai_socktype = SOCK_STREAM; // Only want stream-based connection
     ```
-    
+
     The other modes for ‘family‘ are `AF_INET` and `AF_UNSPEC` which
     mean IPv4 and unspecified respectively. This could be useful if you
     are searching for a service that you aren’t entirely sure which IP
     version. Naturally, you get the version in the field back if you
     specified UNSPEC.
-    
+
     Error handling with `getaddrinfo` is a little different. The return
     value *is* the error code. To convert to a human-readable error use
     `gai_strerror` to get the equivalent short English error text.
-    
+
     ``` c
     int result = getaddrinfo(...);
     if(result) {
@@ -509,12 +512,12 @@ There are three basic system calls to connect to a remote machine.
     ```
 
 2.  `int socket(int domain, int socket_type, int protocol);`
-    
+
     The socket call creates a network socket and returns a descriptor
     that can be used with `read` and `write`. In this sense, it is the
     network analog of `open` that opens a file stream – except that we
-    haven’t connected the socket to anything yet\!
-    
+    haven’t connected the socket to anything yet!
+
     Sockets are created with a domain `AF_INET` for `IPv4` or `AF_INET6`
     for `IPv6`, `socket_type` is whether to use UDP, TCP, or some other
     socket type, the `protocol` is an optional choice of protocol
@@ -523,19 +526,18 @@ There are three basic system calls to connect to a remote machine.
     communicate with the outside world/network. You can use the result
     of `getaddressinfo` to fill in the `socket` parameters, or provide
     them manually.
-    
+
     The socket call returns an integer - a file descriptor - and, for
     TCP clients, you can use it as a regular file descriptor. You can
     use `read` and `write` to receive or send packets.
-    
+
     TCP sockets are similar to `pipes` and are often used in situations
     that require IPC. We don’t mention it in the previous chapters
     because it is overkill using a device suited for networks to simply
     communicate between processes on a single thread.
 
-3.  `connect(int sockfd, const struct sockaddr *addr, socklen_t
-    addrlen);`
-    
+3.  `connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen);`
+
     Finally, the connect call attempts the connection to the remote
     machine. We pass the original socket descriptor and also the socket
     address information which is stored inside the addrinfo structure.
@@ -544,7 +546,7 @@ There are three basic system calls to connect to a remote machine.
     of the structure is also passed. To help identify errors and
     mistakes it is good practice to check the return value of all
     networking calls, including `connect`.
-    
+
     ``` c
     // Pull out the socket address info from the addrinfo struct:
     connect(sockfd, p->ai_addr, p->ai_addrlen)
@@ -565,8 +567,8 @@ example, we haven’t talked about `setsockopt` which can manipulate
 options for the socket. You can also mess around with lower protocols as
 the kernel provides primitives that contribute to this. Note that you
 need to be root to create a raw socket. Also, you need to have a lot of
-“set up” or starter code, be prepared to have your datagrams be
-dropped due to bad form as well. For more information see this
+“set up” or starter code, be prepared to have your datagrams be dropped
+due to bad form as well. For more information see this
 <a href="https://beej.us/guide/bgnet/html/split/man-pages.html#getaddrinfoman">https://beej.us/guide/bgnet/html/split/man-pages.html#getaddrinfoman</a>.
 
 ### Sending some data
@@ -717,29 +719,29 @@ whether the request is successful using a 3 digit response code.
 
     HTTP/1.1 200 OK
 
-If the client had requested a non-existent path, e.g. `GET
-/nosuchfile.html HTTP/1.1` Then the first line includes the well-known
-`404` response code.
+If the client had requested a non-existent path, e.g.
+`GET /nosuchfile.html HTTP/1.1` Then the first line includes the
+well-known `404` response code.
 
     HTTP/1.1 404 Not Found
 
 For more information, RFC 9110 (which replaced RFC 7231 in 2022) is the
 current specification of HTTP semantics, including the request methods
-and status codes (Fielding, Nottingham, and Reschke
-<a href="#ref-rfc9110">#ref-rfc9110</a>).
+and status codes (<a href="#ref-rfc9110">Fielding et al. 2022</a>).
 
 HTTP/1.1 is not the end of the story. Without `Connection: close`, an
 HTTP/1.1 connection stays open after the response (a persistent
 connection), so a browser can send many requests without paying for a
 new TCP handshake each time. HTTP/2 keeps the same methods, headers, and
 status codes, but sends them as binary frames and multiplexes many
-requests at once over a single TCP connection (Thomson and Benfield
-<a href="#ref-rfc9113">#ref-rfc9113</a>). HTTP/3 goes further and runs
-over QUIC, which is built on UDP, so that one lost packet doesn’t stall
-every request behind it the way it does on a single TCP stream (TCP
-head-of-line blocking) (Bishop <a href="#ref-rfc9114">#ref-rfc9114</a>).
-Your browser speaks all of these, but the text protocol above is still
-what you’ll see when you talk to a server by hand.
+requests at once over a single TCP connection
+(<a href="#ref-rfc9113">Thomson and Benfield 2022</a>). HTTP/3 goes
+further and runs over QUIC, which is built on UDP, so that one lost
+packet doesn’t stall every request behind it the way it does on a single
+TCP stream (TCP head-of-line blocking)
+(<a href="#ref-rfc9114">Bishop 2022</a>). Your browser speaks all of
+these, but the text protocol above is still what you’ll see when you
+talk to a server by hand.
 
 ## Layer 4: TCP Server
 
@@ -748,13 +750,13 @@ The four system calls required to create a minimal TCP server are
 and should be called in roughly the above order.
 
 1.  `int socket(int domain, int socket_type, int protocol)`
-    
+
     To create an endpoint for networking communication. A new socket by
     itself stores bytes. Though we’ve specified either a packet or
     stream-based connection, it is unbound to a particular network
     interface or port. Instead, socket returns a network descriptor that
     can be used with later calls to bind, listen and accept.
-    
+
     As one gotcha, these sockets must be declared passive. Passive
     server sockets do not send or receive data themselves. Instead, they
     wait for incoming connections. Additionally, a passive server socket
@@ -762,7 +764,7 @@ and should be called in roughly the above order.
     when a peer disconnects. Instead, the client communicates with a
     separate active socket on the server that is specific to that
     connection.
-    
+
     Since a TCP connection is defined by the sender address and port
     along with a receiver address and port, for a particular server port
     there can be one passive server socket but multiple active sockets.
@@ -771,57 +773,57 @@ and should be called in roughly the above order.
     active sockets so that incoming packets can be correctly routed to
     the correct socket.
 
-2.  `int bind(int sockfd, const struct sockaddr *addr, socklen_t
-    addrlen);`
-    
+2.  `int bind(int sockfd, const struct sockaddr *addr, socklen_t addrlen);`
+
     The `bind` call associates an abstract socket with an actual network
     interface and port. It is possible, though uncommon, to call bind on
     a TCP client; normally the operating system picks the client’s port
     automatically. The port information used by bind can be set manually
     (many older IPv4-only C code examples do this), or be created using
     `getaddrinfo`.
-    
+
     By default, a port is not released immediately when the server
     socket is closed. Instead, the port enters a “TIME-WAIT” state. This
     can lead to significant confusion during development because the
     timeout can make valid networking code appear to fail.
-    
+
     To be able to immediately reuse a port, specify `SO_REUSEADDR`
     before binding to the port.
-    
+
     ``` c
     int optval = 1;
     setsockopt(sfd, SOL_SOCKET, SO_REUSEADDR, &optval, sizeof(optval));
-    
+
     bind(...);
     ```
-    
+
     Here’s
     <a href="http://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t">http://stackoverflow.com/questions/14388706/socket-options-so-reuseaddr-and-so-reuseport-how-do-they-differ-do-they-mean-t</a>.
 
 3.  `int listen(int sockfd, int backlog);`
-    
+
     The `listen` call specifies the queue size for the number of
     incoming, unhandled connections. These are the connections
     unassigned to a file descriptor by `accept`. Typical values for a
     high-performance server are 128 or more.
 
 4.  `int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen);`
-    
+
     Once the server socket has been initialized the server calls
     `accept` to wait for new connections. Unlike `socket` `bind` and
     `listen`, this call will block, unless the nonblocking option has
     been set. If there are no new connections, this call will block and
     only return when a new client connects. The returned TCP socket is
-    associated with a particular tuple `(client IP, client port, server
-    IP, server port)` and will be used for all future incoming and
-    outgoing TCP packets that match this tuple.
-    
+    associated with a particular tuple
+    `(client IP, client port, server IP, server port)` and will be used
+    for all future incoming and outgoing TCP packets that match this
+    tuple.
+
     Note the `accept` call returns a new file descriptor. This file
     descriptor is specific to a particular client. It is a common
     programming mistake to use the original server socket descriptor for
     the server I/O and then wonder why networking code has failed.
-    
+
     The `accept` system call can optionally provide information about
     the remote client, by passing in a sockaddr struct. Different
     protocols have different variants of the `struct sockaddr`, which
@@ -830,7 +832,7 @@ and should be called in roughly the above order.
     possible types of sockaddr. Notice that C does not have any model of
     inheritance. Therefore we need to explicitly cast our struct to the
     ‘base type’ struct sockaddr.
-    
+
     ``` c
     struct sockaddr_storage clientaddr;
     socklen_t clientaddrsize = sizeof(clientaddr);
@@ -838,7 +840,7 @@ and should be called in roughly the above order.
       (struct sockaddr *) &clientaddr,
       &clientaddrsize);
     ```
-    
+
     We’ve already seen `getaddrinfo` that can build a linked list of
     addrinfo entries and each one of these can include socket
     configuration data. What if we wanted to turn socket data into IP
@@ -848,16 +850,16 @@ and should be called in roughly the above order.
     example, port 80 is commonly used as the incoming connection port
     for incoming HTTP requests. In the example below, we request numeric
     versions for the client IP address and client port number.
-    
+
     ``` c
-     socklen_t clientaddrsize = sizeof(clientaddr);
+    socklen_t clientaddrsize = sizeof(clientaddr);
      int client_id = accept(sock_id, (struct sockaddr *) &clientaddr, &clientaddrsize);
      char host[NI_MAXHOST], port[NI_MAXSERV];
      getnameinfo((struct sockaddr *) &clientaddr,
       clientaddrsize, host, sizeof(host), port, sizeof(port),
       NI_NUMERICHOST | NI_NUMERICSERV);
     ```
-    
+
     One can use the macros `NI_MAXHOST` to denote the maximum length of
     a hostname, and `NI_MAXSERV` to denote the maximum length of a port.
     `NI_NUMERICHOST` gets the hostname as a numeric IP address and
@@ -866,7 +868,7 @@ and should be called in roughly the above order.
     <a href="https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST">https://man.openbsd.org/getnameinfo.3#NI_NUMERICHOST</a>.
 
 5.  `int close(int fd)` and `int shutdown(int fd, int how)`
-    
+
     Use the `shutdown` call when you no longer need to read any more
     data from the socket, write more data, or have finished doing both.
     When you call `shutdown` on socket on the read and/or write ends,
@@ -876,10 +878,10 @@ and should be called in roughly the above order.
     that no more bytes are expected. Similarly, a write to a TCP
     connection that has been shut down for reading will generate a
     SIGPIPE.
-    
+
     Use `close` when your process no longer needs the socket file
     descriptor.
-    
+
     If you `fork`-ed after creating a socket file descriptor, all
     processes need to close the socket before the socket resources can
     be reused. If you shut down a socket for further read, all processes
@@ -889,19 +891,19 @@ and should be called in roughly the above order.
 
 There are a few gotchas to creating a server.
 
-  - Using the socket descriptor of the passive server socket (described
-    above)
+- Using the socket descriptor of the passive server socket (described
+  above)
 
-  - Not specifying SOCK\_STREAM requirement for getaddrinfo
+- Not specifying SOCK_STREAM requirement for getaddrinfo
 
-  - Not being able to reuse an existing port.
+- Not being able to reuse an existing port.
 
-  - Not initializing the unused struct entries
+- Not initializing the unused struct entries
 
-  - The `bind` call will fail if the port is currently in use. Ports are
-    per machine – not per process or user. In other words, you cannot
-    use port 1234 while another process is using that port. Worse, ports
-    are by default ‘tied up’ after a process has finished.
+- The `bind` call will fail if the port is currently in use. Ports are
+  per machine – not per process or user. In other words, you cannot use
+  port 1234 while another process is using that port. Worse, ports are
+  by default ‘tied up’ after a process has finished.
 
 ### Example Server
 
@@ -942,8 +944,7 @@ if (listen(sock_fd, 10) != 0) {
 ```
 
 We are finally ready to listen for connections, so we’ll tell the user
-and accept our first
-client.
+and accept our first client.
 
 ``` c
 struct sockaddr_in *result_addr = (struct sockaddr_in *) result->ai_addr;
@@ -1002,7 +1003,7 @@ buffer correct? What other problems can you spot?
 
 UDP is a connectionless protocol that is built on top of IPv4 and IPv6.
 It’s simple to use. Decide the destination address and port and send
-your data packet\! However, the network makes no guarantee about whether
+your data packet! However, the network makes no guarantee about whether
 the packets will arrive. Packets may be dropped if the network is
 congested. Packets may be duplicated or arrive out of order.
 
@@ -1013,35 +1014,34 @@ send picture updates using UDP.
 
 ### UDP Attributes
 
-  - Unreliable Datagram Protocol Packets sent through UDP may be dropped
-    on their way to the destination. This can especially be confusing
-    because if you only test on your loop-back device – this is
-    localhost or 127.0.0.1 for most users – then packets will seldom be
-    lost because no network packets are sent.
+- Unreliable Datagram Protocol Packets sent through UDP may be dropped
+  on their way to the destination. This can especially be confusing
+  because if you only test on your loop-back device – this is localhost
+  or 127.0.0.1 for most users – then packets will seldom be lost because
+  no network packets are sent.
 
-  - Simple The UDP protocol is supposed to have much less fluff than
-    TCP. Meaning that for TCP there are a lot of configurable parameters
-    and a lot of edge cases in the implementation. UDP is fire and
-    forget.
+- Simple The UDP protocol is supposed to have much less fluff than TCP.
+  Meaning that for TCP there are a lot of configurable parameters and a
+  lot of edge cases in the implementation. UDP is fire and forget.
 
-  - Stateless/Transaction The UDP protocol is stateless. This makes the
-    protocol more simple and lets the protocol represent simple
-    transactions like requesting or responding to queries. There is also
-    less overhead to sending a UDP message because there is no three-way
-    handshake.
+- Stateless/Transaction The UDP protocol is stateless. This makes the
+  protocol more simple and lets the protocol represent simple
+  transactions like requesting or responding to queries. There is also
+  less overhead to sending a UDP message because there is no three-way
+  handshake.
 
-  - Manual Flow/Congestion Control You have to manually manage the flow
-    and congestion control which is a double-edged sword. On one hand,
-    you have full control over everything. On the other hand, TCP has
-    *decades* of optimization, so a custom protocol over UDP is only
-    worth it if it beats TCP for your particular use case.
+- Manual Flow/Congestion Control You have to manually manage the flow
+  and congestion control which is a double-edged sword. On one hand, you
+  have full control over everything. On the other hand, TCP has
+  *decades* of optimization, so a custom protocol over UDP is only worth
+  it if it beats TCP for your particular use case.
 
-  - Multicast This is one thing that you can only do with UDP. This
-    means that you can send a message to every peer connected to a
-    particular router that is part of a particular group.
+- Multicast This is one thing that you can only do with UDP. This means
+  that you can send a message to every peer connected to a particular
+  router that is part of a particular group.
 
-The full gory description is available at the original RFC (“User
-Datagram Protocol” <a href="#ref-rfc768">#ref-rfc768</a>).
+The full gory description is available at the original RFC
+(<a href="#ref-rfc768">User Datagram Protocol 1980</a>).
 
 While it may seem that you never want to use UDP for situations that you
 don’t want to lose data, a lot of protocols base their communication
@@ -1423,7 +1423,7 @@ descriptor.
 First, you must create a special file descriptor with
 <a href="http://linux.die.net/man/2/epoll_create">http://linux.die.net/man/2/epoll_create</a>.
 You won’t read or write to this file descriptor. You’ll pass it to the
-other epoll\_xxx functions and call close() on it at the end.
+other epoll_xxx functions and call close() on it at the end.
 
 ``` c
 int epfd = epoll_create(1);
@@ -1444,7 +1444,7 @@ epoll_ctl(epfd, EPOLL_CTL_ADD, mypointer->fd, &event)
 
 To wait for some of the file descriptors to become ready, use
 <a href="http://linux.die.net/man/2/epoll_wait">http://linux.die.net/man/2/epoll_wait</a>.
-The epoll\_event struct that it fills out will contain the data you
+The epoll_event struct that it fills out will contain the data you
 provided in event.data when you added this file descriptor. This makes
 it easy for you to look up your data associated with this file
 descriptor.
@@ -1487,8 +1487,7 @@ for the connection to complete, use `select()` or epoll to wait for the
 socket to be writable. There are good reasons to prefer epoll over
 select, because select’s interface has fundamental problems. It can only
 watch descriptor numbers below `FD_SETSIZE` (usually 1024), and every
-call costs time proportional to the number of descriptors
-watched.
+call costs time proportional to the number of descriptors watched.
 
 <a href="https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/">https://idea.popcount.org/2017-01-06-select-is-fundamentally-broken/</a>
 
@@ -1506,8 +1505,7 @@ if (epollfd == -1) {
 }
 ```
 
-The next step is to add the listen socket in level triggered
-mode.
+The next step is to add the listen socket in level triggered mode.
 
 ``` c
 // This file object will be `read` from (connect is technically a read operation)
@@ -1725,8 +1723,7 @@ wouldn’t be sent over the network.
 
 Let’s examine three methods of transferring data using 3 different
 formats - JSON, XML, and Google Protocol Buffers. JSON and XML are
-text-based protocols. Examples of JSON and XML messages are
-below.
+text-based protocols. Examples of JSON and XML messages are below.
 
 ``` xml
 <ticket><price currency='dollar'>10</price><vendor>travelocity</vendor></ticket>
@@ -1738,8 +1735,7 @@ Google Protocol Buffers is an open-source efficient binary protocol that
 places a strong emphasis on high throughput with low CPU overhead and
 minimal memory copying. This means client and server stub code in
 multiple languages can be generated from the .proto specification file
-to marshal data to and from a binary
-stream.
+to marshal data to and from a binary stream.
 
 <a href="https://developers.google.com/protocol-buffers/docs/overview">https://developers.google.com/protocol-buffers/docs/overview</a>
 reduces the versioning problem by ignoring unknown fields that are
@@ -1748,121 +1744,122 @@ information.
 
 The general chain is to abstract away the actual business logic and the
 various marshaling code. If your application ever becomes CPU bound
-parsing XML, JSON or YAML, switch to protocol buffers\!
+parsing XML, JSON or YAML, switch to protocol buffers!
 
 ## Topics
 
-  - IPv4 vs IPv6
+- IPv4 vs IPv6
 
-  - TCP vs UDP
+- TCP vs UDP
 
-  - Packet Loss/Connection Based
+- Packet Loss/Connection Based
 
-  - Get address info
+- Get address info
 
-  - DNS
+- DNS
 
-  - TCP client calls
+- TCP client calls
 
-  - TCP server calls
+- TCP server calls
 
-  - shutdown
+- shutdown
 
-  - recvfrom
+- recvfrom
 
-  - epoll vs select
+- epoll vs select
 
-  - RPC
+- RPC
 
 ## Questions
 
-  - What is IPv4? IPv6? What are the differences between them?
+- What is IPv4? IPv6? What are the differences between them?
 
-  - What is the TCP? The UDP? Give me the advantages and disadvantages
-    of both of them. What is a scenario of using one over the other?
+- What is the TCP? The UDP? Give me the advantages and disadvantages of
+  both of them. What is a scenario of using one over the other?
 
-  - Which protocol is connectionless and which one is connection based?
+- Which protocol is connectionless and which one is connection based?
 
-  - What is DNS? What is the route that DNS takes?
+- What is DNS? What is the route that DNS takes?
 
-  - What does socket do?
+- What does socket do?
 
-  - What are the calls to set up a TCP client?
+- What are the calls to set up a TCP client?
 
-  - What are the calls to set up a TCP server?
+- What are the calls to set up a TCP server?
 
-  - What is the difference between a socket shutdown and closing?
+- What is the difference between a socket shutdown and closing?
 
-  - When can you use `read` and `write`? How about `recvfrom` and
-    `sendto`?
+- When can you use `read` and `write`? How about `recvfrom` and
+  `sendto`?
 
-  - What are some advantages to `epoll` over `select`? How about
-    `select` over `epoll`?
+- What are some advantages to `epoll` over `select`? How about `select`
+  over `epoll`?
 
-  - What is a remote procedure call? When should one use it versus HTTP
-    or running code locally?
+- What is a remote procedure call? When should one use it versus HTTP or
+  running code locally?
 
-  - What is marshaling/unmarshaling? Why is HTTP *not* an RPC?
+- What is marshaling/unmarshaling? Why is HTTP *not* an RPC?
 
-<div id="refs" class="references">
+<div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-rfc9114">
+<div id="ref-rfc9114" class="csl-entry">
 
-Bishop, Mike. 2022. “HTTP/3.” Request for Comments. RFC 9114; RFC
-Editor.
+Bishop, Mike. 2022. *HTTP/3*. No. 9114. Request for Comments. RFC 9114;
+RFC Editor.
 <a href="https://doi.org/10.17487/RFC9114">https://doi.org/10.17487/RFC9114</a>.
 
 </div>
 
-<div id="ref-cohen_1980">
+<div id="ref-cohen_1980" class="csl-entry">
 
-Cohen, Danny. 1980. “ON Holy Wars and a Plea for Peace.” *IETF*. IETF.
+Cohen, Danny. 1980. “ON HOLY WARS AND a PLEA FOR PEACE.” In *IETF*.
+IETF.
 <a href="https://www.ietf.org/rfc/ien/ien137.txt">https://www.ietf.org/rfc/ien/ien137.txt</a>.
 
 </div>
 
-<div id="ref-rfc9110">
+<div id="ref-rfc9110" class="csl-entry">
 
-Fielding, Roy T., Mark Nottingham, and Julian Reschke. 2022. “HTTP
-Semantics.” Request for Comments. RFC 9110; RFC Editor.
+Fielding, Roy T., Mark Nottingham, and Julian Reschke. 2022. *HTTP
+Semantics*. No. 9110. Request for Comments. RFC 9110; RFC Editor.
 <a href="https://doi.org/10.17487/RFC9110">https://doi.org/10.17487/RFC9110</a>.
 
 </div>
 
-<div id="ref-google_ipv6_stats">
+<div id="ref-google_ipv6_stats" class="csl-entry">
 
-Google. 2026. “IPv6 Adoption Statistics.”
+Google. 2026. *IPv6 Adoption Statistics*.
 <a href="https://www.google.com/intl/en/ipv6/statistics.html">https://www.google.com/intl/en/ipv6/statistics.html</a>.
 
 </div>
 
-<div id="ref-RFC1700">
+<div id="ref-RFC1700" class="csl-entry">
 
-Reynolds, J., and J. Postel. 1994. “Assigned Numbers.” RFC 1700. RFC
+Reynolds, J., and J. Postel. 1994. *Assigned Numbers*. RFC No. 1700. RFC
 Editor; Internet Requests for Comments; RFC Editor.
 
 </div>
 
-<div id="ref-internet_society_2018">
+<div id="ref-internet_society_2018" class="csl-entry">
 
-“State of Ipv6 Deployment 2018.” 2018. *Internet Society*. Internet
+“State of IPv6 Deployment 2018.” 2018. In *Internet Society*. Internet
 Society.
 <a href="https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/">https://www.internetsociety.org/resources/2018/state-of-ipv6-deployment-2018/</a>.
 
 </div>
 
-<div id="ref-rfc9113">
+<div id="ref-rfc9113" class="csl-entry">
 
-Thomson, Martin, and Cory Benfield. 2022. “HTTP/2.” Request for
-Comments. RFC 9113; RFC Editor.
+Thomson, Martin, and Cory Benfield. 2022. *HTTP/2*. No. 9113. Request
+for Comments. RFC 9113; RFC Editor.
 <a href="https://doi.org/10.17487/RFC9113">https://doi.org/10.17487/RFC9113</a>.
 
 </div>
 
-<div id="ref-rfc768">
+<div id="ref-rfc768" class="csl-entry">
 
-“User Datagram Protocol.” 1980. Request for Comments. RFC 768; RFC
-Editor.
+*User Datagram Protocol*. 1980. No. 768. Request for Comments. RFC 768;
+RFC Editor.
 <a href="https://doi.org/10.17487/RFC0768">https://doi.org/10.17487/RFC0768</a>.
 
 </div>

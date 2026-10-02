@@ -1,20 +1,18 @@
-  - [Security](#security)
-      - [Security Terminology and
-        Ethics](#security-terminology-and-ethics)
-          - [CIA Triad](#cia-triad)
-      - [Security in C Programs](#security-in-c-programs)
-          - [Stack Smashing](#stack-smashing)
-          - [Buffer Overflow](#buffer-overflow)
-          - [Out of order instructions & Spectre](#sec:spectre)
-          - [Operating Systems Security](#operating-systems-security)
-          - [Virtualization Security](#virtualization-security)
-      - [Cyber Security](#cyber-security)
-          - [Security at the TCP Level](#security-at-the-tcp-level)
-          - [Security at the DNS Level](#security-at-the-dns-level)
-      - [Topics](#topics)
-      - [Review](#review)
+- [Security](#security)
+  - [Security Terminology and Ethics](#security-terminology-and-ethics)
+    - [CIA Triad](#cia-triad)
+  - [Security in C Programs](#security-in-c-programs)
+    - [Stack Smashing](#stack-smashing)
+    - [Buffer Overflow](#buffer-overflow)
+    - [Out of order instructions & Spectre](#sec:spectre)
+    - [Operating Systems Security](#operating-systems-security)
+    - [Virtualization Security](#virtualization-security)
+  - [Cyber Security](#cyber-security)
+    - [Security at the TCP Level](#security-at-the-tcp-level)
+    - [Security at the DNS Level](#security-at-the-dns-level)
+  - [Topics](#topics)
+  - [Review](#review)
 
-\[1\] <span> </span>
 
 # Security
 
@@ -146,7 +144,7 @@ int main(int argc, char *argv[]) {
 }
 ```
 
-There is no checking on the bounds of strcpy\! This means that we could
+There is no checking on the bounds of strcpy! This means that we could
 potentially pass in a large string and get the program to do something
 unintended, usually via replacing the return address of the function
 with the address of malicious code. Most strings will cause the program
@@ -159,10 +157,10 @@ to exit with a segmentation fault.
     ...
 
 If we manipulate the bytes in certain ways and the program was compiled
-with the correct flags, we can actually get access to a shell\! Consider
+with the correct flags, we can actually get access to a shell! Consider
 if that file is owned by root, we put in some valid bytecode (binary
 instructions) as the string. What will happen is we’ll try to execute
-`execve(’/bin/sh’, ’/bin/sh’, NULL , NULL)` that is compiled to the
+`execve(’/bin/sh’, ``’/bin/sh’, NULL ``, NULL)` that is compiled to the
 bytecode of the operating system and pass it as part of our string. With
 some luck, we will get access to a root shell.
 
@@ -177,13 +175,13 @@ later will fix this issue as well.
 
 ### Buffer Overflow
 
-Most of you are already familiar with Buffer Overflows\! A lot of the
+Most of you are already familiar with Buffer Overflows! A lot of the
 time they are fairly tame, leading to simple program crashes or funny
 mistakes. Here is a complete example.
 
     > cat main.c
     #include <stdio.h>
-    
+
     int main() {
         char out[10];
         char in[10];
@@ -191,7 +189,7 @@ mistakes. Here is a complete example.
         out[0] = 'a';
         out[9] = '\0';
         printf("%s\n", out);
-    
+
         return 0;
     }
     > gcc main.c -fno-stack-protector # need the special flag otherwise won't work
@@ -224,16 +222,15 @@ Out of order execution is an amazing development that has been recently
 adopted by many hardware vendors (think 1990s) TODO: **citation
 needed**. Processors now instead of executing a sequence of instructions
 (let’s say assigning a variable and then another variable) execute
-instructions before the current one is done (Guide
-<a href="#ref-guide2011intel">#ref-guide2011intel</a> P. 45). This is
-because modern processors spend a lot of time waiting for memory
-accesses and other I/O driven applications. This means that a processor,
-while it is waiting for an operation to complete, will execute the next
-few operations. If any of the operations would possibly alter the final
+instructions before the current one is done
+(<a href="#ref-guide2011intel">Guide 2011, 45</a>). This is because
+modern processors spend a lot of time waiting for memory accesses and
+other I/O driven applications. This means that a processor, while it is
+waiting for an operation to complete, will execute the next few
+operations. If any of the operations would possibly alter the final
 result, there is a barrier, or if the re-ordering violates the data
 dependencies of the instructions, the processor keeps the instructions
-in the stated order (Guide
-<a href="#ref-guide2011intel">#ref-guide2011intel</a> P. 296).
+in the stated order (<a href="#ref-guide2011intel">Guide 2011, 296</a>).
 
 Naturally, this allowed CPUs to become more energy-efficient while
 executing more instructions in real-time and increased security risks
@@ -244,9 +241,9 @@ copious memory barriers. Therefore, the programmer has to acknowledge
 that updates may be missed among a series of threads, given that there
 is no barrier, on modern processors.
 
-One of the most prominent bugs concerning this is Spectre (Kocher et al.
-<a href="#ref-kocher2018spectre">#ref-kocher2018spectre</a>). Spectre is
-a bug where instructions that otherwise wouldn’t be executed are
+One of the most prominent bugs concerning this is Spectre
+(<a href="#ref-kocher2018spectre">Kocher et al. 2018</a>). Spectre is a
+bug where instructions that otherwise wouldn’t be executed are
 speculatively executed due to out-of-order instruction execution. The
 following snippet is a high-level proof of concept.
 
@@ -375,8 +372,8 @@ earlier. An exhaustive list of features is at
     installation directory.
 
 3.  sudo. Sudo is not an OpenBSD invention, but its long-time maintainer
-    is an OpenBSD developer, and it runs everywhere\! (OpenBSD itself
-    now ships a simpler replacement, `doas`.) Before, to run commands as
+    is an OpenBSD developer, and it runs everywhere! (OpenBSD itself now
+    ships a simpler replacement, `doas`.) Before, to run commands as
     root, one would have to drop to a root shell. Sometimes that would
     also mean giving users scary system capabilities. Sudo gives you
     access to perform commands as root for one-offs without giving a
@@ -392,7 +389,7 @@ System per motherboard. Virtualization in the software sense is
 providing “virtual” motherboard features like USB ports or monitors that
 another program (the bridge) communicates with the actual hardware to
 perform a task. A simple example is running a virtual machine on your
-host desktop\! One can spin up an entirely different operating system
+host desktop! One can spin up an entirely different operating system
 whose instructions are fed through another program and executed on the
 host system. There are many forms of virtualization that we use today.
 We will discuss two popular forms below. One form is virtual machines.
@@ -443,8 +440,8 @@ understand how we can protect against these attacks.
 
 ### Security at the TCP Level
 
-1.  Encryption. **TCP is unencrypted\!** This means any data that is
-    sent over a TCP connection is in plain text. If one needs to send
+1.  Encryption. **TCP is unencrypted!** This means any data that is sent
+    over a TCP connection is in plain text. If one needs to send
     encrypted data, one needs to use a higher level protocol such as
     HTTPS or develop their own.
 
@@ -562,21 +559,20 @@ spoofing attacks if one tries to pretend they are a major bank.
 15. Meltdown and Spectre are examples of what kind of security issue?
     Which one(s) of the triad does it break?
 
-<div id="refs" class="references">
+<div id="refs" class="references csl-bib-body hanging-indent">
 
-<div id="ref-guide2011intel">
+<div id="ref-guide2011intel" class="csl-entry">
 
-Guide, Part. 2011. “Intel 64 and Ia-32 Architectures Software
+Guide, Part. 2011. “Intel® 64 and Ia-32 Architectures Software
 Developer’s Manual.” *Volume 3B: System Programming Guide, Part* 2.
 
 </div>
 
-<div id="ref-kocher2018spectre">
+<div id="ref-kocher2018spectre" class="csl-entry">
 
-Kocher, Paul, Daniel Genkin, Daniel Gruss, Werner Haas, Mike Hamburg,
-Moritz Lipp, Stefan Mangard, Thomas Prescher, Michael Schwarz, and Yuval
-Yarom. 2018. “Spectre Attacks: Exploiting Speculative Execution.” *arXiv
-Preprint arXiv:1801.01203*.
+Kocher, Paul, Daniel Genkin, Daniel Gruss, et al. 2018. “Spectre
+Attacks: Exploiting Speculative Execution.” *arXiv Preprint
+arXiv:1801.01203*.
 
 </div>
 
